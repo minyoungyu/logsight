@@ -1,0 +1,25 @@
+{
+ "scenario": "scenario_5",
+ "victim": "wazuh",
+ "n_events": 0,
+ "files": [],
+ "steps": [
+  {
+   "ts": "2025-10-09T11:08:58+00:00",
+   "kind": "Shell-Command",
+   "cmd": "sudo /usr/local/share/attackmate/venv/bin/python3 /home/aecid/get_auth.py",
+   "tech": "T1040,T1528",
+   "tactic": "",
+   "rules": [],
+   "visible": false
+  }
+ ],
+ "flag_before_attack": 0,
+ "flag_before_attack_rules": [],
+ "summary": {
+  "steps": 1,
+  "detected": 0,
+  "visible": 0,
+  "visible_detected": 0
+ }
+}

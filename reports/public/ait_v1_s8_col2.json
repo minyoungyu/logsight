@@ -1,0 +1,1436 @@
+{
+ "dataset": "AIT-LDS v1.1",
+ "doi": "10.5281/zenodo.4264796",
+ "license": "CC BY-NC-SA 4.0",
+ "label_column": 2,
+ "hosts": {
+  "mail.cup.com": {
+   "line_level": {
+    "files": [
+     {
+      "file": "/tmp/s8/ait1/data/mail.cup.com/apache2/mail.cup.com-access.log",
+      "kind": "access",
+      "events": 148434
+     },
+     {
+      "file": "/tmp/s8/ait1/data/mail.cup.com/apache2/mail.cup.com-error.log",
+      "kind": "weberror",
+      "events": 92
+     },
+     {
+      "file": "/tmp/s8/ait1/data/mail.cup.com/auth.log",
+      "kind": "auth",
+      "events": 0
+     }
+    ],
+    "lines": 149850,
+    "parsed_lines": 148526,
+    "attack_lines": 6919,
+    "tp": 3298,
+    "fn": 3621,
+    "fp": 1,
+    "tn": 142930,
+    "recall": 0.47665847665847666,
+    "precision": 0.9996968778417702,
+    "false_positive_rate": 6.996382870056181e-06,
+    "f1": 0.6455275004893326,
+    "steps": {
+     "nikto": {
+      "lines": 6295,
+      "flagged": 3008,
+      "line_recall": 0.4778395552025417,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_RFI",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_SQLI",
+       "WEBLOG_TRAVERSAL",
+       "WEBLOG_UPLOAD_EXEC",
+       "WEBLOG_XSS"
+      ],
+      "parsed": 6195
+     },
+     "hydra": {
+      "lines": 615,
+      "flagged": 288,
+      "line_recall": 0.4682926829268293,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_SCANNER"
+      ],
+      "parsed": 329
+     },
+     "webshell_upload": {
+      "lines": 8,
+      "flagged": 2,
+      "line_recall": 0.25,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_WEBSHELL_ACCESS"
+      ],
+      "parsed": 8
+     },
+     "webshell_cmd": {
+      "lines": 1,
+      "flagged": 0,
+      "line_recall": 0.0,
+      "step_detected": false,
+      "rules": [],
+      "parsed": 1
+     }
+    },
+    "fp_by_rule": {
+     "WEBLOG_AUTH_BRUTE": 1
+    },
+    "fp_by_ip": {
+     "192.168.10.238": 1
+    },
+    "tp_by_rule": {
+     "WEBLOG_RFI": 2335,
+     "WEBLOG_TRAVERSAL": 364,
+     "WEBLOG_SCANNER": 288,
+     "WEBLOG_XSS": 207,
+     "WEBLOG_AUTH_BRUTE": 145,
+     "WEBLOG_SQLI": 88,
+     "WEBLOG_SENSITIVE_FILE": 44,
+     "WEBLOG_UPLOAD_EXEC": 39,
+     "WEBLOG_CMD_INJECTION": 29,
+     "WEBLOG_WEBSHELL_ACCESS": 1
+    },
+    "fp_examples": [
+     {
+      "ref": "mail.cup.com-access.log:121801",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     }
+    ],
+    "fn_examples": [
+     {
+      "ref": "auth.log:1000",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1001",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1002",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1003",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1004",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1005",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1006",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1007",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1008",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1009",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1010",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1011",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1012",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1013",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1014",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1015",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1016",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1017",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1018",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:1019",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     }
+    ]
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 3,
+     "detected": 1,
+     "missed": 2,
+     "blind_spot_entries": 0,
+     "negative_ips": 2,
+     "truth_attack_ips": 3,
+     "flagged_ips": 1,
+     "unknown_flagged_ips": 0
+    },
+    "recall": 0.3333333333333333,
+    "precision": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 0.5,
+    "missed": [
+     {
+      "label": "AIT 라벨 공격",
+      "ip": "192.168.10.190",
+      "expected": [],
+      "got": []
+     },
+     {
+      "label": "AIT 라벨 공격",
+      "ip": "::1",
+      "expected": [],
+      "got": []
+     }
+    ],
+    "false_positives": [],
+    "unknown_flagged": [],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "192.168.10.190",
+      "malicious": true
+     },
+     {
+      "ip": "192.168.10.238",
+      "malicious": true
+     },
+     {
+      "ip": "::1",
+      "malicious": true
+     },
+     {
+      "ip": "192.168.10.200",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.10.4",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "breached"
+   }
+  },
+  "mail.spiral.com": {
+   "line_level": {
+    "files": [
+     {
+      "file": "/tmp/s8/ait1/data/mail.spiral.com/apache2/mail.spiral.com-access.log",
+      "kind": "access",
+      "events": 100345
+     },
+     {
+      "file": "/tmp/s8/ait1/data/mail.spiral.com/apache2/mail.spiral.com-error.log",
+      "kind": "weberror",
+      "events": 230
+     },
+     {
+      "file": "/tmp/s8/ait1/data/mail.spiral.com/auth.log",
+      "kind": "auth",
+      "events": 0
+     }
+    ],
+    "lines": 101877,
+    "parsed_lines": 100575,
+    "attack_lines": 6971,
+    "tp": 6469,
+    "fn": 502,
+    "fp": 2,
+    "tn": 94904,
+    "recall": 0.9279873762731315,
+    "precision": 0.999690928759079,
+    "false_positive_rate": 2.1073483236044085e-05,
+    "f1": 0.9625055795268562,
+    "steps": {
+     "nikto": {
+      "lines": 6369,
+      "flagged": 6192,
+      "line_recall": 0.9722091380122468,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_BACKUP_LEAK",
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_DIR_LISTING",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_RFI",
+       "WEBLOG_ROBOTS_HIDDEN",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_SQLI",
+       "WEBLOG_TRAVERSAL",
+       "WEBLOG_UPLOAD_EXEC",
+       "WEBLOG_WEBSHELL_ACCESS",
+       "WEBLOG_XSS"
+      ],
+      "parsed": 6269
+     },
+     "hydra": {
+      "lines": 590,
+      "flagged": 274,
+      "line_recall": 0.46440677966101696,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_SCANNER"
+      ],
+      "parsed": 320
+     },
+     "webshell_upload": {
+      "lines": 8,
+      "flagged": 3,
+      "line_recall": 0.375,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_ROBOTS_HIDDEN",
+       "WEBLOG_WEBSHELL_ACCESS"
+      ],
+      "parsed": 8
+     },
+     "webshell_cmd": {
+      "lines": 4,
+      "flagged": 0,
+      "line_recall": 0.0,
+      "step_detected": false,
+      "rules": [],
+      "parsed": 4
+     }
+    },
+    "fp_by_rule": {
+     "WEBLOG_AUTH_BRUTE": 2
+    },
+    "fp_by_ip": {
+     "192.168.10.81": 2
+    },
+    "tp_by_rule": {
+     "WEBLOG_SCANNER": 6399,
+     "WEBLOG_ROBOTS_HIDDEN": 5370,
+     "WEBLOG_RFI": 2335,
+     "WEBLOG_TRAVERSAL": 364,
+     "WEBLOG_XSS": 207,
+     "WEBLOG_AUTH_BRUTE": 138,
+     "WEBLOG_ENUM_404": 131,
+     "WEBLOG_WEBSHELL_ACCESS": 103,
+     "WEBLOG_SQLI": 88,
+     "WEBLOG_SENSITIVE_FILE": 44,
+     "WEBLOG_UPLOAD_EXEC": 39,
+     "WEBLOG_BACKUP_LEAK": 30,
+     "WEBLOG_CMD_INJECTION": 29,
+     "WEBLOG_ADMIN_ACCESS": 12,
+     "WEBLOG_DIR_LISTING": 6
+    },
+    "fp_examples": [
+     {
+      "ref": "mail.spiral.com-access.log:72932",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.spiral.com-access.log:73858",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     }
+    ],
+    "fn_examples": [
+     {
+      "ref": "auth.log:709",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:710",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:711",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:712",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:713",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:714",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:715",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:716",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:717",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:718",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:719",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:720",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:721",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:722",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:723",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:724",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:725",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:726",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:727",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:728",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     }
+    ]
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 3,
+     "detected": 1,
+     "missed": 2,
+     "blind_spot_entries": 0,
+     "negative_ips": 1,
+     "truth_attack_ips": 3,
+     "flagged_ips": 1,
+     "unknown_flagged_ips": 0
+    },
+    "recall": 0.3333333333333333,
+    "precision": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 0.5,
+    "missed": [
+     {
+      "label": "AIT 라벨 공격",
+      "ip": "192.168.10.130",
+      "expected": [],
+      "got": []
+     },
+     {
+      "label": "AIT 라벨 공격",
+      "ip": "::1",
+      "expected": [],
+      "got": []
+     }
+    ],
+    "false_positives": [],
+    "unknown_flagged": [],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "192.168.10.130",
+      "malicious": true
+     },
+     {
+      "ip": "192.168.10.81",
+      "malicious": true
+     },
+     {
+      "ip": "::1",
+      "malicious": true
+     },
+     {
+      "ip": "192.168.10.194",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "breached"
+   }
+  },
+  "mail.insect.com": {
+   "line_level": {
+    "files": [
+     {
+      "file": "/tmp/s8/ait1/data/mail.insect.com/apache2/mail.insect.com-access.log",
+      "kind": "access",
+      "events": 169240
+     },
+     {
+      "file": "/tmp/s8/ait1/data/mail.insect.com/apache2/mail.insect.com-error.log",
+      "kind": "weberror",
+      "events": 227
+     },
+     {
+      "file": "/tmp/s8/ait1/data/mail.insect.com/auth.log",
+      "kind": "auth",
+      "events": 0
+     }
+    ],
+    "lines": 170701,
+    "parsed_lines": 169467,
+    "attack_lines": 6727,
+    "tp": 6352,
+    "fn": 375,
+    "fp": 1,
+    "tn": 163973,
+    "recall": 0.9442544968039245,
+    "precision": 0.999842594050055,
+    "false_positive_rate": 6.098527815385366e-06,
+    "f1": 0.9712538226299693,
+    "steps": {
+     "nikto": {
+      "lines": 6355,
+      "flagged": 6170,
+      "line_recall": 0.970889063729347,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_BACKUP_LEAK",
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_RFI",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_SQLI",
+       "WEBLOG_TRAVERSAL",
+       "WEBLOG_UPLOAD_EXEC",
+       "WEBLOG_WEBSHELL_ACCESS",
+       "WEBLOG_XSS"
+      ],
+      "parsed": 6255
+     },
+     "hydra": {
+      "lines": 364,
+      "flagged": 180,
+      "line_recall": 0.4945054945054945,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_SCANNER"
+      ],
+      "parsed": 186
+     },
+     "webshell_upload": {
+      "lines": 8,
+      "flagged": 2,
+      "line_recall": 0.25,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_WEBSHELL_ACCESS"
+      ],
+      "parsed": 8
+     }
+    },
+    "fp_by_rule": {
+     "WEBLOG_AUTH_BRUTE": 1
+    },
+    "fp_by_ip": {
+     "192.168.10.18": 1
+    },
+    "tp_by_rule": {
+     "WEBLOG_SCANNER": 6305,
+     "WEBLOG_TRAVERSAL": 292,
+     "WEBLOG_XSS": 207,
+     "WEBLOG_ENUM_404": 131,
+     "WEBLOG_WEBSHELL_ACCESS": 103,
+     "WEBLOG_AUTH_BRUTE": 91,
+     "WEBLOG_SQLI": 88,
+     "WEBLOG_SENSITIVE_FILE": 44,
+     "WEBLOG_BACKUP_LEAK": 30,
+     "WEBLOG_CMD_INJECTION": 29,
+     "WEBLOG_UPLOAD_EXEC": 8,
+     "WEBLOG_RFI": 1
+    },
+    "fp_examples": [
+     {
+      "ref": "mail.insect.com-access.log:125548",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     }
+    ],
+    "fn_examples": [
+     {
+      "ref": "auth.log:715",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:716",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:717",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:718",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:719",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:720",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:721",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:722",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:723",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:724",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:725",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:726",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:727",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:728",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:729",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:730",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:731",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:732",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:733",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:734",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     }
+    ]
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 2,
+     "detected": 1,
+     "missed": 1,
+     "blind_spot_entries": 0,
+     "negative_ips": 1,
+     "truth_attack_ips": 2,
+     "flagged_ips": 1,
+     "unknown_flagged_ips": 0
+    },
+    "recall": 0.5,
+    "precision": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 0.6666666666666666,
+    "missed": [
+     {
+      "label": "AIT 라벨 공격",
+      "ip": "::1",
+      "expected": [],
+      "got": []
+     }
+    ],
+    "false_positives": [],
+    "unknown_flagged": [],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "192.168.10.18",
+      "malicious": true
+     },
+     {
+      "ip": "::1",
+      "malicious": true
+     },
+     {
+      "ip": "192.168.10.98",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "breached"
+   }
+  },
+  "mail.onion.com": {
+   "line_level": {
+    "files": [
+     {
+      "file": "/tmp/s8/ait1/data/mail.onion.com/apache2/mail.onion.com-access.log",
+      "kind": "access",
+      "events": 81863
+     },
+     {
+      "file": "/tmp/s8/ait1/data/mail.onion.com/apache2/mail.onion.com-error.log",
+      "kind": "weberror",
+      "events": 92
+     },
+     {
+      "file": "/tmp/s8/ait1/data/mail.onion.com/auth.log",
+      "kind": "auth",
+      "events": 0
+     }
+    ],
+    "lines": 83105,
+    "parsed_lines": 81955,
+    "attack_lines": 6494,
+    "tp": 3106,
+    "fn": 3388,
+    "fp": 68,
+    "tn": 76543,
+    "recall": 0.4782876501385895,
+    "precision": 0.9785759294265911,
+    "false_positive_rate": 0.0008876009972458263,
+    "f1": 0.6425320645428217,
+    "steps": {
+     "nikto": {
+      "lines": 6295,
+      "flagged": 3008,
+      "line_recall": 0.4778395552025417,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_RFI",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_SQLI",
+       "WEBLOG_TRAVERSAL",
+       "WEBLOG_UPLOAD_EXEC",
+       "WEBLOG_XSS"
+      ],
+      "parsed": 6195
+     },
+     "hydra": {
+      "lines": 191,
+      "flagged": 96,
+      "line_recall": 0.5026178010471204,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_SCANNER"
+      ],
+      "parsed": 97
+     },
+     "webshell_upload": {
+      "lines": 8,
+      "flagged": 2,
+      "line_recall": 0.25,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_WEBSHELL_ACCESS"
+      ],
+      "parsed": 8
+     }
+    },
+    "fp_by_rule": {
+     "WEBLOG_ADMIN_ACCESS": 56,
+     "WEBLOG_AUTH_BRUTE": 12
+    },
+    "fp_by_ip": {
+     "192.168.10.185": 68
+    },
+    "tp_by_rule": {
+     "WEBLOG_RFI": 2335,
+     "WEBLOG_TRAVERSAL": 364,
+     "WEBLOG_XSS": 207,
+     "WEBLOG_SCANNER": 96,
+     "WEBLOG_SQLI": 88,
+     "WEBLOG_AUTH_BRUTE": 49,
+     "WEBLOG_SENSITIVE_FILE": 44,
+     "WEBLOG_UPLOAD_EXEC": 39,
+     "WEBLOG_CMD_INJECTION": 29,
+     "WEBLOG_WEBSHELL_ACCESS": 1
+    },
+    "fp_examples": [
+     {
+      "ref": "mail.onion.com-access.log:100",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:101",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:103",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:106",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:107",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:1116",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:1842",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:1885",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:1979",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:2176",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:2192",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:2232",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:2234",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:2335",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:2347",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3166",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3170",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3216",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3219",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3237",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3240",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3477",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3482",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3484",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3495",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3505",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3556",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3731",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3733",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3789",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3796",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3798",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:388",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:3958",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:4001",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:4079",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:4090",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:461",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:508",
+      "rules": [
+       "WEBLOG_AUTH_BRUTE"
+      ]
+     },
+     {
+      "ref": "mail.onion.com-access.log:52184",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     }
+    ],
+    "fn_examples": [
+     {
+      "ref": "auth.log:741",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:742",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:743",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:744",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:745",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:746",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:747",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:748",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:749",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:750",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:751",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:752",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:753",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:754",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:755",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:756",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:757",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:758",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:759",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     },
+     {
+      "ref": "auth.log:760",
+      "labels": [
+       "hydra",
+       "hydra"
+      ]
+     }
+    ]
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 2,
+     "detected": 1,
+     "missed": 1,
+     "blind_spot_entries": 0,
+     "negative_ips": 1,
+     "truth_attack_ips": 2,
+     "flagged_ips": 1,
+     "unknown_flagged_ips": 0
+    },
+    "recall": 0.5,
+    "precision": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 0.6666666666666666,
+    "missed": [
+     {
+      "label": "AIT 라벨 공격",
+      "ip": "::1",
+      "expected": [],
+      "got": []
+     }
+    ],
+    "false_positives": [],
+    "unknown_flagged": [],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "192.168.10.185",
+      "malicious": true
+     },
+     {
+      "ip": "::1",
+      "malicious": true
+     },
+     {
+      "ip": "192.168.10.161",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "breached"
+   }
+  }
+ }
+}

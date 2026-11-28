@@ -1,0 +1,31 @@
+{
+ "scenario": "scenario_5",
+ "victim": "inetfw",
+ "n_events": 5,
+ "files": [
+  {
+   "file": "/tmp/s8/data/scenario_5/scenario_5/inetfw/logs/log/auth.log",
+   "kind": "auth",
+   "events": 5
+  }
+ ],
+ "steps": [
+  {
+   "ts": "2025-10-09T11:08:58+00:00",
+   "kind": "Shell-Command",
+   "cmd": "sudo /usr/local/share/attackmate/venv/bin/python3 /home/aecid/get_auth.py",
+   "tech": "T1040,T1528",
+   "tactic": "",
+   "rules": [],
+   "visible": true
+  }
+ ],
+ "flag_before_attack": 0,
+ "flag_before_attack_rules": [],
+ "summary": {
+  "steps": 1,
+  "detected": 0,
+  "visible": 1,
+  "visible_detected": 0
+ }
+}
