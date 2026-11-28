@@ -55,7 +55,7 @@ def is_sqli(text: str) -> bool:
 
 
 TRAVERSAL = re.compile(
-    r"(?i)(?:\.\./|\.\.%2f|%2e%2e/|\.\.\\|/etc/passwd|/proc/self/|c:\\windows|"
+    r"(?i)(?:\.\./|\.\.%2f|%2e%2e/|\.\.\\|\.\.;/|/etc/passwd|/proc/self/|c:\\windows|"
     # ../ 없이 절대 경로로 바로 읽는 경우(file=/etc/shadow). 경로가 아니라 인자 값으로 들어온 것만 본다
     r"[=:]\s*(?:file:/+)?/(?:etc/(?:shadow|gshadow|sudoers|group|hosts|crontab|ssh/)|root/\.|proc/\d+/|var/www/.*\.env\b)|"
     r"/etc/shadow|win\.ini|"
@@ -65,15 +65,38 @@ TRAVERSAL = re.compile(
 CODE_IN_HEADER = re.compile(r"(?i)<\?php|<\?=|\beval\s*\(|base64_decode\s*\(|system\s*\(\s*\$_")
 # 알려진 취약점 공격 문자열(헤더): Log4Shell(JNDI 조회), Shellshock(빈 함수 정의)
 EXPLOIT_PROBE = re.compile(r"(?i)\$\{jndi:|\$\{(?:lower|upper|env|sys):|\(\)\s*\{\s*:\s*;\s*\}")
+# 주소(경로·인자)에 든 알려진 취약점 공격 문자열: Log4Shell, Spring4Shell(class.module.classLoader),
+# Struts2 OGNL(%{…}·${#…}), Confluence OGNL 등
+EXPLOIT_IN_URL = re.compile(r"(?i)\$\{jndi:|\$\{(?:lower|upper|env|sys)\s*:|class\.module\.classloader|"
+                            r"%\{\s*[#(@]|\$\{\s*#|\$\{\s*@java\.|\bognl\b")
+# 다른 인젝션: NoSQL 연산자([$ne] 등), 서버 쪽 템플릿 인젝션({{7*7}}·${7*7}·<%= %>), LDAP 필터 조작,
+# CRLF(응답 헤더 끼워 넣기), 프로토타입 오염(__proto__)
+INJECTION_OTHER = re.compile(
+    r"(?i)\[\s*\$(?:ne|gt|gte|lt|lte|regex|where|nin|exists|eq)\s*\]|[{,]\s*\"?\$(?:ne|gt|regex|where|nin)\"?\s*:|"
+    r"\{\{\s*[\d\w.]+\s*[*+]\s*[\d\w.]+\s*\}\}|\{\{\s*(?:config|self|request|lipsum|cycler|joiner)\b|"
+    r"\$\{\s*\d+\s*[*+]\s*\d+\s*\}|#\{\s*\d+\s*[*+]\s*\d+\s*\}|<%=?\s*[\d\w]+\s*[*+]|"
+    r"\*\)\s*\(\s*[|&]|\)\s*\(\s*\|\s*\(|\(\s*[\w-]+\s*=\s*\*\s*\)\s*\)|"
+    r"(?:%0d%0a|%0a|\r\n)\s*(?:set-cookie|location|content-type|content-length)\s*:|"
+    r"__proto__|constructor\s*\[\s*prototype\s*\]|constructor\.prototype")
+# 정보 노출 경로(실행 환경·설정을 그대로 보여 주는 관리 화면): Spring Actuator, phpinfo, Apache 상태 화면 등
+INFO_LEAK_PATH = re.compile(
+    r"(?i)/actuator/(?:env|heapdump|configprops|mappings|beans|threaddump|jolokia|gateway/routes)\b|"
+    r"/(?:phpinfo|info|php_info)\.php$|/server-(?:status|info)\b|/\.DS_Store$|/web\.config$|"
+    r"/(?:jmx-console|web-console|_profiler|telescope|debug/pprof|__debug__|elmah\.axd|trace\.axd)\b")
 # 서버가 대신 내부 주소를 요청하게 만드는 주소 인자(SSRF)
 SSRF_TARGET = re.compile(
     r"(?i)[?&](?:url|src|dest|uri|callback|file|path)=https?://(?:127\.|localhost|0\.0\.0\.0|"
-    r"169\.254\.169\.254|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)")
+    r"169\.254\.169\.254|10\.|192\.168\.|172\.(?:1[6-9]|2\d|3[01])\.)|"
+    # http가 아닌 스킴으로 내부 서비스를 부르는 SSRF(gopher로 Redis 명령 보내기 등)
+    r"[?&](?:url|src|dest|uri|callback|file|path|target|link|image|feed)=(?:gopher|dict|ldap|tftp|file)://")
 # 그중 클라우드 인스턴스 메타데이터 서비스(IMDS) 주소: AWS·Azure·GCP 169.254.169.254, AWS IPv6, GCP 이름,
 # 알리바바 100.100.100.200. 여기서 서버 역할의 임시 키를 꺼낼 수 있어 일반 SSRF보다 한 단계 더 나간 것이다
 IMDS_TARGET = re.compile(
     r"(?i)[?&=](?:https?://)?(?:169\.254\.169\.254|\[?fd00:ec2::254\]?|metadata\.google\.internal|"
-    r"100\.100\.100\.200)(?:[:/?#&]|$)")
+    r"100\.100\.100\.200|"
+    # 필터를 피하려고 같은 주소를 다르게 쓴 것: 10진수·16진수·8진수, IPv4가 든 IPv6
+    r"2852039166|0xa9fea9fe|0xa9\.0xfe\.0xa9\.0xfe|0251\.0376\.0251\.0376|"
+    r"\[?::ffff:(?:169\.254\.169\.254|a9fe:a9fe)\]?)(?:[:/?#&]|$)")
 # IMDS 안에서 역할 키·사용자 데이터를 꺼내는 경로
 IMDS_SECRET = re.compile(r"(?i)/(?:iam/security-credentials|identity-credentials|user-data|"
                          r"computeMetadata/v1/instance/service-accounts)")
@@ -87,7 +110,11 @@ CRAWLER_UA = re.compile(r"(?i)googlebot|bingbot|yeti|daum|duckduckbot|baiduspide
 ROBOTS_FOLLOW_SPAN = timedelta(minutes=30)
 _STATIC_EXT = re.compile(r"(?i)\.(?:css|js|png|jpe?g|gif|svg|ico|woff2?|ttf|map|webp)$")
 # 외부 사이트로 보내는 리다이렉트 인자(열린 리다이렉트)
-REDIRECT_TARGET = re.compile(r"(?i)[?&](?:next|return|redirect|continue|to)=https?://")
+REDIRECT_TARGET = re.compile(r"(?i)[?&](?:next|return|returnurl|return_to|redirect|redirect_uri|redirect_url|continue|to|goto)="
+                             r"(?:https?:)?(?://|\\\\|/\\)[^/\\]")
+# 한 IP가 1분 안에 이만큼 요청하면 폭주로 본다(초당 10건)
+FLOOD_PER_MIN = 600
+_HEALTH_CHECK = re.compile(r"(?i)ELB-HealthChecker|kube-probe|HealthCheck|GoogleHC|Consul Health|UptimeRobot|Pingdom")
 # 웹 요청 중 응답 본문으로 파일을 내려받는 방식(백업 파일 유출 판단에 쓴다)
 _READ_METHODS = frozenset({"GET", "POST", "-", ""})
 # 내부망 IP의 관리자 접근을 같은 IP의 다른 공격 신호와 묶어 볼 시간 폭
@@ -377,7 +404,7 @@ def run_web_detections(events: list[Event], profile: SiteProfile | None = None, 
         if (_shell_param_hit(path, e.extra.get("query", "")) or WEBSHELL_NAME.search(path)) \
                 and _oc(e) != "client-error":
             buckets["WEBLOG_WEBSHELL_ACCESS"][ip].append(e); matched = True
-        if any(s in target.lower() for s in sensitive) or "/.git/" in path.lower():
+        if any(s in target.lower() for s in sensitive) or "/.git/" in path.lower() or INFO_LEAK_PATH.search(path):
             buckets["WEBLOG_SENSITIVE_FILE"][ip].append(e)
         if SSRF_TARGET.search(target):
             buckets["WEBLOG_SSRF"][ip].append(e); matched = True
@@ -385,8 +412,10 @@ def run_web_detections(events: list[Event], profile: SiteProfile | None = None, 
             buckets["WEBLOG_SSRF_IMDS"][ip].append(e); matched = True
         if REDIRECT_TARGET.search(target):
             buckets["WEBLOG_OPEN_REDIRECT"][ip].append(e)
-        if EXPLOIT_PROBE.search(ua) or EXPLOIT_PROBE.search(e.extra.get("referer", "")):
+        if EXPLOIT_PROBE.search(ua) or EXPLOIT_PROBE.search(e.extra.get("referer", "")) or EXPLOIT_IN_URL.search(target):
             buckets["WEBLOG_EXPLOIT_PROBE"][ip].append(e)
+        if INJECTION_OTHER.search(target) or INJECTION_OTHER.search(e.extra.get("query", "")):
+            buckets["WEBLOG_INJECTION_OTHER"][ip].append(e); matched = True
         # 내려받기(GET·POST)만 유출로 본다. WebDAV로 자기 파일을 올리고(PUT) 살피고(PROPFIND) 지우는(DELETE)
         # 것은 백업 파일 노출이 아니다(Nextcloud 사용자의 unit.zip 업로드가 걸린 것을 AIT fox에서 확인).
         if _oc(e) == "success" and method in _READ_METHODS and BACKUP_NAME.search(path) \
@@ -496,12 +525,39 @@ def run_web_detections(events: list[Event], profile: SiteProfile | None = None, 
     else:
         prefix_paths = [p.rstrip("/") for p in profile.admin_paths if "login" in p.lower()]
         exact_paths = [p.rstrip("/") for p in profile.admin_paths if "login" not in p.lower()]
+    # WordPress xmlrpc.php는 요청 하나로 비밀번호 여러 개를 시험할 수 있어 대입 도구가 자주 쓴다
+    exact_paths = exact_paths + ["/xmlrpc.php"]
     login_hits: dict[str, list[Event]] = defaultdict(list)
     for e in access:
         p = e.extra.get("path", "").rstrip("/")
         if e.extra.get("method") == "POST" and (any(p == lp or p.startswith(lp) for lp in prefix_paths)
                                                 or p in exact_paths):
             login_hits[e.src_ip or "?"].append(e)
+    # 여러 IP가 같은 로그인 경로에 조금씩(크리덴셜 스터핑·분산 대입): 10분 안에 서로 다른 IP 10곳 이상이
+    # 실패(리다이렉트가 아닌 응답) 30건 이상. IP마다 10건이 안 돼 아래 IP별 기준에 안 걸린다
+    by_login_path: dict[str, list[Event]] = defaultdict(list)
+    for ip, evs in login_hits.items():
+        for e in evs:
+            if _status(e) not in ("301", "302", "303") and not _trusted(e.src_ip, trusted):
+                by_login_path[e.extra.get("path", "")].append(e)
+    for lp, evs in by_login_path.items():
+        for seg in _bursts(evs, timedelta(minutes=10), 10, key=lambda e: e.src_ip):
+            if len(seg) >= 30:
+                findings.append(Finding("WEBLOG_AUTH_BRUTE", seg,
+                                        f"10분 안에 IP {len({e.src_ip for e in seg})}곳에서 {lp} 로그인 실패 {len(seg)}건", lp,
+                                        override={"title": "여러 IP에서 같은 로그인 화면에 대입(크리덴셜 스터핑)"}))
+    # 한 IP의 요청 폭주: 1분 안에 600건(초당 10건) 이상. 믿을 IP·검색 봇·상태 확인은 뺀다
+    flood: dict[str, list[Event]] = defaultdict(list)
+    for e in access:
+        ua = e.extra.get("ua", "")
+        if not _trusted(e.src_ip, trusted) and not CRAWLER_UA.search(ua) and not _HEALTH_CHECK.search(ua):
+            flood[e.src_ip or "?"].append(e)
+    for ip, evs in flood.items():
+        if len(evs) < FLOOD_PER_MIN:
+            continue
+        for seg in _bursts(evs, timedelta(minutes=1), FLOOD_PER_MIN, key=lambda e: e.raw_ref):
+            findings.append(Finding("WEBLOG_FLOOD", seg,
+                                    f"{(seg[-1].ts - seg[0].ts).total_seconds():.0f}초 동안 요청 {len(seg)}건", ip))
     REDIRECT = {"301", "302", "303"}
     for ip, evs in login_hits.items():
         evs.sort(key=lambda e: e.ts)

@@ -39,12 +39,20 @@ RULES: dict[str, tuple[str, str, str, str]] = {
     "CT_UNTRUSTED_IP":    ("T1078.004", "initial-access", "신뢰 목록 밖 IP에서 자격증명 사용", "medium"),
     "CT_CONSOLE_NO_MFA":  ("T1078.004", "initial-access", "MFA 없는 콘솔 로그인", "low"),
     "CT_RUN_INSTANCES_BURST": ("T1496", "impact", "인스턴스 대량 생성(자원 탈취 의심)", "high"),
-    "CT_RESOURCE_PUBLIC": ("T1530", "collection", "RDS·CodeBuild·KMS 키 등 자원을 인터넷·다른 계정에 공개", "high"),
-    "CT_DATA_EXPORT":     ("T1537", "exfiltration", "VM 내보내기·다른 계정 버킷으로 복제 설정", "high"),
-    "CT_DEFENSE_IMPAIR":  ("T1562.001", "defense-evasion", "WAF·GuardDuty·EBS 암호화 등 보안 장치 해제", "high"),
+    "CT_RESOURCE_PUBLIC": ("T1530", "collection", "RDS·CodeBuild·KMS 키·Lambda URL·자원 공유·VPC 피어링을 인터넷·다른 계정에 공개", "high"),
+    "CT_DATA_EXPORT":     ("T1537", "exfiltration", "VM 내보내기·다른 계정 버킷으로 복제·트래픽 미러링 설정", "high"),
+    "CT_DEFENSE_IMPAIR":  ("T1562.001", "defense-evasion", "WAF·GuardDuty·EBS 암호화·IMDSv2 등 보안 장치 해제", "high"),
     "CT_KEY_EXPOSED":     ("T1552.001", "credential-access", "유출된 액세스 키 신호(AWS 격리 정책, 비밀 탐색 도구의 키 확인)", "high"),
+    "CT_RESOURCE_HIJACK": ("T1496", "impact", "AI 모델·메일·문자 발송 기능 열기(자원 무단 사용 준비)", "medium"),
+    "CT_CROSS_ACCOUNT":   ("T1199", "initial-access", "다른 AWS 계정이 우리 역할로 들어옴", "low"),
+    "CT_UNUSED_REGION":   ("T1535", "defense-evasion", "쓰지 않는 리전 활성화·사용", "medium"),
+    "CT_ACCOUNT_LOCKOUT": ("T1531", "impact", "IAM 사용자·역할·로그인·키 연속 삭제(관리자 내쫓기)", "high"),
+    "CT_KEY_MULTI_IP":    ("T1078.004", "initial-access", "같은 액세스 키가 짧은 시간에 여러 공인 IP에서 사용", "medium"),
     "VPC_PORT_SCAN":      ("T1046", "discovery", "여러 포트에 대한 접속 시도(포트 스캔)", "medium"),
-    "VPC_REMOTE_ADMIN_EXPOSED": ("T1133", "initial-access", "외부에서 관리 포트(22/3389) 접속 허용", "medium"),
+    "VPC_REMOTE_ADMIN_EXPOSED": ("T1133", "initial-access", "외부에서 관리·DB 포트(22·3389·3306 등) 접속 허용", "medium"),
+    "VPC_LATERAL_SCAN":   ("T1046", "discovery", "사내 IP가 다른 사내 서버들을 훑음(내부 확산 탐색)", "medium"),
+    "VPC_MINING_POOL":    ("T1496", "impact", "서버가 채굴 풀에서 흔히 쓰는 포트로 외부 접속", "medium"),
+    "VPC_LARGE_OUTBOUND": ("T1048", "exfiltration", "서버에서 한 외부 주소로 대용량 전송", "medium"),
     "WAF_SQLI_NOT_BLOCKED": ("T1190", "initial-access", "SQL 인젝션 탐지됐지만 차단 안 됨(COUNT/ALLOW)", "high"),
     "WAF_BLOCKED":        ("T1190", "initial-access", "WAF가 공격 요청 차단", "low"),
     "SSH_BRUTE_FORCE":    ("T1110", "credential-access", "SSH 비밀번호 연속 실패(무차별 대입)", "medium"),
@@ -52,6 +60,10 @@ RULES: dict[str, tuple[str, str, str, str]] = {
     "HOST_PRIV_ESC":      ("T1548.003", "privilege-escalation", "서버 권한 상승(웹 서비스 계정의 sudo·su, 셸 탈출·비밀번호 해시 읽기)", "high"),
     "HOST_PRIV_ESC_FAIL": ("T1548.003", "privilege-escalation", "sudo·su 거부·연속 실패(권한 상승 시도)", "medium"),
     "HOST_ACCOUNT_CREATED": ("T1136.001", "persistence", "서버에 새 계정 생성·관리자 그룹 추가", "medium"),
+    "HOST_PERSISTENCE":   ("T1053.003", "persistence", "서버에 예약 작업·서비스·SSH 키 등록(cron·systemd·authorized_keys)", "medium"),
+    "HOST_LOG_TAMPER":    ("T1070.002", "defense-evasion", "서버 로그·명령 기록 지우기, 로그 서비스 중지", "high"),
+    "HOST_FIREWALL_OFF":  ("T1562.004", "defense-evasion", "서버 방화벽·SELinux 끄기", "high"),
+    "HOST_TOOL_DOWNLOAD": ("T1105", "command-and-control", "관리자 권한으로 외부 파일을 내려받아 실행", "medium"),
     "CT_CONSOLE_BRUTE":   ("T1110", "credential-access", "AWS 콘솔 로그인 연속 실패(무차별 대입)", "medium"),
     "GD_FINDING":         ("GuardDuty", "other", "GuardDuty 탐지 결과", "medium"),
     # --- 웹서버 로그·파일 기반 규칙(logsight.web) ---
@@ -78,7 +90,9 @@ RULES: dict[str, tuple[str, str, str, str]] = {
     "WEBLOG_CSRF_SUSPECT": ("T1190", "initial-access", "외부 사이트에서 관리자 작업 요청(CSRF 의심)", "high"),
     "WEBLOG_BACKUP_LEAK": ("T1213", "collection", "백업·덤프·소스(.git 등) 파일이 외부에 노출됨", "high"),
     "WEBLOG_DIR_LISTING": ("T1083", "discovery", "업로드 폴더 목록이 외부에 공개됨", "medium"),
-    "WEBLOG_EXPLOIT_PROBE": ("T1190", "initial-access", "알려진 취약점 공격 문자열(헤더) 시도 — Log4Shell·Shellshock 등", "medium"),
+    "WEBLOG_EXPLOIT_PROBE": ("T1190", "initial-access", "알려진 취약점 공격 문자열(헤더·주소) 시도 — Log4Shell·Shellshock·Spring4Shell 등", "medium"),
+    "WEBLOG_INJECTION_OTHER": ("T1190", "initial-access", "기타 인젝션(NoSQL·템플릿·LDAP·CRLF·프로토타입 오염) 시도", "high"),
+    "WEBLOG_FLOOD":       ("T1499.002", "impact", "한 IP의 요청 폭주(HTTP 플러드)", "medium"),
     "WEBLOG_EXPLOIT_5XX": ("T1190", "initial-access", "공격 요청에 서버 오류(500) 응답 — 취약점 반응", "high"),
     "WEBLOG_LARGE_EXFIL": ("T1030", "exfiltration", "공격 요청 뒤 비정상적으로 큰 응답(데이터 유출 의심)", "high"),
     "FILE_WEBSHELL":      ("T1505.003", "persistence", "웹 루트에서 웹셸 의심 파일 발견", "high"),
@@ -116,7 +130,15 @@ IAM_PERSIST = {"iam:CreateUser", "iam:CreateAccessKey", "iam:CreateLoginProfile"
                "rolesanywhere:CreateTrustAnchor", "rolesanywhere:CreateProfile",
                "ec2:ImportKeyPair", "ec2:CreateKeyPair",
                # SAML 공급자 만들기·바꾸기: 공격자가 자기 IdP를 붙여 아무 역할로나 들어오는 길(Golden SAML)
-               "iam:CreateSAMLProvider", "iam:UpdateSAMLProvider"}
+               "iam:CreateSAMLProvider", "iam:UpdateSAMLProvider",
+               # 그룹 권한, OIDC 공급자(외부 CI·IdP가 역할을 맡는 길), 권한 경계 지우기, 서비스 전용 자격증명·SSH 키·서명 인증서
+               "iam:AttachGroupPolicy", "iam:PutGroupPolicy", "iam:CreateOpenIDConnectProvider",
+               "iam:UpdateOpenIDConnectProviderThumbprint", "iam:AddClientIDToOpenIDConnectProvider",
+               "iam:DeleteRolePermissionsBoundary", "iam:DeleteUserPermissionsBoundary",
+               "iam:CreateServiceSpecificCredential", "iam:UploadSSHPublicKey", "iam:UploadSigningCertificate",
+               # Identity Center 권한 배정, EKS 클러스터 접근 항목, 조직에 새 계정 만들기·초대
+               "sso:CreateAccountAssignment", "eks:CreateAccessEntry", "eks:AssociateAccessPolicy",
+               "organizations:CreateAccount", "organizations:InviteAccountToOrganization"}
 DISCOVERY = {"sts:GetCallerIdentity", "s3:ListBuckets", "iam:ListUsers", "iam:ListRoles",
              "iam:ListPolicies", "iam:GetAccountAuthorizationDetails", "iam:ListAccessKeys",
              "iam:ListAttachedUserPolicies", "iam:ListAttachedRolePolicies", "iam:GetUser",
@@ -126,7 +148,9 @@ DISCOVERY = {"sts:GetCallerIdentity", "s3:ListBuckets", "iam:ListUsers", "iam:Li
              "s3:GetBucketPolicy", "organizations:DescribeOrganization",
              "secretsmanager:ListSecrets", "ssm:DescribeParameters",
              "ses:ListIdentities", "ses:GetSendQuota", "ses:GetAccountSendingEnabled",
-             "ses:ListEmailIdentities", "ses:GetAccount"}
+             "ses:ListEmailIdentities", "ses:GetAccount", "ses:GetIdentityVerificationAttributes",
+             "logs:DescribeLogGroups", "logs:FilterLogEvents", "ec2:GetConsoleOutput",
+             "bedrock:ListFoundationModels", "bedrock:GetModelInvocationLoggingConfiguration"}
 SECRET_READ = {"secretsmanager:GetSecretValue", "secretsmanager:BatchGetSecretValue"}
 INSTANCE_EXEC = {"ssm:SendCommand", "ssm:StartSession", "ec2-instance-connect:SendSSHPublicKey",
                  "ec2-instance-connect:SendSerialConsoleSSHPublicKey"}
@@ -135,7 +159,9 @@ SERVERLESS = {"lambda:UpdateFunctionCode", "lambda:CreateFunction",
               "sagemaker:UpdateNotebookInstanceLifecycleConfig"}
 ACCOUNT_SECURITY = {"iam:DeactivateMFADevice", "iam:DeleteVirtualMFADevice",
                     "iam:UpdateAccountPasswordPolicy", "iam:DeleteAccountPasswordPolicy",
-                    "iam:DeleteSAMLProvider"}
+                    "iam:DeleteSAMLProvider",
+                    # 우리 계정을 다른 조직에 넣는 초대 수락: 그 조직 관리 계정이 우리 계정을 통제하게 된다
+                    "organizations:AcceptHandshake"}
 DESTROY_ONE = {"kms:ScheduleKeyDeletion", "kms:DisableKey", "backup:DeleteRecoveryPoint",
                "backup:DeleteBackupVault", "rds:DeleteDBCluster", "rds:DeleteDBInstance",
                "rds:DeleteDBInstanceAutomatedBackup", "rds:DeleteDBClusterAutomatedBackup",
@@ -147,9 +173,30 @@ DEFENSE_IMPAIR = {"wafv2:DisassociateWebACL", "waf-regional:DisassociateWebACL",
                   "bedrock:DeleteGuardrail", "guardduty:CreateIPSet", "guardduty:UpdateIPSet",
                   "guardduty:DisassociateFromMasterAccount", "guardduty:DisassociateFromAdministratorAccount",
                   "securityhub:BatchDisableStandards", "macie2:DisableMacie", "inspector2:Disable"}
+# 남의 돈으로 쓰려고 여는 기능: Bedrock 모델 사용 신청·약정, SES 발송 재개·운영 전환 신청, SNS 문자 설정·샌드박스 번호
+# (Bedrock 호출·SNS 문자 설정은 CloudTrail 관리 이벤트. 번호로 바로 보낸 문자와 SES SMTP 발송은 CloudTrail에 남지 않는다)
+HIJACK_CALLS = {"bedrock:PutUseCaseForModelAccess", "bedrock:CreateFoundationModelAgreement",
+                "bedrock:PutFoundationModelEntitlement", "ses:PutAccountDetails",
+                "sns:SetSMSAttributes", "sns:CreateSMSSandboxPhoneNumber", "sns:VerifySMSSandboxPhoneNumber"}
+# 관리자를 내쫓을 때 지우는 것(ATT&CK T1531)
+LOCKOUT_CALLS = {"iam:DeleteUser", "iam:DeleteLoginProfile", "iam:DeleteRole", "iam:DeleteAccessKey"}
+# 트래픽 미러링: 서버 네트워크 트래픽을 통째로 다른 곳에 복사한다
+MIRROR_CALLS = {"ec2:CreateTrafficMirrorSession", "ec2:CreateTrafficMirrorTarget"}
+# 리전 지정 서비스의 쓰기 호출(쓰지 않는 리전에서 자원을 만드는지 볼 때). IAM·STS 같은 전역 서비스는 뺀다
+REGIONAL_PREFIXES = ("ec2:", "lambda:", "ecs:", "eks:", "sagemaker:", "bedrock:", "glue:", "rds:", "lightsail:",
+                     "batch:", "elasticbeanstalk:", "ecr:")
+_READ_VERB = re.compile(r":(?:Describe|Get|List|Head|Lookup|Search|Check|Validate|Batch(?:Get|Check))")
 DESTROY_BURST = {"s3:DeleteObject", "s3:DeleteObjects", "ec2:DeregisterImage", "ec2:DeleteSnapshot",
                  "s3:DeleteBucket"}
 ADMIN_PORTS = {22, 3389}
+# 인터넷에 열려 있으면 안 되는 원격 관리·DB 포트: 텔넷, SMB, MSSQL, Oracle, Docker API, MySQL, PostgreSQL, VNC,
+# Redis, Elasticsearch, Memcached, MongoDB
+EXPOSED_PORTS = ADMIN_PORTS | {23, 445, 1433, 1521, 2375, 3306, 5432, 5900, 6379, 9200, 11211, 27017}
+# 채굴 프로그램이 채굴 풀(stratum)에 붙을 때 흔히 쓰는 포트. 표준이 아니라 공개 채굴 풀 안내의 관행이라
+# 다른 프로그램도 쓸 수 있다(5555는 안드로이드 디버그 등). 설정 mining_ports로 바꾼다
+MINING_PORTS = {3333, 5555, 7777, 14433, 14444}
+# 한 외부 주소로 1시간 안에 이만큼 보내면 대용량 전송으로 본다(설정 egress_bytes로 바꾼다)
+EGRESS_BYTES = 1 << 30
 
 
 
@@ -196,6 +243,17 @@ def sqli_success_signal(attempts: list, events: list) -> str:
 def _ok_fail(evs) -> str:
     ok = sum(1 for e in evs if e.outcome in ("success", "accept", "allow"))
     return f"{len(evs)}건(성공 {ok}, 실패·거부 {len(evs) - ok})"
+
+
+@dataclass
+class _Unit:
+    """한 이벤트 안의 여러 대상(GetParameters의 이름 목록)을 하나씩 세기 위한 조각."""
+    event: Event
+    key: str
+
+    @property
+    def ts(self):
+        return self.event.ts
 
 
 @dataclass
@@ -350,6 +408,28 @@ ACCOUNT_CMD = re.compile(r"(?i)(?:^|/|\s)(?:useradd|adduser|newusers)\b|\busermo
                          r"|(?:^|/)passwd\s+root\b|/etc/sudoers")
 
 
+# sudo 명령에서 보는 서버 공격 단계(명령 내용이 남는 sudo 줄만 본다. sudo 없이 root로 친 명령은 auth.log에 없다)
+# 예약 작업·서비스·SSH 키 등록: crontab 편집, cron·systemd 폴더에 쓰기, 서비스 켜기, authorized_keys·rc.local 쓰기
+PERSIST_CMD = re.compile(
+    r"(?i)(?:^|/|\s)crontab\s+(?!-l\b)\S|/etc/cron[\w./-]*|/var/spool/cron|/etc/systemd/system/|"
+    r"(?:^|/|\s)systemctl\s+(?:--now\s+)?enable\b|authorized_keys|/etc/rc\.local|/etc/init\.d/|/etc/ld\.so\.preload")
+# 로그·명령 기록 지우기, 로그 서비스 끄기
+LOG_TAMPER_CMD = re.compile(
+    r"(?i)(?:^|/|\s)(?:rm|shred|truncate|unlink)\b[^|;&]*(?:/var/log/|\.bash_history|/var/run/utmp|/var/log/wtmp)|"
+    r">\s*/var/log/\S+|\bjournalctl\b.*--(?:vacuum|rotate)|\bhistory\s+-c\b|\bunset\s+HISTFILE\b|"
+    r"\bauditctl\s+(?:-D\b|-e\s*0\b)|\b(?:systemctl\s+(?:stop|disable|mask)|service)\s+"
+    r"(?:rsyslog|syslog|syslog-ng|auditd|systemd-journald|amazon-cloudwatch-agent|awslogs)\b")
+# 방화벽·SELinux 끄기
+FIREWALL_OFF_CMD = re.compile(
+    r"(?i)\b(?:ip6?tables)\s+(?:-t\s+\w+\s+)?(?:-F\b|--flush\b|-P\s+(?:INPUT|FORWARD)\s+ACCEPT\b)|"
+    r"\bufw\s+disable\b|\bnft\s+flush\s+ruleset\b|\bsetenforce\s+0\b|"
+    r"\b(?:systemctl\s+(?:stop|disable|mask)|service)\s+(?:firewalld|ufw|iptables|nftables)\b")
+# 관리자 권한으로 외부 파일을 받아 바로 실행하거나 임시 폴더에 내려놓기
+DOWNLOAD_CMD = re.compile(
+    r"(?i)\b(?:curl|wget)\b[^;&]*(?:\|\s*(?:sudo\s+)?(?:ba|da|z)?sh\b|\|\s*python[\d.]*\b|"
+    r"\s-[oO]\s*(?:/tmp/|/dev/shm/|/var/tmp/))")
+
+
 # 서버가 처음 켜질 때 cloud-init이 만드는 기본 로그인 계정(이미지마다 하나). 첫 일반 계정(UID 1000)으로 생긴다
 CLOUD_DEFAULT_USERS = frozenset({"ec2-user", "ubuntu", "admin", "centos", "cloud-user", "fedora", "debian",
                                  "rocky", "almalinux", "azureuser", "opc", "bitnami", "core", "alpine", "arch"})
@@ -441,6 +521,20 @@ def host_auth_findings(events: list[Event]) -> list[Finding]:
             continue
         for seg in _bursts(evs, timedelta(minutes=10), 3, key=lambda e: e.raw_ref):
             findings.append(Finding("HOST_PRIV_ESC_FAIL", seg, f"10분 안에 '{who}'의 sudo·su 실패 {len(seg)}건", who))
+    steps: dict[tuple[str, str], list[Event]] = defaultdict(list)
+    for e in host:
+        if e.action != "sudo" or e.outcome != "success":
+            continue
+        cmd = e.extra.get("command", "")
+        who = (e.actor or "?").strip()
+        for rule, rx in (("HOST_PERSISTENCE", PERSIST_CMD), ("HOST_LOG_TAMPER", LOG_TAMPER_CMD),
+                         ("HOST_FIREWALL_OFF", FIREWALL_OFF_CMD), ("HOST_TOOL_DOWNLOAD", DOWNLOAD_CMD)):
+            if rx.search(cmd):
+                steps[(rule, who)].append(e)
+    for (rule, who), evs in steps.items():
+        evs.sort(key=lambda e: e.ts)
+        cmds = ", ".join(sorted({(e.extra.get("command") or "")[:60] for e in evs})[:3])
+        findings.append(Finding(rule, evs, f"'{who}'의 sudo 명령 {len(evs)}건: {cmds}", who))
     for target, evs in acct.items():
         by = sorted({(e.actor or "?").strip() for e in evs if e.action == "sudo"})
         findings.append(Finding("HOST_ACCOUNT_CREATED", evs,
@@ -516,7 +610,7 @@ def _net_rules(by_vsrc: dict[str, list[Event]], trusted: list[str]) -> list[Find
             findings.append(Finding("VPC_PORT_SCAN", seg,
                                     f"5분 안에 포트 {len({e.dst_port for e in seg})}개, "
                                     f"거부 {sum(e.outcome == 'reject' for e in seg)}건", ip))
-        adm = [e for e in evs if e.dst_port in ADMIN_PORTS and e.outcome == "accept"
+        adm = [e for e in evs if e.dst_port in EXPOSED_PORTS and e.outcome == "accept" and not _is_reply(e)
                and not (trusted and _ip_in(ip, trusted))]
         if adm:
             findings.append(Finding("VPC_REMOTE_ADMIN_EXPOSED", adm,
@@ -525,10 +619,64 @@ def _net_rules(by_vsrc: dict[str, list[Event]], trusted: list[str]) -> list[Find
     return findings
 
 
+def _bytes(e: Event) -> int:
+    b = e.extra.get("bytes")
+    return int(b) if isinstance(b, (int, str)) and str(b).isdigit() else 0
+
+
+def _outbound_rules(vpc: list[Event], env: dict) -> list[Finding]:
+    """사내(사설) 주소에서 나가는 흐름: 내부 훑기, 채굴 풀 포트 접속, 한 외부 주소로 대용량 전송."""
+    findings: list[Finding] = []
+    mining = {int(p) for p in env.get("mining_ports", MINING_PORTS)}
+    limit = int(env.get("egress_bytes", EGRESS_BYTES))
+    lateral: dict[str, list[Event]] = defaultdict(list)
+    pool: dict[str, list[Event]] = defaultdict(list)
+    egress: dict[tuple[str, str], list[Event]] = defaultdict(list)
+    for e in vpc:
+        if not _is_ip(e.src_ip) or not _is_private(e.src_ip) or _is_reply(e):
+            continue
+        if _is_private(e.dst_ip):
+            if e.outcome == "reject":
+                lateral[e.src_ip].append(e)
+        elif e.outcome == "accept":
+            if e.dst_port in mining:
+                pool[e.src_ip].append(e)
+            if _bytes(e):
+                egress[(e.src_ip, e.dst_ip or "")].append(e)
+    # 거부된 사내 접속만 센다: 모니터링 서버처럼 허용된 곳만 도는 정상 점검은 거부가 거의 없다
+    for ip, evs in lateral.items():
+        for seg in _bursts(evs, timedelta(minutes=5), 15, key=lambda e: (e.dst_ip, e.dst_port)):
+            findings.append(Finding("VPC_LATERAL_SCAN", seg,
+                                    f"5분 안에 사내 서버 {len({e.dst_ip for e in seg})}대·포트 "
+                                    f"{len({e.dst_port for e in seg})}개로 거부된 접속 {len(seg)}건", ip))
+    for ip, evs in pool.items():
+        findings.append(Finding("VPC_MINING_POOL", evs,
+                                f"외부 {len({e.dst_ip for e in evs})}곳의 포트 {sorted({e.dst_port for e in evs})}로 "
+                                f"허용된 접속 {len(evs)}건", ip))
+    for (ip, dst), evs in egress.items():
+        evs.sort(key=lambda e: e.ts)
+        start, total = 0, 0
+        hit: list[Event] = []
+        for end, e in enumerate(evs):
+            total += _bytes(e)
+            while e.ts - evs[start].ts > timedelta(hours=1):
+                total -= _bytes(evs[start])
+                start += 1
+            if total >= limit:
+                hit = evs[start:end + 1]
+                break
+        if hit:
+            gb = sum(_bytes(e) for e in hit) / (1 << 30)
+            findings.append(Finding("VPC_LARGE_OUTBOUND", hit, f"1시간 안에 {dst}로 {gb:.1f}GB 전송", ip))
+    return findings
+
+
 def run_detections(events: list[Event], env: dict | None = None) -> list[Finding]:
     """모든 규칙을 돌려 Finding 목록을 만들고, 해당 이벤트에 규칙 ID를 붙인다."""
     env = env or {}
     trusted = [t["cidr"] if isinstance(t, dict) else t for t in env.get("trusted_ips", [])]
+    trusted_accounts = {str(a) for a in env.get("trusted_accounts", [])}
+    regions = {str(r) for r in env.get("regions", [])}
     inst_ips = {i["instance_id"]: {i.get("public_ip"), i.get("private_ip")}
                 for i in env.get("instances", [])}
     findings: list[Finding] = []
@@ -567,23 +715,27 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
         if a in DESTROY_ONE or "versioning_off" in flags or "kms_external" in flags or "mfa_delete_off" in flags:
             if a not in ("rds:DeleteDBInstance", "rds:DeleteDBCluster") or "no_final_snapshot" in flags:
                 singles[("CT_DATA_DESTRUCTION", e.actor or "")].append(e)
-        if e.extra.get("identity_type") == "Root" and e.extra.get("eventType") != "AwsServiceEvent":
+        if (e.extra.get("identity_type") == "Root" and e.extra.get("eventType") != "AwsServiceEvent") \
+                or a == "sts:AssumeRoot":  # 조직 관리 계정이 멤버 계정의 루트 세션을 받음
             singles[("CT_ROOT_USAGE", e.src_ip or "")].append(e)
         if "key_quarantine" in flags:
             singles[("CT_KEY_EXPOSED", e.actor or "")].append(e)
-        elif (a in IAM_PERSIST or "db_master_password" in flags) and not (
+        elif (a in IAM_PERSIST or "db_master_password" in flags or "key_reactivate" in flags) and not (
                 a in SAML_CALLS and "AWSServiceRoleForSSO" in (e.actor or "")):
             # IAM Identity Center(SSO)는 자기 SAML 공급자를 스스로 만들고 바꾼다
             singles[("CT_IAM_PERSISTENCE", e.actor or "")].append(e)
-        if (a == "ec2:AuthorizeSecurityGroupIngress" and "0.0.0.0/0" in str(params)) or "nacl_open" in flags:
+        if (a == "ec2:AuthorizeSecurityGroupIngress" and ("0.0.0.0/0" in str(params) or "::/0" in str(params))) \
+                or "nacl_open" in flags:
             singles[("CT_SG_OPENED", e.actor or "")].append(e)
-        if a == "ec2:CreateInstanceExportTask" or "replicate_external" in flags:
+        if a == "ec2:CreateInstanceExportTask" or "replicate_external" in flags or a in MIRROR_CALLS:
             singles[("CT_DATA_EXPORT", e.actor or "")].append(e)
         if "trufflehog" in (e.extra.get("userAgent") or "").lower():
             singles[("CT_KEY_EXPOSED", e.actor or "")].append(e)
-        if "resource_public" in flags or (a == "kms:PutKeyPolicy" and "external" in flags):
+        if "resource_public" in flags or (a in ("kms:PutKeyPolicy", "ram:CreateResourceShare", "ram:AssociateResourceShare")
+                                          and "external" in flags):
             singles[("CT_RESOURCE_PUBLIC", e.actor or "")].append(e)
-        if a in DEFENSE_IMPAIR or (a == "guardduty:CreateFilter" and "ARCHIVE" in str(params).upper()):
+        if a in DEFENSE_IMPAIR or "imds_v1" in flags or (
+                a == "guardduty:CreateFilter" and "ARCHIVE" in str(params).upper()):
             singles[("CT_DEFENSE_IMPAIR", e.actor or "")].append(e)
         if a in S3_PUBLIC_CALLS and (e.extra.get("s3_public") or "external" in flags):
             singles[("CT_S3_PUBLIC", e.actor or "")].append(e)
@@ -599,6 +751,14 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
         if trusted and e.src_ip and _is_ip(e.src_ip) and not _ip_in(e.src_ip, trusted) \
                 and e.extra.get("identity_type") in ("IAMUser", "Root"):
             singles[("CT_UNTRUSTED_IP", e.actor or "")].append(e)
+        if a in HIJACK_CALLS or "ses_enable" in flags:
+            singles[("CT_RESOURCE_HIJACK", e.actor or "")].append(e)
+        if e.extra.get("ext_account") and e.extra["ext_account"] not in trusted_accounts:
+            singles[("CT_CROSS_ACCOUNT", e.extra["ext_account"])].append(e)
+        if a == "account:EnableRegion" or (
+                regions and e.extra.get("awsRegion") and e.extra["awsRegion"] not in regions
+                and a.startswith(REGIONAL_PREFIXES) and not _READ_VERB.search(a) and e.outcome == "success"):
+            singles[("CT_UNUSED_REGION", e.extra.get("awsRegion") or e.actor or "")].append(e)
         if e.instance_id and e.instance_id in inst_ips and _is_ip(e.src_ip) \
                 and e.src_ip not in inst_ips[e.instance_id]:
             singles[("CT_INSTANCE_CRED_OUTSIDE", e.instance_id)].append(e)
@@ -622,6 +782,18 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
                                             override={"severity": "high", "title": "콘솔 로그인 연속 실패 뒤 성공(비밀번호 탈취 의심)"}))
                 else:
                     findings.append(Finding("CT_CONSOLE_BRUTE", seg, f"10분 안에 실패 {len(seg)}건", key))
+    # 한 IP에서 여러 사용자 이름을 번갈아 시도(비밀번호 스프레이): 사용자마다 실패가 적어 위 기준(5건)에 안 걸린다
+    spray: dict[str, list[Event]] = defaultdict(list)
+    for e in logins:
+        if e.outcome == "failure" and e.src_ip:
+            spray[e.src_ip].append(e)
+    for ip, evs in spray.items():
+        for seg in _bursts(evs, timedelta(minutes=30), 3, key=lambda e: e.extra.get("user_name") or e.actor or ""):
+            if len(seg) < 5:
+                findings.append(Finding("CT_CONSOLE_BRUTE", seg,
+                                        f"30분 안에 사용자 {len({e.extra.get('user_name') or e.actor for e in seg})}명에게 "
+                                        f"로그인 실패 {len(seg)}건", ip,
+                                        override={"title": "한 IP에서 여러 사용자로 콘솔 로그인 시도(비밀번호 스프레이)"}))
     # 같은 실패 묶음이 IP와 사용자 양쪽에서 두 번 잡히면 하나만 남긴다
     seen_cb: set[frozenset] = set()
     dedup: list[Finding] = []
@@ -650,13 +822,34 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
             findings.append(Finding("CT_INSTANCE_CRED_MULTI_IP", sorted(odd, key=lambda e: e.ts),
                                     f"정상 추정 IP {normal} 외 {len(ips) - 1}개 IP", inst))
 
+    # --- CloudTrail: 인스턴스 밖의 같은 액세스 키(사용자 키·역할 세션)가 10분 안에 서로 다른 공인 IP 2곳 이상에서 쓰임.
+    # 믿을 IP(trusted_ips)를 적지 않은 계정에서도 키 도난을 볼 수 있게 한다. 인스턴스 역할은 위 규칙이 본다
+    by_key: dict[str, list[Event]] = defaultdict(list)
+    for e in ct:
+        if e.access_key and not e.instance_id and _is_ip(e.src_ip) and not _is_private(e.src_ip) \
+                and not (trusted and _ip_in(e.src_ip, trusted)) and e.extra.get("identity_type") in ("IAMUser", "AssumedRole"):
+            by_key[e.access_key].append(e)
+    for k, evs in by_key.items():
+        for seg in _bursts(evs, timedelta(minutes=10), 2, key=lambda e: e.src_ip):
+            ips = sorted({e.src_ip for e in seg})
+            findings.append(Finding("CT_KEY_MULTI_IP", seg, f"10분 안에 공인 IP {len(ips)}곳: {', '.join(ips[:5])}",
+                                    seg[0].actor or k))
+
     # --- CloudTrail: 같은 주체가 짧은 시간에 여러 비밀값을 읽거나 데이터를 지움
     for actor, evs in by_actor.items():
         reads = [e for e in evs if (e.action in SECRET_READ
                                     or {"decrypt", "userdata_read"} & set(e.extra.get("flags") or ()))
                  and e.outcome == "success"]
-        for seg in _bursts(reads, timedelta(minutes=10), 5, key=lambda e: e.extra.get("params") or e.raw_ref):
-            findings.append(Finding("CT_SECRET_ACCESS", seg, f"10분 안에 비밀값 {len(seg)}건 조회", actor))
+        # GetParameters 한 번에 이름이 여러 개면 이름마다 한 건으로 센다(10개씩 묶어 읽는 도구가 1건으로 보이지 않게)
+        units = [_Unit(e, n) for e in reads for n in (e.extra.get("param_names") or (e.extra.get("params") or e.raw_ref,))]
+        for seg in _bursts(units, timedelta(minutes=10), 5, key=lambda u: u.key):
+            seg_ev = list({id(u.event): u.event for u in seg}.values())
+            findings.append(Finding("CT_SECRET_ACCESS", seg_ev,
+                                    f"10분 안에 비밀값 {len({u.key for u in seg})}개 조회(호출 {len(seg_ev)}건)", actor))
+        gone = [e for e in evs if e.action in LOCKOUT_CALLS and e.outcome == "success"]
+        for seg in _bursts(gone, timedelta(minutes=10), 5, key=lambda e: e.raw_ref):
+            findings.append(Finding("CT_ACCOUNT_LOCKOUT", seg,
+                                    f"10분 안에 {', '.join(sorted({e.action.split(':')[1] for e in seg}))} {len(seg)}건", actor))
         dels = [e for e in evs if e.action in DESTROY_BURST and e.outcome == "success"]
         for seg in _bursts(dels, timedelta(minutes=10), 20, key=lambda e: e.raw_ref):
             findings.append(Finding("CT_DATA_DESTRUCTION", seg, f"10분 안에 삭제 {len(seg)}건", actor))
@@ -700,6 +893,7 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
         if not _is_private(e.src_ip):
             by_vsrc[e.src_ip].append(e)
     findings += _net_rules(by_vsrc, trusted)
+    findings += _outbound_rules(vpc, env)
 
     # --- AWS WAF
     waf = [e for e in events if e.source == "waf"]
@@ -723,9 +917,12 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
     by_ssrc: dict[str, list[Event]] = defaultdict(list)
     for e in ssh:
         by_ssrc[e.src_ip or ""].append(e)
+    by_suser: dict[str, list[Event]] = defaultdict(list)
     for ip, evs in by_ssrc.items():
         evs.sort(key=lambda e: e.ts)
         fails = [e for e in evs if e.outcome == "failure"]
+        for e in fails:
+            by_suser[(e.actor or "?").strip()].append(e)
         for seg in _bursts(fails, timedelta(minutes=10), 5, key=lambda e: e.raw_ref):
             findings.append(Finding("SSH_BRUTE_FORCE", seg, f"10분 안에 실패 {len(seg)}건", ip))
         for e in evs:
@@ -734,6 +931,13 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
                 if len(prior) >= 2:
                     findings.append(Finding("SSH_SUCCESS_AFTER_FAIL", prior + [e],
                                             f"직전 30분 실패 {len(prior)}건 뒤 '{e.actor}' 성공", ip))
+    # 같은 계정에 IP를 바꿔 가며 조금씩 시도(분산 대입): IP마다 실패가 5건이 안 돼 위 기준에 안 걸린다
+    for user, evs in by_suser.items():
+        for seg in _bursts(evs, timedelta(minutes=10), 10, key=lambda e: e.src_ip):
+            ips = {e.src_ip for e in seg}
+            if all(sum(x.src_ip == i for x in seg) < 5 for i in ips):
+                findings.append(Finding("SSH_BRUTE_FORCE", seg, f"10분 안에 IP {len(ips)}곳에서 '{user}' 실패 {len(seg)}건",
+                                        user, override={"title": "여러 IP에서 같은 계정으로 SSH 대입(분산 무차별 대입)"}))
 
     # --- 서버 권한 상승·계정 생성(auth.log의 sudo·su·useradd)
     findings += host_auth_findings(events)

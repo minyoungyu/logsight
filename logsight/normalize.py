@@ -846,6 +846,8 @@ def s3_public(action: str, params) -> bool:
 
 _LAMBDA_VER = re.compile(r"\d{8}(v\d+)?$")  # UpdateFunctionCode20150331v2 → UpdateFunctionCode
 _LOG_BUCKET = re.compile(r"trail|log|audit", re.I)
+# 정책의 Principal이 모든 주체("*")인 모양: "Principal": "*", "Principal": {"AWS": "*"}, "Principal": {"AWS": ["*"]}
+_STAR_PRINCIPAL = re.compile(r'"(?:principal|valuesToAdd)"\s*:\s*(?:\{\s*"AWS"\s*:\s*)?\[?\s*"(?:\*|all)"', re.I)
 _ACCOUNT = re.compile(r"arn:aws[\w-]*:iam::(\d{12}):|\"(\d{12})\"")
 
 
@@ -951,10 +953,36 @@ def ct_flags(action: str, params, record: dict) -> list[str]:
         flags.append("selectors_reduce")
     if action in ("s3:PutBucketPolicy", "lambda:AddPermission", "lambda:AddLayerVersionPermission", "kms:PutKeyPolicy",
                   "rds:ModifyDBSnapshotAttribute", "rds:ModifyDBClusterSnapshotAttribute",
-                  "ec2:ModifySnapshotAttribute", "ec2:ModifyImageAttribute"):
+                  "ec2:ModifySnapshotAttribute", "ec2:ModifyImageAttribute",
+                  "ram:CreateResourceShare", "ram:AssociateResourceShare"):
         others = _accounts(txt) - {own} if own else set()
-        if others or re.search(r'"(principal|valuesToAdd)"\s*:\s*\[?\s*"(\*|all)"', txt, re.I):
+        # 정책이 문자열로 들어 있으면 따옴표가 \" 로 남는다. 그 모양과 {"AWS": "*"} 모양도 본다
+        if others or _STAR_PRINCIPAL.search(txt.replace('\\"', '"')):
             flags.append("external")
+    # Lambda 함수 URL을 인증 없이(authType NONE) 열기: 인터넷 누구나 함수를 부를 수 있다
+    if action in ("lambda:CreateFunctionUrlConfig", "lambda:UpdateFunctionUrlConfig") \
+            and re.search(r'"authType"\s*:\s*"NONE"', txt):
+        flags.append("resource_public")
+    # 다른 계정 VPC와 피어링 요청(peerOwnerId가 우리 계정이 아님): 내부망을 다른 계정에 잇는다
+    if action == "ec2:CreateVpcPeeringConnection" and own:
+        m = re.search(r'"peerOwnerId"\s*:\s*"(\d{12})"', txt)
+        if m and m.group(1) != own:
+            flags.append("resource_public")
+    # 다른 계정의 KMS 키로 디스크·스냅샷·이미지를 만들거나 복사: 키 주인만 풀 수 있다(랜섬웨어 수법)
+    if action in ("ec2:CreateVolume", "ec2:CopySnapshot", "ec2:CopyImage", "rds:CopyDBSnapshot",
+                  "rds:CopyDBClusterSnapshot", "rds:RestoreDBInstanceFromDBSnapshot") and own:
+        m = re.search(r'"kmsKeyId"\s*:\s*"arn:aws[\w-]*:kms:[\w-]+:(\d{12}):', txt, re.I)
+        if m and m.group(1) != own:
+            flags.append("kms_external")
+    # 인스턴스 메타데이터를 토큰 없이(IMDSv1) 쓰게 되돌림: SSRF 한 번으로 역할 키를 꺼낼 수 있게 된다
+    if action == "ec2:ModifyInstanceMetadataOptions" and re.search(r'"httpTokens"\s*:\s*"optional"', txt, re.I):
+        flags.append("imds_v1")
+    # 꺼 둔 액세스 키를 다시 켬
+    if action == "iam:UpdateAccessKey" and re.search(r'"status"\s*:\s*"Active"', txt, re.I):
+        flags.append("key_reactivate")
+    # SES 발송 다시 켜기(정지된 계정의 발송을 되살림)
+    if action == "ses:UpdateAccountSendingEnabled" and re.search(r'"enabled"\s*:\s*true', txt, re.I):
+        flags.append("ses_enable")
     return flags
 
 
@@ -991,6 +1019,16 @@ def cloudtrail_record_to_event(r: dict, ref: str) -> Event | None:
     act = f'{str(r.get("eventSource", "")).split(".")[0]}:{r.get("eventName", "")}'
     if act.startswith("lambda:"):
         act = _LAMBDA_VER.sub("", act)
+    # 한 번에 여러 파라미터를 읽는 GetParameters: 이름 목록은 잘린 params에 다 안 들어가므로 따로 둔다
+    if act == "ssm:GetParameters" and isinstance(params, dict) and isinstance(params.get("names"), list):
+        extra["param_names"] = tuple(str(n)[:200] for n in params["names"][:50])
+    # 다른 AWS 계정이 우리 역할을 맡음(userIdentity.type이 AWSAccount이고 계정 번호가 우리 계정과 다름)
+    own = str(r.get("recipientAccountId") or "")
+    if ident.get("type") == "AWSAccount" and ident.get("accountId") and own and str(ident["accountId"]) != own:
+        extra["ext_account"] = str(ident["accountId"])
+    # 콘솔 로그인 실패는 arn 없이 userName만 남는 경우가 있다(여러 사용자를 번갈아 시도하는 것을 세려고 둔다)
+    if act == "signin:ConsoleLogin" and ident.get("userName"):
+        extra["user_name"] = sys.intern(str(ident["userName"])[:120])
     if act in S3_PUBLIC_CALLS and s3_public(act, params or {}):
         extra["s3_public"] = True  # params는 잘려 저장되므로 전체를 보고 여기서 판단
     flags = ct_flags(act, params, r)

@@ -19,9 +19,25 @@
   {
    "techniqueID": "T1046",
    "tactic": "discovery",
+   "score": 2,
+   "color": "",
+   "comment": "VPC_LATERAL_SCAN, VPC_PORT_SCAN",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1048",
+   "tactic": "exfiltration",
    "score": 1,
    "color": "",
-   "comment": "VPC_PORT_SCAN",
+   "comment": "VPC_LARGE_OUTBOUND",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1053.003",
+   "tactic": "persistence",
+   "score": 1,
+   "color": "",
+   "comment": "HOST_PERSISTENCE",
    "enabled": true
   },
   {
@@ -30,6 +46,14 @@
    "score": 1,
    "color": "",
    "comment": "WEBLOG_XSS",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1070.002",
+   "tactic": "defense-evasion",
+   "score": 1,
+   "color": "",
+   "comment": "HOST_LOG_TAMPER",
    "enabled": true
   },
   {
@@ -43,9 +67,9 @@
   {
    "techniqueID": "T1078.004",
    "tactic": "initial-access",
-   "score": 3,
+   "score": 4,
    "color": "",
-   "comment": "CT_CONSOLE_NO_MFA, CT_ROOT_USAGE, CT_UNTRUSTED_IP",
+   "comment": "CT_CONSOLE_NO_MFA, CT_KEY_MULTI_IP, CT_ROOT_USAGE, CT_UNTRUSTED_IP",
    "enabled": true
   },
   {
@@ -67,9 +91,9 @@
   {
    "techniqueID": "T1105",
    "tactic": "command-and-control",
-   "score": 1,
+   "score": 2,
    "color": "",
-   "comment": "FILE_SUSPICIOUS",
+   "comment": "FILE_SUSPICIOUS, HOST_TOOL_DOWNLOAD",
    "enabled": true
   },
   {
@@ -99,9 +123,17 @@
   {
    "techniqueID": "T1190",
    "tactic": "initial-access",
-   "score": 10,
+   "score": 11,
    "color": "",
-   "comment": "WAF_BLOCKED, WAF_SQLI_NOT_BLOCKED, WEBLOG_CMD_INJECTION, WEBLOG_CSRF_SUSPECT, WEBLOG_EXPLOIT_5XX, WEBLOG_EXPLOIT_PROBE, WEBLOG_RFI, WEBLOG_SQLI, WEBLOG_SSRF, WEBLOG_TRAVERSAL",
+   "comment": "WAF_BLOCKED, WAF_SQLI_NOT_BLOCKED, WEBLOG_CMD_INJECTION, WEBLOG_CSRF_SUSPECT, WEBLOG_EXPLOIT_5XX, WEBLOG_EXPLOIT_PROBE, WEBLOG_INJECTION_OTHER, WEBLOG_RFI, WEBLOG_SQLI, WEBLOG_SSRF, WEBLOG_TRAVERSAL",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1199",
+   "tactic": "initial-access",
+   "score": 1,
+   "color": "",
+   "comment": "CT_CROSS_ACCOUNT",
    "enabled": true
   },
   {
@@ -123,9 +155,17 @@
   {
    "techniqueID": "T1496",
    "tactic": "impact",
+   "score": 3,
+   "color": "",
+   "comment": "CT_RESOURCE_HIJACK, CT_RUN_INSTANCES_BURST, VPC_MINING_POOL",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1499.002",
+   "tactic": "impact",
    "score": 1,
    "color": "",
-   "comment": "CT_RUN_INSTANCES_BURST",
+   "comment": "WEBLOG_FLOOD",
    "enabled": true
   },
   {
@@ -150,6 +190,22 @@
    "score": 3,
    "color": "",
    "comment": "CT_RESOURCE_PUBLIC, CT_S3_BULK_READ, WEBLOG_IDOR_ENUM",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1531",
+   "tactic": "impact",
+   "score": 1,
+   "color": "",
+   "comment": "CT_ACCOUNT_LOCKOUT",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1535",
+   "tactic": "defense-evasion",
+   "score": 1,
+   "color": "",
+   "comment": "CT_UNUSED_REGION",
    "enabled": true
   },
   {
@@ -206,6 +262,14 @@
    "score": 1,
    "color": "",
    "comment": "CT_DEFENSE_IMPAIR",
+   "enabled": true
+  },
+  {
+   "techniqueID": "T1562.004",
+   "tactic": "defense-evasion",
+   "score": 1,
+   "color": "",
+   "comment": "HOST_FIREWALL_OFF",
    "enabled": true
   },
   {

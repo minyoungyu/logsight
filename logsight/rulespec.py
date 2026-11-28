@@ -30,7 +30,8 @@ SPEC: dict[str, dict] = {
     },
     "CT_ROOT_USAGE": {
         "logs": "CloudTrail",
-        "when": "userIdentity.type이 Root인 호출 1건(AWS 서비스가 대신 남긴 AwsServiceEvent는 뺌)",
+        "when": "userIdentity.type이 Root인 호출 1건(AWS 서비스가 대신 남긴 AwsServiceEvent는 뺌), "
+                "조직 관리 계정이 멤버 계정의 루트 세션을 받는 sts AssumeRoot 1건",
         "blind": ["루트가 아닌 관리자 계정의 남용은 이 규칙으로 보지 않음"],
         "fp": ["루트로만 할 수 있는 작업(결제, 계정 설정). 그 자체보다 '루트를 일상적으로 쓰는 습관'이 위험",
                "다른 행동(MFA 변경 등) 표본에서 루트 사용으로만 걸려 원래 행동을 가린 사례가 있음 [측정]"],
@@ -41,18 +42,21 @@ SPEC: dict[str, dict] = {
         "when": "CreateUser, CreateAccessKey, Create/UpdateLoginProfile, Attach/Put(User|Role)Policy, AddUserToGroup, "
                 "CreateRole, UpdateAssumeRolePolicy, Create·SetDefaultPolicyVersion, 임시 연합 토큰(GetFederationToken), "
                 "IAM Roles Anywhere 신뢰 앵커·프로필 생성, EC2 키 페어 생성·가져오기, "
-                "RDS DB 관리자 비밀번호 재설정(ModifyDBInstance·ModifyDBCluster에 masterUserPassword) 호출 1건(성공·실패 모두)",
-        "blind": ["정책·그룹 삭제, SAML 공급자 변경은 보지 않음",
+                "RDS DB 관리자 비밀번호 재설정(ModifyDBInstance·ModifyDBCluster에 masterUserPassword), "
+                "SAML 공급자 생성·변경(IAM Identity Center 자신의 변경은 뺌), Attach/PutGroupPolicy, OIDC 공급자 생성·지문·클라이언트 추가, "
+                "권한 경계 지우기(Delete(User|Role)PermissionsBoundary), 서비스 전용 자격증명·SSH 공개 키·서명 인증서 올리기, "
+                "꺼 둔 액세스 키 다시 켜기(UpdateAccessKey status=Active), Identity Center 권한 배정(CreateAccountAssignment), "
+                "EKS 접근 항목 생성·정책 연결, 조직에 계정 만들기·초대 호출 1건(성공·실패 모두)",
+        "blind": ["정책·그룹 삭제는 보지 않음",
                   "역할을 '외부 계정이 맡을 수 있게' 만든 것과 내부용 역할을 구별하지 않음"],
         "fp": ["배포 도구(Terraform·CloudFormation)의 정상 IAM 변경. 배포 역할을 정상 작업 목록에 넣는다"],
         "first": "새로 생긴 사용자·키·권한이 의도한 것인지 확인하고, 아니면 키를 비활성화하고 권한을 되돌린다.",
     },
     "CT_SG_OPENED": {
         "logs": "CloudTrail",
-        "when": "AuthorizeSecurityGroupIngress 요청에 0.0.0.0/0이 들어 있음. 네트워크 ACL에 0.0.0.0/0 인바운드 허용 "
+        "when": "AuthorizeSecurityGroupIngress 요청에 0.0.0.0/0 또는 ::/0(IPv6 전체)이 들어 있음. 네트워크 ACL에 0.0.0.0/0 인바운드 허용 "
                 "항목을 만들거나 바꾸는 호출(Create·ReplaceNetworkAclEntry)도 포함",
-        "blind": ["IPv6 전체(::/0) 개방은 보지 않음",
-                  "네트워크 ACL 항목 삭제(DeleteNetworkAclEntry)로 막던 규칙을 없애는 것은 보지 않음",
+        "blind": ["네트워크 ACL 항목 삭제(DeleteNetworkAclEntry)로 막던 규칙을 없애는 것은 보지 않음",
                   "포트를 가리지 않음(80/443 공개와 22 공개를 같게 취급)"],
         "fp": ["웹 서버의 80/443 공개처럼 의도한 개방. 정상 작업 목록에 넣으면 '위험 설정'으로 표시"],
         "first": "어떤 포트가 열렸는지 보고, 관리 포트(22·3389)면 바로 닫는다.",
@@ -81,7 +85,8 @@ SPEC: dict[str, dict] = {
     "CT_SECRET_ACCESS": {
         "logs": "CloudTrail",
         "when": "같은 주체가 10분 안에 서로 다른 비밀값 5개 이상을 성공적으로 읽음(Secrets Manager GetSecretValue, "
-                "SSM GetParameter(s) 복호화, 인스턴스 시작 스크립트(userData) 조회). BatchGetSecretValue 성공, EC2 GetPasswordData(Windows 관리자 암호) 호출은 1건으로도",
+                "SSM GetParameter(s) 복호화, 인스턴스 시작 스크립트(userData) 조회). "
+                "GetParameters 한 번에 이름이 여러 개면 이름마다 1개로 센다. BatchGetSecretValue 성공, EC2 GetPasswordData(Windows 관리자 암호) 호출은 1건으로도",
         "blind": ["천천히(10분에 4개 이하) 읽으면 걸리지 않음",
                   "앱 자신의 역할로 평소 읽던 비밀값을 공격자가 읽으면 구별하지 못함"],
         "fp": ["배포·시작 때 여러 설정 값을 한꺼번에 읽는 앱. 그 역할을 정상 작업 목록에 넣는다"],
@@ -101,7 +106,7 @@ SPEC: dict[str, dict] = {
         "logs": "CloudTrail",
         "when": "Lambda 함수 생성·코드 바꾸기, 레이어를 붙이는 설정 변경, 다른 계정·모두(*)에 호출 권한 주기, "
                 "SageMaker 노트북 시작 스크립트(lifecycle config) 만들기·바꾸기 1건",
-        "blind": ["함수 환경 변수만 바꾸는 것, 함수 URL 공개는 보지 않음",
+        "blind": ["함수 환경 변수만 바꾸는 것은 보지 않음(함수 URL 공개는 CT_RESOURCE_PUBLIC이 봄)",
                   "Glue·ECS 작업 정의 변경은 보지 않음"],
         "fp": ["배포 파이프라인의 정상 배포가 자주 걸린다. 이 규칙만 걸린 사건은 '판단 불가'로 두고, 배포 역할을 정상 작업 목록에 넣는다"],
         "first": "바뀐 함수와 바꾼 주체를 확인한다. 배포가 아니면 이전 버전으로 되돌리고 그 주체의 키를 막는다.",
@@ -110,15 +115,17 @@ SPEC: dict[str, dict] = {
         "logs": "CloudTrail(S3 삭제·암호화는 S3 데이터 이벤트 필요)",
         "when": "같은 주체가 10분 안에 S3 객체·AMI·스냅샷·버킷 삭제 20건 이상, 또는 DeleteObjects(일괄 삭제) 3회 이상, "
                 "또는 고객 키(SSE-C)로 객체 5개 이상 다시 쓰기. 버킷 버전 관리 중지, KMS 키 삭제 예약·끄기, "
-                "백업 지점·보관함 삭제, 마지막 스냅샷 없이 RDS 삭제는 1건으로도",
+                "백업 지점·보관함 삭제, 마지막 스냅샷 없이 RDS 삭제, 다른 계정의 KMS 키로 S3 객체 다시 쓰기(SSE-KMS)·"
+                "EBS 볼륨 만들기·스냅샷·이미지·RDS 스냅샷 복사는 1건으로도",
         "blind": ["S3 데이터 이벤트가 꺼져 있으면 객체 삭제·암호화를 볼 수 없음",
-                  "공격자 계정의 KMS 키(SSE-KMS)로 다시 쓰는 수법은 보지 않음"],
+                  "DeleteObjects 한 번에 지운 객체 개수는 세지 않음(CloudTrail 기록에 객체 목록이 남는지 확인하지 못해 호출 횟수로만 셈)"],
         "fp": ["수명 주기·정리 작업의 정상 대량 삭제, 키 교체 뒤 옛 키 삭제 예약"],
         "first": "삭제·암호화를 한 주체의 키를 바로 막고, 버전 관리·백업에서 복구할 수 있는지 확인한다.",
     },
     "CT_ACCOUNT_SECURITY": {
         "logs": "CloudTrail",
-        "when": "MFA 장치 끄기·삭제(DeactivateMFADevice, DeleteVirtualMFADevice), 계정 비밀번호 정책 바꾸기·삭제 1건",
+        "when": "MFA 장치 끄기·삭제(DeactivateMFADevice, DeleteVirtualMFADevice), 계정 비밀번호 정책 바꾸기·삭제, "
+                "SAML 공급자 삭제, 다른 조직의 초대 수락(organizations AcceptHandshake) 1건",
         "blind": ["콘솔 로그인 연속 실패, MFA 단계 실패, 여러 IP 동시 로그인은 보지 않음 [측정]"],
         "fp": ["MFA 장치를 바꾸는 직원의 정상 작업(끄고 새로 등록)"],
         "first": "누가 바꿨는지 확인하고 MFA를 다시 켠다. 본인이 아니면 그 계정의 비밀번호와 키를 바꾼다.",
@@ -126,8 +133,9 @@ SPEC: dict[str, dict] = {
     "CT_CONSOLE_BRUTE": {
         "logs": "CloudTrail(signin)",
         "when": "같은 IP 또는 같은 사용자의 콘솔 로그인 실패(responseElements.ConsoleLogin=Failure) 10분 안에 5건 이상. "
-                "그 뒤 30분 안에 성공이 있으면 심각도 높음",
-        "blind": ["IP와 사용자를 모두 바꿔 가며 천천히 시도하는 분산 대입",
+                "그 뒤 30분 안에 성공이 있으면 심각도 높음. "
+                "한 IP가 30분 안에 서로 다른 사용자 3명 이상에게 실패(5건 미만이라도)하면 비밀번호 스프레이로 봄",
+        "blind": ["IP와 사용자를 모두 바꿔 가며 천천히 시도하는 분산 대입(IP마다 사용자 2명 이하)",
                   "없는 사용자 이름의 실패는 AWS가 이름을 가려(HIDDEN_DUE_TO_SECURITY_REASONS) IP로만 묶임"],
         "fp": ["비밀번호를 잊은 직원의 반복 실패"],
         "first": "그 사용자에게 MFA를 켜고 비밀번호를 바꾼다. 성공한 로그인 뒤 무엇을 했는지 같은 사건에서 본다.",
@@ -176,8 +184,9 @@ SPEC: dict[str, dict] = {
     "CT_DISCOVERY_BURST": {
         "logs": "CloudTrail",
         "when": "같은 공인 IP에서 10분 안에 정해진 목록 조회 API(ListUsers, DescribeInstances, DescribeInstanceAttribute, "
-                "ListSecrets, SES 조회 등 29종) 중 4종 이상",
-        "blind": ["CloudWatch 로그 대량 읽기 등 목록에 없는 조회 API는 보지 않음 [측정]",
+                "ListSecrets, SES 조회, CloudWatch 로그 그룹 목록·로그 검색(FilterLogEvents), "
+                "GetConsoleOutput, Bedrock 모델 목록·호출 로그 설정 조회 등 34종) 중 4종 이상",
+        "blind": ["목록에 없는 조회 API, 한 가지 API만 반복하는 조회는 보지 않음",
                   "천천히(10분에 3종 이하) 조회하면 걸리지 않음"],
         "fp": ["보안 점검 도구·콘솔 화면 열기·연동 계정(예: SIEM 수집 계정)의 정기 조회 [측정]"],
         "first": "조회한 계정과 IP를 확인한다. 조회 뒤 변경·생성이 이어졌는지 같은 사건에서 본다.",
@@ -202,7 +211,9 @@ SPEC: dict[str, dict] = {
         "status": "experimental",
         "logs": "CloudTrail",
         "when": "RDS 생성·변경·복원에서 publiclyAccessible=true, DB 보안 그룹에 0.0.0.0/0·::/0 허용, "
-                "CodeBuild 프로젝트를 PUBLIC_READ로 전환, KMS 키 정책이 다른 계정·*을 허용. 1건으로도",
+                "CodeBuild 프로젝트를 PUBLIC_READ로 전환, KMS 키 정책이 다른 계정·*을 허용(정책이 문자열로 들어 있어도, Principal {AWS: *} 꼴도), "
+                "Lambda 함수 URL을 인증 없이(authType NONE) 열기, RAM 자원 공유에 다른 계정 넣기, "
+                "다른 계정 VPC와 피어링 요청(peerOwnerId가 우리 계정이 아님). 1건으로도",
         "blind": ["보안 그룹(EC2 SG)으로 DB 포트를 연 것은 CT_SG_OPENED가 맡음",
                   "공개 상태로 이미 만들어져 있던 자원은 보지 않음(설정 점검이 맡음)"],
         "fp": ["일부러 공개한 시연용 DB·오픈소스 빌드 프로젝트"],
@@ -212,7 +223,8 @@ SPEC: dict[str, dict] = {
         "status": "experimental",
         "logs": "CloudTrail",
         "when": "WAF 웹 ACL 분리·삭제, EBS 기본 암호화 끄기, Bedrock 가드레일 삭제, GuardDuty 신뢰 IP 목록 생성·변경·"
-                "보관(ARCHIVE) 필터 생성·관리 계정 분리, Security Hub 표준 끄기, Macie·Inspector 끄기. 1건으로도",
+                "보관(ARCHIVE) 필터 생성·관리 계정 분리, Security Hub 표준 끄기, Macie·Inspector 끄기, "
+                "인스턴스 메타데이터를 토큰 없이 쓰게 되돌림(ModifyInstanceMetadataOptions httpTokens=optional). 1건으로도",
         "blind": ["WAF 규칙 내용만 바꿔 막지 않게 하는 것은 보지 않음",
                   "기록 끄기(CloudTrail·Flow Logs 등)는 CT_LOGGING_TAMPER가 맡음"],
         "fp": ["배포 도구(Terraform 등)가 자원을 다시 만들면서 잠깐 분리·삭제하는 경우. 그 역할을 정상 작업 목록에 넣는다"],
@@ -222,7 +234,8 @@ SPEC: dict[str, dict] = {
         "status": "experimental",
         "logs": "CloudTrail",
         "when": "EC2 CreateInstanceExportTask(VM 이미지를 S3로 내보냄), S3 PutBucketReplication의 대상 계정"
-                "(Destination.Account)이 우리 계정이 아님. 1건으로도",
+                "(Destination.Account)이 우리 계정이 아님, "
+                "트래픽 미러링 세션·대상 만들기(CreateTrafficMirrorSession·Target). 1건으로도",
         "blind": ["대상 계정을 적지 않은 복제 설정은 버킷 주인을 몰라 보지 않음",
                   "RDS 스냅샷 내보내기(StartExportTask)는 보지 않음"],
         "fp": ["조직 안 백업 계정으로의 정상 복제"],
@@ -250,9 +263,10 @@ SPEC: dict[str, dict] = {
     },
     "VPC_REMOTE_ADMIN_EXPOSED": {
         "logs": "VPC Flow Logs 또는 서버 방화벽 로그 + 설정(trusted_ips)",
-        "when": "외부 IP에서 22·3389 포트로의 접속이 ACCEPT됨(trusted_ips 안의 IP는 뺌). "
+        "when": "외부 IP에서 원격 관리·DB 포트(22, 3389, 23, 445, 1433, 1521, 2375, 3306, 5432, 5900, 6379, 9200, "
+                "11211, 27017)로의 접속이 ACCEPT됨(trusted_ips 안의 IP, 서버 응답 방향 흐름은 뺌). "
                 "사내 IP는 웹·서버 로그에서 의심 행동이 잡힌 IP만, 그 행동 앞뒤 6시간 안에서 본다",
-        "blind": ["관리 포트를 바꿔 쓰면(예: 2222) 보지 않음",
+        "blind": ["표준이 아닌 포트로 바꿔 쓰면(예: SSH 2222) 보지 않음",
                   "접속 허용만 보고 로그인 성공 여부는 SSH 로그가 있어야 앎"],
         "fp": ["인터넷 스캐너가 열린 포트를 두드린 것. 다른 행동이 없으면 '위험 설정'으로 낮춤 [측정]"],
         "first": "관리 포트를 인터넷 전체가 아니라 관리자 IP에만 열어 둔다.",
@@ -275,8 +289,9 @@ SPEC: dict[str, dict] = {
     # ------------------------------------------------------------------ SSH
     "SSH_BRUTE_FORCE": {
         "logs": "SSH 인증 로그(auth.log)",
-        "when": "같은 IP에서 10분 안에 서로 다른 실패 줄 5건 이상(Invalid user 줄 포함, 같은 시도의 중복은 뺌)",
-        "blind": ["IP를 바꿔 가며 천천히 시도하는 분산 대입",
+        "when": "같은 IP에서 10분 안에 서로 다른 실패 줄 5건 이상(Invalid user 줄 포함, 같은 시도의 중복은 뺌). "
+                "같은 계정에 10분 안에 서로 다른 IP 10곳 이상이 실패하면(IP마다 5건 미만) 분산 대입으로 봄",
+        "blind": ["IP를 바꿔 가며 천천히(10분에 IP 9곳 이하) 시도하는 분산 대입",
                   "키 인증만 허용한 서버에서의 실패 형식 일부"],
         "fp": ["비밀번호를 잊은 직원의 반복 실패(보통 5건 미만)"],
         "first": "비밀번호 로그인을 끄고 키 인증만 허용한다. 성공한 로그인이 이어졌는지 본다.",
@@ -341,7 +356,7 @@ SPEC: dict[str, dict] = {
     },
     "WEBLOG_TRAVERSAL": {
         "logs": "웹서버 접근 로그",
-        "when": "경로·쿼리에 ../, /etc/passwd, php://filter, /proc/self/, 로그 파일 경로 등",
+        "when": "경로·쿼리에 ../, ..;/(Tomcat 경로 우회), /etc/passwd, php://filter, /proc/self/, 로그 파일 경로 등",
         "blind": ["응용프로그램이 내부에서 경로를 조합하는 경우(로그에 안 보임)"],
         "fp": ["정상 URL에 ../가 들어가는 일은 드묾"],
         "first": "200 응답이 있었는지 보고, 파일 경로를 입력으로 받는 코드를 막는다.",
@@ -384,7 +399,9 @@ SPEC: dict[str, dict] = {
     },
     "WEBLOG_SENSITIVE_FILE": {
         "logs": "웹서버 접근 로그 + 사이트 프로필(sensitive_files)",
-        "when": "경로에 .env, wp-config.php, id_rsa, .git/config 등 프로필의 민감 파일 이름",
+        "when": "경로에 .env, wp-config.php, id_rsa, .git/config 등 프로필의 민감 파일 이름. 프로필과 상관없이 "
+                "정보 노출 화면(/actuator/env·heapdump 등, phpinfo.php, /server-status, .DS_Store, web.config, "
+                "/debug/pprof, _profiler 등)도",
         "blind": ["프로필에 없는 민감 파일 이름"],
         "fp": ["404로 끝난 탐색은 피해가 없음(백업 노출은 별도 규칙)"],
         "first": "그 요청이 200이었는지 보고, 200이면 들어 있던 비밀을 모두 바꾼다.",
@@ -408,8 +425,10 @@ SPEC: dict[str, dict] = {
     },
     "WEBLOG_AUTH_BRUTE": {
         "logs": "웹서버 접근 로그 + 사이트 프로필(login_paths·admin_paths)",
-        "when": "같은 IP가 10분 안에 로그인 경로로 POST 10건 이상",
-        "blind": ["로그인 경로가 프로필·기본값과 다르면 보지 않음", "IP를 나눈 분산 대입"],
+        "when": "같은 IP가 10분 안에 로그인 경로(WordPress xmlrpc.php 포함)로 POST 10건 이상. "
+                "같은 로그인 경로에 10분 안에 서로 다른 IP 10곳 이상이 리다이렉트가 아닌 응답(실패) 30건 이상이면 크리덴셜 스터핑으로 봄",
+        "blind": ["로그인 경로가 프로필·기본값과 다르면 보지 않음", "아주 천천히 나눠서 하는 분산 대입(10분에 30건 미만)",
+                  "xmlrpc.php 한 요청 안에 든 비밀번호 개수는 본문이라 세지 못함"],
         "fp": ["여러 사용자가 한 NAT IP를 공유하는 회사·학교"],
         "first": "로그인 시도 제한과 잠금을 켜고, 성공한 로그인이 이어졌는지 본다.",
     },
@@ -440,18 +459,19 @@ SPEC: dict[str, dict] = {
     },
     "WEBLOG_SSRF": {
         "logs": "웹서버 접근 로그",
-        "when": "url=·src=·callback= 같은 인자에 127.0.0.1, localhost, 169.254.169.254, 사설 대역 주소",
-        "blind": ["주소를 10진수·IPv6 등으로 바꾼 우회"],
+        "when": "url=·src=·callback= 같은 인자에 127.0.0.1, localhost, 169.254.169.254, 사설 대역 주소, "
+                "또는 gopher://·dict://·ldap://·tftp://·file:// 스킴",
+        "blind": ["사설 대역을 10진수·IPv6로 바꾼 우회(메타데이터 주소의 우회는 WEBLOG_SSRF_IMDS가 봄)", "POST 본문의 주소"],
         "fp": ["내부 주소를 일부러 받는 관리 도구"],
         "first": "메타데이터 서비스를 IMDSv2로 바꾸고, 그 시각 이후 인스턴스 역할 키 사용을 CloudTrail에서 본다.",
     },
     "WEBLOG_SSRF_IMDS": {
         "logs": "웹서버 접근 로그",
         "when": "요청 인자에 인스턴스 메타데이터 주소(169.254.169.254, fd00:ec2::254, metadata.google.internal, "
-                "100.100.100.200)가 있고 응답이 4xx가 아님. iam/security-credentials·user-data 경로에 2xx면 "
+                "100.100.100.200, 10진수 2852039166·16진수·8진수·::ffff: 표기)가 있고 응답이 4xx가 아님. iam/security-credentials·user-data 경로에 2xx면 "
                 "'역할 키가 나갔을 수 있음'을 덧붙임. 같은 요청은 WEBLOG_SSRF로도 잡힘",
         "blind": ["주소를 POST 본문으로 보낸 SSRF(접근 로그에 본문이 없음). CloudTrail의 서버 역할 키 외부 사용"
-                  "(CT_INSTANCE_CRED_OUTSIDE)으로 뒤 단계를 본다", "주소를 10진수·짧은 URL로 바꾼 우회"],
+                  "(CT_INSTANCE_CRED_OUTSIDE)으로 뒤 단계를 본다", "짧은 URL·DNS 이름(내 도메인이 169.254.169.254를 가리키게 하는 것)으로 바꾼 우회"],
         "fp": ["메타데이터를 일부러 보여 주는 관리 도구(드묾)"],
         "first": "IMDSv2를 강제하고, 그 서버 역할의 임시 키를 무효화한 뒤 CloudTrail에서 그 역할의 외부 사용을 본다.",
     },
@@ -468,8 +488,9 @@ SPEC: dict[str, dict] = {
     },
     "WEBLOG_OPEN_REDIRECT": {
         "logs": "웹서버 접근 로그",
-        "when": "next=·return=·redirect= 인자에 외부 http(s) 주소",
-        "blind": ["//evil.example 같은 스킴 생략 주소"],
+        "when": "next=·return=·returnUrl=·redirect=·redirect_uri=·goto= 같은 인자에 외부 http(s) 주소, "
+                "//evil.example·/\\evil.example 같은 스킴 생략 주소",
+        "blind": ["인자 이름이 목록에 없는 리다이렉트", "주소를 인코딩을 두 번 해 숨긴 경우"],
         "fp": ["외부 결제·로그인 연동으로 정상 리다이렉트"],
         "first": "리다이렉트 대상을 허용 목록으로 제한한다.",
     },
@@ -514,8 +535,9 @@ SPEC: dict[str, dict] = {
     },
     "WEBLOG_EXPLOIT_PROBE": {
         "logs": "웹서버 접근 로그",
-        "when": "User-Agent·Referer에 ${jndi:(Log4Shell), () { :; }(Shellshock) 같은 공격 문자열",
-        "blind": ["다른 헤더·본문에 넣은 공격 문자열"],
+        "when": "User-Agent·Referer에 ${jndi:(Log4Shell), () { :; }(Shellshock) 같은 공격 문자열. "
+                "경로·인자에 ${jndi:, class.module.classLoader(Spring4Shell), %{#·${#(OGNL) 같은 문자열",
+        "blind": ["접근 로그에 남지 않는 다른 헤더·본문에 넣은 공격 문자열"],
         "fp": ["거의 없음. 대부분 무차별 스캐너"],
         "first": "해당 취약 버전을 쓰는지 확인한다. 쓰지 않으면 급하지 않다.",
     },
@@ -533,8 +555,131 @@ SPEC: dict[str, dict] = {
         "fp": ["원래 큰 관리자 페이지(대시보드)"],
         "first": "그 응답에 어떤 데이터가 담겼는지 같은 요청을 재현해 확인한다.",
     },
+    # ------------------------------------------------------------------ 2026-11-29 탐지 범위 보강
+    "CT_RESOURCE_HIJACK": {
+        "logs": "CloudTrail(관리 이벤트)",
+        "when": "Bedrock 모델 사용 신청·약정(PutUseCaseForModelAccess, CreateFoundationModelAgreement, "
+                "PutFoundationModelEntitlement), SES 발송 재개(UpdateAccountSendingEnabled enabled=true)·운영 전환 신청"
+                "(PutAccountDetails), SNS 문자 설정(SetSMSAttributes)·샌드박스 번호 등록·확인 1건",
+        "blind": ["Bedrock 모델 호출(InvokeModel 등) 자체는 정상 앱과 구별할 기준이 없어 보지 않음(호출 로그 설정 조회는 CT_DISCOVERY_BURST 목록에 있음)",
+                  "SES 발송(SendEmail 등)은 데이터 이벤트라 켜야 남고, SMTP로 보낸 메일은 CloudTrail에 아예 남지 않음(AWS SES 문서)",
+                  "SNS로 전화번호에 바로 보낸 문자는 CloudTrail에 남지 않음(AWS SNS 문서: AWS::SNS::PhoneNumber는 기록 안 됨)"],
+        "fp": ["실제로 Bedrock·SES·SNS 문자를 쓰기 시작하는 팀의 정상 설정. 이 규칙만 걸린 사건은 '판단 불가'로 둔다"],
+        "first": "그 기능을 쓰기로 한 사람이 있는지 확인한다. 없으면 호출한 키를 막고 Bedrock·SES·SNS 사용량과 요금을 본다.",
+    },
+    "CT_CROSS_ACCOUNT": {
+        "logs": "CloudTrail + environment.json(trusted_accounts, 선택)",
+        "when": "userIdentity.type이 AWSAccount이고 그 계정 번호가 기록의 recipientAccountId(우리 계정)와 다른 호출 1건. "
+                "trusted_accounts에 적은 계정은 뺌",
+        "blind": ["다른 계정의 역할 세션이 우리 역할을 맡은 경우는 userIdentity 모양이 달라 이 규칙으로 보지 않음",
+                  "외부 계정이 버킷 정책 등으로 직접 접근한 것은 S3 데이터 이벤트가 있어야 보임"],
+        "fp": ["협력사·우리 조직의 다른 계정·보안 도구(감사 SaaS)가 맡는 역할. trusted_accounts에 적는다"],
+        "first": "그 계정이 누구 것인지 확인하고, 모르는 계정이면 맡은 역할의 신뢰 정책에서 뺀다.",
+    },
+    "CT_UNUSED_REGION": {
+        "logs": "CloudTrail + environment.json(regions, 선택)",
+        "when": "account EnableRegion(꺼진 리전 켜기) 1건. regions를 적었으면, 그 밖 리전에서 EC2·Lambda·ECS·EKS·SageMaker·"
+                "Bedrock·Glue·RDS·Lightsail·Batch·Beanstalk·ECR의 쓰기 호출(Describe·Get·List 등 읽기 제외)이 성공한 것 1건",
+        "blind": ["regions를 적지 않으면 리전 켜기만 봄(기본으로 켜져 있는 리전에서 몰래 쓰는 것은 못 봄)",
+                  "그 리전의 CloudTrail을 모으지 않으면(단일 리전 추적) 기록이 없음"],
+        "fp": ["새 리전으로 서비스를 넓히는 정상 작업. regions를 고친다"],
+        "first": "그 리전에 무엇이 만들어졌는지 보고, 모르는 자원이면 멈추고 만든 키를 막는다.",
+    },
+    "CT_ACCOUNT_LOCKOUT": {
+        "logs": "CloudTrail",
+        "when": "같은 주체가 10분 안에 IAM DeleteUser·DeleteLoginProfile·DeleteRole·DeleteAccessKey 성공 5건 이상",
+        "blind": ["비밀번호만 바꿔 관리자를 내쫓는 것(UpdateLoginProfile)은 CT_IAM_PERSISTENCE가 1건 단위로 봄",
+                  "천천히(10분에 4건 이하) 지우면 걸리지 않음"],
+        "fp": ["퇴사자·안 쓰는 역할 정리, Terraform destroy 같은 대량 정리"],
+        "first": "지운 주체의 키를 막고, 남은 관리자 계정으로 로그인할 수 있는지 확인한다. 루트 계정 복구 수단도 확인한다.",
+    },
+    "CT_KEY_MULTI_IP": {
+        "logs": "CloudTrail",
+        "status": "experimental",
+        "when": "인스턴스 역할이 아닌 같은 액세스 키(IAM 사용자 키·역할 세션)가 10분 안에 서로 다른 공인 IPv4 2곳 이상에서 쓰임"
+                "(trusted_ips 안의 IP, AWS 서비스가 대신 부른 호출은 뺌). 믿을 IP를 적지 않은 계정에서도 키 도난을 보려는 규칙",
+        "blind": ["공격자가 키를 훔친 뒤 원래 주인이 그 시간에 쓰지 않으면 IP가 하나뿐이라 걸리지 않음(trusted_ips를 적으면 CT_UNTRUSTED_IP가 봄)",
+                  "IPv6 주소는 보지 않음"],
+        "fp": ["여러 공인 IP를 번갈아 쓰는 NAT·모바일 망·VPN, 사무실과 CI가 같은 키를 쓰는 경우. 그래서 시험 중(experimental)으로 둠"],
+        "first": "두 IP가 우리 것인지 확인하고, 아니면 그 키를 비활성화한다.",
+    },
+    "VPC_LATERAL_SCAN": {
+        "logs": "VPC Flow Logs 또는 서버 방화벽 로그",
+        "when": "사내(사설) IP가 5분 안에 다른 사내 주소의 서로 다른 (IP, 포트) 15곳 이상으로 접속했다가 거부(REJECT)됨",
+        "blind": ["허용된 접속만으로 훑으면(보안 그룹이 다 열려 있으면) 거부가 없어 걸리지 않음",
+                  "같은 서브넷 안 통신이 기록에 없는 구성"],
+        "fp": ["취약점 스캐너·자산 탐색 도구를 사내에서 돌리는 경우. 그 IP를 정상 작업 목록에 넣는다"],
+        "first": "그 사내 IP가 어느 서버인지 찾아, 그 서버에서 다른 공격 흔적(웹셸·SSH 로그인)을 본다.",
+    },
+    "VPC_MINING_POOL": {
+        "logs": "VPC Flow Logs 또는 서버 방화벽 로그 + environment.json(mining_ports, 선택)",
+        "when": "사내 IP에서 외부 IP의 3333·5555·7777·14433·14444 포트로 접속이 ACCEPT됨. "
+                "이 포트 목록은 공개 채굴 풀 접속 안내에 흔한 값이라는 관행에 기댄 추정이며 표준이 아님",
+        "blind": ["443 같은 흔한 포트나 TLS로 채굴 풀에 붙으면 보지 않음(GuardDuty의 채굴 도메인 탐지가 더 정확)",
+                  "응답 방향 흐름만 남은 경우"],
+        "fp": ["같은 포트를 쓰는 다른 프로그램(5555 안드로이드 디버그 등). mining_ports로 목록을 바꾼다"],
+        "first": "그 서버에서 CPU 사용률과 낯선 프로세스를 보고, 채굴 프로그램이면 서버를 격리한다.",
+    },
+    "VPC_LARGE_OUTBOUND": {
+        "logs": "VPC Flow Logs(bytes 칸) + environment.json(egress_bytes, 선택)",
+        "status": "experimental",
+        "when": "사내 IP에서 같은 외부 IP로 1시간 안에 허용된 흐름의 bytes 합이 egress_bytes(기본 1GiB) 이상",
+        "blind": ["여러 외부 IP로 나눠 보내거나 천천히 보내면 걸리지 않음", "S3 게이트웨이 엔드포인트처럼 Flow Logs에 공인 IP로 안 남는 경로"],
+        "fp": ["백업·배포·S3 업로드처럼 AWS 공인 주소로 가는 정상 대용량 전송. 그래서 시험 중(experimental)으로 둠"],
+        "first": "받는 쪽 IP가 누구인지(AWS·우리 서비스인지) 확인하고, 모르는 곳이면 그 서버를 격리한다.",
+    },
+    "HOST_PERSISTENCE": {
+        "logs": "서버 인증 로그(auth.log·secure의 sudo 줄)",
+        "when": "sudo 명령이 crontab 편집(crontab -l 제외)·/etc/cron*·/var/spool/cron 쓰기, /etc/systemd/system 쓰기, "
+                "systemctl enable, authorized_keys, /etc/rc.local, /etc/init.d, /etc/ld.so.preload를 건드림",
+        "blind": ["sudo를 거치지 않은 명령(이미 root인 셸, 웹셸)은 auth.log에 명령이 남지 않음. auditd 같은 명령 기록이 있어야 봄",
+                  "편집기 안에서 바꾼 파일 내용은 모름"],
+        "fp": ["관리자의 정상 cron·서비스 등록. 이 규칙만 걸린 사건은 '판단 불가'로 둔다"],
+        "first": "등록된 cron·서비스·키의 내용을 열어 보고, 모르는 것이면 지우고 그 계정의 접속 기록을 본다.",
+    },
+    "HOST_LOG_TAMPER": {
+        "logs": "서버 인증 로그(auth.log·secure의 sudo 줄)",
+        "when": "sudo 명령이 /var/log·.bash_history·utmp·wtmp를 rm·shred·truncate하거나 > 로 비움, journalctl --vacuum·--rotate, "
+                "history -c, unset HISTFILE, auditctl -D·-e 0, rsyslog·auditd·journald·CloudWatch 에이전트 중지",
+        "blind": ["sudo를 거치지 않은 명령은 auth.log에 남지 않음", "auth.log 자체를 지우면 이 줄도 사라짐(로그를 서버 밖으로 보내야 함)"],
+        "fp": ["디스크가 차서 관리자가 오래된 로그를 지우는 경우"],
+        "first": "서버 밖에 보낸 로그(CloudWatch 등)로 지워진 구간을 확인하고, 그 계정을 의심한다.",
+    },
+    "HOST_FIREWALL_OFF": {
+        "logs": "서버 인증 로그(auth.log·secure의 sudo 줄)",
+        "when": "sudo 명령이 iptables·ip6tables -F/--flush, -P INPUT|FORWARD ACCEPT, ufw disable, nft flush ruleset, setenforce 0, "
+                "firewalld·ufw·iptables·nftables 서비스 중지",
+        "blind": ["sudo를 거치지 않은 명령", "규칙 하나만 지우는 iptables -D"],
+        "fp": ["장애 대응 중 관리자가 잠깐 끄는 경우. 정상 작업 목록에 넣어도 '위험 설정'으로 남음"],
+        "first": "방화벽을 다시 켜고, 끈 계정과 그 뒤 새로 열린 접속을 본다.",
+    },
+    "HOST_TOOL_DOWNLOAD": {
+        "logs": "서버 인증 로그(auth.log·secure의 sudo 줄)",
+        "when": "sudo 명령이 curl·wget 결과를 sh·bash·python으로 바로 실행하거나, /tmp·/dev/shm·/var/tmp에 내려받음",
+        "blind": ["sudo를 거치지 않은 다운로드", "다른 도구(scp, python 내장 기능)로 받은 파일"],
+        "fp": ["설치 안내대로 'curl … | sh'를 하는 정상 설치. 이 규칙만 걸린 사건은 '판단 불가'로 둔다"],
+        "first": "받은 주소와 파일을 확인하고, 모르는 것이면 서버를 격리한다.",
+    },
+    "WEBLOG_INJECTION_OTHER": {
+        "logs": "웹서버 접근 로그",
+        "when": "경로·인자에 NoSQL 연산자([$ne]·[$gt]·[$regex]·[$where] 등), 서버 쪽 템플릿 인젝션({{7*7}}·${7*7}·#{7*7}·"
+                "<%= 7*7·{{config 등), LDAP 필터 조작(*)(|·(uid=*)), CRLF 뒤 응답 헤더(Set-Cookie: 등), "
+                "프로토타입 오염(__proto__·constructor[prototype])",
+        "blind": ["POST 본문·JSON 본문의 인젝션(접근 로그에 본문이 없음)", "GraphQL 질의(보통 POST 본문), JWT 조작(Authorization 헤더는 접근 로그에 없음)"],
+        "fp": ["템플릿 문법을 그대로 검색하는 개발자 문서 사이트"],
+        "first": "같은 IP의 응답 코드·크기를 보고, 2xx로 결과가 달라졌으면 그 기능의 입력 처리를 고친다.",
+    },
+    "WEBLOG_FLOOD": {
+        "logs": "웹서버 접근 로그",
+        "status": "experimental",
+        "when": "한 IP가 1분 안에 600건(초당 10건) 이상 요청(믿을 IP, 검색 봇, 로드밸런서 상태 확인은 뺌)",
+        "blind": ["여러 IP로 나눈 분산 공격(DDoS)", "로그를 남기기 전에 막힌 요청(Shield·WAF가 막은 것)"],
+        "fp": ["NAT 뒤 여러 사용자, 우리 API를 쓰는 협력사 서버, 부하 테스트. 그래서 시험 중(experimental)으로 둠"],
+        "first": "그 IP가 누구인지 보고, 모르는 곳이면 WAF 속도 제한 규칙(rate-based rule)으로 막는다.",
+    },
     # ------------------------------------------------------------------ 파일 검사
     "FILE_WEBSHELL": {
+
         "logs": "웹 루트 파일(읽기 전용 검사)",
         "when": "강한 신호(eval(base64_decode(, system($_GET, 웹셸 표식, 800자 넘는 한 줄 등)가 있고 점수 합 6 이상. 업로드 폴더 안의 스크립트는 +4",
         "blind": ["강하게 난독화한 웹셸", "PHP 외 언어 일부"],
