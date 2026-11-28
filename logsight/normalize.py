@@ -433,6 +433,10 @@ def parse_sshauth(text: str, name: str = "sshauth", year: int | None = None) -> 
     su_seen: set[str] = set()
     for i, line, m in heads:
         if not m:
+            # syslog 머리(시각 호스트 프로그램:)가 없는 줄은 auth.log가 아니다. 파일 이름만 보고 auth로 판별된
+            # 다른 형식(예: Suricata JSON)이 경고 없이 0건으로 읽히지 않게 못 읽은 줄로 센다(2026-11-29 측정에서 찾음)
+            if line:
+                _unparsed("syslog 형식이 아님", line)
             continue
         proc, msg = m["proc"], m["msg"]
         base = {"raw": line[:300], "host": m["host"]}
@@ -855,6 +859,44 @@ def _accounts(txt: str) -> set[str]:
     return {a or b for a, b in _ACCOUNT.findall(txt)}
 
 
+# Principal "*"이어도 이 조건 키가 있으면 우리 조직·계정·VPC 안으로 좁힌 것이라 공개가 아니다
+_RESTRICT_KEYS = ("aws:principalorgid", "aws:principalorgpaths", "aws:principalaccount", "aws:sourceaccount",
+                  "aws:sourceorgid", "aws:sourceorgpaths", "aws:sourcearn", "aws:sourcevpc", "aws:sourcevpce",
+                  "aws:sourceowner", "kms:calleraccount")
+
+
+def _policy_docs(params: dict) -> list[dict]:
+    """요청에 들어 있는 정책 문서(문자열이면 JSON으로 풀어서). 못 풀면 빈 목록."""
+    out = []
+    for k in ("policy", "bucketPolicy", "policyDocument", "resourcePolicy"):
+        v = params.get(k) if isinstance(params, dict) else None
+        if isinstance(v, str):
+            try:
+                v = json.loads(v)
+            except ValueError:
+                continue
+        if isinstance(v, dict) and "Statement" in v:
+            out.append(v)
+    return out
+
+
+def _star_unrestricted(doc: dict) -> bool:
+    """Deny가 아닌 Principal "*" 문장 중 범위를 좁히는 조건이 없는 것이 하나라도 있으면 True."""
+    sts = doc.get("Statement")
+    for st in sts if isinstance(sts, list) else [sts]:
+        if not isinstance(st, dict) or st.get("Effect") == "Deny":
+            continue
+        pr = st.get("Principal")
+        vals = pr.get("AWS") if isinstance(pr, dict) else pr
+        vals = vals if isinstance(vals, list) else [vals]
+        if "*" not in vals:
+            continue
+        cond = json.dumps(st.get("Condition") or {}).lower()
+        if not any(k in cond for k in _RESTRICT_KEYS):
+            return True
+    return False
+
+
 def _selectors_reduce(params: dict) -> bool:
     sel = params.get("eventSelectors")
     adv = params.get("advancedEventSelectors")
@@ -959,7 +1001,11 @@ def ct_flags(action: str, params, record: dict) -> list[str]:
         # 정책이 문자열로 들어 있으면 따옴표가 \" 로 남는다. 그 모양과 {"AWS": "*"} 모양도 본다
         # 정책 문자열 안의 줄바꿈·탭은 JSON으로 다시 쓰면 \\n 두 글자로 남는다(Panther 시험 기록의 실제 모양)
         flat = re.sub(r"\\[nrt]", " ", txt).replace('\\"', '"')
-        if others or _STAR_PRINCIPAL.search(flat):
+        docs = _policy_docs(params)
+        # 정책 문서를 풀 수 있으면 문장마다 조건을 본다(Principal "*" + aws:PrincipalOrgID 같은 조건은 공개 아님).
+        # 못 풀면(스냅샷 공유의 "all" 등) 예전처럼 모양으로 본다
+        star = any(_star_unrestricted(d) for d in docs) if docs else bool(_STAR_PRINCIPAL.search(flat))
+        if others or star:
             flags.append("external")
     # Lambda 함수 URL을 인증 없이(authType NONE) 열기: 인터넷 누구나 함수를 부를 수 있다
     if action in ("lambda:CreateFunctionUrlConfig", "lambda:UpdateFunctionUrlConfig") \

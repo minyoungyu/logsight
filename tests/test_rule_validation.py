@@ -578,6 +578,20 @@ class CoverageAdditions20261129(unittest.TestCase):
         self.assertNotIn("CT_RESOURCE_PUBLIC", aws_rules([ct(0, "PutKeyPolicy", "kms", recipientAccountId=ACCT,
                                                              params={"keyId": "k", "policy": own})]))
 
+    def test_kms_star_principal_restricted_by_condition_is_not_public(self):
+        # Panther "KMS Key Restricted Access (Should Not Alert)" 모양: Principal "*"이지만 aws:PrincipalOrgID로 좁힘
+        st = {"Effect": "Allow", "Principal": "*", "Action": "kms:Decrypt", "Resource": "*"}
+        org = json.dumps({"Statement": [st | {"Condition": {"StringEquals": {"aws:PrincipalOrgID": "o-abc"}}}]}, indent=4)
+        self.assertNotIn("CT_RESOURCE_PUBLIC", aws_rules([ct(0, "PutKeyPolicy", "kms", recipientAccountId=ACCT,
+                                                             params={"keyId": "k", "policy": org})]))
+        # 범위를 좁히지 않는 조건(예: 시각)만 있으면 여전히 공개
+        other = json.dumps({"Statement": [st | {"Condition": {"DateGreaterThan": {"aws:CurrentTime": "2026-01-01"}}}]})
+        self.assertIn("CT_RESOURCE_PUBLIC", aws_rules([ct(0, "PutKeyPolicy", "kms", recipientAccountId=ACCT,
+                                                          params={"keyId": "k", "policy": other})]))
+        deny = json.dumps({"Statement": [st | {"Effect": "Deny"}]})
+        self.assertNotIn("CT_RESOURCE_PUBLIC", aws_rules([ct(0, "PutKeyPolicy", "kms", recipientAccountId=ACCT,
+                                                             params={"keyId": "k", "policy": deny})]))
+
     def test_get_parameters_batch_counts_each_name(self):
         many = {"names": [f"/app/p{i}" for i in range(10)], "withDecryption": True}
         few = {"names": [f"/app/p{i}" for i in range(4)], "withDecryption": True}
