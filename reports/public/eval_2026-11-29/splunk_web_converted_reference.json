@@ -1,0 +1,444 @@
+{
+ "note": "참고용(개발 점수). 원본 형식은 제품이 못 읽어 scripts/public/convert_web_reference.py로 combined로 바꿈. 공식 측정 숫자에 넣지 않음",
+ "rows": [
+  {
+   "detection": "Confluence Data Center and Server Privilege Escalation",
+   "file": "web/confluence_data_center_and_server_privilege_escalation.yml",
+   "converted_events": 23,
+   "unparsed": 0,
+   "rule_counts": {
+    "WEBLOG_SENSITIVE_FILE": {
+     "findings": 4,
+     "events": 7
+    }
+   },
+   "incidents": [
+    {
+     "rules": [
+      "WEBLOG_SENSITIVE_FILE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_SENSITIVE_FILE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_SENSITIVE_FILE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_SENSITIVE_FILE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "detection": "Exploit Public Facing Application via Apache Commons Text",
+   "file": "web/exploit_public_facing_application_via_apache_commons_text.yml",
+   "converted_events": 9,
+   "unparsed": 0,
+   "rule_counts": {
+    "WEBLOG_XSS": {
+     "findings": 1,
+     "events": 7
+    }
+   },
+   "incidents": [
+    {
+     "rules": [
+      "WEBLOG_XSS"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "detection": "High Volume of Bytes Out to Url",
+   "file": "web/high_volume_of_bytes_out_to_url.yml",
+   "converted_events": 1,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "HTTP Rapid POST with Mixed Status Codes",
+   "file": "web/http_rapid_post_with_mixed_status_codes.yml",
+   "converted_events": 310,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "HTTP Scripting Tool User Agent",
+   "file": "web/http_scripting_tool_user_agent.yml",
+   "converted_events": 22,
+   "unparsed": 0,
+   "rule_counts": {
+    "WEBLOG_SCANNER": {
+     "findings": 1,
+     "events": 2
+    },
+    "WEBLOG_TRAVERSAL": {
+     "findings": 1,
+     "events": 1
+    },
+    "WEBLOG_EXPLOIT_PROBE": {
+     "findings": 1,
+     "events": 1
+    }
+   },
+   "incidents": [
+    {
+     "rules": [
+      "WEBLOG_TRAVERSAL"
+     ],
+     "verdict": "attack",
+     "severity": "high"
+    },
+    {
+     "rules": [
+      "WEBLOG_EXPLOIT_PROBE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_SCANNER"
+     ],
+     "verdict": "attack",
+     "severity": "low"
+    }
+   ]
+  },
+  {
+   "detection": "Hunting for Log4Shell",
+   "file": "web/hunting_for_log4shell.yml",
+   "converted_events": 87,
+   "unparsed": 0,
+   "rule_counts": {
+    "WEBLOG_SCANNER": {
+     "findings": 8,
+     "events": 8
+    },
+    "WEBLOG_SENSITIVE_FILE": {
+     "findings": 4,
+     "events": 5
+    },
+    "WEBLOG_EXPLOIT_PROBE": {
+     "findings": 2,
+     "events": 2
+    },
+    "WEBLOG_CMD_INJECTION": {
+     "findings": 1,
+     "events": 1
+    }
+   },
+   "incidents": [
+    {
+     "rules": [
+      "WEBLOG_CMD_INJECTION"
+     ],
+     "verdict": "attack",
+     "severity": "high"
+    },
+    {
+     "rules": [
+      "WEBLOG_EXPLOIT_PROBE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_SENSITIVE_FILE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_SENSITIVE_FILE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_EXPLOIT_PROBE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_SENSITIVE_FILE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_SENSITIVE_FILE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    },
+    {
+     "rules": [
+      "WEBLOG_SCANNER"
+     ],
+     "verdict": "attack",
+     "severity": "low"
+    },
+    {
+     "rules": [
+      "WEBLOG_SCANNER"
+     ],
+     "verdict": "attack",
+     "severity": "low"
+    },
+    {
+     "rules": [
+      "WEBLOG_SCANNER"
+     ],
+     "verdict": "attack",
+     "severity": "low"
+    },
+    {
+     "rules": [
+      "WEBLOG_SCANNER"
+     ],
+     "verdict": "attack",
+     "severity": "low"
+    },
+    {
+     "rules": [
+      "WEBLOG_SCANNER"
+     ],
+     "verdict": "attack",
+     "severity": "low"
+    },
+    {
+     "rules": [
+      "WEBLOG_SCANNER"
+     ],
+     "verdict": "attack",
+     "severity": "low"
+    },
+    {
+     "rules": [
+      "WEBLOG_SCANNER"
+     ],
+     "verdict": "attack",
+     "severity": "low"
+    },
+    {
+     "rules": [
+      "WEBLOG_SCANNER"
+     ],
+     "verdict": "attack",
+     "severity": "low"
+    }
+   ]
+  },
+  {
+   "detection": "Jenkins Arbitrary File Read CVE-2024-23897",
+   "file": "web/jenkins_arbitrary_file_read_cve_2024_23897.yml",
+   "converted_events": 50,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "Log4Shell JNDI Payload Injection Attempt",
+   "file": "web/log4shell_jndi_payload_injection_attempt.yml",
+   "converted_events": 5,
+   "unparsed": 0,
+   "rule_counts": {
+    "WEBLOG_EXPLOIT_PROBE": {
+     "findings": 1,
+     "events": 2
+    }
+   },
+   "incidents": [
+    {
+     "rules": [
+      "WEBLOG_EXPLOIT_PROBE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "detection": "Log4Shell JNDI Payload Injection with Outbound Connection",
+   "file": "web/log4shell_jndi_payload_injection_with_outbound_connection.yml",
+   "converted_events": 5,
+   "unparsed": 0,
+   "rule_counts": {
+    "WEBLOG_EXPLOIT_PROBE": {
+     "findings": 1,
+     "events": 2
+    }
+   },
+   "incidents": [
+    {
+     "rules": [
+      "WEBLOG_EXPLOIT_PROBE"
+     ],
+     "verdict": "attack",
+     "severity": "medium"
+    }
+   ]
+  },
+  {
+   "detection": "Nginx ConnectWise ScreenConnect Authentication Bypass",
+   "file": "web/nginx_connectwise_screenconnect_authentication_bypass.yml",
+   "converted_events": 1,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "PHP Memory Exhaustion Exploitation Attempt via Multipart Request",
+   "file": "web/php_memory_exhaustion_exploitation_attempt_via_multipart_request.yml",
+   "converted_events": 0,
+   "unparsed": 43
+  },
+  {
+   "detection": "Spring4Shell Payload URL Request",
+   "file": "web/spring4shell_payload_url_request.yml",
+   "converted_events": 16,
+   "unparsed": 0,
+   "rule_counts": {
+    "WEBLOG_CMD_INJECTION": {
+     "findings": 1,
+     "events": 1
+    },
+    "WEBLOG_WEBSHELL_ACCESS": {
+     "findings": 1,
+     "events": 1
+    },
+    "WEBLOG_EXPLOIT_5XX": {
+     "findings": 1,
+     "events": 1
+    }
+   },
+   "incidents": [
+    {
+     "rules": [
+      "WEBLOG_EXPLOIT_5XX",
+      "WEBLOG_WEBSHELL_ACCESS"
+     ],
+     "verdict": "attack",
+     "severity": "high"
+    },
+    {
+     "rules": [
+      "WEBLOG_CMD_INJECTION"
+     ],
+     "verdict": "attack",
+     "severity": "high"
+    }
+   ]
+  },
+  {
+   "detection": "Tomcat Session Deserialization Attempt",
+   "file": "web/tomcat_session_deserialization_attempt.yml",
+   "converted_events": 45,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "Tomcat Session File Upload Attempt",
+   "file": "web/tomcat_session_file_upload_attempt.yml",
+   "converted_events": 45,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "Web JSP Request via URL",
+   "file": "web/web_jsp_request_via_url.yml",
+   "converted_events": 16,
+   "unparsed": 0,
+   "rule_counts": {
+    "WEBLOG_CMD_INJECTION": {
+     "findings": 1,
+     "events": 1
+    },
+    "WEBLOG_WEBSHELL_ACCESS": {
+     "findings": 1,
+     "events": 1
+    },
+    "WEBLOG_EXPLOIT_5XX": {
+     "findings": 1,
+     "events": 1
+    }
+   },
+   "incidents": [
+    {
+     "rules": [
+      "WEBLOG_EXPLOIT_5XX",
+      "WEBLOG_WEBSHELL_ACCESS"
+     ],
+     "verdict": "attack",
+     "severity": "high"
+    },
+    {
+     "rules": [
+      "WEBLOG_CMD_INJECTION"
+     ],
+     "verdict": "attack",
+     "severity": "high"
+    }
+   ]
+  },
+  {
+   "detection": "Web Remote ShellServlet Access",
+   "file": "web/web_remote_shellservlet_access.yml",
+   "converted_events": 1,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "Windows Exchange Autodiscover SSRF Abuse",
+   "file": "web/windows_exchange_autodiscover_ssrf_abuse.yml",
+   "converted_events": 48,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "Windows IIS Server PSWA Console Access",
+   "file": "web/windows_iis_server_pswa_console_access.yml",
+   "converted_events": 19,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "WordPress Bricks Builder plugin RCE",
+   "file": "web/wordpress_bricks_builder_plugin_rce.yml",
+   "converted_events": 1,
+   "unparsed": 0,
+   "rule_counts": {},
+   "incidents": []
+  }
+ ]
+}

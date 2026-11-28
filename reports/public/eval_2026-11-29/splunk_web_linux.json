@@ -1,0 +1,1823 @@
+{
+ "engine_commit": "da5fa2e",
+ "source": "splunk/security_content b7a859c detections/web+endpoint linux_secure,nginx:plus:kv,nginx:plus:error,ms:iis:splunk,stream:http,suricata",
+ "rows": [
+  {
+   "detection": "Linux Malformed Auth Entry",
+   "file": "endpoint/linux_malformed_auth_entry.yml",
+   "mitre": [
+    "T1068"
+   ],
+   "sourcetype": [
+    "linux_secure"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1068/linux_auditd_copy_fail/auth.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "d5e309f236340f39d5825c3d1b1c630086051be5a7668e483f2d48a8810dc9d2"
+   ],
+   "lines": 3,
+   "parse": [
+    {
+     "kind": "sshauth",
+     "events": 2,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": null
+    }
+   ],
+   "n_events": 2,
+   "rules": [],
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "Potential password in username",
+   "file": "endpoint/potential_password_in_username.yml",
+   "mitre": [
+    "T1078.003",
+    "T1552.001"
+   ],
+   "sourcetype": [
+    "linux_secure"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1552.001/password_in_username/linux_secure.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "f699ec722465432009c6133752ee739812e7b97b1d97d733243c5fe85d9062f0"
+   ],
+   "lines": 2,
+   "parse": [
+    {
+     "kind": "sshauth",
+     "events": 2,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": null
+    }
+   ],
+   "n_events": 2,
+   "rules": [],
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "Access to Vulnerable Ivanti Connect Secure Bookmark Endpoint",
+   "file": "web/access_to_vulnerable_ivanti_connect_secure_bookmark_endpoint.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/ivanti/ivanti_bookmark_web_access.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "3dc8594b9ca06ec70cf6eeff4598d68214c133c3828364a61785ca69eafa2f98"
+   ],
+   "lines": 2,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 2,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 2
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Adobe ColdFusion Access Control Bypass",
+   "file": "web/adobe_coldfusion_access_control_bypass.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/adobe/coldfusion_cve_2023_29298.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "b0346d6c43ebe1eb1c14c6dd49e1148655310f883424ad40540e32a1ca31a7f8"
+   ],
+   "lines": 515,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Adobe ColdFusion Unauthenticated Arbitrary File Read",
+   "file": "web/adobe_coldfusion_unauthenticated_arbitrary_file_read.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/adobe/cve_2023_29360_coldfusion.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "e5cb42faee35dab437a43f451f70564b982bbeadcb4524360296c37aebf6ec7c"
+   ],
+   "lines": 6,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Cisco IOS XE Implant Access",
+   "file": "web/cisco_ios_xe_implant_access.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/cisco/iosxe/ciscocve202320198.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "f6009f82b7880f16c16bf504ef7a82a1941cd7a398bcecadcfd6ed2d05363128"
+   ],
+   "lines": 4,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Citrix ADC and Gateway CitrixBleed 2 Memory Disclosure",
+   "file": "web/citrix_adc_and_gateway_citrixbleed_2_memory_disclosure.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/citrix/suricata_citrixbleed2.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "de886787e69eb239a23040188de48ad3cad4d4b32755c6f59ca897230f00758b"
+   ],
+   "lines": 5,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Citrix ADC and Gateway Unauthorized Data Disclosure",
+   "file": "web/citrix_adc_and_gateway_unauthorized_data_disclosure.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/citrix/cve-2023-4966-citrix.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "393a529177792c6d17a51817cde1d5bacc98ab159c395261c58aa928a0c1718e"
+   ],
+   "lines": 342,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Citrix ShareFile Exploitation CVE-2023-24489",
+   "file": "web/citrix_sharefile_exploitation_cve_2023_24489.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/citrix/citrix-cve_2023_24489.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "a321607b2b2eb47aca77a81c7f718cc112b66b12173b0eddccea87cbeab9b102"
+   ],
+   "lines": 180,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Confluence CVE-2023-22515 Trigger Vulnerability",
+   "file": "web/confluence_cve_2023_22515_trigger_vulnerability.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/confluence/confluence_vuln_trigger_cve-2023-22515.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "e9d9c6c0c81f4018329dba481b1bbf6d9a816fb1871c0c722ef2346e8af6e307"
+   ],
+   "lines": 5,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Confluence Data Center and Server Privilege Escalation",
+   "file": "web/confluence_data_center_and_server_privilege_escalation.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/confluence/nginx_plus_kv_confluence.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "937955232a1de0c5f39419c28e5706c19006baa3a2c24255f1ed311e82492cbf"
+   ],
+   "lines": 23,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 23,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 23
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Confluence Pre-Auth RCE via OGNL Injection CVE-2023-22527",
+   "file": "web/confluence_pre_auth_rce_via_ognl_injection_cve_2023_22527.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/confluence/suricata_confluence_cve-2023-22527.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "ba17a7eb337e0aea7b70c7814a0c3d51a6b35dacb4f36c9673b22f3f03b5565d"
+   ],
+   "lines": 3,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "ConnectWise ScreenConnect Authentication Bypass",
+   "file": "web/connectwise_screenconnect_authentication_bypass.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/screenconnect/connectwise_auth_suricata.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "b68a4507d6cd88357f9c0964ef0e5765dc3c7f782f1624a14dffe19813ff270d"
+   ],
+   "lines": 3,
+   "parse": [
+    {
+     "kind": "sshauth",
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Exploit Public Facing Application via Apache Commons Text",
+   "file": "web/exploit_public_facing_application_via_apache_commons_text.yml",
+   "mitre": [
+    "T1133",
+    "T1190",
+    "T1505.003"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/text4shell/text4shell_nginx.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "5ed137de67a47a3d5460378e574e28c3b753bae7a2cd03b4afdd41d9f57f2a3c"
+   ],
+   "lines": 9,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 9,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 9
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "F5 TMUI Authentication Bypass",
+   "file": "web/f5_tmui_authentication_bypass.yml",
+   "mitre": [],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/f5/f5_tmui.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "96ff0ed68e564a87594d64586bfe300c9501ecea441bd197fdce734a39a93401"
+   ],
+   "lines": 10,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "High Volume of Bytes Out to Url",
+   "file": "web/high_volume_of_bytes_out_to_url.yml",
+   "mitre": [
+    "T1567"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1567/web_upload_nginx/web_upload_nginx.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "82b6c267e8eac610f41db7f061b6a060e894a753a5389fc7d60220b55a465f0e"
+   ],
+   "lines": 0,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 1,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 1
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "HTTP Duplicated Header",
+   "file": "web/http_duplicated_header.yml",
+   "mitre": [
+    "T1071.001",
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/request_smuggling/suricata_request_smuggling.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "067aeec8987bcd6cd7dd1c02e2aeb9ef335d078a760c5313dcb46e8d78c928a3"
+   ],
+   "lines": 30,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "HTTP Possible Request Smuggling",
+   "file": "web/http_possible_request_smuggling.yml",
+   "mitre": [
+    "T1071.001"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/request_smuggling/suricata_request_smuggling.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "067aeec8987bcd6cd7dd1c02e2aeb9ef335d078a760c5313dcb46e8d78c928a3"
+   ],
+   "lines": 30,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "HTTP Rapid POST with Mixed Status Codes",
+   "file": "web/http_rapid_post_with_mixed_status_codes.yml",
+   "mitre": [
+    "T1071.001",
+    "T1190",
+    "T1595"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/request_smuggling/nginx_request_smuggling.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "6d30db9a56755a4961ca33e22ff47f3984de3682373c4c1b05da1b9facfbcede"
+   ],
+   "lines": 310,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 310,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 310
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "HTTP Request to Reserved Name on IIS Server",
+   "file": "web/http_request_to_reserved_name_on_iis_server.yml",
+   "mitre": [
+    "T1071.001",
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/request_smuggling/suricata_reserved_names.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "eebaff4e32d2809a5c2af94120410177ba5fdf6e355f6746051c4fccb63f8ec8"
+   ],
+   "lines": 18,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "HTTP Scripting Tool User Agent",
+   "file": "web/http_scripting_tool_user_agent.yml",
+   "mitre": [
+    "T1071.001"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/request_smuggling/nginx_scripting_tools.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "029918dcc44563d959fc56680c28623527ecb4835a6306ecb636c66bb1385da3"
+   ],
+   "lines": 22,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 22,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 22
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Hunting for Log4Shell",
+   "file": "web/hunting_for_log4shell.yml",
+   "mitre": [
+    "T1133",
+    "T1190"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/java/log4shell-nginx.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "f899b74e9f320e54e10c6708f1d956b8f3b49a49d95b5c5c4689242605c004c9"
+   ],
+   "lines": 87,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 87,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 87
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Ivanti Connect Secure Command Injection Attempts",
+   "file": "web/ivanti_connect_secure_command_injection_attempts.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/ivanti/suricata_ivanti_secure_connect_exploitphase.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "c505ef81b4a1f51e4654b060491ec90b84dedbba5983cf20eb50597cfe5ade8d"
+   ],
+   "lines": 6,
+   "parse": [
+    {
+     "kind": "sshauth",
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Ivanti Connect Secure SSRF in SAML Component",
+   "file": "web/ivanti_connect_secure_ssrf_in_saml_component.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/ivanti/suricata_ivanti_saml.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "d1c0f191de8dbeaf0da57eba23a231ea87d36811c793ea36db47824bc6c4d7cd"
+   ],
+   "lines": 12,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Ivanti Connect Secure System Information Access via Auth Bypass",
+   "file": "web/ivanti_connect_secure_system_information_access_via_auth_bypass.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/ivanti/suricata_ivanti_secure_connect_checkphase.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "1e5005b8202fb75775e16375dc642b2b94638081cea5885f83e324d93aa1d91c"
+   ],
+   "lines": 6,
+   "parse": [
+    {
+     "kind": "sshauth",
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Ivanti EPM SQL Injection Remote Code Execution",
+   "file": "web/ivanti_epm_sql_injection_remote_code_execution.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/ivanti/suricata_ivanti_epm.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "1a73c2d3c4870399995ca4050026e9e5bd27c254d6a07cf8b711cd5821188c44"
+   ],
+   "lines": 6,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Ivanti EPMM Remote Unauthenticated API Access CVE-2023-35078",
+   "file": "web/ivanti_epmm_remote_unauthenticated_api_access_cve_2023_35078.yml",
+   "mitre": [
+    "T1133",
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/ivanti/suricata_ivanti_CVE202335078.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "4f4007d8a4793ea7602c633d71fc0d86e45644ca3c28479de6f2c4d3ac50f458"
+   ],
+   "lines": 3,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Ivanti EPMM Remote Unauthenticated API Access CVE-2023-35082",
+   "file": "web/ivanti_epmm_remote_unauthenticated_api_access_cve_2023_35082.yml",
+   "mitre": [
+    "T1133",
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/ivanti/suricata_ivanti_CVE202335082.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "151d467a76fdac1fe89ad2298caad033d926e5ccb5cd1404c2f70461f0875ccb"
+   ],
+   "lines": 3,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Java Class File download by Java User Agent",
+   "file": "web/java_class_file_download_by_java_user_agent.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "stream:http"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/java/java.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "a64e5b6c1d91bf571d05e37f6dd514f9bca4923d05a87c460373e505c131fbfa"
+   ],
+   "lines": 4,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Jenkins Arbitrary File Read CVE-2024-23897",
+   "file": "web/jenkins_arbitrary_file_read_cve_2024_23897.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/jenkins/nginx_jenkins_cve_2023_23897.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "ad93a0290d121ffc5352008ec933fd091c986ccf4c742b641378d5dba4519b6f"
+   ],
+   "lines": 50,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 50,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 50
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "JetBrains TeamCity Authentication Bypass CVE-2024-27198",
+   "file": "web/jetbrains_teamcity_authentication_bypass_cve_2024_27198.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/jetbrains/teamcity_cve_2024_27198.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "6c66a06f01c7e97118436a6000dc3a17c6bdcba7af992fc2661ed9534225ca26"
+   ],
+   "lines": 5,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "JetBrains TeamCity Authentication Bypass Suricata CVE-2024-27198",
+   "file": "web/jetbrains_teamcity_authentication_bypass_suricata_cve_2024_27198.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/jetbrains/teamcity_cve_2024_27198.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "6c66a06f01c7e97118436a6000dc3a17c6bdcba7af992fc2661ed9534225ca26"
+   ],
+   "lines": 5,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "JetBrains TeamCity Limited Auth Bypass Suricata CVE-2024-27199",
+   "file": "web/jetbrains_teamcity_limited_auth_bypass_suricata_cve_2024_27199.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/jetbrains/teamcity_cve_2024_27199.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "29d899889f7657eb9cf8b4fc32921c8b855483fb5dc948700dad105dea7615e4"
+   ],
+   "lines": 8,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "JetBrains TeamCity RCE Attempt",
+   "file": "web/jetbrains_teamcity_rce_attempt.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/jetbrains/teamcity.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "e490e80ab53643c7d40621aa2706985aa47edb2411e87902f75c24a3d8b31708"
+   ],
+   "lines": 3,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Juniper Networks Remote Code Execution Exploit Detection",
+   "file": "web/juniper_networks_remote_code_execution_exploit_detection.yml",
+   "mitre": [
+    "T1059",
+    "T1105",
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/juniper/suricata_junos_cvemegazord.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "84e77db0663c11e9f61b234fa9ff35518d1b3e519a5f020cf184b3a3947fe3b7"
+   ],
+   "lines": 27,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Large HTTP POST Request Failure or Missing Response - Suricata",
+   "file": "web/large_http_post_request_failure_or_missing_response___suricata.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/emerging_threats/php2shell/suricata.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "d44220101cfde47318805ccd4bc80e1015a190c6ea3dcffe60bb0464a69e66cb"
+   ],
+   "lines": 3,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Log4Shell JNDI Payload Injection Attempt",
+   "file": "web/log4shell_jndi_payload_injection_attempt.yml",
+   "mitre": [
+    "T1133",
+    "T1190"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/log4j_proxy_logs/log4j_proxy_logs.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "36f9c6971ea83da6c3283a2413f8aa73caaa680c53e90a54b8e44fe29ffed89a"
+   ],
+   "lines": 5,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Log4Shell JNDI Payload Injection with Outbound Connection",
+   "file": "web/log4shell_jndi_payload_injection_with_outbound_connection.yml",
+   "mitre": [
+    "T1133",
+    "T1190"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/log4j_proxy_logs/log4j_proxy_logs.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "36f9c6971ea83da6c3283a2413f8aa73caaa680c53e90a54b8e44fe29ffed89a"
+   ],
+   "lines": 5,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Microsoft SharePoint Server Elevation of Privilege",
+   "file": "web/microsoft_sharepoint_server_elevation_of_privilege.yml",
+   "mitre": [
+    "T1068"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/sharepoint/sharepointeop.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "b9e9d86a90a6dc35d8ddfd88225a68ad000ca5363a9ca7f69255b179d2d71795"
+   ],
+   "lines": 6,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Multiple Archive Files Http Post Traffic",
+   "file": "web/multiple_archive_files_http_post_traffic.yml",
+   "mitre": [
+    "T1048.003"
+   ],
+   "sourcetype": [
+    "stream:http"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1048.003/archive_http_post/stream_http_events.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "e839d6c2688a5872e2bcf2515eba627aeb83c841db8439f076b6897c4e851ea5"
+   ],
+   "lines": 2354,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Nginx ConnectWise ScreenConnect Authentication Bypass",
+   "file": "web/nginx_connectwise_screenconnect_authentication_bypass.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/screenconnect/nginx_screenconnect.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "b521fb6ae93a3bf8b49db6099d94a7866774b66e7cb1800b7a5df10d3fb31b08"
+   ],
+   "lines": 1,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 1,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 1
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "PaperCut NG Remote Web Access Attempt",
+   "file": "web/papercut_ng_remote_web_access_attempt.yml",
+   "mitre": [
+    "T1133",
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/papercut/papercutng-suricata.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "ed31a2f7ed3e1fa60c84b33031f1adc25f870193f4fe9803f978ecc7b1958a3c"
+   ],
+   "lines": 148,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "PHP Memory Exhaustion Exploitation Attempt via Multipart Request",
+   "file": "web/php_memory_exhaustion_exploitation_attempt_via_multipart_request.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "nginx:plus:error",
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/emerging_threats/php2shell/memory_exhaustion_error.log",
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/emerging_threats/php2shell/memory_exhaustion_access.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "877ee6e00ece6f55f9eb797570b98314460bc1ffc0be07bdec8e5ffcad5147f2",
+    "02f81dc40d7257409234b2583bef3468ad627f5eb488b805b82d4a4810914438"
+   ],
+   "lines": 45,
+   "parse": [
+    {
+     "kind": "weberror",
+     "events": 2,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": null
+    },
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 43,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 43
+     },
+     "error": null
+    }
+   ],
+   "n_events": 2,
+   "rules": [],
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "PHP Opening Tag in Upload Filename - Suricata",
+   "file": "web/php_opening_tag_in_upload_filename___suricata.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/emerging_threats/php2shell/suricata.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "d44220101cfde47318805ccd4bc80e1015a190c6ea3dcffe60bb0464a69e66cb"
+   ],
+   "lines": 3,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Plain HTTP POST Exfiltrated Data",
+   "file": "web/plain_http_post_exfiltrated_data.yml",
+   "mitre": [
+    "T1048.003"
+   ],
+   "sourcetype": [
+    "stream:http"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1048.003/plain_exfil_data/stream_http_events.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "35d41a7aceedac9aac08b0ca011a65254963310a9a588dff21c4d9323cdac91d"
+   ],
+   "lines": 1978,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "SAP NetWeaver Visual Composer Exploitation Attempt",
+   "file": "web/sap_netweaver_visual_composer_exploitation_attempt.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/sap/suricata_sapnetweaver.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "b4be9d27f2d2728e4674c824c0fd7b5c0eee9d82363cf07874285d23d2144c99"
+   ],
+   "lines": 49,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Serialized PHP Token in Upload Filename - Suricata",
+   "file": "web/serialized_php_token_in_upload_filename___suricata.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/emerging_threats/php2shell/suricata.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "d44220101cfde47318805ccd4bc80e1015a190c6ea3dcffe60bb0464a69e66cb"
+   ],
+   "lines": 3,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Spring4Shell Payload URL Request",
+   "file": "web/spring4shell_payload_url_request.yml",
+   "mitre": [
+    "T1133",
+    "T1190",
+    "T1505.003"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/spring4shell/spring4shell_nginx.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "bed7cb8c1272a9593b091be4beb7eefe356ff5a56562dad0fb5f74623db4d340"
+   ],
+   "lines": 20,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 4,
+     "unparsed": 16,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 16
+     },
+     "error": null
+    }
+   ],
+   "n_events": 4,
+   "rules": [],
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "Tomcat Session Deserialization Attempt",
+   "file": "web/tomcat_session_deserialization_attempt.yml",
+   "mitre": [
+    "T1190",
+    "T1505.003"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/tomcat/tomcat_nginx_access.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "752e19d3a09418f7d2ebbf779f54ed7d1127045f7023138176f33e189ed28536"
+   ],
+   "lines": 45,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 45,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 45
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Tomcat Session File Upload Attempt",
+   "file": "web/tomcat_session_file_upload_attempt.yml",
+   "mitre": [
+    "T1190",
+    "T1505.003"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/tomcat/tomcat_nginx_access.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "752e19d3a09418f7d2ebbf779f54ed7d1127045f7023138176f33e189ed28536"
+   ],
+   "lines": 45,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 45,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 45
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Web JSP Request via URL",
+   "file": "web/web_jsp_request_via_url.yml",
+   "mitre": [
+    "T1133",
+    "T1190",
+    "T1505.003"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/spring4shell/spring4shell_nginx.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "bed7cb8c1272a9593b091be4beb7eefe356ff5a56562dad0fb5f74623db4d340"
+   ],
+   "lines": 20,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 4,
+     "unparsed": 16,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 16
+     },
+     "error": null
+    }
+   ],
+   "n_events": 4,
+   "rules": [],
+   "rule_counts": {},
+   "incidents": []
+  },
+  {
+   "detection": "Web Remote ShellServlet Access",
+   "file": "web/web_remote_shellservlet_access.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/confluence/nginx_shellservlet.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "882dfb334bc8c0ec226d0c60938beae8c2b67390c3dd107ec74cae52c2eccd78"
+   ],
+   "lines": 0,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 1,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 1
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Web Spring4Shell HTTP Request Class Module",
+   "file": "web/web_spring4shell_http_request_class_module.yml",
+   "mitre": [
+    "T1133",
+    "T1190"
+   ],
+   "sourcetype": [
+    "stream:http"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/spring4shell/http_request_body_streams.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "407c47d8bdea43936aa16352f450fe00afc3cfc7f61c4990c6aa60848be8a825"
+   ],
+   "lines": 199,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Web Spring Cloud Function FunctionRouter",
+   "file": "web/web_spring_cloud_function_functionrouter.yml",
+   "mitre": [
+    "T1133",
+    "T1190"
+   ],
+   "sourcetype": [
+    "stream:http"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/spring4shell/all_functionrouter_http_streams.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "05f201bc81c3f58ed21491ad6a3893dde22197691c6b54c8696342d29fa1261b"
+   ],
+   "lines": 36,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Windows Exchange Autodiscover SSRF Abuse",
+   "file": "web/windows_exchange_autodiscover_ssrf_abuse.yml",
+   "mitre": [
+    "T1133",
+    "T1190"
+   ],
+   "sourcetype": [
+    "ms:iis:splunk"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/proxyshell/proxyshell.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "8e65adece8da112eac659bd03ca8bd652d8f237601a077f316f97a2cee805b6c"
+   ],
+   "lines": 48,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Windows IIS Server PSWA Console Access",
+   "file": "web/windows_iis_server_pswa_console_access.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "ms:iis:splunk"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/pswa/iis_pswaaccess.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "d23b989fbeae958d99736ba8f120d9c66836d530c8758efd5af519f7f4716148"
+   ],
+   "lines": 19,
+   "parse": [
+    {
+     "kind": "weblog",
+     "events": 0,
+     "unparsed": 19,
+     "unparsed_reasons": {
+      "접속 로그 형식이 아님": 19
+     },
+     "error": null
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Windows SharePoint Spinstall0 GET Request",
+   "file": "web/windows_sharepoint_spinstall0_get_request.yml",
+   "mitre": [
+    "T1190",
+    "T1505.003",
+    "T1552"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/sharepoint/spinstall0.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "c4e5ee9c36898582b57468a9e3eb5b62c3c3b64b0dd347c7a61e97a3d4126507"
+   ],
+   "lines": 12,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "Windows SharePoint ToolPane Endpoint Exploitation Attempt",
+   "file": "web/windows_sharepoint_toolpane_endpoint_exploitation_attempt.yml",
+   "mitre": [
+    "T1190",
+    "T1505.003"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/sharepoint/toolpane.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "5c2ae11f7905d9690e734d35eb4860f85368330c71baa2e79bbbc86aee0880f2"
+   ],
+   "lines": 11,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "WordPress Bricks Builder plugin RCE",
+   "file": "web/wordpress_bricks_builder_plugin_rce.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "nginx:plus:kv"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/wordpress/bricks_cve_2024_25600.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "5dd6d85dbf03048795d61a19e52b1ce98b7ed1dec282d98d22871374c63b1b6b"
+   ],
+   "lines": 1,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  },
+  {
+   "detection": "WS FTP Remote Code Execution",
+   "file": "web/ws_ftp_remote_code_execution.yml",
+   "mitre": [
+    "T1190"
+   ],
+   "sourcetype": [
+    "suricata"
+   ],
+   "data": [
+    "https://media.githubusercontent.com/media/splunk/attack_data/master/datasets/attack_techniques/T1190/ws_ftp/wsftpweb.log"
+   ],
+   "lfs_pointer": false,
+   "sha256": [
+    "6612f1c70e2117fd92e0bade2dcaa76dd89e1fb2d9f4a347d220a2c6eb63ddb6"
+   ],
+   "lines": 5,
+   "parse": [
+    {
+     "kind": null,
+     "events": 0,
+     "unparsed": 0,
+     "unparsed_reasons": null,
+     "error": "형식 판별 실패"
+    }
+   ],
+   "n_events": 0,
+   "rules": []
+  }
+ ]
+}

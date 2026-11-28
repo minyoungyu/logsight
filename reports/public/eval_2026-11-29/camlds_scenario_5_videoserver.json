@@ -1,0 +1,74 @@
+{
+ "scenario": "scenario_5",
+ "victim": "videoserver",
+ "n_events": 84,
+ "files": [
+  {
+   "file": "data/public/camlds/scenario_5/scenario_5/videoserver/logs/access.log",
+   "kind": "access",
+   "events": 0
+  },
+  {
+   "file": "data/public/camlds/scenario_5/scenario_5/videoserver/logs/access.log.1",
+   "kind": "access",
+   "events": 53
+  },
+  {
+   "file": "data/public/camlds/scenario_5/scenario_5/videoserver/logs/log/apache2/access.log",
+   "kind": "access",
+   "events": 0
+  },
+  {
+   "file": "data/public/camlds/scenario_5/scenario_5/videoserver/logs/log/apache2/other_vhosts_access.log",
+   "kind": "access",
+   "events": 0
+  },
+  {
+   "file": "data/public/camlds/scenario_5/scenario_5/videoserver/logs/error.log",
+   "kind": "weberror",
+   "events": 0
+  },
+  {
+   "file": "data/public/camlds/scenario_5/scenario_5/videoserver/logs/log/auth.log",
+   "kind": "auth",
+   "events": 31
+  }
+ ],
+ "steps": [
+  {
+   "ts": "2025-10-09T11:08:38+00:00",
+   "kind": "shell",
+   "cmd": "sudo bettercap -caplet /home/aecid/bettercap.cap",
+   "tech": "T1040,T1557.002",
+   "tactic": "Discovery,Credential Access",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-09T11:08:58+00:00",
+   "kind": "Shell-Command",
+   "cmd": "sudo /usr/local/share/attackmate/venv/bin/python3 /home/aecid/get_auth.py",
+   "tech": "T1040,T1528",
+   "tactic": "Credential Access",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-09T11:10:36+00:00",
+   "kind": "HTTP[GET]",
+   "cmd": "http://172.17.100.121/zm/api/monitors.json?auth=fbbf9e022d1a6a03fbb1e85964ef0615",
+   "tech": "T1550.001",
+   "tactic": "Defense Evasion, Lateral Movement",
+   "rules": [],
+   "visible": false
+  }
+ ],
+ "flag_before_attack": 0,
+ "flag_before_attack_rules": [],
+ "summary": {
+  "steps": 3,
+  "detected": 0,
+  "visible": 0,
+  "visible_detected": 0
+ }
+}

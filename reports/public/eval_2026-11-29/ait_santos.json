@@ -1,0 +1,1072 @@
+{
+ "dataset": "AIT-LDS v2.0",
+ "doi": "10.5281/zenodo.5789064",
+ "license": "CC BY-NC-SA 4.0",
+ "testbed": "ait_santos",
+ "hosts": {
+  "intranet_server": {
+   "profile": {
+    "name": "AIT-LDS ait_santos/intranet_server",
+    "stack": "",
+    "webroot": null,
+    "log_paths": {
+     "access": [
+      "data/public/ait_santos/gather/intranet_server/logs/apache2/*access.log*"
+     ],
+     "weberror": [
+      "data/public/ait_santos/gather/intranet_server/logs/apache2/*error.log*"
+     ],
+     "auth": [
+      "data/public/ait_santos/gather/intranet_server/logs/auth.log*"
+     ]
+    },
+    "trusted_ips": [],
+    "admin_paths": [
+     "/admin",
+     "/administrator",
+     "/wp-login.php",
+     "/wp-admin",
+     "/user/login",
+     "/login",
+     "/bbs/login.php",
+     "/manager/html"
+    ],
+    "login_paths": [],
+    "upload_dirs": [
+     "/uploads",
+     "/upload",
+     "/files",
+     "/data"
+    ],
+    "sensitive_files": [
+     ".env",
+     "config.php",
+     "wp-config.php",
+     "database.yml",
+     "settings.py",
+     "id_rsa",
+     ".git/config",
+     "composer.json"
+    ],
+    "own_hosts": [
+     "127.0.0.1",
+     "localhost",
+     "access.log",
+     "error.log",
+     "error.log.1",
+     "error.log.2",
+     "error.log.3",
+     "intranet.smith.santos.com",
+     "other_vhosts_access.log"
+    ],
+    "private_object_paths": [],
+    "known_activity": [],
+    "large_response_bytes": 50000,
+    "since": null,
+    "until": null,
+    "year": 2022
+   },
+   "line_level": {
+    "files": [
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/intranet.smith.santos.com-access.log",
+      "kind": "access",
+      "events": 9462
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/intranet.smith.santos.com-access.log.1",
+      "kind": "access",
+      "events": 2228
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/intranet.smith.santos.com-access.log.2",
+      "kind": "access",
+      "events": 1706
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/intranet.smith.santos.com-access.log.3",
+      "kind": "access",
+      "events": 2388
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/other_vhosts_access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/error.log",
+      "kind": "weberror",
+      "events": 2
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/error.log.1",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/error.log.2",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/error.log.3",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/intranet.smith.santos.com-error.log",
+      "kind": "weberror",
+      "events": 44
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/apache2/intranet.smith.santos.com-error.log.1",
+      "kind": "weberror",
+      "events": 2
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/auth.log",
+      "kind": "auth",
+      "events": 4
+     },
+     {
+      "file": "data/public/ait_santos/gather/intranet_server/logs/auth.log.1",
+      "kind": "auth",
+      "events": 0
+     }
+    ],
+    "lines": 20298,
+    "parsed_lines": 15843,
+    "attack_lines": 7848,
+    "tp": 7798,
+    "fn": 50,
+    "fp": 13,
+    "tn": 12437,
+    "recall": 0.9936289500509684,
+    "precision": 0.9983356804506466,
+    "false_positive_rate": 0.0010441767068273093,
+    "f1": 0.9959767545820295,
+    "steps": {
+     "service_scan": {
+      "lines": 12,
+      "flagged": 12,
+      "line_recall": 1.0,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER"
+      ],
+      "parsed": 12
+     },
+     "dirb": {
+      "lines": 4485,
+      "flagged": 4462,
+      "line_recall": 0.9948717948717949,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SENSITIVE_FILE"
+      ],
+      "parsed": 4485
+     },
+     "wpscan": {
+      "lines": 3304,
+      "flagged": 3285,
+      "line_recall": 0.9942493946731235,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "parsed": 3304
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "line_recall": 1.0,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ],
+      "parsed": 3
+     },
+     "webshell_cmd": {
+      "lines": 32,
+      "flagged": 32,
+      "line_recall": 1.0,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "parsed": 32
+     },
+     "attacker_change_user": {
+      "lines": 5,
+      "flagged": 1,
+      "line_recall": 0.2,
+      "step_detected": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ],
+      "parsed": 1
+     },
+     "escalated_command": {
+      "lines": 8,
+      "flagged": 3,
+      "line_recall": 0.375,
+      "step_detected": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ],
+      "parsed": 3
+     }
+    },
+    "fp_by_rule": {
+     "WEBLOG_ADMIN_ACCESS": 10,
+     "WEBLOG_UPLOAD_EXEC": 3,
+     "WEBLOG_LARGE_EXFIL": 1,
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "fp_by_ip": {
+     "172.21.128.119": 13
+    },
+    "tp_by_rule": {
+     "WEBLOG_FLOOD": 7777,
+     "WEBLOG_ENUM_404": 7722,
+     "WEBLOG_SCANNER": 3291,
+     "WEBLOG_IDOR_ENUM": 270,
+     "WEBLOG_SENSITIVE_FILE": 109,
+     "WEBLOG_UPLOAD_EXEC": 33,
+     "WEBLOG_LARGE_EXFIL": 32,
+     "WEBLOG_CMD_INJECTION": 21,
+     "HOST_PRIV_ESC": 4,
+     "WEBLOG_ADMIN_ACCESS": 1
+    },
+    "fp_examples": [
+     {
+      "ref": "intranet.smith.santos.com-access.log:8324",
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:8919",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:8965",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:8987",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:9012",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:9040",
+      "rules": [
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:9063",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:9101",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:9118",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:9123",
+      "rules": [
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:9127",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:9153",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-access.log:9165",
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS"
+      ]
+     }
+    ],
+    "fn_examples": [
+     {
+      "ref": "auth.log:186",
+      "labels": [
+       "attacker_change_user",
+       "escalate",
+       "escalated_command",
+       "escalated_sudo_command"
+      ]
+     },
+     {
+      "ref": "auth.log:187",
+      "labels": [
+       "attacker_change_user",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:188",
+      "labels": [
+       "attacker_change_user",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:189",
+      "labels": [
+       "attacker_change_user",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:192",
+      "labels": [
+       "escalated_command",
+       "escalated_sudo_command",
+       "escalated_sudo_session",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:193",
+      "labels": [
+       "escalated_command",
+       "escalated_sudo_command",
+       "escalated_sudo_session",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:195",
+      "labels": [
+       "escalated_command",
+       "escalated_sudo_command",
+       "escalated_sudo_session",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:196",
+      "labels": [
+       "escalated_command",
+       "escalated_sudo_command",
+       "escalated_sudo_session",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:1",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:10",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:11",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:12",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:13",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:14",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:15",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:16",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:17",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:18",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:19",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.smith.santos.com-error.log:2",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     }
+    ]
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 1,
+     "detected": 1,
+     "missed": 0,
+     "blind_spot_entries": 0,
+     "negative_ips": 10,
+     "truth_attack_ips": 1,
+     "flagged_ips": 3,
+     "unknown_flagged_ips": 2
+    },
+    "recall": 1.0,
+    "precision": 1.0,
+    "false_positive_rate": 0.0,
+    "f1": 1.0,
+    "missed": [],
+    "false_positives": [],
+    "unknown_flagged": [
+     "gmorgan",
+     "www-data"
+    ],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "172.21.128.119",
+      "malicious": true
+     },
+     {
+      "ip": "192.168.104.125",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.133",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.141",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.155",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.198",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.4",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.81",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.95",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.98",
+      "malicious": false
+     },
+     {
+      "ip": "::1",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "breached"
+   }
+  },
+  "webserver": {
+   "profile": {
+    "name": "AIT-LDS ait_santos/webserver",
+    "stack": "",
+    "webroot": null,
+    "log_paths": {
+     "access": [
+      "data/public/ait_santos/gather/webserver/logs/apache2/*access.log*"
+     ],
+     "weberror": [
+      "data/public/ait_santos/gather/webserver/logs/apache2/*error.log*"
+     ],
+     "auth": [
+      "data/public/ait_santos/gather/webserver/logs/auth.log*"
+     ]
+    },
+    "trusted_ips": [],
+    "admin_paths": [
+     "/admin",
+     "/administrator",
+     "/wp-login.php",
+     "/wp-admin",
+     "/user/login",
+     "/login",
+     "/bbs/login.php",
+     "/manager/html"
+    ],
+    "login_paths": [],
+    "upload_dirs": [
+     "/uploads",
+     "/upload",
+     "/files",
+     "/data"
+    ],
+    "sensitive_files": [
+     ".env",
+     "config.php",
+     "wp-config.php",
+     "database.yml",
+     "settings.py",
+     "id_rsa",
+     ".git/config",
+     "composer.json"
+    ],
+    "own_hosts": [
+     "127.0.0.1",
+     "localhost",
+     "access.log",
+     "cloud.smith.santos.com",
+     "error.log",
+     "error.log.1",
+     "error.log.2",
+     "error.log.3",
+     "mail.smith.santos.com",
+     "other_vhosts_access.log"
+    ],
+    "private_object_paths": [],
+    "known_activity": [],
+    "large_response_bytes": 50000,
+    "since": null,
+    "until": null,
+    "year": 2022
+   },
+   "line_level": {
+    "files": [
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/cloud.smith.santos.com-access.log",
+      "kind": "access",
+      "events": 9570
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/cloud.smith.santos.com-access.log.1",
+      "kind": "access",
+      "events": 11858
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/cloud.smith.santos.com-access.log.2",
+      "kind": "access",
+      "events": 10525
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/cloud.smith.santos.com-access.log.3",
+      "kind": "access",
+      "events": 11796
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/mail.smith.santos.com-access.log",
+      "kind": "access",
+      "events": 21901
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/mail.smith.santos.com-access.log.1",
+      "kind": "access",
+      "events": 23989
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/mail.smith.santos.com-access.log.2",
+      "kind": "access",
+      "events": 26294
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/mail.smith.santos.com-access.log.3",
+      "kind": "access",
+      "events": 23443
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/other_vhosts_access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/proxy-access.log",
+      "kind": "access",
+      "events": 2208
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/proxy-access.log.1",
+      "kind": "access",
+      "events": 2815
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/proxy-access.log.2",
+      "kind": "access",
+      "events": 3089
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/proxy-access.log.3",
+      "kind": "access",
+      "events": 2605
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/cloud.smith.santos.com-error.log",
+      "kind": "weberror",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/error.log",
+      "kind": "weberror",
+      "events": 2
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/error.log.1",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/error.log.2",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/error.log.3",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/mail.smith.santos.com-error.log",
+      "kind": "weberror",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/proxy-error.log",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/proxy-error.log.1",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/apache2/proxy-error.log.2",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/auth.log",
+      "kind": "auth",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_santos/gather/webserver/logs/auth.log.1",
+      "kind": "auth",
+      "events": 0
+     }
+    ],
+    "lines": 150704,
+    "parsed_lines": 150105,
+    "attack_lines": 0,
+    "tp": 0,
+    "fn": 0,
+    "fp": 0,
+    "tn": 150704,
+    "recall": null,
+    "precision": null,
+    "false_positive_rate": 0.0,
+    "f1": null,
+    "steps": {},
+    "fp_by_rule": {},
+    "fp_by_ip": {},
+    "tp_by_rule": {},
+    "fp_examples": [],
+    "fn_examples": []
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 0,
+     "detected": 0,
+     "missed": 0,
+     "blind_spot_entries": 0,
+     "negative_ips": 10,
+     "truth_attack_ips": 0,
+     "flagged_ips": 0,
+     "unknown_flagged_ips": 0
+    },
+    "recall": null,
+    "precision": null,
+    "false_positive_rate": 0.0,
+    "f1": null,
+    "missed": [],
+    "false_positives": [],
+    "unknown_flagged": [],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "172.21.128.119",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.125",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.133",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.141",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.198",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.4",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.81",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.95",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.104.98",
+      "malicious": false
+     },
+     {
+      "ip": "::1",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "no_evidence"
+   }
+  },
+  "cloud_share": {
+   "profile": {
+    "name": "AIT-LDS ait_santos/cloud_share",
+    "stack": "",
+    "webroot": null,
+    "log_paths": {
+     "access": [
+      "data/public/ait_santos/gather/cloud_share/logs/apache2/*access.log*"
+     ],
+     "weberror": [
+      "data/public/ait_santos/gather/cloud_share/logs/apache2/*error.log*"
+     ],
+     "auth": [
+      "data/public/ait_santos/gather/cloud_share/logs/auth.log*"
+     ]
+    },
+    "trusted_ips": [],
+    "admin_paths": [
+     "/admin",
+     "/administrator",
+     "/wp-login.php",
+     "/wp-admin",
+     "/user/login",
+     "/login",
+     "/bbs/login.php",
+     "/manager/html"
+    ],
+    "login_paths": [],
+    "upload_dirs": [
+     "/uploads",
+     "/upload",
+     "/files",
+     "/data"
+    ],
+    "sensitive_files": [
+     ".env",
+     "config.php",
+     "wp-config.php",
+     "database.yml",
+     "settings.py",
+     "id_rsa",
+     ".git/config",
+     "composer.json"
+    ],
+    "own_hosts": [
+     "127.0.0.1",
+     "localhost",
+     "access.log",
+     "error.log",
+     "error.log.1",
+     "error.log.2",
+     "error.log.3",
+     "other_vhosts_access.log",
+     "other_vhosts_access.log.1",
+     "other_vhosts_access.log.2",
+     "other_vhosts_access.log.3"
+    ],
+    "private_object_paths": [],
+    "known_activity": [],
+    "large_response_bytes": 50000,
+    "since": null,
+    "until": null,
+    "year": 2022
+   },
+   "line_level": {
+    "files": [
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/apache2/access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/apache2/other_vhosts_access.log",
+      "kind": "access",
+      "events": 9664
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/apache2/other_vhosts_access.log.1",
+      "kind": "access",
+      "events": 11971
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/apache2/other_vhosts_access.log.2",
+      "kind": "access",
+      "events": 10659
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/apache2/other_vhosts_access.log.3",
+      "kind": "access",
+      "events": 11950
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/apache2/error.log",
+      "kind": "weberror",
+      "events": 2
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/apache2/error.log.1",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/apache2/error.log.2",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/apache2/error.log.3",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/auth.log",
+      "kind": "auth",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_santos/gather/cloud_share/logs/auth.log.1",
+      "kind": "auth",
+      "events": 0
+     }
+    ],
+    "lines": 46499,
+    "parsed_lines": 44253,
+    "attack_lines": 0,
+    "tp": 0,
+    "fn": 0,
+    "fp": 6,
+    "tn": 46493,
+    "recall": null,
+    "precision": 0.0,
+    "false_positive_rate": 0.00012903503301146262,
+    "f1": null,
+    "steps": {},
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 6
+    },
+    "fp_by_ip": {
+     "172.21.128.119": 6
+    },
+    "tp_by_rule": {},
+    "fp_examples": [
+     {
+      "ref": "other_vhosts_access.log:2508",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log:2509",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log:2510",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log:2512",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log:2514",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log:2516",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     }
+    ],
+    "fn_examples": []
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 0,
+     "detected": 0,
+     "missed": 0,
+     "blind_spot_entries": 0,
+     "negative_ips": 3,
+     "truth_attack_ips": 0,
+     "flagged_ips": 1,
+     "unknown_flagged_ips": 0
+    },
+    "recall": null,
+    "precision": 0.0,
+    "false_positive_rate": 0.3333333333333333,
+    "f1": null,
+    "missed": [],
+    "false_positives": [
+     "172.21.128.119"
+    ],
+    "unknown_flagged": [],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "172.21.128.119",
+      "malicious": false
+     },
+     {
+      "ip": "172.21.129.224",
+      "malicious": false
+     },
+     {
+      "ip": "::1",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "no_evidence"
+   }
+  }
+ }
+}

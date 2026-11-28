@@ -1,0 +1,1370 @@
+{
+ "dataset": "AIT-LDS v2.0",
+ "doi": "10.5281/zenodo.5789064",
+ "license": "CC BY-NC-SA 4.0",
+ "testbed": "ait_wheeler",
+ "hosts": {
+  "intranet_server": {
+   "profile": {
+    "name": "AIT-LDS ait_wheeler/intranet_server",
+    "stack": "",
+    "webroot": null,
+    "log_paths": {
+     "access": [
+      "data/public/ait_wheeler/gather/intranet_server/logs/apache2/*access.log*"
+     ],
+     "weberror": [
+      "data/public/ait_wheeler/gather/intranet_server/logs/apache2/*error.log*"
+     ],
+     "auth": [
+      "data/public/ait_wheeler/gather/intranet_server/logs/auth.log*"
+     ]
+    },
+    "trusted_ips": [],
+    "admin_paths": [
+     "/admin",
+     "/administrator",
+     "/wp-login.php",
+     "/wp-admin",
+     "/user/login",
+     "/login",
+     "/bbs/login.php",
+     "/manager/html"
+    ],
+    "login_paths": [],
+    "upload_dirs": [
+     "/uploads",
+     "/upload",
+     "/files",
+     "/data"
+    ],
+    "sensitive_files": [
+     ".env",
+     "config.php",
+     "wp-config.php",
+     "database.yml",
+     "settings.py",
+     "id_rsa",
+     ".git/config",
+     "composer.json"
+    ],
+    "own_hosts": [
+     "127.0.0.1",
+     "localhost",
+     "access.log",
+     "error.log.1",
+     "error.log.2",
+     "error.log.3",
+     "error.log.4",
+     "error.log.5",
+     "intranet.flores.wheeler.biz",
+     "other_vhosts_access.log"
+    ],
+    "private_object_paths": [],
+    "known_activity": [],
+    "large_response_bytes": 50000,
+    "since": null,
+    "until": null,
+    "year": 2022
+   },
+   "line_level": {
+    "files": [
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/intranet.flores.wheeler.biz-access.log.1",
+      "kind": "access",
+      "events": 433194
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/intranet.flores.wheeler.biz-access.log.2",
+      "kind": "access",
+      "events": 1880
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/intranet.flores.wheeler.biz-access.log.3",
+      "kind": "access",
+      "events": 2069
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/intranet.flores.wheeler.biz-access.log.4",
+      "kind": "access",
+      "events": 1686
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/intranet.flores.wheeler.biz-access.log.5",
+      "kind": "access",
+      "events": 2091
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/other_vhosts_access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/error.log.1",
+      "kind": "weberror",
+      "events": 2
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/error.log.2",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/error.log.3",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/error.log.4",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/error.log.5",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/intranet.flores.wheeler.biz-error.log",
+      "kind": "weberror",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/intranet.flores.wheeler.biz-error.log.1",
+      "kind": "weberror",
+      "events": 1335
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/intranet.flores.wheeler.biz-error.log.2",
+      "kind": "weberror",
+      "events": 2
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/apache2/intranet.flores.wheeler.biz-error.log.3",
+      "kind": "weberror",
+      "events": 2
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/auth.log",
+      "kind": "auth",
+      "events": 4
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/intranet_server/logs/auth.log.1",
+      "kind": "auth",
+      "events": 1
+     }
+    ],
+    "lines": 443039,
+    "parsed_lines": 442276,
+    "attack_lines": 432906,
+    "tp": 431564,
+    "fn": 1342,
+    "fp": 89,
+    "tn": 10044,
+    "recall": 0.9969000198657445,
+    "precision": 0.9997938158659849,
+    "false_positive_rate": 0.00878318365735715,
+    "f1": 0.9983448208855613,
+    "steps": {
+     "service_scan": {
+      "lines": 12,
+      "flagged": 12,
+      "line_recall": 1.0,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER"
+      ],
+      "parsed": 12
+     },
+     "dirb": {
+      "lines": 426178,
+      "flagged": 424859,
+      "line_recall": 0.9969050490640061,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "parsed": 426178
+     },
+     "wpscan": {
+      "lines": 6695,
+      "flagged": 6679,
+      "line_recall": 0.9976101568334578,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "parsed": 6695
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "line_recall": 1.0,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ],
+      "parsed": 3
+     },
+     "webshell_cmd": {
+      "lines": 7,
+      "flagged": 7,
+      "line_recall": 1.0,
+      "step_detected": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "parsed": 7
+     },
+     "attacker_change_user": {
+      "lines": 4,
+      "flagged": 1,
+      "line_recall": 0.25,
+      "step_detected": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ],
+      "parsed": 1
+     },
+     "escalated_command": {
+      "lines": 8,
+      "flagged": 3,
+      "line_recall": 0.375,
+      "step_detected": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ],
+      "parsed": 3
+     }
+    },
+    "fp_by_rule": {
+     "WEBLOG_FLOOD": 52,
+     "WEBLOG_ADMIN_FORGED": 31,
+     "WEBLOG_ADMIN_ACCESS": 5,
+     "WEBLOG_LARGE_EXFIL": 1,
+     "WEBLOG_CMD_INJECTION": 1,
+     "WEBLOG_UPLOAD_EXEC": 1
+    },
+    "fp_by_ip": {
+     "10.38.243.125": 58,
+     "192.168.2.226": 31
+    },
+    "tp_by_rule": {
+     "WEBLOG_FLOOD": 431560,
+     "WEBLOG_ENUM_404": 431189,
+     "WEBLOG_IDOR_ENUM": 21257,
+     "WEBLOG_SCANNER": 6685,
+     "WEBLOG_SENSITIVE_FILE": 921,
+     "WEBLOG_ADMIN_ACCESS": 41,
+     "WEBLOG_UPLOAD_EXEC": 18,
+     "WEBLOG_LARGE_EXFIL": 11,
+     "WEBLOG_AUTH_BRUTE": 11,
+     "HOST_PRIV_ESC": 4,
+     "WEBLOG_CMD_INJECTION": 3
+    },
+    "fp_examples": [
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:113",
+      "rules": [
+       "WEBLOG_ADMIN_FORGED"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:117266",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:117324",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:117348",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127563",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127604",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127617",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127622",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127625",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127630",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127635",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127640",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127641",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127670",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127854",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127855",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127857",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:127862",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:128338",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:128339",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:128350",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:147459",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:147487",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:166191",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:170178",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:212905",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:212939",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:212981",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:225079",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:253809",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29526",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29555",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29557",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29562",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29576",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29577",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29579",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29584",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29585",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-access.log.1:29619",
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     }
+    ],
+    "fn_examples": [
+     {
+      "ref": "auth.log:76",
+      "labels": [
+       "attacker_change_user",
+       "escalate",
+       "escalated_command",
+       "escalated_sudo_command"
+      ]
+     },
+     {
+      "ref": "auth.log:77",
+      "labels": [
+       "attacker_change_user",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:78",
+      "labels": [
+       "attacker_change_user",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:81",
+      "labels": [
+       "escalated_command",
+       "escalated_sudo_command",
+       "escalated_sudo_session",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:82",
+      "labels": [
+       "escalated_command",
+       "escalated_sudo_command",
+       "escalated_sudo_session",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:84",
+      "labels": [
+       "escalated_command",
+       "escalated_sudo_command",
+       "escalated_sudo_session",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "auth.log:85",
+      "labels": [
+       "escalated_command",
+       "escalated_sudo_command",
+       "escalated_sudo_session",
+       "escalate"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:10",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:100",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1000",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1001",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1002",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1003",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1004",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1005",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1006",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1007",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1008",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     },
+     {
+      "ref": "intranet.flores.wheeler.biz-error.log.1:1009",
+      "labels": [
+       "attacker_http",
+       "foothold",
+       "dirb"
+      ]
+     }
+    ]
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 1,
+     "detected": 1,
+     "missed": 0,
+     "blind_spot_entries": 0,
+     "negative_ips": 8,
+     "truth_attack_ips": 1,
+     "flagged_ips": 4,
+     "unknown_flagged_ips": 2
+    },
+    "recall": 1.0,
+    "precision": 0.5,
+    "false_positive_rate": 0.125,
+    "f1": 0.6666666666666666,
+    "missed": [],
+    "false_positives": [
+     "192.168.2.226"
+    ],
+    "unknown_flagged": [
+     "kford",
+     "www-data"
+    ],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "10.38.243.125",
+      "malicious": true
+     },
+     {
+      "ip": "192.168.0.242",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.0.91",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.1.213",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.2.114",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.2.157",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.2.226",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.3.138",
+      "malicious": false
+     },
+     {
+      "ip": "::1",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "breached"
+   }
+  },
+  "webserver": {
+   "profile": {
+    "name": "AIT-LDS ait_wheeler/webserver",
+    "stack": "",
+    "webroot": null,
+    "log_paths": {
+     "access": [
+      "data/public/ait_wheeler/gather/webserver/logs/apache2/*access.log*"
+     ],
+     "weberror": [
+      "data/public/ait_wheeler/gather/webserver/logs/apache2/*error.log*"
+     ],
+     "auth": [
+      "data/public/ait_wheeler/gather/webserver/logs/auth.log*"
+     ]
+    },
+    "trusted_ips": [],
+    "admin_paths": [
+     "/admin",
+     "/administrator",
+     "/wp-login.php",
+     "/wp-admin",
+     "/user/login",
+     "/login",
+     "/bbs/login.php",
+     "/manager/html"
+    ],
+    "login_paths": [],
+    "upload_dirs": [
+     "/uploads",
+     "/upload",
+     "/files",
+     "/data"
+    ],
+    "sensitive_files": [
+     ".env",
+     "config.php",
+     "wp-config.php",
+     "database.yml",
+     "settings.py",
+     "id_rsa",
+     ".git/config",
+     "composer.json"
+    ],
+    "own_hosts": [
+     "127.0.0.1",
+     "localhost",
+     "access.log",
+     "cloud.flores.wheeler.biz",
+     "error.log.1",
+     "error.log.2",
+     "error.log.3",
+     "error.log.4",
+     "error.log.5",
+     "mail.flores.wheeler.biz",
+     "other_vhosts_access.log"
+    ],
+    "private_object_paths": [],
+    "known_activity": [],
+    "large_response_bytes": 50000,
+    "since": null,
+    "until": null,
+    "year": 2022
+   },
+   "line_level": {
+    "files": [
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/cloud.flores.wheeler.biz-access.log.1",
+      "kind": "access",
+      "events": 12708
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/cloud.flores.wheeler.biz-access.log.2",
+      "kind": "access",
+      "events": 17125
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/cloud.flores.wheeler.biz-access.log.3",
+      "kind": "access",
+      "events": 14314
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/cloud.flores.wheeler.biz-access.log.4",
+      "kind": "access",
+      "events": 11971
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/cloud.flores.wheeler.biz-access.log.5",
+      "kind": "access",
+      "events": 15866
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/mail.flores.wheeler.biz-access.log.1",
+      "kind": "access",
+      "events": 19126
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/mail.flores.wheeler.biz-access.log.2",
+      "kind": "access",
+      "events": 22119
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/mail.flores.wheeler.biz-access.log.3",
+      "kind": "access",
+      "events": 21398
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/mail.flores.wheeler.biz-access.log.4",
+      "kind": "access",
+      "events": 18013
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/mail.flores.wheeler.biz-access.log.5",
+      "kind": "access",
+      "events": 20261
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/other_vhosts_access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/proxy-access.log.1",
+      "kind": "access",
+      "events": 1867
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/proxy-access.log.2",
+      "kind": "access",
+      "events": 2266
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/proxy-access.log.3",
+      "kind": "access",
+      "events": 2134
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/proxy-access.log.4",
+      "kind": "access",
+      "events": 1598
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/proxy-access.log.5",
+      "kind": "access",
+      "events": 1882
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/cloud.flores.wheeler.biz-error.log",
+      "kind": "weberror",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/error.log.1",
+      "kind": "weberror",
+      "events": 2
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/error.log.2",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/error.log.3",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/error.log.4",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/error.log.5",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/mail.flores.wheeler.biz-error.log",
+      "kind": "weberror",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/proxy-error.log.1",
+      "kind": "weberror",
+      "events": 25
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/proxy-error.log.2",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/proxy-error.log.3",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/apache2/proxy-error.log.4",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/auth.log",
+      "kind": "auth",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/webserver/logs/auth.log.1",
+      "kind": "auth",
+      "events": 0
+     }
+    ],
+    "lines": 183436,
+    "parsed_lines": 182688,
+    "attack_lines": 0,
+    "tp": 0,
+    "fn": 0,
+    "fp": 12,
+    "tn": 183424,
+    "recall": null,
+    "precision": 0.0,
+    "false_positive_rate": 6.541791142414793e-05,
+    "f1": null,
+    "steps": {},
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 12
+    },
+    "fp_by_ip": {
+     "172.27.181.218": 6,
+     "10.38.243.125": 6
+    },
+    "tp_by_rule": {},
+    "fp_examples": [
+     {
+      "ref": "proxy-access.log.1:149",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:150",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:151",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:152",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:153",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:154",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:158",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:159",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:160",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:163",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:164",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "proxy-access.log.1:165",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     }
+    ],
+    "fn_examples": []
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 0,
+     "detected": 0,
+     "missed": 0,
+     "blind_spot_entries": 0,
+     "negative_ips": 9,
+     "truth_attack_ips": 0,
+     "flagged_ips": 2,
+     "unknown_flagged_ips": 0
+    },
+    "recall": null,
+    "precision": 0.0,
+    "false_positive_rate": 0.2222222222222222,
+    "f1": null,
+    "missed": [],
+    "false_positives": [
+     "10.38.243.125",
+     "172.27.181.218"
+    ],
+    "unknown_flagged": [],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "10.38.243.125",
+      "malicious": false
+     },
+     {
+      "ip": "172.27.181.218",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.0.242",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.0.91",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.1.213",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.2.157",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.2.226",
+      "malicious": false
+     },
+     {
+      "ip": "192.168.3.138",
+      "malicious": false
+     },
+     {
+      "ip": "::1",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "no_evidence"
+   }
+  },
+  "cloud_share": {
+   "profile": {
+    "name": "AIT-LDS ait_wheeler/cloud_share",
+    "stack": "",
+    "webroot": null,
+    "log_paths": {
+     "access": [
+      "data/public/ait_wheeler/gather/cloud_share/logs/apache2/*access.log*"
+     ],
+     "weberror": [
+      "data/public/ait_wheeler/gather/cloud_share/logs/apache2/*error.log*"
+     ],
+     "auth": [
+      "data/public/ait_wheeler/gather/cloud_share/logs/auth.log*"
+     ]
+    },
+    "trusted_ips": [],
+    "admin_paths": [
+     "/admin",
+     "/administrator",
+     "/wp-login.php",
+     "/wp-admin",
+     "/user/login",
+     "/login",
+     "/bbs/login.php",
+     "/manager/html"
+    ],
+    "login_paths": [],
+    "upload_dirs": [
+     "/uploads",
+     "/upload",
+     "/files",
+     "/data"
+    ],
+    "sensitive_files": [
+     ".env",
+     "config.php",
+     "wp-config.php",
+     "database.yml",
+     "settings.py",
+     "id_rsa",
+     ".git/config",
+     "composer.json"
+    ],
+    "own_hosts": [
+     "127.0.0.1",
+     "localhost",
+     "access.log",
+     "error.log.1",
+     "error.log.2",
+     "error.log.3",
+     "error.log.4",
+     "error.log.5",
+     "other_vhosts_access.log.1",
+     "other_vhosts_access.log.2",
+     "other_vhosts_access.log.3",
+     "other_vhosts_access.log.4",
+     "other_vhosts_access.log.5"
+    ],
+    "private_object_paths": [],
+    "known_activity": [],
+    "large_response_bytes": 50000,
+    "since": null,
+    "until": null,
+    "year": 2022
+   },
+   "line_level": {
+    "files": [
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/access.log",
+      "kind": "access",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/other_vhosts_access.log.1",
+      "kind": "access",
+      "events": 12825
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/other_vhosts_access.log.2",
+      "kind": "access",
+      "events": 17334
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/other_vhosts_access.log.3",
+      "kind": "access",
+      "events": 14426
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/other_vhosts_access.log.4",
+      "kind": "access",
+      "events": 12068
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/other_vhosts_access.log.5",
+      "kind": "access",
+      "events": 16021
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/error.log.1",
+      "kind": "weberror",
+      "events": 2
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/error.log.2",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/error.log.3",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/error.log.4",
+      "kind": "weberror",
+      "events": 3
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/apache2/error.log.5",
+      "kind": "weberror",
+      "events": 1
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/auth.log",
+      "kind": "auth",
+      "events": 0
+     },
+     {
+      "file": "data/public/ait_wheeler/gather/cloud_share/logs/auth.log.1",
+      "kind": "auth",
+      "events": 0
+     }
+    ],
+    "lines": 77758,
+    "parsed_lines": 72686,
+    "attack_lines": 0,
+    "tp": 0,
+    "fn": 0,
+    "fp": 6,
+    "tn": 77752,
+    "recall": null,
+    "precision": 0.0,
+    "false_positive_rate": 7.71624784588081e-05,
+    "f1": null,
+    "steps": {},
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 6
+    },
+    "fp_by_ip": {
+     "10.38.243.125": 6
+    },
+    "tp_by_rule": {},
+    "fp_examples": [
+     {
+      "ref": "other_vhosts_access.log.1:818",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log.1:819",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log.1:820",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log.1:823",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log.1:825",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     {
+      "ref": "other_vhosts_access.log.1:827",
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     }
+    ],
+    "fn_examples": []
+   },
+   "ip_level": {
+    "counts": {
+     "attack_entries": 0,
+     "detected": 0,
+     "missed": 0,
+     "blind_spot_entries": 0,
+     "negative_ips": 3,
+     "truth_attack_ips": 0,
+     "flagged_ips": 1,
+     "unknown_flagged_ips": 0
+    },
+    "recall": null,
+    "precision": 0.0,
+    "false_positive_rate": 0.3333333333333333,
+    "f1": null,
+    "missed": [],
+    "false_positives": [
+     "10.38.243.125"
+    ],
+    "unknown_flagged": [],
+    "blind_spots": [],
+    "truth": [
+     {
+      "ip": "10.38.243.125",
+      "malicious": false
+     },
+     {
+      "ip": "10.38.243.24",
+      "malicious": false
+     },
+     {
+      "ip": "::1",
+      "malicious": false
+     }
+    ],
+    "overall_verdict": "no_evidence"
+   }
+  }
+ }
+}

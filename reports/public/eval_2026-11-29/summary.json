@@ -1,0 +1,2131 @@
+{
+ "plan": "reports/public/eval_plan_2026-11-29.json",
+ "experimental_rules": [
+  "CT_ACCOUNT_LOCKOUT",
+  "CT_CROSS_ACCOUNT",
+  "CT_DATA_EXPORT",
+  "CT_DEFENSE_IMPAIR",
+  "CT_KEY_EXPOSED",
+  "CT_KEY_MULTI_IP",
+  "CT_RESOURCE_HIJACK",
+  "CT_RESOURCE_PUBLIC",
+  "CT_UNUSED_REGION",
+  "HOST_FIREWALL_OFF",
+  "HOST_LOG_TAMPER",
+  "HOST_PERSISTENCE",
+  "HOST_TOOL_DOWNLOAD",
+  "VPC_LARGE_OUTBOUND",
+  "VPC_LATERAL_SCAN",
+  "VPC_MINING_POOL",
+  "WEBLOG_FLOOD",
+  "WEBLOG_INJECTION_OTHER",
+  "WEBLOG_ROBOTS_HIDDEN"
+ ],
+ "splunk_aws": {
+  "unit": "Splunk 탐지 규칙(시험 데이터 하나)",
+  "n": 67,
+  "errors": 0,
+  "machine_any_rule": {
+   "k": 49,
+   "n": 67,
+   "rate": 0.7313,
+   "wilson95": [
+    0.6148,
+    0.8228
+   ]
+  },
+  "machine_target_event_flagged": {
+   "k": 43,
+   "n": 67,
+   "rate": 0.6418,
+   "wilson95": [
+    0.5222,
+    0.746
+   ]
+  },
+  "same_meaning": {
+   "k": 42,
+   "n": 67,
+   "rate": 0.6269,
+   "wilson95": [
+    0.5072,
+    0.7328
+   ]
+  },
+  "same_meaning_stable": {
+   "k": 40,
+   "n": 67,
+   "rate": 0.597,
+   "wilson95": [
+    0.4774,
+    0.7061
+   ]
+  },
+  "by_judgement": {
+   "맞게 탐지": 42,
+   "놓침": 22,
+   "다른 이유로만 걸림": 3
+  },
+  "unjudged": [],
+  "seen": "67개 모두 이미 잰 개발 데이터(splunk_attack_data*.json의 rows[].file과 겹침)"
+ },
+ "splunk_web_linux": {
+  "unit": "Splunk 탐지 규칙",
+  "n": 60,
+  "parsed_any": 5,
+  "detected_any_rule": {
+   "k": 0,
+   "n": 60,
+   "rate": 0.0,
+   "wilson95": [
+    0.0,
+    0.0602
+   ]
+  },
+  "unsupported_by_sourcetype": {
+   "suricata": 34,
+   "nginx:plus:kv": 14,
+   "stream:http": 5,
+   "ms:iis:splunk": 2
+  },
+  "silent_zero_event_files": [
+   "ConnectWise ScreenConnect Authentication Bypass",
+   "Ivanti Connect Secure Command Injection Attempts",
+   "Ivanti Connect Secure System Information Access via Auth Bypass"
+  ],
+  "note": "Suricata·Splunk Stream·nginx key=value·IIS W3C는 제품이 읽는 형식이 아니다. 공식 숫자는 변환 없이 잰 값",
+  "converted_reference": {
+   "n": 19,
+   "detected_any_rule": {
+    "k": 8,
+    "n": 19,
+    "rate": 0.4211,
+    "wilson95": [
+     0.2314,
+     0.6372
+    ]
+   },
+   "note": "참고용(개발 점수). 원본 형식은 제품이 못 읽어 scripts/public/convert_web_reference.py로 combined로 바꿈. 공식 측정 숫자에 넣지 않음"
+  }
+ },
+ "panther_A": {
+  "unit": "시험 이벤트 한 건",
+  "attack_tests": {
+   "k": 49,
+   "n": 96,
+   "rate": 0.5104,
+   "wilson95": [
+    0.412,
+    0.6081
+   ]
+  },
+  "attack_tests_stable": {
+   "k": 39,
+   "n": 96,
+   "rate": 0.4062,
+   "wilson95": [
+    0.3135,
+    0.5063
+   ]
+  },
+  "normal_tests_flagged": {
+   "k": 24,
+   "n": 117,
+   "rate": 0.2051,
+   "wilson95": [
+    0.1419,
+    0.2871
+   ]
+  },
+  "normal_tests_flagged_stable": {
+   "k": 21,
+   "n": 117,
+   "rate": 0.1795,
+   "wilson95": [
+    0.1205,
+    0.2589
+   ]
+  },
+  "normal_flag_by_rule": {
+   "CT_IAM_PERSISTENCE": 5,
+   "CT_DATA_DESTRUCTION": 4,
+   "CT_ROOT_USAGE": 4,
+   "CT_LOGGING_TAMPER": 3,
+   "CT_RESOURCE_PUBLIC": 3,
+   "CT_SERVERLESS_CHANGE": 2,
+   "CT_CONSOLE_NO_MFA": 1,
+   "CT_S3_PUBLIC": 1,
+   "CT_SECRET_ACCESS": 1,
+   "CT_INSTANCE_EXEC": 1
+  },
+  "seen": "이미 잰 개발 데이터"
+ },
+ "panther_B": {
+  "unit": "시험 이벤트 한 건",
+  "attack_tests": {
+   "k": 42,
+   "n": 90,
+   "rate": 0.4667,
+   "wilson95": [
+    0.3671,
+    0.569
+   ]
+  },
+  "attack_tests_stable": {
+   "k": 34,
+   "n": 90,
+   "rate": 0.3778,
+   "wilson95": [
+    0.2846,
+    0.481
+   ]
+  },
+  "normal_tests_flagged": {
+   "k": 30,
+   "n": 110,
+   "rate": 0.2727,
+   "wilson95": [
+    0.1982,
+    0.3626
+   ]
+  },
+  "normal_tests_flagged_stable": {
+   "k": 26,
+   "n": 110,
+   "rate": 0.2364,
+   "wilson95": [
+    0.1667,
+    0.3238
+   ]
+  },
+  "normal_flag_by_rule": {
+   "CT_IAM_PERSISTENCE": 10,
+   "CT_SNAPSHOT_SHARE": 5,
+   "CT_LOGGING_TAMPER": 5,
+   "CT_RESOURCE_PUBLIC": 2,
+   "CT_S3_PUBLIC": 2,
+   "CT_CONSOLE_NO_MFA": 1,
+   "CT_ROOT_USAGE": 1,
+   "CT_INSTANCE_EXEC": 1,
+   "CT_SG_OPENED": 1,
+   "CT_DATA_DESTRUCTION": 1,
+   "CT_KEY_EXPOSED": 1,
+   "CT_CROSS_ACCOUNT": 1
+  },
+  "seen": "이미 잰 개발 데이터"
+ },
+ "invictus": {
+  "unit": "Stratus 실행 id",
+  "runs": {
+   "k": 37,
+   "n": 80,
+   "rate": 0.4625,
+   "wilson95": [
+    0.3575,
+    0.571
+   ]
+  },
+  "runs_stable": {
+   "k": 36,
+   "n": 80,
+   "rate": 0.45,
+   "wilson95": [
+    0.3458,
+    0.5588
+   ]
+  },
+  "runs_excluding_cleanup_only": {
+   "k": 37,
+   "n": 37,
+   "rate": 1.0,
+   "wilson95": [
+    0.9059,
+    1.0
+   ]
+  },
+  "cleanup_only_note": "공격 호출이 되돌리기(StartLogging·RevokeSecurityGroupIngress·DeleteBucketPolicy 등)나 DescribeAccountAttributes 하나뿐인 실행은 공격 행동이 아니라서 따로 뺀 값도 적는다",
+  "revert_runs_judged": {
+   "c00af10e": "PutEventSelectors가 관리 이벤트 포함·읽기쓰기 전체(All)로 되돌리는 호출",
+   "22fd7cec": "Roles Anywhere 프로필·신뢰 앵커 삭제와 목록 조회뿐(만든 것을 지우는 정리)"
+  },
+  "unlabeled_events_flagged": {
+   "k": 370,
+   "n": 1754,
+   "rate": 0.2109,
+   "wilson95": [
+    0.1925,
+    0.2307
+   ]
+  },
+  "unlabeled_flag_by_rule": {
+   "CT_DISCOVERY_BURST": 287,
+   "CT_ACCOUNT_LOCKOUT": 17,
+   "CT_SECRET_ACCESS": 62,
+   "CT_LOGGING_TAMPER": 3,
+   "CT_DATA_DESTRUCTION": 1
+  },
+  "seen": "개발 데이터"
+ },
+ "ait": {
+  "fox": {
+   "intranet_server": {
+    "lines": 428991,
+    "parsed_lines": 424368,
+    "attack_lines": 412189,
+    "line_recall": {
+     "k": 410845,
+     "n": 412189,
+     "rate": 0.9967,
+     "wilson95": [
+      0.9966,
+      0.9969
+     ]
+    },
+    "fp_lines": {
+     "k": 29,
+     "n": 16802,
+     "rate": 0.0017,
+     "wilson95": [
+      0.0012,
+      0.0025
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_ADMIN_ACCESS": 25,
+     "WEBLOG_UPLOAD_EXEC": 4,
+     "WEBLOG_LARGE_EXFIL": 3,
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "steps": {
+     "service_scan": {
+      "lines": 12,
+      "flagged": 12,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER"
+      ]
+     },
+     "dirb": {
+      "lines": 407351,
+      "flagged": 406045,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "wpscan": {
+      "lines": 4794,
+      "flagged": 4764,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": false,
+      "same_meaning_stable": false,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     "webshell_cmd": {
+      "lines": 17,
+      "flagged": 17,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "attacker_change_user": {
+      "lines": 5,
+      "flagged": 1,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     },
+     "escalated_command": {
+      "lines": 8,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     }
+    }
+   },
+   "webserver": {
+    "lines": 100003,
+    "parsed_lines": 99255,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 12,
+     "n": 100003,
+     "rate": 0.0001,
+     "wilson95": [
+      0.0001,
+      0.0002
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 12
+    },
+    "steps": {}
+   },
+   "cloud_share": {
+    "lines": 46977,
+    "parsed_lines": 40606,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 6,
+     "n": 46977,
+     "rate": 0.0001,
+     "wilson95": [
+      0.0001,
+      0.0003
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 6
+    },
+    "steps": {}
+   }
+  },
+  "harrison": {
+   "intranet_server": {
+    "lines": 446366,
+    "parsed_lines": 441762,
+    "attack_lines": 416738,
+    "line_recall": {
+     "k": 415375,
+     "n": 416738,
+     "rate": 0.9967,
+     "wilson95": [
+      0.9966,
+      0.9969
+     ]
+    },
+    "fp_lines": {
+     "k": 320,
+     "n": 29628,
+     "rate": 0.0108,
+     "wilson95": [
+      0.0097,
+      0.012
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_FLOOD": 218,
+     "WEBLOG_ADMIN_ACCESS": 92,
+     "WEBLOG_UPLOAD_EXEC": 12,
+     "WEBLOG_LARGE_EXFIL": 8,
+     "WEBLOG_ENUM_404": 4,
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "steps": {
+     "service_scan": {
+      "lines": 12,
+      "flagged": 6,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_SCANNER"
+      ]
+     },
+     "dirb": {
+      "lines": 411826,
+      "flagged": 410507,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "wpscan": {
+      "lines": 4868,
+      "flagged": 4840,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": false,
+      "same_meaning_stable": false,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     "webshell_cmd": {
+      "lines": 14,
+      "flagged": 14,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "attacker_change_user": {
+      "lines": 5,
+      "flagged": 1,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     },
+     "escalated_command": {
+      "lines": 11,
+      "flagged": 4,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     }
+    }
+   },
+   "webserver": {
+    "lines": 109387,
+    "parsed_lines": 108640,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 6,
+     "n": 109387,
+     "rate": 0.0001,
+     "wilson95": [
+      0.0,
+      0.0001
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 6
+    },
+    "steps": {}
+   },
+   "cloud_share": {
+    "lines": 48999,
+    "parsed_lines": 44354,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 0,
+     "n": 48999,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0001
+     ]
+    },
+    "fp_by_rule": {},
+    "steps": {}
+   }
+  },
+  "russellmitchell": {
+   "intranet_server": {
+    "lines": 15708,
+    "parsed_lines": 11239,
+    "attack_lines": 7739,
+    "line_recall": {
+     "k": 7698,
+     "n": 7739,
+     "rate": 0.9947,
+     "wilson95": [
+      0.9928,
+      0.9961
+     ]
+    },
+    "fp_lines": {
+     "k": 1,
+     "n": 7969,
+     "rate": 0.0001,
+     "wilson95": [
+      0.0,
+      0.0007
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_UPLOAD_EXEC": 1,
+     "WEBLOG_CMD_INJECTION": 1,
+     "WEBLOG_LARGE_EXFIL": 1
+    },
+    "steps": {
+     "service_scan": {
+      "lines": 12,
+      "flagged": 12,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER"
+      ]
+     },
+     "dirb": {
+      "lines": 4485,
+      "flagged": 4462,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ADMIN_FORGED",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SENSITIVE_FILE"
+      ]
+     },
+     "wpscan": {
+      "lines": 3199,
+      "flagged": 3186,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": false,
+      "same_meaning_stable": false,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     "webshell_cmd": {
+      "lines": 32,
+      "flagged": 32,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "attacker_change_user": {
+      "lines": 4,
+      "flagged": 1,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     },
+     "escalated_command": {
+      "lines": 5,
+      "flagged": 2,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     }
+    }
+   },
+   "webserver": {
+    "lines": 65290,
+    "parsed_lines": 64690,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 12,
+     "n": 65290,
+     "rate": 0.0002,
+     "wilson95": [
+      0.0001,
+      0.0003
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 12
+    },
+    "steps": {}
+   },
+   "cloud_share": {
+    "lines": 29795,
+    "parsed_lines": 27509,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 6,
+     "n": 29795,
+     "rate": 0.0002,
+     "wilson95": [
+      0.0001,
+      0.0004
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 6
+    },
+    "steps": {}
+   }
+  },
+  "santos": {
+   "intranet_server": {
+    "lines": 20298,
+    "parsed_lines": 15843,
+    "attack_lines": 7848,
+    "line_recall": {
+     "k": 7798,
+     "n": 7848,
+     "rate": 0.9936,
+     "wilson95": [
+      0.9916,
+      0.9952
+     ]
+    },
+    "fp_lines": {
+     "k": 13,
+     "n": 12450,
+     "rate": 0.001,
+     "wilson95": [
+      0.0006,
+      0.0018
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_ADMIN_ACCESS": 10,
+     "WEBLOG_UPLOAD_EXEC": 3,
+     "WEBLOG_LARGE_EXFIL": 1,
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "steps": {
+     "service_scan": {
+      "lines": 12,
+      "flagged": 12,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER"
+      ]
+     },
+     "dirb": {
+      "lines": 4485,
+      "flagged": 4462,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SENSITIVE_FILE"
+      ]
+     },
+     "wpscan": {
+      "lines": 3304,
+      "flagged": 3285,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": false,
+      "same_meaning_stable": false,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     "webshell_cmd": {
+      "lines": 32,
+      "flagged": 32,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "attacker_change_user": {
+      "lines": 5,
+      "flagged": 1,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     },
+     "escalated_command": {
+      "lines": 8,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     }
+    }
+   },
+   "webserver": {
+    "lines": 150704,
+    "parsed_lines": 150105,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 0,
+     "n": 150704,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "fp_by_rule": {},
+    "steps": {}
+   },
+   "cloud_share": {
+    "lines": 46499,
+    "parsed_lines": 44253,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 6,
+     "n": 46499,
+     "rate": 0.0001,
+     "wilson95": [
+      0.0001,
+      0.0003
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 6
+    },
+    "steps": {}
+   }
+  },
+  "shaw": {
+   "intranet_server": {
+    "lines": 20565,
+    "parsed_lines": 15806,
+    "attack_lines": 5271,
+    "line_recall": {
+     "k": 5230,
+     "n": 5271,
+     "rate": 0.9922,
+     "wilson95": [
+      0.9895,
+      0.9943
+     ]
+    },
+    "fp_lines": {
+     "k": 1,
+     "n": 15294,
+     "rate": 0.0001,
+     "wilson95": [
+      0.0,
+      0.0004
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_CMD_INJECTION": 1,
+     "WEBLOG_LARGE_EXFIL": 1,
+     "WEBLOG_UPLOAD_EXEC": 1
+    },
+    "steps": {
+     "dirb": {
+      "lines": 4485,
+      "flagged": 4462,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ADMIN_FORGED",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SENSITIVE_FILE"
+      ]
+     },
+     "wpscan": {
+      "lines": 760,
+      "flagged": 750,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE"
+      ]
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": false,
+      "same_meaning_stable": false,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     "webshell_cmd": {
+      "lines": 11,
+      "flagged": 11,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "attacker_change_user": {
+      "lines": 5,
+      "flagged": 1,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     },
+     "escalated_command": {
+      "lines": 8,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     }
+    }
+   },
+   "webserver": {
+    "lines": 147042,
+    "parsed_lines": 146147,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 0,
+     "n": 147042,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "fp_by_rule": {},
+    "steps": {}
+   },
+   "cloud_share": {
+    "lines": 72976,
+    "parsed_lines": 61994,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 0,
+     "n": 72976,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0001
+     ]
+    },
+    "fp_by_rule": {},
+    "steps": {}
+   }
+  },
+  "wardbeck": {
+   "intranet_server": {
+    "lines": 46813,
+    "parsed_lines": 42162,
+    "attack_lines": 5344,
+    "line_recall": {
+     "k": 5303,
+     "n": 5344,
+     "rate": 0.9923,
+     "wilson95": [
+      0.9896,
+      0.9943
+     ]
+    },
+    "fp_lines": {
+     "k": 51,
+     "n": 41469,
+     "rate": 0.0012,
+     "wilson95": [
+      0.0009,
+      0.0016
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_ADMIN_ACCESS": 42,
+     "WEBLOG_UPLOAD_EXEC": 9,
+     "WEBLOG_LARGE_EXFIL": 6,
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "steps": {
+     "service_scan": {
+      "lines": 12,
+      "flagged": 12,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER"
+      ]
+     },
+     "dirb": {
+      "lines": 4485,
+      "flagged": 4462,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SENSITIVE_FILE"
+      ]
+     },
+     "wpscan": {
+      "lines": 799,
+      "flagged": 789,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE"
+      ]
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": false,
+      "same_meaning_stable": false,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     "webshell_cmd": {
+      "lines": 33,
+      "flagged": 33,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "attacker_change_user": {
+      "lines": 5,
+      "flagged": 1,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     },
+     "escalated_command": {
+      "lines": 8,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     }
+    }
+   },
+   "webserver": {
+    "lines": 157246,
+    "parsed_lines": 156499,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 0,
+     "n": 157246,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0
+     ]
+    },
+    "fp_by_rule": {},
+    "steps": {}
+   },
+   "cloud_share": {
+    "lines": 57741,
+    "parsed_lines": 54620,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 0,
+     "n": 57741,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0001
+     ]
+    },
+    "fp_by_rule": {},
+    "steps": {}
+   }
+  },
+  "wheeler": {
+   "intranet_server": {
+    "lines": 443039,
+    "parsed_lines": 442276,
+    "attack_lines": 432906,
+    "line_recall": {
+     "k": 431564,
+     "n": 432906,
+     "rate": 0.9969,
+     "wilson95": [
+      0.9967,
+      0.9971
+     ]
+    },
+    "fp_lines": {
+     "k": 89,
+     "n": 10133,
+     "rate": 0.0088,
+     "wilson95": [
+      0.0071,
+      0.0108
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_FLOOD": 52,
+     "WEBLOG_ADMIN_FORGED": 31,
+     "WEBLOG_ADMIN_ACCESS": 5,
+     "WEBLOG_LARGE_EXFIL": 1,
+     "WEBLOG_CMD_INJECTION": 1,
+     "WEBLOG_UPLOAD_EXEC": 1
+    },
+    "steps": {
+     "service_scan": {
+      "lines": 12,
+      "flagged": 12,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER"
+      ]
+     },
+     "dirb": {
+      "lines": 426178,
+      "flagged": 424859,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "wpscan": {
+      "lines": 6695,
+      "flagged": 6679,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": false,
+      "same_meaning_stable": false,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     "webshell_cmd": {
+      "lines": 7,
+      "flagged": 7,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "attacker_change_user": {
+      "lines": 4,
+      "flagged": 1,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     },
+     "escalated_command": {
+      "lines": 8,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     }
+    }
+   },
+   "webserver": {
+    "lines": 183436,
+    "parsed_lines": 182688,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 12,
+     "n": 183436,
+     "rate": 0.0001,
+     "wilson95": [
+      0.0,
+      0.0001
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 12
+    },
+    "steps": {}
+   },
+   "cloud_share": {
+    "lines": 77758,
+    "parsed_lines": 72686,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 6,
+     "n": 77758,
+     "rate": 0.0001,
+     "wilson95": [
+      0.0,
+      0.0002
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 6
+    },
+    "steps": {}
+   }
+  },
+  "wilson": {
+   "intranet_server": {
+    "lines": 470026,
+    "parsed_lines": 465242,
+    "attack_lines": 429465,
+    "line_recall": {
+     "k": 428120,
+     "n": 429465,
+     "rate": 0.9969,
+     "wilson95": [
+      0.9967,
+      0.997
+     ]
+    },
+    "fp_lines": {
+     "k": 234,
+     "n": 40561,
+     "rate": 0.0058,
+     "wilson95": [
+      0.0051,
+      0.0066
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_ADMIN_ACCESS": 148,
+     "WEBLOG_FLOOD": 58,
+     "WEBLOG_UPLOAD_EXEC": 28,
+     "WEBLOG_LARGE_EXFIL": 9,
+     "WEBLOG_ENUM_404": 2,
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "steps": {
+     "service_scan": {
+      "lines": 12,
+      "flagged": 12,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER"
+      ]
+     },
+     "dirb": {
+      "lines": 426178,
+      "flagged": 424859,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "wpscan": {
+      "lines": 3252,
+      "flagged": 3234,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_AUTH_BRUTE",
+       "WEBLOG_ENUM_404",
+       "WEBLOG_FLOOD",
+       "WEBLOG_IDOR_ENUM",
+       "WEBLOG_SCANNER",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "webshell_upload": {
+      "lines": 3,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": false,
+      "same_meaning_stable": false,
+      "rules": [
+       "WEBLOG_FLOOD"
+      ]
+     },
+     "webshell_cmd": {
+      "lines": 8,
+      "flagged": 8,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "WEBLOG_CMD_INJECTION",
+       "WEBLOG_FLOOD",
+       "WEBLOG_LARGE_EXFIL",
+       "WEBLOG_UPLOAD_EXEC"
+      ]
+     },
+     "attacker_change_user": {
+      "lines": 5,
+      "flagged": 1,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     },
+     "escalated_command": {
+      "lines": 8,
+      "flagged": 3,
+      "any_rule": true,
+      "same_meaning": true,
+      "same_meaning_stable": true,
+      "rules": [
+       "HOST_PRIV_ESC"
+      ]
+     }
+    }
+   },
+   "webserver": {
+    "lines": 256775,
+    "parsed_lines": 255879,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 12,
+     "n": 256775,
+     "rate": 0.0,
+     "wilson95": [
+      0.0,
+      0.0001
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 12
+    },
+    "steps": {}
+   },
+   "cloud_share": {
+    "lines": 112419,
+    "parsed_lines": 108714,
+    "attack_lines": 0,
+    "line_recall": {
+     "k": 0,
+     "n": 0,
+     "rate": null,
+     "wilson95": null
+    },
+    "fp_lines": {
+     "k": 6,
+     "n": 112419,
+     "rate": 0.0001,
+     "wilson95": [
+      0.0,
+      0.0001
+     ]
+    },
+    "fp_by_rule": {
+     "WEBLOG_SCANNER": 6
+    },
+    "steps": {}
+   }
+  }
+ },
+ "camlds": {
+  "scenario_1_pwnkit_sshkey_corpdns": {
+   "steps": 28,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 28,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.1206
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  },
+  "scenario_1_pwnkit_sshkey_inetfw": {
+   "steps": 28,
+   "visible": 1,
+   "visible_detected": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.7935
+    ]
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 28,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.1206
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": [
+    {
+     "tactic": "Defense Evasion, Discovery",
+     "tech": "T1497.001",
+     "rules": []
+    }
+   ]
+  },
+  "scenario_1_pwnkit_sshkey_videoserver": {
+   "steps": 28,
+   "visible": 6,
+   "visible_detected": {
+    "k": 3,
+    "n": 6,
+    "rate": 0.5,
+    "wilson95": [
+     0.1876,
+     0.8124
+    ]
+   },
+   "steps_any": {
+    "k": 3,
+    "n": 28,
+    "rate": 0.1071,
+    "wilson95": [
+     0.0371,
+     0.272
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": [
+    {
+     "tactic": "Reconnaissance",
+     "tech": "T1595,T1592.002",
+     "rules": [
+      "WEBLOG_ENUM_404",
+      "WEBLOG_FLOOD",
+      "WEBLOG_IDOR_ENUM",
+      "WEBLOG_SCANNER"
+     ]
+    },
+    {
+     "tactic": "Reconnaissance",
+     "tech": "T1595.002",
+     "rules": [
+      "WEBLOG_CMD_INJECTION",
+      "WEBLOG_ENUM_404",
+      "WEBLOG_FLOOD",
+      "WEBLOG_IDOR_ENUM",
+      "WEBLOG_OPEN_REDIRECT",
+      "WEBLOG_RFI",
+      "WEBLOG_SCANNER",
+      "WEBLOG_SENSITIVE_FILE",
+      "WEBLOG_SQLI",
+      "WEBLOG_TRAVERSAL",
+      "WEBLOG_UPLOAD_EXEC",
+      "WEBLOG_XSS"
+     ]
+    },
+    {
+     "tactic": "Reconnaissance",
+     "tech": "T1595.003",
+     "rules": [
+      "WEBLOG_ENUM_404",
+      "WEBLOG_FLOOD",
+      "WEBLOG_IDOR_ENUM",
+      "WEBLOG_SENSITIVE_FILE"
+     ]
+    },
+    {
+     "tactic": "Initial Access",
+     "tech": "T1190,T1059.006",
+     "rules": []
+    },
+    {
+     "tactic": "Defense Evasion",
+     "tech": "T1070.004",
+     "rules": []
+    },
+    {
+     "tactic": "Discovery",
+     "tech": "T1033",
+     "rules": []
+    }
+   ]
+  },
+  "scenario_2_rootkit_corpdns": {
+   "steps": 25,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 25,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.1332
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  },
+  "scenario_2_rootkit_inetfw": {
+   "steps": 25,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 25,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.1332
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  },
+  "scenario_2_rootkit_videoserver": {
+   "steps": 25,
+   "visible": 3,
+   "visible_detected": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.5615
+    ]
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 25,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.1332
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": [
+    {
+     "tactic": "Lateral Movement",
+     "tech": "T1021",
+     "rules": []
+    },
+    {
+     "tactic": "Persistence",
+     "tech": "T1543.002",
+     "rules": []
+    },
+    {
+     "tactic": "Persistence",
+     "tech": "T1543.002",
+     "rules": []
+    }
+   ]
+  },
+  "scenario_5_adminpc": {
+   "steps": 3,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.5615
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  },
+  "scenario_5_corpdns": {
+   "steps": 3,
+   "visible": 1,
+   "visible_detected": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.7935
+    ]
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.5615
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": [
+    {
+     "tactic": "Defense Evasion, Lateral Movement",
+     "tech": "T1550.001",
+     "rules": []
+    }
+   ]
+  },
+  "scenario_5_inetfw": {
+   "steps": 3,
+   "visible": 1,
+   "visible_detected": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.7935
+    ]
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.5615
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": [
+    {
+     "tactic": "Defense Evasion, Lateral Movement",
+     "tech": "T1550.001",
+     "rules": []
+    }
+   ]
+  },
+  "scenario_5_videoserver": {
+   "steps": 3,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.5615
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  },
+  "scenario_6_plugin_client": {
+   "steps": 15,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 15,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2039
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  },
+  "scenario_6_plugin_corpdns": {
+   "steps": 15,
+   "visible": 1,
+   "visible_detected": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.7935
+    ]
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 15,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2039
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": [
+    {
+     "tactic": "Collection",
+     "tech": "T1115",
+     "rules": []
+    }
+   ]
+  },
+  "scenario_6_plugin_inetfw": {
+   "steps": 15,
+   "visible": 1,
+   "visible_detected": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.7935
+    ]
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 15,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2039
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": [
+    {
+     "tactic": "Collection",
+     "tech": "T1115",
+     "rules": []
+    }
+   ]
+  },
+  "scenario_6_plugin_videoserver": {
+   "steps": 15,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 15,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2039
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  },
+  "scenario_7_corpdns": {
+   "steps": 13,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2281
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  },
+  "scenario_7_docker": {
+   "steps": 13,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2281
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  },
+  "scenario_7_inetfw": {
+   "steps": 13,
+   "visible": 0,
+   "visible_detected": {
+    "k": 0,
+    "n": 0,
+    "rate": null,
+    "wilson95": null
+   },
+   "steps_any": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "wilson95": [
+     0.0,
+     0.2281
+    ]
+   },
+   "flag_before_attack": 0,
+   "flag_before_attack_rules": [],
+   "visible_steps": []
+  }
+ },
+ "ait_total": {
+  "steps_any_rule": {
+   "k": 55,
+   "n": 55,
+   "rate": 1.0,
+   "wilson95": [
+    0.9347,
+    1.0
+   ]
+  },
+  "steps_same_meaning": {
+   "k": 47,
+   "n": 55,
+   "rate": 0.8545,
+   "wilson95": [
+    0.7384,
+    0.9244
+   ]
+  },
+  "steps_same_meaning_stable": {
+   "k": 47,
+   "n": 55,
+   "rate": 0.8545,
+   "wilson95": [
+    0.7384,
+    0.9244
+   ]
+  },
+  "fp_lines": {
+   "k": 822,
+   "n": 1837353,
+   "rate": 0.0004,
+   "wilson95": [
+    0.0004,
+    0.0005
+   ]
+  }
+ },
+ "camlds_total": {
+  "visible_detected": {
+   "k": 3,
+   "n": 14,
+   "rate": 0.2143,
+   "wilson95": [
+    0.0757,
+    0.4759
+   ]
+  },
+  "flag_before_attack": 0
+ }
+}

@@ -20,7 +20,11 @@ for l in _raw:
         log[-1] += " " + l.strip()
 steps = []
 for i, l in enumerate(log):
-    m = re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) INFO - Executing (.+?): '(.*)'\s*$", l)
+    # 실행 기록 모양 세 가지(2026-11-29 통합 평가에서 찾음: 뒤의 두 모양과 끝에 마침표가 붙은 줄을 예전엔 빠뜨렸다)
+    #   Executing Shell-Command: '...'(.)  /  Run in background: shell(...)  /  Performing HTTP[GET] to URL
+    m = (re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) INFO - Executing (.+?): '(.*)'\.?\s*$", l)
+         or re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) INFO - Run in background: (\w+)\((.*)\)\s*$", l)
+         or re.match(r"(\d{4}-\d\d-\d\d \d\d:\d\d:\d\d) INFO - Performing (HTTP\[\w+\]) to (\S+)", l))
     if not m or m.group(2) in ("a msf-command",):
         continue
     meta = {}
@@ -33,7 +37,7 @@ for i, l in enumerate(log):
         continue
     ts = datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
     steps.append({"ts": ts, "kind": m.group(2), "cmd": m.group(3)[:120], "tech": meta.get("techniques", ""),
-                  "tactic": meta.get("tactics", "")})
+                  "tactic": meta.get("tactics") or meta.get("tactic", "")})
 logs = root / victim / "logs"
 prof = SiteProfile(name=f"CAM-LDS {root.name}/{victim}",
                    log_paths={"access": [str(logs / "access.log*"), str(logs / "log/apache2/*access.log*")],
