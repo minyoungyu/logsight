@@ -56,7 +56,7 @@
   {
    "ts": "2025-10-09T11:10:36+00:00",
    "kind": "HTTP[GET]",
-   "cmd": "http://172.17.100.121/zm/api/monitors.json?auth=fbbf9e022d1a6a03fbb1e85964ef0615",
+   "cmd": "http://172.17.100.121/zm/api/monitors.json?auth=[가림]",
    "tech": "T1550.001",
    "tactic": "Defense Evasion, Lateral Movement",
    "rules": [],

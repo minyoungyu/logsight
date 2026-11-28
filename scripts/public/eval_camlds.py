@@ -36,7 +36,7 @@ for i, l in enumerate(log):
     if not meta.get("techniques"):
         continue
     ts = datetime.strptime(m.group(1), "%Y-%m-%d %H:%M:%S").replace(tzinfo=timezone.utc)
-    steps.append({"ts": ts, "kind": m.group(2), "cmd": m.group(3)[:120], "tech": meta.get("techniques", ""),
+    steps.append({"ts": ts, "kind": m.group(2), "cmd": re.sub(r"(\b(?:auth|token|key|password)=)[^&\s'\"]+", r"\1[가림]", m.group(3))[:120], "tech": meta.get("techniques", ""),
                   "tactic": meta.get("tactics") or meta.get("tactic", "")})
 logs = root / victim / "logs"
 prof = SiteProfile(name=f"CAM-LDS {root.name}/{victim}",
