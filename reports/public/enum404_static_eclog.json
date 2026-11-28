@@ -1,0 +1,79 @@
+{
+ "what": "WEBLOG_ENUM_404에서 정적 파일(이미지·CSS·글꼴·아이콘) 404 제외 전후, EClog 같은 데이터",
+ "caution": "제외 규칙은 12/15~21 오탐을 본 뒤 만들었다. 그래서 이 7일 숫자는 처음 보는 데이터 성능이 아니다. S7 판정에 쓰지 않는다",
+ "eval_2019-12-15_21": {
+  "access_lines": 1640099,
+  "before": {
+   "flagged_lines": 185,
+   "attack_lines": 22,
+   "fp_lines": 163,
+   "fp_rate_before": 9.938557762836744e-05,
+   "fp_rate_before_upper95": 0.00011585817707048557
+  },
+  "after": {
+   "flagged_lines": 32,
+   "attack_lines": 22,
+   "fp_lines": 10,
+   "fp_rate_before": 6.097274701126838e-06,
+   "fp_rate_before_upper95": 1.1224846038743596e-05
+  },
+  "after_by_day": [
+   {
+    "day": "2019-12-15",
+    "fp_by_rule": {
+     "WEBLOG_BACKUP_LEAK": 2
+    },
+    "attack_lines": 1
+   },
+   {
+    "day": "2019-12-16",
+    "fp_by_rule": {
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "attack_lines": 2
+   },
+   {
+    "day": "2019-12-17",
+    "fp_by_rule": {},
+    "attack_lines": 6
+   },
+   {
+    "day": "2019-12-18",
+    "fp_by_rule": {},
+    "attack_lines": 5
+   },
+   {
+    "day": "2019-12-19",
+    "fp_by_rule": {},
+    "attack_lines": 0
+   },
+   {
+    "day": "2019-12-20",
+    "fp_by_rule": {
+     "WEBLOG_ADMIN_FORGED": 1,
+     "WEBLOG_ROBOTS_HIDDEN": 1
+    },
+    "attack_lines": 4
+   },
+   {
+    "day": "2019-12-21",
+    "fp_by_rule": {
+     "WEBLOG_ROBOTS_HIDDEN": 3,
+     "WEBLOG_SENSITIVE_FILE": 2
+    },
+    "attack_lines": 4
+   }
+  ]
+ },
+ "baseline_2019-12-01_14": {
+  "flagged_before": 248,
+  "flagged_after": 90,
+  "lines_no_longer_flagged": 158,
+  "of_which_A1_A3_attack": 0
+ },
+ "other_checks": {
+  "splunk_regression": "계속 잡음 16 · 더는 못 잡음 0",
+  "samples_demo_free_combined_ctf_injection": "규칙별 표시 수 전후 같음"
+ },
+ "script": "scripts/public/eval_baseline_suppress.py measure (같은 명령)"
+}

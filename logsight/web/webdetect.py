@@ -257,6 +257,15 @@ def _foreign_host(referer: str, own_hosts: list[str]) -> bool:
 WEB_REQUEST_SOURCES = ("access", "weblog", "alb", "waf")
 
 
+# 브라우저가 페이지를 그릴 때 따라 요청하는 정적 파일. 스캐너가 찾는 .php·.bak·.env·.js·.json·디렉터리는 넣지 않는다
+_STATIC_ASSET_EXT = (".jpg", ".jpeg", ".png", ".gif", ".webp", ".svg", ".ico", ".bmp",
+                     ".css", ".woff", ".woff2", ".ttf", ".eot", ".otf")
+
+
+def _is_static_asset(path: str) -> bool:
+    return path.split("?", 1)[0].lower().endswith(_STATIC_ASSET_EXT)
+
+
 def _status(e: Event) -> str:
     """응답 코드 문자열("404"). 웹서버 점검은 status, AWS 분석은 http_status(정수)를 둔다."""
     st = e.extra.get("status")
@@ -477,9 +486,12 @@ def run_web_detections(events: list[Event], profile: SiteProfile | None = None, 
 
     # --- 없는 경로 연속 탐색(열거) — 자동 스캐너의 전형. 5분 안에 서로 다른 경로 15개 이상에서 404/403
     # (예전 사후 분석의 WEB_PATH_PROBE는 20개, 웹서버 점검은 404만 봤다. 하나로 맞춤)
+    # 이미지·CSS·글꼴·아이콘 같은 정적 파일의 404는 세지 않는다. 브라우저가 페이지를 열며 깨진 그림·아이콘을
+    # 한꺼번에 요청한 것이라 열거가 아니다[측정: EClog 12/15~21 오탐 153줄이 모두 이 경우].
     enum: dict[str, list[Event]] = defaultdict(list)
     for e in access:
-        if _status(e) in ("403", "404") and not _trusted(e.src_ip, trusted):
+        if (_status(e) in ("403", "404") and not _trusted(e.src_ip, trusted)
+                and not _is_static_asset(e.extra.get("path", ""))):
             enum[e.src_ip or "?"].append(e)
     for ip, evs in enum.items():
         for seg in _bursts(evs, timedelta(minutes=5), 15, key=lambda e: e.extra.get("path", e.raw_ref)):
