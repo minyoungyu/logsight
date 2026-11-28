@@ -558,6 +558,7 @@ SPEC: dict[str, dict] = {
     # ------------------------------------------------------------------ 2026-11-29 탐지 범위 보강
     "CT_RESOURCE_HIJACK": {
         "logs": "CloudTrail(관리 이벤트)",
+        "status": "experimental",
         "when": "Bedrock 모델 사용 신청·약정(PutUseCaseForModelAccess, CreateFoundationModelAgreement, "
                 "PutFoundationModelEntitlement), SES 발송 재개(UpdateAccountSendingEnabled enabled=true)·운영 전환 신청"
                 "(PutAccountDetails), SNS 문자 설정(SetSMSAttributes)·샌드박스 번호 등록·확인 1건",
@@ -569,15 +570,17 @@ SPEC: dict[str, dict] = {
     },
     "CT_CROSS_ACCOUNT": {
         "logs": "CloudTrail + environment.json(trusted_accounts, 선택)",
-        "when": "userIdentity.type이 AWSAccount이고 그 계정 번호가 기록의 recipientAccountId(우리 계정)와 다른 호출 1건. "
-                "trusted_accounts에 적은 계정은 뺌",
-        "blind": ["다른 계정의 역할 세션이 우리 역할을 맡은 경우는 userIdentity 모양이 달라 이 규칙으로 보지 않음",
-                  "외부 계정이 버킷 정책 등으로 직접 접근한 것은 S3 데이터 이벤트가 있어야 보임"],
+        "status": "experimental",
+        "when": "userIdentity.type이 AWSAccount이고 그 계정 번호가 기록의 recipientAccountId(우리 계정)와 다른 호출 1건"
+                "(역할 맡기 AssumeRole, 버킷 정책으로 허용된 S3 접근 등, 성공·실패 모두). trusted_accounts에 적은 계정은 뺌",
+        "blind": ["외부 계정의 S3 객체 접근은 S3 데이터 이벤트를 켜야 기록에 남음",
+                  "외부 계정이 우리 역할을 맡은 뒤의 호출은 우리 역할(AssumedRole)로 남아 이 규칙이 아닌 다른 규칙이 봄"],
         "fp": ["협력사·우리 조직의 다른 계정·보안 도구(감사 SaaS)가 맡는 역할. trusted_accounts에 적는다"],
         "first": "그 계정이 누구 것인지 확인하고, 모르는 계정이면 맡은 역할의 신뢰 정책에서 뺀다.",
     },
     "CT_UNUSED_REGION": {
         "logs": "CloudTrail + environment.json(regions, 선택)",
+        "status": "experimental",
         "when": "account EnableRegion(꺼진 리전 켜기) 1건. regions를 적었으면, 그 밖 리전에서 EC2·Lambda·ECS·EKS·SageMaker·"
                 "Bedrock·Glue·RDS·Lightsail·Batch·Beanstalk·ECR의 쓰기 호출(Describe·Get·List 등 읽기 제외)이 성공한 것 1건",
         "blind": ["regions를 적지 않으면 리전 켜기만 봄(기본으로 켜져 있는 리전에서 몰래 쓰는 것은 못 봄)",
@@ -587,6 +590,7 @@ SPEC: dict[str, dict] = {
     },
     "CT_ACCOUNT_LOCKOUT": {
         "logs": "CloudTrail",
+        "status": "experimental",
         "when": "같은 주체가 10분 안에 IAM DeleteUser·DeleteLoginProfile·DeleteRole·DeleteAccessKey 성공 5건 이상",
         "blind": ["비밀번호만 바꿔 관리자를 내쫓는 것(UpdateLoginProfile)은 CT_IAM_PERSISTENCE가 1건 단위로 봄",
                   "천천히(10분에 4건 이하) 지우면 걸리지 않음"],
@@ -605,6 +609,7 @@ SPEC: dict[str, dict] = {
     },
     "VPC_LATERAL_SCAN": {
         "logs": "VPC Flow Logs 또는 서버 방화벽 로그",
+        "status": "experimental",
         "when": "사내(사설) IP가 5분 안에 다른 사내 주소의 서로 다른 (IP, 포트) 15곳 이상으로 접속했다가 거부(REJECT)됨",
         "blind": ["허용된 접속만으로 훑으면(보안 그룹이 다 열려 있으면) 거부가 없어 걸리지 않음",
                   "같은 서브넷 안 통신이 기록에 없는 구성"],
@@ -613,6 +618,7 @@ SPEC: dict[str, dict] = {
     },
     "VPC_MINING_POOL": {
         "logs": "VPC Flow Logs 또는 서버 방화벽 로그 + environment.json(mining_ports, 선택)",
+        "status": "experimental",
         "when": "사내 IP에서 외부 IP의 3333·5555·7777·14433·14444 포트로 접속이 ACCEPT됨. "
                 "이 포트 목록은 공개 채굴 풀 접속 안내에 흔한 값이라는 관행에 기댄 추정이며 표준이 아님",
         "blind": ["443 같은 흔한 포트나 TLS로 채굴 풀에 붙으면 보지 않음(GuardDuty의 채굴 도메인 탐지가 더 정확)",
@@ -630,6 +636,7 @@ SPEC: dict[str, dict] = {
     },
     "HOST_PERSISTENCE": {
         "logs": "서버 인증 로그(auth.log·secure의 sudo 줄)",
+        "status": "experimental",
         "when": "sudo 명령이 crontab 편집(crontab -l 제외)·/etc/cron*·/var/spool/cron 쓰기, /etc/systemd/system 쓰기, "
                 "systemctl enable, authorized_keys, /etc/rc.local, /etc/init.d, /etc/ld.so.preload를 건드림",
         "blind": ["sudo를 거치지 않은 명령(이미 root인 셸, 웹셸)은 auth.log에 명령이 남지 않음. auditd 같은 명령 기록이 있어야 봄",
@@ -639,6 +646,7 @@ SPEC: dict[str, dict] = {
     },
     "HOST_LOG_TAMPER": {
         "logs": "서버 인증 로그(auth.log·secure의 sudo 줄)",
+        "status": "experimental",
         "when": "sudo 명령이 /var/log·.bash_history·utmp·wtmp를 rm·shred·truncate하거나 > 로 비움, journalctl --vacuum·--rotate, "
                 "history -c, unset HISTFILE, auditctl -D·-e 0, rsyslog·auditd·journald·CloudWatch 에이전트 중지",
         "blind": ["sudo를 거치지 않은 명령은 auth.log에 남지 않음", "auth.log 자체를 지우면 이 줄도 사라짐(로그를 서버 밖으로 보내야 함)"],
@@ -647,6 +655,7 @@ SPEC: dict[str, dict] = {
     },
     "HOST_FIREWALL_OFF": {
         "logs": "서버 인증 로그(auth.log·secure의 sudo 줄)",
+        "status": "experimental",
         "when": "sudo 명령이 iptables·ip6tables -F/--flush, -P INPUT|FORWARD ACCEPT, ufw disable, nft flush ruleset, setenforce 0, "
                 "firewalld·ufw·iptables·nftables 서비스 중지",
         "blind": ["sudo를 거치지 않은 명령", "규칙 하나만 지우는 iptables -D"],
@@ -655,6 +664,7 @@ SPEC: dict[str, dict] = {
     },
     "HOST_TOOL_DOWNLOAD": {
         "logs": "서버 인증 로그(auth.log·secure의 sudo 줄)",
+        "status": "experimental",
         "when": "sudo 명령이 curl·wget 결과를 sh·bash·python으로 바로 실행하거나, /tmp·/dev/shm·/var/tmp에 내려받음",
         "blind": ["sudo를 거치지 않은 다운로드", "다른 도구(scp, python 내장 기능)로 받은 파일"],
         "fp": ["설치 안내대로 'curl … | sh'를 하는 정상 설치. 이 규칙만 걸린 사건은 '판단 불가'로 둔다"],
@@ -662,6 +672,7 @@ SPEC: dict[str, dict] = {
     },
     "WEBLOG_INJECTION_OTHER": {
         "logs": "웹서버 접근 로그",
+        "status": "experimental",
         "when": "경로·인자에 NoSQL 연산자([$ne]·[$gt]·[$regex]·[$where] 등), 서버 쪽 템플릿 인젝션({{7*7}}·${7*7}·#{7*7}·"
                 "<%= 7*7·{{config 등), LDAP 필터 조작(*)(|·(uid=*)), CRLF 뒤 응답 헤더(Set-Cookie: 등), "
                 "프로토타입 오염(__proto__·constructor[prototype])",
@@ -674,7 +685,9 @@ SPEC: dict[str, dict] = {
         "status": "experimental",
         "when": "한 IP가 1분 안에 600건(초당 10건) 이상 요청(믿을 IP, 검색 봇, 로드밸런서 상태 확인은 뺌)",
         "blind": ["여러 IP로 나눈 분산 공격(DDoS)", "로그를 남기기 전에 막힌 요청(Shield·WAF가 막은 것)"],
-        "fp": ["NAT 뒤 여러 사용자, 우리 API를 쓰는 협력사 서버, 부하 테스트. 그래서 시험 중(experimental)으로 둠"],
+        "fp": ["NAT 뒤 여러 사용자, 우리 API를 쓰는 협력사 서버, 부하 테스트. 그래서 시험 중(experimental)으로 둠",
+               "AIT wheeler 사내 서버에서 라벨 없는 52줄(44만 줄 중 0.0117%)이 잡힘. 모두 스캐너 공격 IP의 같은 폭주 구간 안 "
+               "요청(wpdiscuz 플러그인 등)이라 공격자 줄일 가능성이 크지만, 라벨이 없어 오탐으로 셈 [측정]"],
         "first": "그 IP가 누구인지 보고, 모르는 곳이면 WAF 속도 제한 규칙(rate-based rule)으로 막는다.",
     },
     # ------------------------------------------------------------------ 파일 검사

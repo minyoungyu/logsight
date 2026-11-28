@@ -22,11 +22,14 @@ class MaturityTest(unittest.TestCase):
         self.assertTrue(maturity.experimental_rules() <= set(RULES))
 
     def test_initial_experimental_set(self):
-        # 계획 파일(holdout_plan maturity.initial_experimental)의 5개 + 2026-11-29 보강 때 오탐이 걱정돼
-        # 시험 중으로 넣은 3개(정상 데이터 오탐 검사를 아직 거치지 않음)
+        # 계획 파일(holdout_plan maturity.initial_experimental)의 5개 + 2026-11-29에 넣은 새 규칙 14개 전부.
+        # 계획의 initial_rule("새 규칙은 승격 기준을 채울 때까지 시험 중")을 따른다. 승격 점검 결과는
+        # reports/public/promotion_check_2026-11-29.json
         self.assertEqual(maturity.experimental_rules(), {
             "WEBLOG_ROBOTS_HIDDEN", "CT_RESOURCE_PUBLIC", "CT_DEFENSE_IMPAIR", "CT_KEY_EXPOSED", "CT_DATA_EXPORT",
-            "CT_KEY_MULTI_IP", "VPC_LARGE_OUTBOUND", "WEBLOG_FLOOD"})
+            "CT_RESOURCE_HIJACK", "CT_CROSS_ACCOUNT", "CT_UNUSED_REGION", "CT_ACCOUNT_LOCKOUT", "CT_KEY_MULTI_IP",
+            "VPC_LATERAL_SCAN", "VPC_MINING_POOL", "VPC_LARGE_OUTBOUND", "HOST_PERSISTENCE", "HOST_LOG_TAMPER",
+            "HOST_FIREWALL_OFF", "HOST_TOOL_DOWNLOAD", "WEBLOG_INJECTION_OTHER", "WEBLOG_FLOOD"})
 
     def test_experimental_excluded_from_incidents(self):
         evs = [ct(0, "CreateInstanceExportTask", "ec2", params={"instanceId": "i-1"})]

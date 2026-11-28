@@ -569,6 +569,15 @@ class CoverageAdditions20261129(unittest.TestCase):
         self.assertNotIn("CT_RESOURCE_PUBLIC", aws_rules([ct(0, "CreateVpcPeeringConnection", "ec2",
                                                               recipientAccountId=ACCT, params={"peerOwnerId": ACCT})]))
 
+    def test_kms_policy_string_with_newlines(self):
+        # Panther 시험 기록의 실제 모양: policy가 줄바꿈이 든 JSON 문자열
+        pol = '{\n    "Statement": [\n        {\n            "Principal": {\n                "AWS": "*"\n            }}]}'
+        self.assertIn("CT_RESOURCE_PUBLIC", aws_rules([ct(0, "PutKeyPolicy", "kms", recipientAccountId=ACCT,
+                                                          params={"keyId": "k", "policy": pol})]))
+        own = pol.replace('"*"', f'"arn:aws:iam::{ACCT}:root"')
+        self.assertNotIn("CT_RESOURCE_PUBLIC", aws_rules([ct(0, "PutKeyPolicy", "kms", recipientAccountId=ACCT,
+                                                             params={"keyId": "k", "policy": own})]))
+
     def test_get_parameters_batch_counts_each_name(self):
         many = {"names": [f"/app/p{i}" for i in range(10)], "withDecryption": True}
         few = {"names": [f"/app/p{i}" for i in range(4)], "withDecryption": True}

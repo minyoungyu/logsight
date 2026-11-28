@@ -957,15 +957,17 @@ def ct_flags(action: str, params, record: dict) -> list[str]:
                   "ram:CreateResourceShare", "ram:AssociateResourceShare"):
         others = _accounts(txt) - {own} if own else set()
         # 정책이 문자열로 들어 있으면 따옴표가 \" 로 남는다. 그 모양과 {"AWS": "*"} 모양도 본다
-        if others or _STAR_PRINCIPAL.search(txt.replace('\\"', '"')):
+        # 정책 문자열 안의 줄바꿈·탭은 JSON으로 다시 쓰면 \\n 두 글자로 남는다(Panther 시험 기록의 실제 모양)
+        flat = re.sub(r"\\[nrt]", " ", txt).replace('\\"', '"')
+        if others or _STAR_PRINCIPAL.search(flat):
             flags.append("external")
     # Lambda 함수 URL을 인증 없이(authType NONE) 열기: 인터넷 누구나 함수를 부를 수 있다
     if action in ("lambda:CreateFunctionUrlConfig", "lambda:UpdateFunctionUrlConfig") \
-            and re.search(r'"authType"\s*:\s*"NONE"', txt):
+            and re.search(r'"authType"\s*:\s*"NONE"', txt, re.I):
         flags.append("resource_public")
     # 다른 계정 VPC와 피어링 요청(peerOwnerId가 우리 계정이 아님): 내부망을 다른 계정에 잇는다
     if action == "ec2:CreateVpcPeeringConnection" and own:
-        m = re.search(r'"peerOwnerId"\s*:\s*"(\d{12})"', txt)
+        m = re.search(r'"peerOwnerId"\s*:\s*"(\d{12})"', txt, re.I)
         if m and m.group(1) != own:
             flags.append("resource_public")
     # 다른 계정의 KMS 키로 디스크·스냅샷·이미지를 만들거나 복사: 키 주인만 풀 수 있다(랜섬웨어 수법)

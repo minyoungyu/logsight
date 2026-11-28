@@ -433,8 +433,8 @@ def describe_finding(f: dict, inc: dict) -> str:
         "CT_DATA_EXPORT": f"{who}에서 가상 머신을 내보내거나 다른 계정 버킷으로 복제를 설정하거나 트래픽 미러링을 걸었습니다. 데이터 반출 경로가 될 수 있습니다.",
         "CT_RESOURCE_HIJACK": f"{who}에서 AI 모델(Bedrock)·메일(SES)·문자(SNS) 발송 기능을 열거나 바꿨습니다({_acts(evs)}, {res}). "
                               "훔친 키로 남의 돈을 써서 AI를 부르거나 스팸을 보내기 전에 흔히 하는 일입니다.",
-        "CT_CROSS_ACCOUNT": f"다른 AWS 계정({f.get('key', '')})이 우리 계정의 역할로 {n}번 들어왔습니다({_acts(evs)}). "
-                            "협력사·우리 다른 계정이 아니면 역할 신뢰 정책을 확인하세요.",
+        "CT_CROSS_ACCOUNT": f"다른 AWS 계정({f.get('key', '')})이 우리 계정의 역할·자원을 {n}번 썼습니다({_acts(evs)}, {res}). "
+                            "협력사·우리 다른 계정이 아니면 역할 신뢰 정책과 자원 정책(버킷 정책 등)을 확인하세요.",
         "CT_UNUSED_REGION": f"평소 쓰지 않는 리전({f.get('key', '')})을 켜거나 거기서 자원을 만들었습니다({_acts(evs)}, {res}). "
                             "눈에 덜 띄는 곳에서 채굴 서버 등을 돌리는 수법입니다.",
         "CT_ACCOUNT_LOCKOUT": f"{who}에서 IAM 사용자·역할·로그인·키를 짧은 시간에 {n}건 지웠습니다({_acts(evs)}). "

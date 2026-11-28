@@ -44,7 +44,7 @@ RULES: dict[str, tuple[str, str, str, str]] = {
     "CT_DEFENSE_IMPAIR":  ("T1562.001", "defense-evasion", "WAF·GuardDuty·EBS 암호화·IMDSv2 등 보안 장치 해제", "high"),
     "CT_KEY_EXPOSED":     ("T1552.001", "credential-access", "유출된 액세스 키 신호(AWS 격리 정책, 비밀 탐색 도구의 키 확인)", "high"),
     "CT_RESOURCE_HIJACK": ("T1496", "impact", "AI 모델·메일·문자 발송 기능 열기(자원 무단 사용 준비)", "medium"),
-    "CT_CROSS_ACCOUNT":   ("T1199", "initial-access", "다른 AWS 계정이 우리 역할로 들어옴", "low"),
+    "CT_CROSS_ACCOUNT":   ("T1199", "initial-access", "다른 AWS 계정이 우리 계정의 역할·자원을 사용", "low"),
     "CT_UNUSED_REGION":   ("T1535", "defense-evasion", "쓰지 않는 리전 활성화·사용", "medium"),
     "CT_ACCOUNT_LOCKOUT": ("T1531", "impact", "IAM 사용자·역할·로그인·키 연속 삭제(관리자 내쫓기)", "high"),
     "CT_KEY_MULTI_IP":    ("T1078.004", "initial-access", "같은 액세스 키가 짧은 시간에 여러 공인 IP에서 사용", "medium"),
@@ -755,7 +755,7 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
             singles[("CT_RESOURCE_HIJACK", e.actor or "")].append(e)
         if e.extra.get("ext_account") and e.extra["ext_account"] not in trusted_accounts:
             singles[("CT_CROSS_ACCOUNT", e.extra["ext_account"])].append(e)
-        if a == "account:EnableRegion" or (
+        if a.endswith(":EnableRegion") or (
                 regions and e.extra.get("awsRegion") and e.extra["awsRegion"] not in regions
                 and a.startswith(REGIONAL_PREFIXES) and not _READ_VERB.search(a) and e.outcome == "success"):
             singles[("CT_UNUSED_REGION", e.extra.get("awsRegion") or e.actor or "")].append(e)
