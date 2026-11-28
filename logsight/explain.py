@@ -29,11 +29,12 @@ HYGIENE_RULES = {"CT_ROOT_USAGE", "CT_CONSOLE_NO_MFA"}
 EXPOSURE_RULES = {"VPC_REMOTE_ADMIN_EXPOSED", "GD_FINDING"}
 # 정상 작업 목록의 계정이 했어도 위험한 설정 변경
 RISKY_CHANGE_RULES = {"CT_SG_OPENED", "CT_S3_PUBLIC", "CT_SNAPSHOT_SHARE", "CT_LOGGING_TAMPER", "CT_ACCOUNT_SECURITY",
-                      "CT_RESOURCE_PUBLIC", "CT_DEFENSE_IMPAIR", "CT_DATA_EXPORT"}
+                      "CT_RESOURCE_PUBLIC", "CT_DEFENSE_IMPAIR", "CT_DATA_EXPORT", "HOST_FIREWALL_OFF"}
 # 운영자가 평소 하는 작업과 모양이 같은 규칙(SSM 명령, 함수 배포). 이것만 있으면 공격이라 단정하지 않는다
-OPS_RULES = {"CT_INSTANCE_EXEC", "CT_SERVERLESS_CHANGE"}
+OPS_RULES = {"CT_INSTANCE_EXEC", "CT_SERVERLESS_CHANGE", "CT_RESOURCE_HIJACK", "CT_CROSS_ACCOUNT", "CT_UNUSED_REGION",
+             "HOST_PERSISTENCE", "HOST_TOOL_DOWNLOAD", "VPC_LARGE_OUTBOUND"}
 # 자격증명 오용 규칙
-CRED_RULES = {"CT_INSTANCE_CRED_MULTI_IP", "CT_INSTANCE_CRED_OUTSIDE", "CT_UNTRUSTED_IP"}
+CRED_RULES = {"CT_INSTANCE_CRED_MULTI_IP", "CT_INSTANCE_CRED_OUTSIDE", "CT_UNTRUSTED_IP", "CT_KEY_MULTI_IP"}
 # 정상 작업 목록 계정이라도 키 유출 때 흔한 모습. 이름만 보고 정상으로 넘기지 않는다(BOTSv3 측정에서 확인)
 KEY_MISUSE_RULES = {"CT_ACCESS_DENIED_BURST", "CT_INSTANCE_CRED_MULTI_IP", "CT_INSTANCE_CRED_OUTSIDE"}
 # 신원 확인만 하는 호출(무해). 이것만 있으면 규칙으로는 공격이라 단정하지 않는다
@@ -422,14 +423,38 @@ def describe_finding(f: dict, inc: dict) -> str:
         "CT_ACCESS_DENIED_BURST": f"{who}에서 권한 없는 API를 짧은 시간에 {n}번 시도했습니다. 쓸 수 있는 권한을 떠보는 모습일 수 있습니다.",
         "CT_DISCOVERY_BURST": f"{who}에서 계정·자원 목록을 짧은 시간에 {n}번 조회했습니다({_acts(evs)}). 공격 전 정찰일 수도, 관리 도구의 점검일 수도 있습니다.",
         "CT_S3_BULK_READ": f"{who}에서 S3 파일을 짧은 시간에 {n}건 읽었습니다. 데이터를 가져가는 단계일 수 있습니다.",
-        "CT_SG_OPENED": f"{who}에서 보안그룹을 인터넷 전체(0.0.0.0/0)에 열었습니다.",
+        "CT_SG_OPENED": f"{who}에서 보안그룹을 인터넷 전체(0.0.0.0/0 또는 ::/0)에 열었습니다.",
         "CT_S3_PUBLIC": f"{who}에서 S3 버킷을 누구나 읽거나 쓸 수 있게 공개했습니다.",
         "CT_SNAPSHOT_SHARE": f"{who}에서 디스크 스냅샷·이미지를 다른 계정과 공유했습니다. 데이터 반출 경로가 될 수 있습니다.",
         "CT_RUN_INSTANCES_BURST": f"인스턴스를 짧은 시간에 {n}대 만들었습니다(코인 채굴 등 자원 탈취 의심).",
         "CT_RESOURCE_PUBLIC": f"{who}에서 데이터베이스·빌드 프로젝트 같은 자원을 인터넷에 공개했습니다.",
         "CT_DEFENSE_IMPAIR": f"{who}에서 WAF·GuardDuty·암호화 같은 보안 장치를 떼거나 껐습니다. 공격자가 흔적을 숨기거나 막힌 길을 여는 수법입니다.",
         "CT_KEY_EXPOSED": "이 계정의 액세스 키가 외부에 노출된 신호가 있습니다(AWS 격리 정책 또는 유출 키 확인 도구). 키가 이미 도용됐을 수 있습니다.",
-        "CT_DATA_EXPORT": f"{who}에서 가상 머신을 내보내거나 다른 계정 버킷으로 복제를 설정했습니다. 데이터 반출 경로가 될 수 있습니다.",
+        "CT_DATA_EXPORT": f"{who}에서 가상 머신을 내보내거나 다른 계정 버킷으로 복제를 설정하거나 트래픽 미러링을 걸었습니다. 데이터 반출 경로가 될 수 있습니다.",
+        "CT_RESOURCE_HIJACK": f"{who}에서 AI 모델(Bedrock)·메일(SES)·문자(SNS) 발송 기능을 열거나 바꿨습니다({_acts(evs)}, {res}). "
+                              "훔친 키로 남의 돈을 써서 AI를 부르거나 스팸을 보내기 전에 흔히 하는 일입니다.",
+        "CT_CROSS_ACCOUNT": f"다른 AWS 계정({f.get('key', '')})이 우리 계정의 역할·자원을 {n}번 썼습니다({_acts(evs)}, {res}). "
+                            "협력사·우리 다른 계정이 아니면 역할 신뢰 정책과 자원 정책(버킷 정책 등)을 확인하세요.",
+        "CT_UNUSED_REGION": f"평소 쓰지 않는 리전({f.get('key', '')})을 켜거나 거기서 자원을 만들었습니다({_acts(evs)}, {res}). "
+                            "눈에 덜 띄는 곳에서 채굴 서버 등을 돌리는 수법입니다.",
+        "CT_ACCOUNT_LOCKOUT": f"{who}에서 IAM 사용자·역할·로그인·키를 짧은 시간에 {n}건 지웠습니다({_acts(evs)}). "
+                              "관리자를 내쫓고 계정을 차지하려는 행동일 수 있습니다.",
+        "CT_KEY_MULTI_IP": f"같은 액세스 키가 짧은 시간에 서로 다른 공인 IP({who})에서 {n}번 쓰였습니다({_acts(evs)}). "
+                           "키가 다른 곳에 복사돼 쓰이고 있을 수 있습니다.",
+        "VPC_LATERAL_SCAN": f"사내 주소 {who}에서 다른 사내 서버들로 거부된 접속이 {n}건 있었습니다. "
+                            "안에 들어온 공격자가 다음 서버를 찾는 모습일 수 있습니다.",
+        "VPC_MINING_POOL": f"서버 {who}가 채굴 풀에서 흔히 쓰는 포트({ports})로 외부에 {n}번 접속했습니다. "
+                           "코인 채굴 프로그램이 심어졌는지 확인하세요(다른 프로그램이 같은 포트를 쓸 수도 있습니다).",
+        "VPC_LARGE_OUTBOUND": f"서버 {who}에서 한 외부 주소로 대용량 데이터가 나갔습니다({f.get('detail', '')}). "
+                              "백업·배포가 아니면 데이터 유출일 수 있습니다.",
+        "HOST_PERSISTENCE": f"서버에 예약 작업·서비스·SSH 키를 등록했습니다({f.get('detail', '')}). "
+                            "관리자 작업이 아니면 다시 들어올 문을 만든 것일 수 있습니다.",
+        "HOST_LOG_TAMPER": f"서버 로그나 명령 기록을 지우거나 로그 서비스를 껐습니다({f.get('detail', '')}). 흔적을 지우는 행동입니다.",
+        "HOST_FIREWALL_OFF": f"서버 방화벽이나 SELinux를 껐습니다({f.get('detail', '')}). 막혀 있던 길이 열렸을 수 있습니다.",
+        "HOST_TOOL_DOWNLOAD": f"관리자 권한으로 외부 파일을 내려받아 실행했습니다({f.get('detail', '')}). "
+                              "설치 작업이 아니면 공격 도구를 들여온 것일 수 있습니다.",
+        "WEBLOG_INJECTION_OTHER": f"{who}에서 NoSQL·템플릿·LDAP·CRLF·프로토타입 오염 같은 인젝션 문자열을 {n}번 보냈습니다({res}).",
+        "WEBLOG_FLOOD": f"{who}에서 짧은 시간에 요청 {n}건이 몰렸습니다({f.get('detail', '')}). 서비스를 멈추려는 공격이거나 과한 자동 수집일 수 있습니다.",
         "VPC_PORT_SCAN": f"{who}에서 서버 포트 {len({e.get('dst_port') for e in evs})}개에 접속을 시도했습니다(포트 스캔). "
                          f"그중 {ok}건은 허용됐습니다.",
         "VPC_REMOTE_ADMIN_EXPOSED": f"{who}에서 관리 포트({ports or '22/3389'})로 접속한 것이 {ok}건 허용됐습니다. "

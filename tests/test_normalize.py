@@ -293,6 +293,18 @@ class UnparsedLinesReported(unittest.TestCase):
         self.assertIn("머리줄", notes)
         self.assertIn("access.log: 3줄 중 1줄", render(res))
 
+    def test_auth_named_file_in_other_format_is_reported(self):
+        # 이름에 auth가 들어간 Suricata JSON이 SSH 로그로 판별돼 경고 없이 0건이 되던 문제(2026-11-29 측정)
+        import tempfile
+        ssh = "Jan 13 04:20:10 web sshd[1]: Failed password for root from 203.0.113.5 port 22 ssh2"
+        with tempfile.TemporaryDirectory() as d:
+            Path(d, "connect_auth_suricata.log").write_text('{"event_type":"http","src_ip":"10.0.0.1"}\n')
+            Path(d, "auth.log").write_text(ssh + "\n")
+            _, stats = load_paths([Path(d)])
+        by = {Path(s["file"]).name: s for s in stats}
+        self.assertEqual((by["connect_auth_suricata.log"]["events"], by["connect_auth_suricata.log"]["unparsed"]), (0, 1))
+        self.assertNotIn("unparsed", by["auth.log"])
+
     def test_uploads_report_unparsed(self):
         _, stats = normalize.load_uploads({"vpcflow": ("f.log", (VpcFlowCustom.ROW + "\n").encode())})
         self.assertEqual(stats[0]["unparsed"], 1)

@@ -1,0 +1,49 @@
+{
+ "scenario": "scenario_5",
+ "victim": "corpdns",
+ "n_events": 3,
+ "files": [
+  {
+   "file": "data/public/camlds/scenario_5/scenario_5/corpdns/logs/log/auth.log",
+   "kind": "auth",
+   "events": 3
+  }
+ ],
+ "steps": [
+  {
+   "ts": "2025-10-09T11:08:38+00:00",
+   "kind": "shell",
+   "cmd": "sudo bettercap -caplet /home/aecid/bettercap.cap",
+   "tech": "T1040,T1557.002",
+   "tactic": "Discovery,Credential Access",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-09T11:08:58+00:00",
+   "kind": "Shell-Command",
+   "cmd": "sudo /usr/local/share/attackmate/venv/bin/python3 /home/aecid/get_auth.py",
+   "tech": "T1040,T1528",
+   "tactic": "Credential Access",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-09T11:10:36+00:00",
+   "kind": "HTTP[GET]",
+   "cmd": "http://172.17.100.121/zm/api/monitors.json?auth=[가림]",
+   "tech": "T1550.001",
+   "tactic": "Defense Evasion, Lateral Movement",
+   "rules": [],
+   "visible": true
+  }
+ ],
+ "flag_before_attack": 0,
+ "flag_before_attack_rules": [],
+ "summary": {
+  "steps": 3,
+  "detected": 0,
+  "visible": 1,
+  "visible_detected": 0
+ }
+}

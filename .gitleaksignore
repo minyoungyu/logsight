@@ -52,3 +52,23 @@ f075477062072d398b7b9c9ef5e297e6ac8aa27e:reports/remeasure_2026-11-26/flaws/repo
 04c9d192f9eee0324298ca344c7be05c43ca9258:reports/remeasure_2026-11-26/chat_baseline/pilot/v2/run1/score.json:aws-access-token:35
 04c9d192f9eee0324298ca344c7be05c43ca9258:reports/remeasure_2026-11-26/chat_baseline/pilot/v2/run3/score.json:aws-access-token:35
 04c9d192f9eee0324298ca344c7be05c43ca9258:scripts/chat_baseline.py:aws-access-token:99
+# bd9d9b3 manifest.json: URL에 auth·key·password가 든 공개 시험 데이터 파일의 sha256 해시(비밀값 아님). 다음 커밋에서 URL과 해시를 다른 줄로 나눴다.
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:11
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:20
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:23
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:24
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:30
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:33
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:54
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:66
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:67
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:78
+# bd9d9b3 CAM-LDS 결과: 공개 테스트베드(ZoneMinder) 공격 명령 속 세션 값(실제 서비스 비밀 아님). d5aa9ff에서 가렸다. 아래 manifest 4줄은 위와 같은 공개 데이터 파일 해시.
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/camlds_scenario_5_corpdns.json:generic-api-key:34
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/camlds_scenario_5_videoserver.json:generic-api-key:59
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/camlds_scenario_5_inetfw.json:generic-api-key:34
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/camlds_scenario_5_adminpc.json:generic-api-key:34
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:68
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:106
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:110
+bd9d9b3f398662bf01a4742d58ad9da9b11cb17f:reports/public/eval_2026-11-29/manifest.json:generic-api-key:115

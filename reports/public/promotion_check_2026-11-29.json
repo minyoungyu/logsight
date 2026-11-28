@@ -1,0 +1,302 @@
+{
+ "date": "2026-11-29",
+ "criteria": "reports/public/holdout_plan_2026-11-25.json maturity.promotion: 같은 로그 종류의 정상 데이터 3개 이상에서 규칙별 오탐 0.01% 이하 + 남이 만든 데이터에서 실제 공격 1번 이상",
+ "engine": {
+  "before": "origin/main b9dfb43",
+  "after": "claude/project-thread-zq554j"
+ },
+ "data_not_available": {
+  "EClog 1day": "Harvard Dataverse가 이 실행 환경의 네트워크에서 막힘(프록시 403). 받기 전 방명록 입력도 필요해 사용자가 받아야 함"
+ },
+ "ait": {
+  "fox": {
+   "base": {
+    "intranet_server": {
+     "lines": 428991,
+     "attack_lines": 412189,
+     "fp": 29,
+     "fp_by_rule": {
+      "WEBLOG_ADMIN_ACCESS": 25,
+      "WEBLOG_UPLOAD_EXEC": 4,
+      "WEBLOG_LARGE_EXFIL": 3,
+      "WEBLOG_CMD_INJECTION": 1
+     },
+     "tp_by_rule": {
+      "WEBLOG_ENUM_404": 410492,
+      "WEBLOG_IDOR_ENUM": 20470,
+      "WEBLOG_SCANNER": 4770,
+      "WEBLOG_SENSITIVE_FILE": 372,
+      "WEBLOG_ADMIN_ACCESS": 41,
+      "WEBLOG_UPLOAD_EXEC": 28,
+      "WEBLOG_LARGE_EXFIL": 21,
+      "WEBLOG_CMD_INJECTION": 13,
+      "HOST_PRIV_ESC": 4
+     }
+    },
+    "webserver": {
+     "lines": 100003,
+     "attack_lines": 0,
+     "fp": 12,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 12
+     },
+     "tp_by_rule": {}
+    },
+    "cloud_share": {
+     "lines": 46977,
+     "attack_lines": 0,
+     "fp": 6,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 6
+     },
+     "tp_by_rule": {}
+    }
+   },
+   "new": {
+    "intranet_server": {
+     "lines": 428991,
+     "attack_lines": 412189,
+     "fp": 29,
+     "fp_by_rule": {
+      "WEBLOG_ADMIN_ACCESS": 25,
+      "WEBLOG_UPLOAD_EXEC": 4,
+      "WEBLOG_LARGE_EXFIL": 3,
+      "WEBLOG_CMD_INJECTION": 1
+     },
+     "tp_by_rule": {
+      "WEBLOG_FLOOD": 410838,
+      "WEBLOG_ENUM_404": 410492,
+      "WEBLOG_IDOR_ENUM": 20470,
+      "WEBLOG_SCANNER": 4770,
+      "WEBLOG_SENSITIVE_FILE": 1009,
+      "WEBLOG_ADMIN_ACCESS": 41,
+      "WEBLOG_UPLOAD_EXEC": 28,
+      "WEBLOG_LARGE_EXFIL": 21,
+      "WEBLOG_CMD_INJECTION": 13,
+      "HOST_PRIV_ESC": 4
+     }
+    },
+    "webserver": {
+     "lines": 100003,
+     "attack_lines": 0,
+     "fp": 12,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 12
+     },
+     "tp_by_rule": {}
+    },
+    "cloud_share": {
+     "lines": 46977,
+     "attack_lines": 0,
+     "fp": 6,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 6
+     },
+     "tp_by_rule": {}
+    }
+   }
+  },
+  "wheeler": {
+   "base": {
+    "intranet_server": {
+     "lines": 443039,
+     "attack_lines": 432906,
+     "fp": 37,
+     "fp_by_rule": {
+      "WEBLOG_ADMIN_FORGED": 31,
+      "WEBLOG_ADMIN_ACCESS": 5,
+      "WEBLOG_LARGE_EXFIL": 1,
+      "WEBLOG_CMD_INJECTION": 1,
+      "WEBLOG_UPLOAD_EXEC": 1
+     },
+     "tp_by_rule": {
+      "WEBLOG_ENUM_404": 431189,
+      "WEBLOG_IDOR_ENUM": 21257,
+      "WEBLOG_SCANNER": 6685,
+      "WEBLOG_SENSITIVE_FILE": 276,
+      "WEBLOG_ADMIN_ACCESS": 41,
+      "WEBLOG_UPLOAD_EXEC": 18,
+      "WEBLOG_LARGE_EXFIL": 11,
+      "WEBLOG_AUTH_BRUTE": 10,
+      "HOST_PRIV_ESC": 4,
+      "WEBLOG_CMD_INJECTION": 3
+     }
+    },
+    "webserver": {
+     "lines": 183436,
+     "attack_lines": 0,
+     "fp": 12,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 12
+     },
+     "tp_by_rule": {}
+    },
+    "cloud_share": {
+     "lines": 77758,
+     "attack_lines": 0,
+     "fp": 6,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 6
+     },
+     "tp_by_rule": {}
+    }
+   },
+   "new": {
+    "intranet_server": {
+     "lines": 443039,
+     "attack_lines": 432906,
+     "fp": 89,
+     "fp_by_rule": {
+      "WEBLOG_FLOOD": 52,
+      "WEBLOG_ADMIN_FORGED": 31,
+      "WEBLOG_ADMIN_ACCESS": 5,
+      "WEBLOG_CMD_INJECTION": 1,
+      "WEBLOG_UPLOAD_EXEC": 1,
+      "WEBLOG_LARGE_EXFIL": 1
+     },
+     "tp_by_rule": {
+      "WEBLOG_FLOOD": 431560,
+      "WEBLOG_ENUM_404": 431189,
+      "WEBLOG_IDOR_ENUM": 21257,
+      "WEBLOG_SCANNER": 6685,
+      "WEBLOG_SENSITIVE_FILE": 921,
+      "WEBLOG_ADMIN_ACCESS": 41,
+      "WEBLOG_UPLOAD_EXEC": 18,
+      "WEBLOG_LARGE_EXFIL": 11,
+      "WEBLOG_AUTH_BRUTE": 11,
+      "HOST_PRIV_ESC": 4,
+      "WEBLOG_CMD_INJECTION": 3
+     }
+    },
+    "webserver": {
+     "lines": 183436,
+     "attack_lines": 0,
+     "fp": 12,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 12
+     },
+     "tp_by_rule": {}
+    },
+    "cloud_share": {
+     "lines": 77758,
+     "attack_lines": 0,
+     "fp": 6,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 6
+     },
+     "tp_by_rule": {}
+    }
+   }
+  },
+  "russellmitchell": {
+   "base": {
+    "intranet_server": {
+     "lines": 15708,
+     "attack_lines": 7739,
+     "fp": 1,
+     "fp_by_rule": {
+      "WEBLOG_UPLOAD_EXEC": 1,
+      "WEBLOG_LARGE_EXFIL": 1,
+      "WEBLOG_CMD_INJECTION": 1
+     },
+     "tp_by_rule": {
+      "WEBLOG_ENUM_404": 7627,
+      "WEBLOG_SCANNER": 3192,
+      "WEBLOG_IDOR_ENUM": 270,
+      "WEBLOG_UPLOAD_EXEC": 33,
+      "WEBLOG_LARGE_EXFIL": 32,
+      "WEBLOG_CMD_INJECTION": 22,
+      "WEBLOG_SENSITIVE_FILE": 3,
+      "HOST_PRIV_ESC": 3,
+      "WEBLOG_ADMIN_ACCESS": 1,
+      "WEBLOG_ADMIN_FORGED": 1
+     }
+    },
+    "webserver": {
+     "lines": 65290,
+     "attack_lines": 0,
+     "fp": 12,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 12
+     },
+     "tp_by_rule": {}
+    },
+    "cloud_share": {
+     "lines": 29795,
+     "attack_lines": 0,
+     "fp": 6,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 6
+     },
+     "tp_by_rule": {}
+    }
+   },
+   "new": {
+    "intranet_server": {
+     "lines": 15708,
+     "attack_lines": 7739,
+     "fp": 1,
+     "fp_by_rule": {
+      "WEBLOG_LARGE_EXFIL": 1,
+      "WEBLOG_UPLOAD_EXEC": 1,
+      "WEBLOG_CMD_INJECTION": 1
+     },
+     "tp_by_rule": {
+      "WEBLOG_FLOOD": 7685,
+      "WEBLOG_ENUM_404": 7627,
+      "WEBLOG_SCANNER": 3192,
+      "WEBLOG_IDOR_ENUM": 270,
+      "WEBLOG_UPLOAD_EXEC": 33,
+      "WEBLOG_LARGE_EXFIL": 32,
+      "WEBLOG_CMD_INJECTION": 22,
+      "WEBLOG_SENSITIVE_FILE": 10,
+      "HOST_PRIV_ESC": 3,
+      "WEBLOG_ADMIN_ACCESS": 1,
+      "WEBLOG_ADMIN_FORGED": 1
+     }
+    },
+    "webserver": {
+     "lines": 65290,
+     "attack_lines": 0,
+     "fp": 12,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 12
+     },
+     "tp_by_rule": {}
+    },
+    "cloud_share": {
+     "lines": 29795,
+     "attack_lines": 0,
+     "fp": 6,
+     "fp_by_rule": {
+      "WEBLOG_SCANNER": 6
+     },
+     "tp_by_rule": {}
+    }
+   }
+  }
+ },
+ "panther_A": {
+  "negatives": 107,
+  "negatives_flagged_before": 24,
+  "negatives_flagged_after": 24,
+  "changed": [
+   {
+    "set": "pos",
+    "test": "VPC Endpoint Access Denied",
+    "before": [],
+    "after": [
+     "CT_CROSS_ACCOUNT"
+    ]
+   }
+  ]
+ },
+ "verdict": {
+  "WEBLOG_FLOOD": "시험 중 유지: wheeler 사내 서버 오탐 52/443,039줄=0.0117%(기준 0.01% 넘음). 실제 공격 탐지는 3개 모두 있음(스캐너 폭주)",
+  "WEBLOG_INJECTION_OTHER": "시험 중 유지: AIT 3개 오탐 0, 그러나 남의 데이터에서 실제 공격 탐지 0번",
+  "HOST_PERSISTENCE/HOST_LOG_TAMPER/HOST_FIREWALL_OFF/HOST_TOOL_DOWNLOAD": "시험 중 유지: AIT 3개 auth.log 오탐 0, 실제 공격 탐지 0번(AIT 공격은 이 명령을 쓰지 않음)",
+  "CT_RESOURCE_HIJACK/CT_CROSS_ACCOUNT/CT_UNUSED_REGION/CT_ACCOUNT_LOCKOUT/CT_KEY_MULTI_IP": "시험 중 유지: CloudTrail 정상 데이터가 Panther A 정상 시험 117건 하나뿐(계획 파일이 이미 기준 충족 불가로 적음). Panther A 정상 시험에서 새 규칙 오탐 0",
+  "VPC_LATERAL_SCAN/VPC_MINING_POOL/VPC_LARGE_OUTBOUND": "시험 중 유지: VPC Flow Logs 정상 데이터 없음",
+  "넓힌 조건(기존 stable 규칙)": "계획의 initial_rule대로 stable 유지. AIT·Panther에서 새 오탐 0, WEBLOG_SENSITIVE_FILE 실제 공격 탐지 늘어남(fox 372→1009줄, wheeler 276→921, russellmitchell 3→10), WEBLOG_AUTH_BRUTE wheeler 10→11"
+ }
+}

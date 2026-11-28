@@ -1,0 +1,247 @@
+{
+ "scenario": "scenario_2_rootkit",
+ "victim": "corpdns",
+ "n_events": 2,
+ "files": [
+  {
+   "file": "data/public/camlds/scenario_2_rootkit/scenario_2_rootkit/corpdns/logs/log/auth.log",
+   "kind": "auth",
+   "events": 2
+  }
+ ],
+ "steps": [
+  {
+   "ts": "2025-10-01T11:33:01+00:00",
+   "kind": "SSH-Command",
+   "cmd": "id",
+   "tech": "T1021",
+   "tactic": "Lateral Movement",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:34:10+00:00",
+   "kind": "SSH-Command",
+   "cmd": "put",
+   "tech": "T1105",
+   "tactic": "Command and Control",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:35:09+00:00",
+   "kind": "Sliver-command",
+   "cmd": "start_https_listener",
+   "tech": "T1071.001,T1573",
+   "tactic": "Command and Control",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:35:39+00:00",
+   "kind": "SSH-Command",
+   "cmd": "put",
+   "tech": "T1105",
+   "tactic": "Command and Control",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:37:55+00:00",
+   "kind": "SSH-Command",
+   "cmd": "ExecStartPre=sudo -g fax bash -c \"/usr/bin/zmcontroller &\"",
+   "tech": "T1543.002",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:38:55+00:00",
+   "kind": "SSH-Command",
+   "cmd": ":wq! ",
+   "tech": "T1543.002",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:39:10+00:00",
+   "kind": "SSH-Command",
+   "cmd": "echo /usr/lib/selinux.so.3 >> /etc/ld.so.preload",
+   "tech": "T1014,T1564,T1574",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:39:25+00:00",
+   "kind": "SSH-Command",
+   "cmd": "systemctl daemon-reload",
+   "tech": "T1543.002",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:39:40+00:00",
+   "kind": "SSH-Command",
+   "cmd": "systemctl restart zoneminder.service",
+   "tech": "T1543.002",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:39:59+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "ls",
+   "tech": "T1083",
+   "tactic": "Discovery",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:40:14+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "ps",
+   "tech": "T1057",
+   "tactic": "Discovery",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:40:59+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "process_dump",
+   "tech": "T1003",
+   "tactic": "Credential Access",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:41:14+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "netstat",
+   "tech": "T1049",
+   "tactic": "Discovery",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:41:29+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "ifconfig",
+   "tech": "T1016",
+   "tactic": "Discovery",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:41:59+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "download",
+   "tech": "T1003.008,T1041",
+   "tactic": "Credential Access,Collection,Exfiltration",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:42:14+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "execute",
+   "tech": "T1560.001,T1074.001",
+   "tactic": "Collection,Exfiltration",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:43:00+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "download",
+   "tech": "T1041",
+   "tactic": "Exfiltration",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:43:15+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "rm",
+   "tech": "T1070.004",
+   "tactic": "Defense Evasion",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:43:30+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "download",
+   "tech": "T1005",
+   "tactic": "Collection",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:43:45+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "execute",
+   "tech": "T1201",
+   "tactic": "Discovery",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:44:00+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "execute",
+   "tech": "T1003.008",
+   "tactic": "Discovery",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:44:15+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "execute",
+   "tech": "T1201",
+   "tactic": "Discovery",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:44:30+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "upload",
+   "tech": "T1105,T1046,T1018",
+   "tactic": "Command and Control",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:44:45+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "execute",
+   "tech": "T1046,T1018",
+   "tactic": "Discovery",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-10-01T11:45:00+00:00",
+   "kind": "Sliver-Session-command",
+   "cmd": "execute",
+   "tech": "T1046,T1018",
+   "tactic": "Discovery",
+   "rules": [],
+   "visible": false
+  }
+ ],
+ "flag_before_attack": 0,
+ "flag_before_attack_rules": [],
+ "summary": {
+  "steps": 25,
+  "detected": 0,
+  "visible": 0,
+  "visible_detected": 0
+ }
+}

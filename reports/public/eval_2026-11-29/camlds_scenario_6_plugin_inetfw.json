@@ -1,0 +1,157 @@
+{
+ "scenario": "scenario_6_plugin",
+ "victim": "inetfw",
+ "n_events": 5,
+ "files": [
+  {
+   "file": "data/public/camlds/scenario_6_plugin/scenario_6_plugin/inetfw/logs/log/auth.log",
+   "kind": "auth",
+   "events": 5
+  }
+ ],
+ "steps": [
+  {
+   "ts": "2025-12-11T09:20:16+00:00",
+   "kind": "VNC-Command",
+   "cmd": "type",
+   "tech": "T1176,T1056.001,T1056.004,T1115",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:20:34+00:00",
+   "kind": "VNC-Command",
+   "cmd": "key",
+   "tech": "T1176,T1056.001,T1056.004,T1115",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:21:09+00:00",
+   "kind": "VNC-Command",
+   "cmd": "type",
+   "tech": "T1176,T1056.001,T1056.004,T1115",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:21:27+00:00",
+   "kind": "VNC-Command",
+   "cmd": "key",
+   "tech": "T1176,T1056.001,T1056.004,T1115",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:22:42+00:00",
+   "kind": "VNC-Command",
+   "cmd": "move",
+   "tech": "T1176,T1056.001,T1056.004,T1115",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:22:59+00:00",
+   "kind": "VNC-Command",
+   "cmd": "click",
+   "tech": "T1176,T1056.001,T1056.004,T1115",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:23:16+00:00",
+   "kind": "VNC-Command",
+   "cmd": "move",
+   "tech": "T1176,T1056.001,T1056.004,T1115",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:23:33+00:00",
+   "kind": "VNC-Command",
+   "cmd": "click",
+   "tech": "T1176,T1056.001,T1056.004,T1115",
+   "tactic": "Persistence",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:24:25+00:00",
+   "kind": "VNC-Command",
+   "cmd": "type",
+   "tech": "T1056.001",
+   "tactic": "Collection",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:24:41+00:00",
+   "kind": "VNC-Command",
+   "cmd": "type",
+   "tech": "T1056.001",
+   "tactic": "Collection",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:25:33+00:00",
+   "kind": "VNC-Command",
+   "cmd": "type",
+   "tech": "T1056.004,T1056.001 ",
+   "tactic": "Collection, Credential Access",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:26:05+00:00",
+   "kind": "VNC-Command",
+   "cmd": "type",
+   "tech": "T1056.004,T1056.001",
+   "tactic": "Collection, Credential Access",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:26:38+00:00",
+   "kind": "VNC-Command",
+   "cmd": "key",
+   "tech": "T1056.004",
+   "tactic": "Collection, Credential Access",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:27:33+00:00",
+   "kind": "VNC-Command",
+   "cmd": "move",
+   "tech": "T1115",
+   "tactic": "Collection",
+   "rules": [],
+   "visible": false
+  },
+  {
+   "ts": "2025-12-11T09:27:50+00:00",
+   "kind": "VNC-Command",
+   "cmd": "click",
+   "tech": "T1115",
+   "tactic": "Collection",
+   "rules": [],
+   "visible": true
+  }
+ ],
+ "flag_before_attack": 0,
+ "flag_before_attack_rules": [],
+ "summary": {
+  "steps": 15,
+  "detected": 0,
+  "visible": 1,
+  "visible_detected": 0
+ }
+}
