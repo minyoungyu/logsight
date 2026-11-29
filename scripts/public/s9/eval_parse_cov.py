@@ -5,7 +5,7 @@
 import collections, glob, json, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
-from logsight.normalize import parse_sshauth, parse_web_line, parse_alb  # noqa: E402
+from logsight.normalize import parse_sshauth, parse_web_line  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import ratio  # noqa: E402
 

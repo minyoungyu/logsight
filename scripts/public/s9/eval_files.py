@@ -1,7 +1,7 @@
 """폴더 안의 로그 파일을 하나씩 LogFinder에 넣고 표시 여부·규칙을 센다(공격만 있는 데이터용).
 형식은 첫 줄로 판별: CloudTrail JSON, nginx kv(Splunk), 접근 로그, auth(syslog).
   python scripts/public/s9/eval_files.py <폴더> <out.json> [glob=**/*.log]"""
-import collections, glob, json, re, sys
+import glob, json, re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 from logsight.detect import run_detections  # noqa: E402

@@ -2,7 +2,7 @@
   python -I scripts/public/s9/eval_holdout.py <데이터 루트> <out.json>
 16 온라인 상점(라벨 없음: 표시된 줄·IP 비율), 08 Kyoushi(줄 라벨), 09 BOTSv1 IIS(알려진 공격 IP 2개),
 14 Tanner 허니팟(Tanner 판정 종류별), 18 도서관 검색 사이트(라벨 없음: 표시 비율)."""
-import collections, gzip, glob, ipaddress, json, sys
+import collections, gzip, glob, json, sys
 from datetime import datetime
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
