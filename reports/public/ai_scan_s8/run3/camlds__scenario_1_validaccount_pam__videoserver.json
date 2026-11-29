@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_validaccount_pam/videoserver",
+ "run": 3,
+ "site": "CAM-LDS scenario_1_validaccount_pam/videoserver",
+ "n_events": 26410,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 19138,
+    "output_tokens": 4375,
+    "usd": 0.004101
+   },
+   "validation": {
+    "evidence_total": 25,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 32474,
+   "summary": "192.42.1.174 IP에서 12:35~12:36 사이 자동 취약점 스캐너(Nikto 등)로 웹 공격 시도가 대량 있었고, 대부분 404·400·403으로 실패했습니다. 웹 공격이 성공했다는 직접 증거(웹셸, 업로드 파일 실행 성공 등)는 확인되지 않았습니다. 그러나 약 20분 뒤 같은 IP에서 'debian' 계정으로 sudo를 써서 /etc/shadow(비밀번호 해시 파일)를 읽는 데 성공했습니다. 서버 내부 권한 상승 흔적이므로 침해 가능성이 높습니다. 다만 공격자가 어떻게 'debian' 계정에 들어왔는지는 로그에 없어 "
+  }
+ ],
+ "usd": 0.004101,
+ "seconds": 23.1,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

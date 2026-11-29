@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_pwnkit_sshkey/videoserver",
+ "run": 3,
+ "site": "CAM-LDS scenario_1_pwnkit_sshkey/videoserver",
+ "n_events": 26406,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21472,
+    "output_tokens": 4091,
+    "usd": 0.004193
+   },
+   "validation": {
+    "evidence_total": 41,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36883,
+   "summary": "192.42.1.174 IP에서 Nikto 등 자동 스캐너로 약 1분 동안 대량의 공격 시도가 있었습니다. 경로 조작, 명령 삽입, 원격 파일 포함, SQL 인젝션, XSS 패턴이 보였지만 대부분 404·400 같은 실패 응답이었습니다. 집계 요약에는 RFI 성공 4건과 XSS 성공 1건이 적혀 있으나 해당 요청이 제공된 이벤트에 없어 확인할 수 없습니다. 웹셸 파일, 업로드 스크립트 실행 성공, 공격 후 로그인 성공 근거는 보이지 않습니다."
+  }
+ ],
+ "usd": 0.004193,
+ "seconds": 22.0,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

@@ -1,0 +1,89 @@
+{
+ "unit": "camlds:scenario_1_cron_localaccount/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_cron_localaccount/videoserver",
+ "n_events": 26410,
+ "n_groups": 3,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21284,
+    "output_tokens": 3829,
+    "usd": 0.004043
+   },
+   "validation": {
+    "evidence_total": 35,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36514,
+   "summary": "192.42.1.174에서 자동 취약점 스캐너(Nikto 등)와 열거 도구로 한 번에 대량 공격 시도가 있었다. 대부분 404·403·400으로 막혔고, 웹셸 파일이나 업로드 스크립트 실행, 명령 실행 성공 근거는 확인되지 않았다. 다만 RFI 4건과 XSS 1건이 '성공'으로 분류돼 있어 실제 응답 내용을 직접 확인해야 한다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2591,
+    "output_tokens": 2374,
+    "usd": 0.001446
+   },
+   "validation": {
+    "evidence_total": 6,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1372,
+   "summary": "웹 서비스 계정 webadmin이 외부 IP 192.42.1.174에서 sudo로 /etc/shadow(비밀번호 해시 파일)를 읽는 데 성공했습니다. 웹셸이나 업로드 파일 같은 직접 침투 흔적은 이 사건에서 확인되지 않았지만, 권한 상승이 실제로 성공한 근거가 있어 침해 가능성이 높습니다. 지금 당장 webadmin 계정 권한과 비밀번호를 확인하고, 접속 경로를 추적해야 합니다."
+  },
+  {
+   "id": "INC-003",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2432,
+    "output_tokens": 1190,
+    "usd": 0.000838
+   },
+   "validation": {
+    "evidence_total": 6,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1159,
+   "summary": "2025-09-24 08:17:41에 서버 videoserver에 'webadmin'이라는 새 계정이 생성되었고 관리자 그룹 추가 기록도 함께 탐지되었습니다. 웹 공격이나 웹셸 흔적은 없어 침해가 확인되지는 않았지만, 관리자 권한 계정이 허가 없이 만들어졌을 수 있으므로 누가 만들었는지 확인이 필요합니다. 로그에 기록된 사용자 이름 값은 외부 입력이라 그대로 믿지 않고 확인 대상으로만 봅니다."
+  }
+ ],
+ "usd": 0.006327,
+ "seconds": 38.1,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

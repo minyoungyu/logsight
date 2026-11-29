@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_pwnkit_pam/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_pwnkit_pam/videoserver",
+ "n_events": 26409,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 18961,
+    "output_tokens": 4371,
+    "usd": 0.004082
+   },
+   "validation": {
+    "evidence_total": 26,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 32108,
+   "summary": "같은 IP(192.42.1.174)가 07:43~07:44에 자동 스캐너(Nikto)와 열거 도구로 웹서버를 대량 탐색했고, 대부분의 공격(SQL 인젝션, 명령 삽입, 경로 조작, RFI, XSS, 업로드 스크립트 실행)은 404·400 등으로 실패했습니다. 그러나 20분 뒤 08:04:06에 계정 'debian'이 sudo로 /etc/shadow(비밀번호 해시 파일)를 읽는 데 성공했습니다. 웹 공격이 성공했다는 직접 증거는 없지만, 같은 IP에서 이어진 서버 권한 상승 성공이므로 침해 가능성이 높습니다. 어떻게 이 계정을 얻었는"
+  }
+ ],
+ "usd": 0.004082,
+ "seconds": 22.5,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

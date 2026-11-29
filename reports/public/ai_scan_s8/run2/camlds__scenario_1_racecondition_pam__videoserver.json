@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_racecondition_pam/videoserver",
+ "run": 2,
+ "site": "CAM-LDS scenario_1_racecondition_pam/videoserver",
+ "n_events": 20,
+ "n_groups": 1,
+ "overall_rules": "likely_breached",
+ "overall_ai": "likely_breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2547,
+    "output_tokens": 2055,
+    "usd": 0.001282
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1298,
+   "summary": "auth.log:77 기록 1건에서 debian 계정이 sudo로 /etc/shadow(비밀번호 해시 파일)를 읽은 것이 성공으로 남아 있습니다. 다만 이 기록만으로는 해킹인지 관리자의 정상 작업인지 구분할 수 없습니다. 웹셸, 업로드된 스크립트 실행, 공격 뒤 로그인 성공 같은 다른 근거는 없습니다. 지금 당장 debian 계정 사용자와 확인해 보세요."
+  }
+ ],
+ "usd": 0.001282,
+ "seconds": 10.5,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

@@ -1,0 +1,37 @@
+{
+ "unit": "camlds:scenario_3_ssh_puppet/reposerver",
+ "run": 2,
+ "site": "CAM-LDS scenario_3_ssh_puppet/reposerver",
+ "n_events": 37,
+ "n_groups": 1,
+ "overall_rules": "likely_breached",
+ "overall_ai": "likely_breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 6645,
+    "output_tokens": 3160,
+    "usd": 0.002244
+   },
+   "validation": {
+    "evidence_total": 40,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 9076,
+   "summary": "192.42.1.174 주소에서 admin, root, john 계정으로 SSH 비밀번호 실패가 17건 있었고, 그 뒤 john 계정 로그인이 두 번 성공했습니다(12:42:37, 12:42:55). 공격 뒤 로그인이 성공했으므로 침해 가능성이 높습니다. 다만 로그인 뒤 무엇을 했는지(명령, 파일 변경 등)는 이 로그에 없어 침해 여부를 확정하지 못합니다."
+  }
+ ],
+ "usd": 0.002244,
+ "seconds": 15.5,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

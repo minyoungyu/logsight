@@ -1,0 +1,210 @@
+{
+ "unit": "ait2:wardbeck",
+ "run": 1,
+ "site": "AIT-LDS wardbeck/intranet_server",
+ "n_events": 42162,
+ "n_groups": 8,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 18811,
+    "output_tokens": 6310,
+    "usd": 0.005036
+   },
+   "validation": {
+    "evidence_total": 43,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 31605,
+   "summary": "10.132.56.81 주소에서 웹 스캔과 로그인 대입 공격 뒤 업로드 폴더의 PHP 파일(웹셸)이 실행되어 서버 명령이 여러 번 실행된 흔적이 확인되었습니다. 서버가 명령 결과를 돌려준 기록(HTTP 200)이 있어 침해로 봐야 합니다. 로그인 성공 여부, 외부로 빠져나간 데이터, 웹셸 파일 내용은 로그만으로 확정하지 못했습니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 7313,
+    "output_tokens": 4167,
+    "usd": 0.002815
+   },
+   "validation": {
+    "evidence_total": 20,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 10126,
+   "summary": "172.21.241.225 IP가 워드프레스 관리자 페이지(/wp-admin/)에 2022-01-23 15:41~17:07 사이 19번 모두 성공(200)으로 접근했습니다. 같은 시간대에 업로드 폴더(/wp-content/uploads/)의 PHP 파일이 5번 실행되어 응답 200을 받았습니다. 관리자 글 작성 화면에서는 비정상적으로 큰 응답도 2번 나왔습니다. 업로드된 PHP 파일의 내용은 확인되지 않았지만, 외부 IP의 관리자 접근과 업로드 스크립트 실행이 함께 있어 침해 가능성이 높습니다. 지금 바로 해당 IP 차단, 업로드 "
+  },
+  {
+   "id": "INC-004",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 7099,
+    "output_tokens": 4372,
+    "usd": 0.002896
+   },
+   "validation": {
+    "evidence_total": 19,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 9788,
+   "summary": "내부 IP 172.21.241.181에서 관리자 화면 접근이 19:15부터 19:52까지 23건 모두 성공(200)했습니다. 19:22에 업로드 폴더의 무작위 이름 PHP 파일이 두 번(19:22, 19:52) 정상 실행되었고, 19:47에는 글쓰기 화면 요청 뒤 비정상적으로 큰 응답이 있었습니다. 웹셸로 보이는 파일이 실행되었으므로 침해된 것으로 봅니다. 다만 파일 내용과 응답 크기는 아직 확인하지 못했습니다."
+  },
+  {
+   "id": "INC-005",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3574,
+    "output_tokens": 3517,
+    "usd": 0.002116
+   },
+   "validation": {
+    "evidence_total": 13,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 3011,
+   "summary": "업로드 폴더에 있는 PHP 파일을 요청했더니 서버가 200으로 응답했고, 요청 값에는 외부 서버로 연결하는 셸 명령이 숨어 있었습니다. 서버가 이 명령을 실행했는지는 로그만으로 확정할 수 없지만, 침해가 일어났을 가능성이 높습니다. 같은 요청에서 응답 크기가 비정상적으로 컸다는 탐지도 있어 데이터 유출 가능성도 함께 봐야 합니다."
+  },
+  {
+   "id": "INC-006",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 5568,
+    "output_tokens": 3808,
+    "usd": 0.002461
+   },
+   "validation": {
+    "evidence_total": 21,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 6908,
+   "summary": "내부 IP 172.21.241.225에서 워드프레스 관리자 페이지(/wp-admin/)에 14:33부터 14:58 사이 19회 모두 성공(200)으로 접근했습니다. 같은 시간대에 업로드 폴더의 무작위 이름 PHP 파일(hzclekfpog-1642939939.1495-225x300.php)이 두 번 실행되어 200 응답을 받았습니다. 이 파일이 웹셸일 가능성이 높지만, 파일 내용은 점검하지 않아 아직 확정하지 못했습니다. 관리자 접근이 어떤 계정으로 이뤄졌는지도 로그에 나오지 않습니다."
+  },
+  {
+   "id": "INC-007",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2478,
+    "output_tokens": 1737,
+    "usd": 0.001116
+   },
+   "validation": {
+    "evidence_total": 6,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1206,
+   "summary": "웹 서비스 계정 www-data가 2022-01-23 12:55:01에 su 명령으로 blord 계정으로 전환에 성공했습니다. 웹 서비스 계정이 일반 사용자 권한을 넘어 다른 계정으로 바뀐 것이라 정상 업무인지 확인이 필요합니다. 같은 시간대의 웹 요청이나 업로드 기록은 없어서 침해 경로는 아직 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-011",
+   "rule_verdict": "suspicious",
+   "ai_verdict": "suspicious",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2875,
+    "output_tokens": 2286,
+    "usd": 0.00143
+   },
+   "validation": {
+    "evidence_total": 6,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1884,
+   "summary": "내부 IP 172.21.241.225에서 WordPress 관리자 화면(/wp-admin/)에 접근이 200 응답으로 성공한 기록이 1건 확인됐습니다. 같은 IP의 로그인 실패, 웹셸, 업로드 파일 실행, 500 응답, 대용량 응답 같은 공격 성공 근거는 없습니다. User-Agent가 HeadlessChrome이라 자동화 도구로 접근했을 가능성이 있지만, 아직 공격이었다고 볼 근거는 부족합니다. 이 사람(기기)이 관리자 권한으로 접근해도 되는지 먼저 확인하세요."
+  },
+  {
+   "id": "INC-010",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2513,
+    "output_tokens": 2299,
+    "usd": 0.001401
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1246,
+   "summary": "intranet-server의 auth.log에서 'blord' 계정의 sudo 실행 성공 1건이 확인되었습니다. 이 기록만으로는 침해라고 단정하기 어렵습니다. 공격 경로나 원격 출처가 확인되지 않았고, 탐지 요약에 있는 /etc/shadow 읽기 등 명령 3건은 제공된 이벤트에 없어 직접 확인되지 않았습니다. 다만 민감 파일 접근이 의심되므로 즉시 확인이 필요합니다."
+  }
+ ],
+ "usd": 0.019272,
+ "seconds": 134.0,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}
