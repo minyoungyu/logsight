@@ -86,7 +86,7 @@ GuardDuty 공식 "활성 탐지 유형" 목록과 LogFinder 규칙을 하나씩 
 | 웹서버 로그(nginx/apache) | 외부 사이트에서 관리자 작업 요청(CSRF 의심) | 해당 유형 없음 (GuardDuty는 이 로그를 읽지 않음) | 없음 |
 | 웹서버 로그(nginx/apache) | 백업·덤프·소스(.git 등) 파일이 외부에 노출됨 | 해당 유형 없음 (GuardDuty는 이 로그를 읽지 않음) | 없음 |
 | 웹서버 로그(nginx/apache) | 업로드 폴더 목록이 외부에 공개됨 | 해당 유형 없음 (GuardDuty는 이 로그를 읽지 않음) | 없음 |
-| 웹서버 로그(nginx/apache) | 알려진 취약점 공격 문자열(헤더) 시도 — Log4Shell·Shellshock 등 | 해당 유형 없음 (GuardDuty는 이 로그를 읽지 않음) | 없음 |
+| 웹서버 로그(nginx/apache) | 알려진 취약점 공격 문자열·CVE 경로 시도 — Log4Shell·Shellshock 등 | 해당 유형 없음 (GuardDuty는 이 로그를 읽지 않음) | 없음 |
 | 웹서버 로그(nginx/apache) | 공격 요청에 서버 오류(500) 응답 — 취약점 반응 | 해당 유형 없음 (GuardDuty는 이 로그를 읽지 않음) | 없음 |
 | 웹서버 로그(nginx/apache) | 공격 요청 뒤 비정상적으로 큰 응답(데이터 유출 의심) | 해당 유형 없음 (GuardDuty는 이 로그를 읽지 않음) | 없음 |
 | 웹 루트 파일 목록 | 웹 루트에서 웹셸 의심 파일 발견 | Execution:EC2/MaliciousFile (EBS 악성코드 검사, 알려진 악성 파일)·Runtime Monitoring(추가 요금) | 조건부 |

@@ -1,0 +1,323 @@
+{
+ "files": 38,
+ "flagged": {
+  "k": 13,
+  "n": 38,
+  "rate": 0.3421,
+  "ci95": [
+   0.2121,
+   0.5011
+  ]
+ },
+ "read": {
+  "k": 32,
+  "n": 38,
+  "rate": 0.8421,
+  "ci95": [
+   0.6958,
+   0.9256
+  ]
+ },
+ "rows": [
+  {
+   "file": "attack_techniques/T1021.006/compmgtm_access/compmgmt_load.log",
+   "kind": "unknown",
+   "lines": 2,
+   "events": 0,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1083/splunk/SVD-2024-0711_web_access_splunk_web_access.log",
+   "kind": "access",
+   "lines": 6,
+   "events": 6,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1112/remote_access_reg/remote_access_reg.log",
+   "kind": "unknown",
+   "lines": 5,
+   "events": 0,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1189/splunk/SVD-2024-0712_splunkd_ui_access_splunk_ui_access.log",
+   "kind": "access",
+   "lines": 11,
+   "events": 11,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1189/splunk/SVD-2024-0714_web_access_splunk_web_access.log",
+   "kind": "access",
+   "lines": 3,
+   "events": 3,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1189/splunk/SVD-2024-0715_splunkd_splunkd_access.log",
+   "kind": "access",
+   "lines": 1,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1189/splunk/splunk_reflected_xss_on_app_search_table_endpoint_splunk_web_access.log",
+   "kind": "access",
+   "lines": 6,
+   "events": 6,
+   "rules": [
+    "WEBLOG_XSS"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1189/splunk/splunk_xss_in_highlighted_json_events_splunkd_ui_access.log",
+   "kind": "access",
+   "lines": 2,
+   "events": 2,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1189/xss/splunk_web_access.log",
+   "kind": "access",
+   "lines": 58,
+   "events": 58,
+   "rules": [
+    "WEBLOG_CMD_INJECTION",
+    "WEBLOG_XSS"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1190/citrix/nginx_kv_citrixbleed2_startwebview.log",
+   "kind": "access",
+   "lines": 22,
+   "events": 22,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1190/citrix/nginx_kv_cve_2023-4966-citrix.log",
+   "kind": "unknown",
+   "lines": 1,
+   "events": 0,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1190/confluence/nginx_kv_confluence_CVE-2024-21683.log",
+   "kind": "access",
+   "lines": 9,
+   "events": 9,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1190/confluence/nginx_plus_kv_confluence.log",
+   "kind": "access",
+   "lines": 23,
+   "events": 23,
+   "rules": [
+    "WEBLOG_EXPLOIT_PROBE"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1190/confluence/nginx_shellservlet.log",
+   "kind": "access",
+   "lines": 1,
+   "events": 1,
+   "rules": [
+    "WEBLOG_EXPLOIT_PROBE"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1190/ivanti/ivanti_vtm_nginxproxy.log",
+   "kind": "unknown",
+   "lines": 29,
+   "events": 0,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1190/java/log4shell-nginx.log",
+   "kind": "access",
+   "lines": 87,
+   "events": 87,
+   "rules": [
+    "WEBLOG_CMD_INJECTION",
+    "WEBLOG_EXPLOIT_PROBE",
+    "WEBLOG_SCANNER",
+    "WEBLOG_SENSITIVE_FILE"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1190/jenkins/nginx_jenkins_cve_2023_23897.log",
+   "kind": "access",
+   "lines": 50,
+   "events": 50,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1190/magento/magento_access_filtered.log",
+   "kind": "access",
+   "lines": 2630,
+   "events": 2630,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1190/request_smuggling/nginx_request_smuggling.log",
+   "kind": "access",
+   "lines": 310,
+   "events": 310,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1190/request_smuggling/nginx_scripting_tools.log",
+   "kind": "access",
+   "lines": 22,
+   "events": 22,
+   "rules": [
+    "WEBLOG_EXPLOIT_PROBE",
+    "WEBLOG_SCANNER",
+    "WEBLOG_TRAVERSAL"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1190/screenconnect/nginx_screenconnect.log",
+   "kind": "access",
+   "lines": 1,
+   "events": 1,
+   "rules": [
+    "WEBLOG_EXPLOIT_PROBE"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1190/splunk/web_access.log",
+   "kind": "access",
+   "lines": 7,
+   "events": 7,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1190/spring4shell/spring4shell_nginx.log",
+   "kind": "access",
+   "lines": 20,
+   "events": 20,
+   "rules": [
+    "WEBLOG_CMD_INJECTION",
+    "WEBLOG_EXPLOIT_5XX",
+    "WEBLOG_WEBSHELL_ACCESS"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1190/text4shell/text4shell_nginx.log",
+   "kind": "access",
+   "lines": 9,
+   "events": 9,
+   "rules": [
+    "WEBLOG_XSS"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1190/tomcat/tomcat_nginx_access.log",
+   "kind": "access",
+   "lines": 45,
+   "events": 45,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1210/splunk/SVD-2026-0603/SVD-2026-0603_splunkd_ui_access.log",
+   "kind": "access",
+   "lines": 16,
+   "events": 16,
+   "rules": [
+    "WEBLOG_BACKUP_LEAK"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1210/splunk/splunk_rce_via_user_xslt_splunkd_ui_access.log",
+   "kind": "access",
+   "lines": 3,
+   "events": 3,
+   "rules": [
+    "WEBLOG_CMD_INJECTION"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1210/splunk/svd-2024-1001-index_internal_sourcetype_splunkd_access.log",
+   "kind": "access",
+   "lines": 7,
+   "events": 7,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1210/splunk/svd-2024-1003-index_internal_sourcetype_splunkd_access.log",
+   "kind": "access",
+   "lines": 2,
+   "events": 2,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1212/kubernetes_nginx_lfi_attack/kubernetes_nginx_lfi_attack.log",
+   "kind": "access",
+   "lines": 1,
+   "events": 1,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ]
+  },
+  {
+   "file": "attack_techniques/T1212/kuberntest_nginx_rfi_attack/kubernetes_nginx_rfi_attack.log",
+   "kind": "access",
+   "lines": 4,
+   "events": 4,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1485/decommissioned_buckets/web_cloudfront_access.log",
+   "kind": "access",
+   "lines": 1,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1548/splunk/splunk_enterprise_kv_store_incorrect_authorization_splunkd_access.log",
+   "kind": "access",
+   "lines": 2,
+   "events": 2,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1552.001/password_in_username/linux_secure.log",
+   "kind": "auth",
+   "lines": 2,
+   "events": 2,
+   "rules": []
+  },
+  {
+   "file": "attack_techniques/T1567/web_upload_nginx/web_upload_nginx.log",
+   "kind": "access",
+   "lines": 1,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "file": "emerging_threats/php2shell/apache_segfault_access.log",
+   "kind": "unknown",
+   "lines": 1,
+   "events": 0,
+   "rules": []
+  },
+  {
+   "file": "emerging_threats/php2shell/apache_segfault_error.log",
+   "kind": "unknown",
+   "lines": 1,
+   "events": 0,
+   "rules": []
+  },
+  {
+   "file": "emerging_threats/php2shell/memory_exhaustion_access.log",
+   "kind": "access",
+   "lines": 43,
+   "events": 43,
+   "rules": []
+  }
+ ]
+}

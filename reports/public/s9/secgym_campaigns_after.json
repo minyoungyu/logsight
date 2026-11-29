@@ -1,0 +1,134 @@
+{
+ "lines": 727,
+ "parsed": 525,
+ "unparsed_by_type": {
+  "credential_stuffing/auth": 43,
+  "benign/auth": 44,
+  "brute_force/auth": 99,
+  "execution/auth": 16
+ },
+ "line_recall": {
+  "k": 257,
+  "n": 653,
+  "rate": 0.3936,
+  "ci95": [
+   0.3568,
+   0.4316
+  ]
+ },
+ "benign_fp": {
+  "k": 2,
+  "n": 74,
+  "rate": 0.027,
+  "ci95": [
+   0.0074,
+   0.0933
+  ]
+ },
+ "recall_by_type": {
+  "brute_force": {
+   "k": 98,
+   "n": 198,
+   "rate": 0.4949,
+   "ci95": [
+    0.4261,
+    0.564
+   ]
+  },
+  "web_exploit": {
+   "k": 132,
+   "n": 345,
+   "rate": 0.3826,
+   "ci95": [
+    0.3329,
+    0.4349
+   ]
+  },
+  "credential_stuffing": {
+   "k": 27,
+   "n": 86,
+   "rate": 0.314,
+   "ci95": [
+    0.2256,
+    0.4182
+   ]
+  },
+  "execution": {
+   "k": 0,
+   "n": 24,
+   "rate": 0.0,
+   "ci95": [
+    0,
+    0.138
+   ]
+  }
+ },
+ "campaigns": {
+  "campaign_9d867320ecdd": {
+   "type": "brute_force",
+   "lines": 52,
+   "flagged": 26,
+   "rules": [
+    "SSH_BRUTE_FORCE"
+   ]
+  },
+  "campaign_0bd8f6b12d53": {
+   "type": "web_exploit",
+   "lines": 150,
+   "flagged": 66,
+   "rules": [
+    "WEBLOG_EXPLOIT_PROBE"
+   ]
+  },
+  "campaign_1194b24e7e9b": {
+   "type": "credential_stuffing",
+   "lines": 46,
+   "flagged": 19,
+   "rules": [
+    "SSH_BRUTE_FORCE"
+   ]
+  },
+  "campaign_d950c97bd4e5": {
+   "type": "execution",
+   "lines": 9,
+   "flagged": 0,
+   "rules": []
+  },
+  "campaign_220423a6360f": {
+   "type": "web_exploit",
+   "lines": 341,
+   "flagged": 138,
+   "rules": [
+    "SSH_BRUTE_FORCE",
+    "WEBLOG_EXPLOIT_PROBE"
+   ]
+  },
+  "campaign_e269a921f580": {
+   "type": "execution",
+   "lines": 49,
+   "flagged": 8,
+   "rules": [
+    "SSH_BRUTE_FORCE"
+   ]
+  },
+  "campaign_8197f8bcbf31": {
+   "type": "execution",
+   "lines": 6,
+   "flagged": 0,
+   "rules": []
+  }
+ },
+ "campaign_detected": {
+  "k": 5,
+  "n": 7,
+  "rate": 0.7143,
+  "ci95": [
+   0.3589,
+   0.9178
+  ]
+ },
+ "benign_fp_by_rule": {
+  "WEBLOG_EXPLOIT_PROBE": 2
+ },
+ "findings": 13
+}
