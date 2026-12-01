@@ -140,6 +140,8 @@ def mask_obj(o):
         return mask_text(o)
     if isinstance(o, list):
         return [mask_obj(x) for x in o]
+    if isinstance(o, tuple):  # Counter.most_common() 같은 (값, 수) 쌍도 가린다(NFR-06)
+        return tuple(mask_obj(x) for x in o)
     if isinstance(o, dict):
         out = {}
         for k, v in o.items():

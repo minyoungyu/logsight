@@ -104,6 +104,16 @@ class UploadProtectionTests(unittest.TestCase):
         self.assertEqual(self._scan(c, headers={"Sec-Fetch-Site": "cross-site"}).status_code, 403)
         self.assertEqual(self._scan(c, headers={"Origin": "http://testserver"}).status_code, 200)
 
+    def test_chrome_null_origin_same_site_upload_accepted(self):  # TC-WEB-SEC-07
+        # 크롬: no-referrer 화면에서 보낸 폼은 Origin: null + Sec-Fetch-Site: same-origin
+        c = _load_app(False)
+        ok = {"Origin": "null", "Sec-Fetch-Site": "same-origin"}
+        self.assertEqual(self._scan(c, headers=ok).status_code, 200)
+        self.assertEqual(c.post("/analyze", files={"logs": ("a.log", NGINX)}, headers=ok).status_code, 200)
+        # null인데 브라우저가 출처를 밝히지 않거나 다른 사이트면 거부
+        self.assertEqual(self._scan(c, headers={"Origin": "null"}).status_code, 403)
+        self.assertEqual(self._scan(c, headers={"Origin": "null", "Sec-Fetch-Site": "cross-site"}).status_code, 403)
+
     def test_size_limit_on_every_upload_route(self):  # TC-WEB-SEC-05
         c = _load_app(False, env={"LOGSIGHT_MAX_UPLOAD_MB": "1"})
         big = b"x" * (1024 * 1024 + 10)

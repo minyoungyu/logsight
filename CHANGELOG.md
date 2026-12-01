@@ -60,7 +60,12 @@
 - 사양서 v2.2: 위 요구사항을 ✅로, 근거 파일이 없던 "CSIC 0.017%"를 지우고 AIT는 처음 본 데이터(fox 0.18%)로, 제품 평가용 점검(11절) 추가.
 
 ### Fixed
-
+- **보안(NFR-06)** 사건 주변 요청 목록(`context.top_actions`, AI 재검토 입력의 `top_actions_nearby`)에 든 비밀번호·토큰이 가려지지 않고 AI 전송 내용과 `report.json`에 들어가던 것. `Counter.most_common()`이 돌려주는 (요청, 수) 튜플을 `mask_obj`가 그대로 통과시켰다. 이제 튜플도 가린다. 보고서 HTML·OCSF에는 나가지 않았다. `tests/test_pipeline.py::test_nearby_requests_masked_in_result_and_ai_payload`(TC-NFR-06b).
+- `scripts/demo_e2e_moto.py`가 디스코드 카드를 0개 받았다고 찍던 것. 통지가 보고서 첨부 때문에 multipart로 바뀐 뒤 시연용 가짜 서버가 JSON만 읽다 예외를 냈다. 이제 `payload_json`과 첨부를 읽어 "카드 2개(보고서 첨부 2개)"로 보인다. 다시 돌려도 '60분 안에 이미 분석함'으로 건너뛰지 않게 지난 `alerts/`를 지우고, GuardDuty 샘플 시각을 방금으로 바꿔 '경보→보고서' 시간이 몇 달로 찍히지 않게 했다.
+- `scripts/spec_trace.py`가 "✅ (S6 ⬜)"처럼 괄호 안에서 성공 기준을 가리키는 ⬜까지 미구현으로 세어 "미구현 6개"라고 하던 것(실제 3개: NFR-11·12·16). 상태 칸이 ⬜로 시작할 때만 센다. 소문자가 붙은 TC ID(TC-NFR-05b·14b)를 읽지 못해 추적에서 빠지던 것도 고쳤다(TC 130 → 133).
+- TC-IN-01이 "9종 형식"이라고 적었지만 연결된 시험은 3종만 봤다. 10종 전부를 확장자 세 가지로 판별하는 시험을 더했다.
+- `python -m unittest discover -s tests`로 돌리면 `test_analyze_writes_audit_line`이 다른 시험의 AI 전송 기록(`aisend.SENT`) 때문에 실패하던 것(PR #60과 같은 고침).
+- 크롬에서 웹 화면으로 로그를 올리면 "다른 사이트에서 보낸 업로드는 받지 않습니다"로 거부되던 것. 화면이 `Referrer-Policy: no-referrer`를 걸어 두면 크롬은 같은 사이트에서 보낸 폼에도 `Origin: null`을 붙이는데 `_same_origin()`이 이를 거부했다. 이제 `Origin: null`은 브라우저가 직접 채우는 `Sec-Fetch-Site: same-origin`이 함께 올 때만 받는다(다른 사이트·샌드박스 iframe발 null은 여전히 거부, NFR-19). `tests/test_app.py::test_chrome_null_origin_same_site_upload_accepted`.
 - 대회 전 기간 근거 점검(`docs/근거_점검_2026-11-26.md`): 규칙 수(56·61 → 62)와 테스트 수(382 → 511)를 문서마다 맞춤, GuardDuty 조사 에이전트 발표 시기(6월), README 주입 시연 문장. 결과 파일이 저장소에 없는 숫자 3개(채팅 AI 3/6, BOTSv3 규칙 측정, 실습 34/34)에 그 사실을 적음. README 측정표에 Panther B 반 43%와 EClog 오탐 0.496%를 더함. 2차 전체 검토(같은 문서 5절): 11/25에 근거 없다고 지운 russellmitchell 0.013%는 결과 파일이 있어 되살림(`reports/public/ait_russellmitchell_2026-11-21.json`), fox 0.30%·target_rules 10/15·129줄·29/52 날짜를 결과 파일 값으로, AI 재검토 155개·실습 결과에 근거 상태 표시, 서버 해킹 통계 출처 추가.
 - 근거 없던 숫자 재측정(`docs/재측정_2026-11-26.md`, 결과 `reports/remeasure_2026-11-26/`): lab 34/35(IDOR 1개 놓침, 실습 프로필 설정 누락), flaws.cloud 2분 3초·2,669MB, BOTSv3 규칙 측정, CTF 비용 $14.72(부가세 포함), 주입 시연 7·8 확인. AI 측정 2개는 키 거절(401)로 못 잼.
 - `CT_CONSOLE_NO_MFA`: SAML(회사 IdP)·역할 전환·SSO 로그인은 MFA를 IdP나 원래 세션에서 거치므로 빼고, 비밀번호로 들어오는 IAM 사용자·루트만 본다.
