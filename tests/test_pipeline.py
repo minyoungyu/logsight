@@ -142,13 +142,13 @@ class MaskTests(unittest.TestCase):
             (Path(d) / "ct.json").write_text(json.dumps({"Records": recs}), encoding="utf-8")
             (Path(d) / "access.log").write_text(
                 '203.0.113.77 - - [20/Nov/2026:01:01:00 +0000] "GET /login.php?user=admin&password=Hunter2Secret'
-                '&token=abcdef1234567890 HTTP/1.1" 200 100 "-" "curl/8"\n', encoding="utf-8")
+                '&token=fake-token-value HTTP/1.1" 200 100 "-" "curl/8"\n', encoding="utf-8")
             res = run_paths([d], use_ai=False)
         self.assertTrue(res["results"], "사건이 있어야 시험이 뜻이 있다")
         payload = build_triage_payload([r["incident"] for r in res["results"]])
         for blob in (json.dumps(res), json.dumps(payload)):
             self.assertNotIn("Hunter2Secret", blob)
-            self.assertNotIn("abcdef1234567890", blob)
+            self.assertNotIn("fake-token-value", blob)
             self.assertNotIn("IOSFODNN7", blob)
 
 

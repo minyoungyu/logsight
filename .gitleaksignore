@@ -52,3 +52,5 @@ f075477062072d398b7b9c9ef5e297e6ac8aa27e:reports/remeasure_2026-11-26/flaws/repo
 04c9d192f9eee0324298ca344c7be05c43ca9258:reports/remeasure_2026-11-26/chat_baseline/pilot/v2/run1/score.json:aws-access-token:35
 04c9d192f9eee0324298ca344c7be05c43ca9258:reports/remeasure_2026-11-26/chat_baseline/pilot/v2/run3/score.json:aws-access-token:35
 04c9d192f9eee0324298ca344c7be05c43ca9258:scripts/chat_baseline.py:aws-access-token:99
+# ae542ef 시험(tests/test_pipeline.py)의 가짜 토큰 값(실제 비밀값 아님). 다음 커밋에서 fake-token-value로 바꿨다.
+ae542ef2b11f4c2d7d0d6c3809498a102ac3f572:tests/test_pipeline.py:generic-api-key:145
