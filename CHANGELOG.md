@@ -5,6 +5,9 @@
 
 ## [Unreleased]
 
+### Fixed
+- 크롬에서 웹 화면으로 로그를 올리면 "다른 사이트에서 보낸 업로드는 받지 않습니다"로 거부되던 것. 화면이 `Referrer-Policy: no-referrer`를 걸어 두면 크롬은 같은 사이트에서 보낸 폼에도 `Origin: null`을 붙이는데 `_same_origin()`이 이를 거부했다. 이제 `Origin: null`은 브라우저가 직접 채우는 `Sec-Fetch-Site: same-origin`이 함께 올 때만 받는다(다른 사이트·샌드박스 iframe발 null은 여전히 거부, NFR-19). `tests/test_app.py::test_chrome_null_origin_same_site_upload_accepted`.
+
 ### Added
 - `scripts/evidence_check.py`와 `docs/근거_목록.json`: 문서의 측정 숫자를 결과 파일에서 다시 계산해 대조하고, 문서가 가리키는 `reports/` 경로가 있는지 본다. `tests/test_evidence.py`로 CI에서 돈다. `scripts/ctf_cost.py`: CTF 비용 계산.
 
