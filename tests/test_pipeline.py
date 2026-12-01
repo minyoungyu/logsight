@@ -75,6 +75,24 @@ class ParserTests(unittest.TestCase):
         self.assertEqual(detect_kind("a.log", "Jan  1 00:00:00 h sshd[1]: Failed password"), "sshauth")
         self.assertEqual(detect_kind("data.txt", "2 1 eni-1 a b 1 2 6 1 1 1 1 ACCEPT OK"), "vpcflow")
 
+    def test_detect_all_ten_kinds_regardless_of_extension(self):  # TC-IN-01: 사양서 FR-01의 10종
+        combined = ROOT / "samples" / "combined"
+        files = {"cloudtrail": combined / "cloudtrail.json", "vpcflow": combined / "vpcflow.log",
+                 "waf": combined / "waf.log", "alb": combined / "alb.log", "sshauth": combined / "auth.log",
+                 "hostfw": combined / "hostfw_kern.log", "weblog": combined / "nginx_access.log",
+                 "weberror": ROOT / "samples" / "web" / "logs" / "shopmall_error.log",
+                 "guardduty": combined / "guardduty_findings.json"}
+        csv = ("Event ID,Event time,User name,Event name,Event source,Resource type,Resource name,"
+               "AWS access key,AWS region,Error code,Source IP address\n"
+               "a1,2026-10-11T05:00:00Z,dev,ListBuckets,s3.amazonaws.com,,,AKIAEXAMPLEKEY000001,"
+               "us-east-1,,198.51.100.7\n")
+        texts = {k: p.read_text(encoding="utf-8") for k, p in files.items()}
+        texts["cloudtrail_csv"] = csv
+        self.assertEqual(len(texts), 10)
+        for kind, text in texts.items():
+            for name in ("upload.dat", "x.txt", "noext"):  # 확장자와 관계없이
+                self.assertEqual(detect_kind(name, text), kind, f"{kind} / {name}")
+
     def test_gzip_and_folder_loading(self):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "flaws_cloudtrail00.json.gz"
@@ -112,6 +130,26 @@ class MaskTests(unittest.TestCase):
         evs = parse_cloudtrail(json.dumps({"Records": [ct("ListBuckets")]}))
         res = run(evs, use_ai=False)
         self.assertNotIn("IOSFODNN7", json.dumps(res))
+
+    def test_nearby_requests_masked_in_result_and_ai_payload(self):  # TC-NFR-06b
+        # 사건 주변 요청 목록(context.top_actions)은 (요청, 수) 튜플이라 예전에는 가려지지 않고 AI로 나갔다
+        from logsight.triage import build_triage_payload
+        with tempfile.TemporaryDirectory() as d:
+            recs = [ct(n, src=src, ip="203.0.113.77", ts=f"2026-11-20T01:00:{i:02d}Z")
+                    for i, (n, src) in enumerate([("GetObject", "s3.amazonaws.com"),
+                                                  ("CreateUser", "iam.amazonaws.com"),
+                                                  ("CreateAccessKey", "iam.amazonaws.com")])]
+            (Path(d) / "ct.json").write_text(json.dumps({"Records": recs}), encoding="utf-8")
+            (Path(d) / "access.log").write_text(
+                '203.0.113.77 - - [20/Nov/2026:01:01:00 +0000] "GET /login.php?user=admin&password=Hunter2Secret'
+                '&token=abcdef1234567890 HTTP/1.1" 200 100 "-" "curl/8"\n', encoding="utf-8")
+            res = run_paths([d], use_ai=False)
+        self.assertTrue(res["results"], "사건이 있어야 시험이 뜻이 있다")
+        payload = build_triage_payload([r["incident"] for r in res["results"]])
+        for blob in (json.dumps(res), json.dumps(payload)):
+            self.assertNotIn("Hunter2Secret", blob)
+            self.assertNotIn("abcdef1234567890", blob)
+            self.assertNotIn("IOSFODNN7", blob)
 
 
 class DemoPipelineTests(unittest.TestCase):
