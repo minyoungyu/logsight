@@ -1,0 +1,63 @@
+{
+ "unit": "camlds:scenario_1_sudo_sshkey/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_sudo_sshkey/videoserver",
+ "n_events": 26365,
+ "n_groups": 2,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 22323,
+    "output_tokens": 4419,
+    "usd": 0.004442
+   },
+   "validation": {
+    "evidence_total": 48,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 37742,
+   "summary": "192.42.1.174 IP에서 자동 스캐너(Nikto)와 경로 탐색 도구로 웹서버를 대량으로 찔러 본 흔적이 확인됐다. 대부분 404·400 같은 실패 응답이라 공격이 뚫렸다는 근거는 아직 없다. 다만 탐지 목록에 '성공' 건수(RFI 4건, XSS 1건, 스캐너 79건)가 있는데 해당 줄이 제공되지 않아 직접 확인하지 못했다. 이 부분과 웹 루트 파일 점검, 로그인 기록을 확인하기 전까지는 침해됐다고 단정할 수 없다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2496,
+    "output_tokens": 2250,
+    "usd": 0.001375
+   },
+   "validation": {
+    "evidence_total": 2,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1221,
+   "summary": "웹 서비스 계정 www-data가 sudo로 /usr/bin/dmesg -H 명령을 성공적으로 실행한 기록이 1건 있습니다. 웹 서비스 계정이 관리자 권한을 쓴 것은 정상적인 상황에서는 드문 일이라 확인이 필요합니다. 다만 명령 자체는 시스템 메시지 확인용으로 공격에 흔히 쓰이는 명령이 아니고, 공격 시도 흔적이나 웹셸 등은 이 사건 자료에 없습니다. 그래서 침해가 확실하다고 단정하기는 어렵고, 권한 설정 문제이거나 누군가 악용했을 가능성 중 하나로 보고 바로 점검해야 합니다."
+  }
+ ],
+ "usd": 0.005817,
+ "seconds": 34.7,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

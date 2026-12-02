@@ -81,6 +81,15 @@ class OldAwsCasesTest(unittest.TestCase):
         self.assertIn("WEBLOG_ENUM_404", self._rules([_alb(i, f"/p{i}x", 404) for i in range(15)]))
         self.assertNotIn("WEBLOG_ENUM_404", self._rules([_alb(i, f"/p{i}x", 404) for i in range(14)]))
 
+    def test_path_probe_skips_static_assets(self):
+        # 브라우저가 깨진 그림·아이콘·CSS를 한꺼번에 받는 404는 열거가 아니다(EClog 12/15~21 오탐)
+        imgs = [_alb(i, f"/images/mini/250px_image{i}.jpg", 404) for i in range(20)]
+        imgs += [_alb(20, "/apple-touch-icon.png", 404), _alb(21, "/css/rwd.css?v=2", 404)]
+        self.assertNotIn("WEBLOG_ENUM_404", self._rules(imgs))
+        # 정적 파일이 섞여도 스캐너가 찾는 경로가 15개면 그대로 잡는다
+        mixed = [_alb(i, f"/p{i}x.php", 404) for i in range(15)] + [_alb(15 + i, f"/i{i}.png", 404) for i in range(5)]
+        self.assertIn("WEBLOG_ENUM_404", self._rules(mixed))
+
     def test_object_enum(self):
         fs = [f for f in run_detections(parse_alb("\n".join(_alb(i, f"/api/jobs/job-{i}", 403) for i in range(5))), {})
               if f.rule == "WEBLOG_IDOR_ENUM"]

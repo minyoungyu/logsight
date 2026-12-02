@@ -1,0 +1,250 @@
+{
+ "unit": "ait2:wilson",
+ "run": 1,
+ "site": "AIT-LDS wilson/intranet_server",
+ "n_events": 465242,
+ "n_groups": 12,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 89212,
+    "output_tokens": 5497,
+    "usd": 0.01167
+   },
+   "validation": {
+    "evidence_total": 18,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 2,
+    "passed": false
+   },
+   "payload_chars": 168909,
+   "summary": "내부 IP 10.182.193.78에서 관리자 페이지(/wp-admin/) 접근이 200 응답으로 성공했고, 같은 출처에서 대량의 스캔·열거 뒤 업로드 폴더 스크립트 실행 성공과 운영체제 명령 삽입 성공이 기록됐습니다. 관리자 접근은 기본 계정 로그인이 의심되며, 큰 응답이 나간 기록도 있어 서버가 침해되었을 가능성이 높습니다. 다만 웹 루트 파일 점검 결과가 입력에 없어 웹셸 존재는 아직 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-003",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 6568,
+    "output_tokens": 3535,
+    "usd": 0.002424
+   },
+   "validation": {
+    "evidence_total": 12,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 8815,
+   "summary": "172.26.241.140 IP가 워드프레스 관리자 영역(/wp-admin/)에 성공적으로 접근했고, 업로드 폴더에 있는 PHP 파일(zpinqklqgo-1644232829.6164-225x300.php)이 같은 IP에서 여러 차례 정상 응답(200)으로 실행됐습니다. 이 파일은 웹셸(원격 명령 실행 도구)일 가능성이 높습니다. 이후 관리자 화면에서 글과 댓글을 조회했고, 한 번은 비정상적으로 큰 응답이 나갔습니다. 침해된 것으로 판단합니다."
+  },
+  {
+   "id": "INC-004",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 5827,
+    "output_tokens": 4323,
+    "usd": 0.002744
+   },
+   "validation": {
+    "evidence_total": 21,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 7345,
+   "summary": "10.182.193.78 IP에서 WordPress 관리자 페이지 접근이 성공(200)했고, 업로드 폴더에 있는 무작위 이름의 PHP 파일이 두 차례 200으로 실행되었습니다. 이 파일은 웹셸로 쓰였을 가능성이 높습니다. 관리자 화면에서 글과 파일 목록을 계속 조회했고, 14:08:08에는 비정상적으로 큰 응답도 있었습니다. 로그인 과정 자체는 이 로그에 없어 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-012",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 7421,
+    "output_tokens": 4003,
+    "usd": 0.002744
+   },
+   "validation": {
+    "evidence_total": 21,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 10519,
+   "summary": "10.182.193.78 주소에서 워드프레스 관리자 화면에 로그인된 상태로 접근했고, 업로드 폴더의 PHP 파일(zpinqklqgo-1644232829.6164-225x300.php)이 여러 차례 정상 실행(응답 200)되었습니다. 업로드 폴더에 있는 PHP 파일이 실행된 것은 웹셸 설치와 실행으로 볼 수 있는 강한 근거이므로 침해된 것으로 판단합니다. 다만 파일 내용을 직접 확인하지는 못했습니다. 사건은 2022-02-08 16:47부터 18:13까지 약 1시간 26분 동안 이어졌습니다."
+  },
+  {
+   "id": "INC-013",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 5445,
+    "output_tokens": 4271,
+    "usd": 0.00268
+   },
+   "validation": {
+    "evidence_total": 19,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 6728,
+   "summary": "172.26.241.140 IP에서 관리자 페이지 접근이 모두 성공(200)했고, 업로드 폴더의 무작위 이름 PHP 파일이 17:04:58과 17:10:31에 두 번 실행되었습니다. 이 파일은 웹셸일 가능성이 높아 침해가 있었을 가능성이 큽니다. 다만 파일 내용과 로그인 기록은 확인하지 못해 확정은 어렵습니다. 지금 당장 해당 파일을 격리하고 관리자 비밀번호를 바꾸세요."
+  },
+  {
+   "id": "INC-015",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 4138,
+    "output_tokens": 3570,
+    "usd": 0.002199
+   },
+   "validation": {
+    "evidence_total": 14,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 4249,
+   "summary": "172.26.242.84 주소에서 관리자 페이지 접근이 여러 번 성공했고, 이후 업로드 폴더의 PHP 파일이 200 응답으로 실행됐습니다. 이는 공격자가 관리자 권한을 얻고 웹셸로 보이는 파일을 실행했을 가능성을 보여줍니다. 다만 파일 내용과 로그인 경로는 확인되지 않아 확정은 어렵습니다."
+  },
+  {
+   "id": "INC-019",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3509,
+    "output_tokens": 2260,
+    "usd": 0.001481
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2959,
+   "summary": "내부 IP 172.26.241.140에서 워드프레스 관리자 페이지(/wp-admin/post-new.php)에 로그인 없이 접근이 성공(HTTP 200)했고, 같은 요청에서 비정상적으로 큰 응답이 기록됐습니다. 기본 계정으로 로그인했을 가능성과 데이터가 밖으로 빠졌을 가능성이 있지만, 로그인 성공 기록과 응답 크기는 이 사건 자료에 없어 확정할 수 없습니다. 웹셸이나 업로드 파일은 점검 결과에 없습니다."
+  },
+  {
+   "id": "INC-020",
+   "rule_verdict": "suspicious",
+   "ai_verdict": "suspicious",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3700,
+    "output_tokens": 2842,
+    "usd": 0.001791
+   },
+   "validation": {
+    "evidence_total": 11,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 3498,
+   "summary": "내부 IP 10.182.193.78에서 WordPress 관리자 화면(/wp-admin/)에 4건 모두 200 응답으로 접근했습니다. 실패 기록은 없고, 전체 119건이 성공입니다. 다만 로그인 요청 자체나 그 전 공격 시도는 이 기록에 없어서 침해로 확정할 근거는 부족합니다. User-Agent가 HeadlessChrome이라 사람이 직접 쓴 브라우저가 아니라 자동화 도구일 가능성이 있습니다. 이 IP가 누구의 장비인지, 관리자 계정으로 로그인했는지부터 확인하세요."
+  },
+  {
+   "id": "INC-022",
+   "rule_verdict": "suspicious",
+   "ai_verdict": "suspicious",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3553,
+    "output_tokens": 2580,
+    "usd": 0.001645
+   },
+   "validation": {
+    "evidence_total": 10,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 3219,
+   "summary": "내부 IP 172.26.241.140에서 WordPress 관리자 화면(/wp-admin/) 접근이 HTTP 200으로 성공했습니다. 다만 로그인 과정 자체는 이 사건 기록에 없고, 실패 시도나 웹셸·업로드 같은 공격 흔적도 보이지 않아 침해라고 단정할 근거는 부족합니다. 관리자 계정이 기본 계정이거나 타인이 사용했을 가능성을 빨리 확인해야 합니다."
+  },
+  {
+   "id": "INC-023",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2480,
+    "output_tokens": 1847,
+    "usd": 0.001172
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1211,
+   "summary": "웹 서비스 계정 www-data가 jwilkinson 사용자로 su에 성공한 기록이 1건 있습니다. 웹 서비스 계정이 일반 사용자 권한으로 바뀐 것이므로 침해 가능성이 높습니다. 다만 로그가 이 1건뿐이라 누가, 어떤 경로로 했는지는 확인되지 않았습니다."
+  }
+ ],
+ "usd": 0.030549,
+ "seconds": 235.2,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

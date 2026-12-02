@@ -1,0 +1,40 @@
+{
+ "unit": "ait1:mail.cup.com",
+ "run": 3,
+ "site": "AIT-LDS v1.1 mail.cup.com",
+ "n_events": 148526,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 17401,
+    "output_tokens": 5168,
+    "usd": 0.004324
+   },
+   "validation": {
+    "evidence_total": 29,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 31072,
+   "summary": "192.168.10.238 IP에서 여러 공격이 있었습니다. 대부분의 공격은 서버가 400 오류로 막았지만, 로그인 시도 중 302 응답이 있었고, 마지막에 /static/evil.php 경로가 200 응답을 받았습니다. 이 경로는 명령을 실행하는 웹셸로 보이며, 역방향 셸 명령이 들어 있었습니다. 따라서 침해되었을 가능성이 높습니다. 다만 웹 루트 파일 점검 결과와 명령 실행 결과가 없어 확정은 어렵습니다."
+  }
+ ],
+ "usd": 0.004324,
+ "seconds": 53.5,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

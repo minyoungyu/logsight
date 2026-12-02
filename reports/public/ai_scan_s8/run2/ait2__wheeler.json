@@ -1,0 +1,158 @@
+{
+ "unit": "ait2:wheeler",
+ "run": 2,
+ "site": "AIT-LDS wheeler/intranet_server",
+ "n_events": 442276,
+ "n_groups": 6,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 88139,
+    "output_tokens": 5896,
+    "usd": 0.011762
+   },
+   "validation": {
+    "evidence_total": 48,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 166705,
+   "summary": "10.38.243.125 주소에서 자동 스캔과 열거가 이어졌고, 일부 요청이 성공(HTTP 200)했습니다. 관리자 영역 접근 성공, 큰 응답 유출 의심, 업로드 폴더 스크립트 실행 성공, 명령 삽입 시도의 200 응답이 보입니다. 웹셸 파일 점검 결과는 입력에 없어 확정은 어렵지만, 침해가 일어났을 가능성이 높습니다. 지금 당장 해당 IP 차단, 관리자 계정 비밀번호 변경, 업로드 폴더 점검이 필요합니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 4370,
+    "output_tokens": 4447,
+    "usd": 0.00266
+   },
+   "validation": {
+    "evidence_total": 20,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 4476,
+   "summary": "같은 내부 IP(10.38.243.125)에서 관리자 페이지 접근이 성공했고, 이어서 업로드 폴더의 PHP 파일이 실행되어 HTTP 200 응답을 받았습니다. 이 요청에는 쉘 명령이 들어 있었고, 응답도 비정상적으로 컸습니다. 이 근거로 서버가 침해되었을 가능성이 높으며, 웹셸 제거와 계정 잠금을 지금 바로 진행해야 합니다."
+  },
+  {
+   "id": "INC-003",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3386,
+    "output_tokens": 2712,
+    "usd": 0.001695
+   },
+   "validation": {
+    "evidence_total": 13,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2827,
+   "summary": "내부 IP 192.168.2.226이 로그인 기록 없이 WordPress 관리자 영역의 upgrade.php에 3번 접근했고 모두 200 응답을 받았습니다. 쿠키 위조가 의심되지만 웹셸 생성, 파일 업로드, 로그인 성공, 데이터 유출 같은 확인된 성공 근거는 없습니다. 접근 자체가 인증 우회일 가능성이 있어 즉시 확인이 필요합니다."
+  },
+  {
+   "id": "INC-022",
+   "rule_verdict": "suspicious",
+   "ai_verdict": "suspicious",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2845,
+    "output_tokens": 2555,
+    "usd": 0.001562
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1827,
+   "summary": "내부 IP 10.38.243.125에서 WordPress 관리자 영역의 upgrade.php 페이지에 접근해 200 응답을 받은 기록이 1건 있습니다. 로그인 성공 기록이나 웹셸·업로드 파일 같은 침해 증거는 확인되지 않았습니다. 정상 관리자 작업일 수도 있어 확정하기 어렵습니다. 다만 사건 요약은 성공 46건인데 이벤트는 1건만 있어 맞지 않으므로, 실제 접근 기록을 다시 확인해야 합니다."
+  },
+  {
+   "id": "INC-026",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2477,
+    "output_tokens": 1966,
+    "usd": 0.001231
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1205,
+   "summary": "웹 서비스 계정 www-data가 kford 계정으로 전환(su)하는 데 성공한 기록이 1건 있습니다. 웹 서비스 계정이 일반 사용자 권한을 얻은 것이므로 주의가 필요합니다. 다만 이 기록 하나만으로는 공격자가 침입했다고 확정할 수 없고, 앞선 웹 공격이나 웹셸 흔적은 확인되지 않았습니다. 지금 당장 www-data의 su 권한과 kford 계정의 최근 활동을 확인하세요."
+  },
+  {
+   "id": "INC-029",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2513,
+    "output_tokens": 2165,
+    "usd": 0.001334
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1246,
+   "summary": "웹 서비스 계정 쪽에서 kford 계정으로 sudo 권한 상승이 성공한 기록이 1건 있습니다. 공격 여부는 아직 단정할 수 없지만, 권한 상승이 실제로 일어났으므로 즉시 확인이 필요합니다. 탐지 설명에는 /etc/shadow(비밀번호 해시) 읽기 시도도 적혀 있으나, 원본 이벤트 1건에서는 확인되지 않습니다."
+  }
+ ],
+ "usd": 0.020244,
+ "seconds": 171.4,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

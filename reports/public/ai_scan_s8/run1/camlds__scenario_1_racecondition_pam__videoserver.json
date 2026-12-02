@@ -1,0 +1,37 @@
+{
+ "unit": "camlds:scenario_1_racecondition_pam/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_racecondition_pam/videoserver",
+ "n_events": 20,
+ "n_groups": 1,
+ "overall_rules": "likely_breached",
+ "overall_ai": "likely_breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2547,
+    "output_tokens": 2604,
+    "usd": 0.001557
+   },
+   "validation": {
+    "evidence_total": 9,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1298,
+   "summary": "auth.log에서 debian 계정이 sudo로 /etc/shadow(비밀번호 해시 파일)를 읽는 데 성공한 기록이 1건 확인되었습니다. 이는 권한 상승이 실제로 일어났다는 성공 근거입니다. 다만 이 계정이 관리자가 정상적으로 한 작업인지, 외부 공격자가 쓴 것인지는 로그만으로 확정할 수 없습니다. 웹셸이나 업로드 파일 같은 웹 쪽 흔적은 이 사건에서 확인되지 않았습니다."
+  }
+ ],
+ "usd": 0.001557,
+ "seconds": 11.5,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

@@ -24,6 +24,14 @@ class SpecTrace(unittest.TestCase):
         errors, _ = spec_trace.check(SPEC, "| TC-A-01 | FR-01 | x | 수동 화면 | - |\n")
         self.assertEqual(errors, ["NFR-01: 테스트 케이스가 없음"])  # FR-02는 ⬜라 빼고 센다
 
+    def test_note_pointing_at_unmet_goal_is_not_todo(self):
+        # "✅ (S6 ⬜)"는 기능은 있고 성공 기준이 미달이라는 뜻. 미구현으로 세면 추적에서 빠진다
+        spec = "| FR-03 | 탐지 | 기준 | ✅ (S6 ⬜) |\n| NFR-11 | 정확성 | 50% | 43% | ⬜ 미달 |\n"
+        self.assertEqual(spec_trace.read_spec(spec), {"FR-03": False, "NFR-11": True})
+        errors, st = spec_trace.check(spec, "")
+        self.assertEqual(errors, ["FR-03: 테스트 케이스가 없음"])
+        self.assertEqual(st["todo"], 1)
+
     def test_missing_test_and_unknown_requirement(self):
         chk = ("| TC-A-01 | FR-01, NFR-01 | x | 자동 tests/test_spec_trace.py::NoSuchTest | - |\n"
                "| TC-A-02 | FR-09 | x | 수동 | - |\n")

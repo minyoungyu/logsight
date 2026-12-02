@@ -1,0 +1,129 @@
+{
+ "unit": "ait2:santos",
+ "run": 1,
+ "site": "AIT-LDS santos/intranet_server",
+ "n_events": 15843,
+ "n_groups": 5,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 19387,
+    "output_tokens": 4895,
+    "usd": 0.004386
+   },
+   "validation": {
+    "evidence_total": 31,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 34170,
+   "summary": "2022-01-17 11:21~11:24 사이 172.21.128.119에서 자동 스캐너로 사이트를 탐색한 뒤, 업로드 폴더에 있는 PHP 파일(yvmuplzucm-1642418578.1653.php)을 호출해 서버 명령을 실행한 기록이 있고 그 응답이 200으로 성공했습니다. 명령 내용은 서버 정보 확인, 외부 도구 다운로드, 비밀번호 해시 크래킹 시도로 보입니다. 웹셸로 서버를 장악당한 것으로 판단합니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3539,
+    "output_tokens": 3398,
+    "usd": 0.002053
+   },
+   "validation": {
+    "evidence_total": 11,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2983,
+   "summary": "외부 주소 172.21.128.119에서 업로드 폴더의 PHP 파일(yvmuplzucm-1642418578.1653.php)을 실행하는 요청이 한 건 확인됐고, 서버가 200(성공)으로 응답했습니다. 요청에 담긴 값은 base64로 감춘 명령으로, 서버가 외부 주소 10.229.2.216:16486으로 셸 연결을 시도하도록 만드는 내용입니다. 명령이 실제로 실행됐고 큰 응답이 나갔을 가능성이 있어 침해로 봐야 합니다. 다만 로그가 한 건뿐이라 파일이 지금도 있는지, 외부 연결이 실제로 성공했는지는 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-003",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 5862,
+    "output_tokens": 3640,
+    "usd": 0.002406
+   },
+   "validation": {
+    "evidence_total": 19,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 7655,
+   "summary": "172.21.128.119 IP가 관리자 영역(wp-admin)에 11번 성공적으로 접근했고, 업로드 폴더의 무작위 이름 PHP 파일이 HTTP 200으로 두 차례 실행됐습니다. 업로드된 스크립트가 실행된 기록이 있으므로 웹셸로 침해됐을 가능성이 큽니다. 다만 파일 내용과 최초 침입 경로는 아직 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-004",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2478,
+    "output_tokens": 1952,
+    "usd": 0.001224
+   },
+   "validation": {
+    "evidence_total": 6,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1208,
+   "summary": "웹 서비스 계정 www-data가 gmorgan 사용자로 전환(su)하는 데 성공한 기록이 1건 있습니다. 웹 계정이 일반 사용자 권한을 얻은 것이므로 서버 안에서 권한이 넘어간 정황입니다. 다만 로그가 1건뿐이라 누가, 어떤 경로로 이 전환을 했는지는 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-007",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2522,
+    "output_tokens": 2233,
+    "usd": 0.001369
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1254,
+   "summary": "auth.log 194번 줄에 'gmorgan' 계정의 sudo 권한 상승 성공 기록이 있습니다. 이 계정이 관리자 권한을 얻었다는 뜻이며, 탐지 메모에는 /etc/shadow(비밀번호 해시 파일) 읽기 시도도 적혀 있습니다. 다만 이 기록만으로는 외부 공격자의 침입인지, 정상 관리 작업인지 확정할 수 없습니다. 먼저 이 계정 사용이 허가된 것인지 확인해야 합니다."
+  }
+ ],
+ "usd": 0.011438,
+ "seconds": 77.3,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

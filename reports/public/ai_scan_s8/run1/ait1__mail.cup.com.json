@@ -1,0 +1,40 @@
+{
+ "unit": "ait1:mail.cup.com",
+ "run": 1,
+ "site": "AIT-LDS v1.1 mail.cup.com",
+ "n_events": 148526,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 17401,
+    "output_tokens": 4480,
+    "usd": 0.00398
+   },
+   "validation": {
+    "evidence_total": 35,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 31072,
+   "summary": "192.168.10.238에서 19:18부터 19:32까지 대량의 웹 공격이 있었습니다. 대부분의 공격(경로 조작, 명령 삽입, RFI, SQL 인젝션, XSS)은 400 오류로 실패했습니다. 하지만 19:21 이후 로그인 페이지(/login.php)에 대한 무차별 대입 시도가 있었고, 공격 도구(Hydra) 흔적과 함께 200·302 응답이 여러 번 나왔습니다. 마지막으로 19:32:50에는 /static/evil.php?cmd=... 요청이 200 응답을 받았습니다. 이 경로는 웹셸로 보이고, 명령 실행 후 외부로 연결하는 내용"
+  }
+ ],
+ "usd": 0.00398,
+ "seconds": 47.9,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

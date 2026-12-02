@@ -1,0 +1,109 @@
+{
+ "unit": "ait2:shaw",
+ "run": 3,
+ "site": "AIT-LDS shaw/intranet_server",
+ "n_events": 15806,
+ "n_groups": 4,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 17398,
+    "output_tokens": 5784,
+    "usd": 0.004632
+   },
+   "validation": {
+    "evidence_total": 48,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 29211,
+   "summary": "내부 IP 172.24.249.224에서 워드프레스 사이트에 대한 자동 스캔(14:38)에 이어, 로그인 기록 없이 관리자 페이지(/wp-admin)에 접근이 성공했고(14:39:26), 업로드 폴더의 PHP 파일(zrhrldsngi-1643467181.254.php)을 통해 서버 명령이 여러 번 실행되었습니다(14:39:43~14:40:28). 명령에는 시스템 정보 확인, 네트워크 상태 확인, 외부 도구 다운로드, 비밀번호 해시 크래킹 도구 실행 흔적이 있고, 응답 크기가 비정상적으로 커서 데이터 유출 가능성도 높습니다. 공격 요"
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3532,
+    "output_tokens": 3818,
+    "usd": 0.002262
+   },
+   "validation": {
+    "evidence_total": 12,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2965,
+   "summary": "내부 IP 172.24.249.224에서 온 요청이 워드프레스 업로드 폴더(/wp-content/uploads/)에 있는 PHP 파일(웹셸로 보임)을 실행했고, 서버는 200 응답을 돌려줬습니다. 요청 안의 값을 풀어 보면 서버 명령으로 10.70.33.202:55801 주소로 연결을 열려는 시도가 들어 있었습니다. 이는 외부에서 서버를 원격 조종하려던 흔적입니다. 다만 이 로그 한 줄만으로는 연결이 실제로 성공했는지, 웹셸 파일이 지금도 남아 있는지는 확인되지 않았습니다. 그래도 공격이 실행된 것으로 보이므로 침해로 보고 즉시 대"
+  },
+  {
+   "id": "INC-003",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2483,
+    "output_tokens": 2462,
+    "usd": 0.001479
+   },
+   "validation": {
+    "evidence_total": 6,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1209,
+   "summary": "웹 서비스 계정 www-data가 su 명령으로 gmarsh 계정으로 전환에 성공한 기록이 1건 있습니다. 웹 서비스 계정이 일반 사용자 권한을 얻는 것은 정상 운영에서 드문 일이라 침해 가능성이 높습니다. 다만 앞선 웹 공격 기록, 공격자 IP, 웹셸 같은 직접 근거는 이 사건 데이터에 없어 확정은 어렵습니다."
+  },
+  {
+   "id": "INC-006",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2527,
+    "output_tokens": 2136,
+    "usd": 0.001321
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1252,
+   "summary": "서버 로그에 'gmarsh' 계정의 sudo 권한 상승이 성공한 기록이 1건 있습니다. 탐지 설명에는 /etc/shadow 읽기와 /root 목록 조회 시도도 적혀 있지만, 해당 이벤트 자체에는 명령 내용이 없어 확인되지 않았습니다. 권한 상승이 실제로 이루어졌으므로 계정이 악용됐을 가능성이 높습니다. 다만 공격 경로와 이후 행위는 추가 확인이 필요합니다."
+  }
+ ],
+ "usd": 0.009694,
+ "seconds": 66.0,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

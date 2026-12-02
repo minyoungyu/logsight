@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_autostart_sshkey/videoserver",
+ "run": 2,
+ "site": "CAM-LDS scenario_1_autostart_sshkey/videoserver",
+ "n_events": 26415,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 22407,
+    "output_tokens": 6223,
+    "usd": 0.005352
+   },
+   "validation": {
+    "evidence_total": 29,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 37826,
+   "summary": "외부 IP 192.42.1.174가 Nikto 등 자동 도구로 사이트를 대량 탐색하고 여러 공격을 시도했습니다. 로그에서 확인되는 공격 요청은 대부분 404나 400으로 실패했고, 웹셸 업로드나 명령 실행 흔적은 입력 자료에서 찾지 못했습니다. 다만 집계상 성공 표시가 있는 건수(RFI 4건, XSS 1건, 스캐너 79건)는 실제 응답을 확인하기 전까지 침해 여부를 확정할 수 없습니다."
+  }
+ ],
+ "usd": 0.005352,
+ "seconds": 32.9,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

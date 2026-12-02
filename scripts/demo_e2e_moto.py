@@ -15,6 +15,8 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 OUT = Path(sys.argv[1] if len(sys.argv) > 1 else ROOT / "reports" / "e2e_demo")
 OUT.mkdir(parents=True, exist_ok=True)
+import shutil  # noqa: E402
+shutil.rmtree(OUT / "alerts", ignore_errors=True)  # 다시 돌려도 '60분 안에 이미 분석함'으로 건너뛰지 않게 지난 결과를 지운다
 os.environ.update(AWS_ACCESS_KEY_ID="testing", AWS_SECRET_ACCESS_KEY="testing", AWS_DEFAULT_REGION="ap-northeast-2",
                   NO_PROXY="127.0.0.1", no_proxy="127.0.0.1")
 import boto3  # noqa: E402
@@ -26,7 +28,26 @@ REGION, ACCT = "ap-northeast-2", "111122223333"
 got = []
 class H(BaseHTTPRequestHandler):
     def do_POST(self):
-        got.append(json.loads(self.rfile.read(int(self.headers["Content-Length"])))); self.send_response(204); self.end_headers()
+        body = self.rfile.read(int(self.headers["Content-Length"]))
+        ctype = self.headers.get("Content-Type", "")
+        if ctype.startswith("multipart/"):  # 보고서 첨부 카드(payload_json + files[0])
+            from email.parser import BytesParser
+            from email.policy import HTTP
+            msg = BytesParser(policy=HTTP).parsebytes(f"Content-Type: {ctype}\r\n\r\n".encode() + body)
+            card, files = None, []
+            for part in msg.iter_parts():
+                name = part.get_param("name", header="content-disposition")
+                if name == "payload_json":
+                    card = json.loads(part.get_content())
+                else:
+                    files.append({"field": name, "filename": part.get_filename(),
+                                  "bytes": len(part.get_payload(decode=True) or b"")})
+            card = card or {}
+            card["_attachments"] = files
+            got.append(card)
+        else:
+            got.append(json.loads(body))
+        self.send_response(204); self.end_headers()
     def log_message(self, *a): pass
 srv = HTTPServer(("127.0.0.1", 0), H); threading.Thread(target=srv.serve_forever, daemon=True).start()
 os.environ["DEMO_DISCORD"] = f"http://127.0.0.1:{srv.server_port}/webhook"
@@ -63,6 +84,9 @@ with mock_aws():
     sqs.send_message(QueueUrl=q, MessageBody=json.dumps(ev))
     # 2) 같은 계정의 GuardDuty 높음 경보(샘플)
     gd = json.loads((ROOT / "samples/alerts/guardduty_event.json").read_text(encoding="utf-8"))
+    # 샘플의 시각(2026-01)을 그대로 두면 '경보→보고서' 시간이 몇 달로 찍히므로 방금 난 경보로 바꾼다
+    gd["time"] = iso(now - timedelta(minutes=1))
+    gd["detail"]["createdAt"] = gd["detail"]["updatedAt"] = iso(now - timedelta(minutes=1))
     sqs.send_message(QueueUrl=q, MessageBody=json.dumps(gd))
     say("[1 경보 발생 → 2 전달] EventBridge 형식 이벤트 2개를 SQS에 넣음: 보안그룹 22번 개방(위험 API 호출), GuardDuty 결과")
     base = OUT / "respond"; base.mkdir(exist_ok=True)
@@ -78,7 +102,8 @@ with mock_aws():
         say(f"  - {d['status']}: {d.get('out','')}  격리={((d.get('response') or {}).get('status'))}")
     left = sqs.get_queue_attributes(QueueUrl=q, AttributeNames=["ApproximateNumberOfMessages"])["Attributes"]
     say(f"[2 확인] 처리 뒤 대기열에 남은 메시지: {left['ApproximateNumberOfMessages']}개(분석 성공 후 지움)")
-    say(f"[6 알림] 임시 디스코드 서버가 받은 카드: {len(got)}개")
+    say(f"[6 알림] 임시 디스코드 서버가 받은 카드: {len(got)}개"
+        f"(보고서 첨부 {sum(len(c.get('_attachments', [])) for c in got)}개)")
     rcfg = rs.Config.load(base / "respond.json")
     before = rs.tick(rcfg, OUT / "alerts", now=datetime.now(timezone.utc) + timedelta(minutes=9))
     say(f"[7 격리] 9분 뒤 점검: 실행 {len(before)}건(마감 전이라 기다림)")

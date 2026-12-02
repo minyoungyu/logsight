@@ -1,0 +1,204 @@
+{
+ "unit": "ait2:fox",
+ "run": 1,
+ "site": "AIT-LDS fox/intranet_server",
+ "n_events": 424368,
+ "n_groups": 8,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 78811,
+    "output_tokens": 3763,
+    "usd": 0.009763
+   },
+   "validation": {
+    "evidence_total": 43,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 154468,
+   "summary": "2022-01-18 약 12:17~12:39 사이 172.17.130.196 IP에서 WordPress 취약점 스캐너와 자동 열거 도구로 대량 요청이 발생했습니다. 관리자 영역 접근이 성공(HTTP 301/200)했고, 업로드 폴더의 스크립트가 20건 실행 성공했으며, 운영체제 명령 삽입 시도 14건 중 성공 응답도 있습니다. 관리자 접근 뒤 비정상적으로 큰 응답 24건이 있어 데이터 유출 가능성이 있습니다. 공격 성공 근거가 여러 개 확인되어 침해된 것으로 판단합니다. 다만 웹셸 파일의 실제 존재와 명령 실행 결과는 이 로그만으로"
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 4054,
+    "output_tokens": 4076,
+    "usd": 0.002443
+   },
+   "validation": {
+    "evidence_total": 16,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 3911,
+   "summary": "172.17.130.196에서 온 요청이 업로드 폴더에 있던 PHP 파일을 실행해 서버 응답 200을 받았고, 같은 요청에 운영체제 명령 삽입 시도와 외부 접속(역방향 셸) 시도 흔적이 있었습니다. 이후 13:34에는 관리자 영역(/wp-admin/)에 접근이 성공했습니다. 공격이 성공한 근거가 있으므로 침해된 것으로 봅니다. 다만 셸이 실제로 외부에 연결됐는지, 어떤 데이터가 빠졌는지는 로그만으로 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-003",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 5133,
+    "output_tokens": 3864,
+    "usd": 0.002445
+   },
+   "validation": {
+    "evidence_total": 16,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 6069,
+   "summary": "2022-01-19 15:33~15:47 사이 내부 IP 172.17.130.196이 WordPress 관리자 화면에 성공적으로 접근했고, 업로드 폴더의 .php 파일을 실행해 200 응답을 받았습니다. 이후 큰 응답도 기록되어 데이터 유출 가능성이 있습니다. 웹셸 실행과 관리자 접근이 모두 성공 근거이므로 침해된 것으로 판단합니다. 다만 업로드 파일의 내용과 로그인 경로는 로그로 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-004",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 5411,
+    "output_tokens": 3809,
+    "usd": 0.002446
+   },
+   "validation": {
+    "evidence_total": 18,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 6712,
+   "summary": "2022-01-19 21:21~21:42 사이 내부 IP 172.17.130.196에서 관리자 화면(/wp-admin/)에 로그인 없이 보이는 접근이 성공했고, 업로드 폴더의 무작위 이름 PHP 파일(yqagisjaqe-1642509481.8663-225x300.php)이 HTTP 200으로 실행됐습니다. 이는 웹셸이 올라가 실행됐을 가능성을 보여줍니다. 다만 파일 내용 점검 결과가 없어 웹셸이라고 확정할 수는 없습니다. 관리자 화면에서 댓글·게시물 목록을 계속 열람한 기록도 있어 관리자 계정이 실제로 사용된 것으로 보입니다. 지금"
+  },
+  {
+   "id": "INC-005",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 4868,
+    "output_tokens": 4201,
+    "usd": 0.002587
+   },
+   "validation": {
+    "evidence_total": 14,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 5620,
+   "summary": "내부 IP 172.17.130.196에서 워드프레스 관리자 페이지 접근이 11분 넘게 7번 모두 성공(200)했습니다. 그중 post-new.php 요청 한 건은 비정상적으로 큰 응답을 받았습니다. 이 IP가 관리자 계정으로 정상 로그인한 것인지, 기본 계정이나 탈취된 계정을 쓴 것인지는 로그로 확인되지 않았습니다. 그래도 관리자 영역 접근 성공과 큰 응답이 함께 보여서 침해 가능성이 높다고 판단합니다. 웹셸 흔적은 이번 로그에서 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-006",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3847,
+    "output_tokens": 3410,
+    "usd": 0.00209
+   },
+   "validation": {
+    "evidence_total": 15,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 3698,
+   "summary": "내부 IP 10.35.35.118이 2022-01-18 13:17:52부터 13:20:40 사이에 WordPress 관리자 페이지(/wp-admin/)에 접근했고 모두 HTTP 200으로 성공했습니다. 13:18:29에는 업로드 폴더의 .php 파일 요청도 200으로 응답되어 스크립트가 실행된 것으로 보입니다. 업로드 폴더의 PHP 파일은 웹셸일 가능성이 높으니 즉시 확인이 필요합니다. 다만 파일 내용과 웹 루트 점검 결과는 아직 확인되지 않았으므로 확정은 아닙니다."
+  },
+  {
+   "id": "INC-007",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2477,
+    "output_tokens": 1929,
+    "usd": 0.001212
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1206,
+   "summary": "웹 서비스 계정 www-data가 su 명령으로 phopkins 사용자 권한으로 바뀌는 데 성공한 기록이 1건 있습니다. 웹 서비스 계정이 일반 사용자 권한을 얻은 것이라 정상 작업인지 확인이 필요하며, 웹 공격 기록은 이 사건에서 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-010",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2518,
+    "output_tokens": 2510,
+    "usd": 0.001507
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1255,
+   "summary": "auth.log에 phopkins 계정으로 sudo 권한 상승이 성공한 기록이 1건 있습니다. 탐지 설명에는 웹 서비스 계정에서 su로 넘어가 /etc/shadow(비밀번호 해시 파일)를 읽고 /root를 조회한 내용이 적혀 있지만, 이 사건에 연결된 로그는 1건뿐이라 그 부분을 직접 확인할 수는 없습니다. 웹 공격 로그와 웹 루트 파일 점검 결과가 없어 외부 침입 경로도 확인되지 않았습니다. 권한 상승이 실제로 일어난 것은 확인되었으므로, 누가 어떻게 했는지 확인될 때까지 침해 가능성이 높다고 봅니다."
+  }
+ ],
+ "usd": 0.024493,
+ "seconds": 194.6,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

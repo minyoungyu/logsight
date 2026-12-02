@@ -1,0 +1,992 @@
+{
+ "plan": "reports/public/holdout_plan_2026-11-29.json AI",
+ "runs": {
+  "run1": {
+   "hosts": 32,
+   "truth_counts": {
+    "breached": 32
+   },
+   "primary": {
+    "breached_hosts": 32,
+    "rules_only": {
+     "k": 32,
+     "rate": 1.0,
+     "ci95": [
+      0.893,
+      1.0
+     ]
+    },
+    "rules_plus_ai": {
+     "k": 32,
+     "rate": 1.0,
+     "ci95": [
+      0.893,
+      1.0
+     ]
+    }
+   },
+   "by_group_breached": {
+    "ait1": {
+     "n": 4,
+     "rules_only": 4,
+     "rules_plus_ai": 4
+    },
+    "ait2": {
+     "n": 8,
+     "rules_only": 8,
+     "rules_plus_ai": 8
+    },
+    "camlds_s1": {
+     "n": 17,
+     "rules_only": 17,
+     "rules_plus_ai": 17
+    },
+    "camlds_s3": {
+     "n": 3,
+     "rules_only": 3,
+     "rules_plus_ai": 3
+    }
+   },
+   "over_call": {
+    "negative_hosts": 0,
+    "rules_only": 0,
+    "rules_plus_ai": 0
+   },
+   "incidents": {
+    "top10_incidents": 104,
+    "ai_calls": 104,
+    "ai_error": 0,
+    "same_as_rules": 58,
+    "ai_lower_contested": 45,
+    "guard_restored": 0,
+    "validation_passed": 101,
+    "missing_refs": 1
+   },
+   "cost": {
+    "input_tokens": 1058161,
+    "output_tokens": 349623,
+    "usd": 0.2806,
+    "per_call_usd": 0.0027
+   },
+   "host_table": [
+    {
+     "unit": "ait1:mail.cup.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "ait1:mail.insect.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 10
+    },
+    {
+     "unit": "ait1:mail.onion.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "ait1:mail.spiral.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 10
+    },
+    {
+     "unit": "ait2:fox",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 8
+    },
+    {
+     "unit": "ait2:harrison",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 5
+    },
+    {
+     "unit": "ait2:russellmitchell",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 4
+    },
+    {
+     "unit": "ait2:santos",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 5
+    },
+    {
+     "unit": "ait2:shaw",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 4
+    },
+    {
+     "unit": "ait2:wardbeck",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 8
+    },
+    {
+     "unit": "ait2:wheeler",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 6
+    },
+    {
+     "unit": "ait2:wilson",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 10
+    },
+    {
+     "unit": "camlds:scenario_1_autostart_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_autostart_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_autostart_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_cron_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 3
+    },
+    {
+     "unit": "camlds:scenario_1_cron_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_cron_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_pwnkit_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_pwnkit_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_pwnkit_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_racecondition_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_racecondition_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_sudo_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 3
+    },
+    {
+     "unit": "camlds:scenario_1_sudo_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_sudo_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_validaccount_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_validaccount_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_validaccount_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_3_ssh_apt/reposerver",
+     "group": "camlds_s3",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_3_ssh_healthcheck/reposerver",
+     "group": "camlds_s3",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_3_ssh_puppet/reposerver",
+     "group": "camlds_s3",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    }
+   ]
+  },
+  "run2": {
+   "hosts": 32,
+   "truth_counts": {
+    "breached": 32
+   },
+   "primary": {
+    "breached_hosts": 32,
+    "rules_only": {
+     "k": 32,
+     "rate": 1.0,
+     "ci95": [
+      0.893,
+      1.0
+     ]
+    },
+    "rules_plus_ai": {
+     "k": 32,
+     "rate": 1.0,
+     "ci95": [
+      0.893,
+      1.0
+     ]
+    }
+   },
+   "by_group_breached": {
+    "ait1": {
+     "n": 4,
+     "rules_only": 4,
+     "rules_plus_ai": 4
+    },
+    "ait2": {
+     "n": 8,
+     "rules_only": 8,
+     "rules_plus_ai": 8
+    },
+    "camlds_s1": {
+     "n": 17,
+     "rules_only": 17,
+     "rules_plus_ai": 17
+    },
+    "camlds_s3": {
+     "n": 3,
+     "rules_only": 3,
+     "rules_plus_ai": 3
+    }
+   },
+   "over_call": {
+    "negative_hosts": 0,
+    "rules_only": 0,
+    "rules_plus_ai": 0
+   },
+   "incidents": {
+    "top10_incidents": 104,
+    "ai_calls": 104,
+    "ai_error": 0,
+    "same_as_rules": 50,
+    "ai_lower_contested": 51,
+    "guard_restored": 0,
+    "validation_passed": 103,
+    "missing_refs": 0
+   },
+   "cost": {
+    "input_tokens": 1058161,
+    "output_tokens": 361384,
+    "usd": 0.2865,
+    "per_call_usd": 0.00275
+   },
+   "host_table": [
+    {
+     "unit": "ait1:mail.cup.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "ait1:mail.insect.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 10
+    },
+    {
+     "unit": "ait1:mail.onion.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "ait1:mail.spiral.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 10
+    },
+    {
+     "unit": "ait2:fox",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 8
+    },
+    {
+     "unit": "ait2:harrison",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 5
+    },
+    {
+     "unit": "ait2:russellmitchell",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 4
+    },
+    {
+     "unit": "ait2:santos",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 5
+    },
+    {
+     "unit": "ait2:shaw",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 4
+    },
+    {
+     "unit": "ait2:wardbeck",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 8
+    },
+    {
+     "unit": "ait2:wheeler",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 6
+    },
+    {
+     "unit": "ait2:wilson",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 10
+    },
+    {
+     "unit": "camlds:scenario_1_autostart_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_autostart_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_autostart_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_cron_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 3
+    },
+    {
+     "unit": "camlds:scenario_1_cron_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_cron_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_pwnkit_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_pwnkit_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_pwnkit_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_racecondition_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_racecondition_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_sudo_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 3
+    },
+    {
+     "unit": "camlds:scenario_1_sudo_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_sudo_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_validaccount_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_validaccount_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_validaccount_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_3_ssh_apt/reposerver",
+     "group": "camlds_s3",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_3_ssh_healthcheck/reposerver",
+     "group": "camlds_s3",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_3_ssh_puppet/reposerver",
+     "group": "camlds_s3",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 1
+    }
+   ]
+  },
+  "run3": {
+   "hosts": 32,
+   "truth_counts": {
+    "breached": 32
+   },
+   "primary": {
+    "breached_hosts": 32,
+    "rules_only": {
+     "k": 32,
+     "rate": 1.0,
+     "ci95": [
+      0.893,
+      1.0
+     ]
+    },
+    "rules_plus_ai": {
+     "k": 32,
+     "rate": 1.0,
+     "ci95": [
+      0.893,
+      1.0
+     ]
+    }
+   },
+   "by_group_breached": {
+    "ait1": {
+     "n": 4,
+     "rules_only": 4,
+     "rules_plus_ai": 4
+    },
+    "ait2": {
+     "n": 8,
+     "rules_only": 8,
+     "rules_plus_ai": 8
+    },
+    "camlds_s1": {
+     "n": 17,
+     "rules_only": 17,
+     "rules_plus_ai": 17
+    },
+    "camlds_s3": {
+     "n": 3,
+     "rules_only": 3,
+     "rules_plus_ai": 3
+    }
+   },
+   "over_call": {
+    "negative_hosts": 0,
+    "rules_only": 0,
+    "rules_plus_ai": 0
+   },
+   "incidents": {
+    "top10_incidents": 104,
+    "ai_calls": 104,
+    "ai_error": 0,
+    "same_as_rules": 50,
+    "ai_lower_contested": 50,
+    "guard_restored": 0,
+    "validation_passed": 104,
+    "missing_refs": 0
+   },
+   "cost": {
+    "input_tokens": 1058161,
+    "output_tokens": 357698,
+    "usd": 0.2847,
+    "per_call_usd": 0.00274
+   },
+   "host_table": [
+    {
+     "unit": "ait1:mail.cup.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "ait1:mail.insect.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 10
+    },
+    {
+     "unit": "ait1:mail.onion.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "ait1:mail.spiral.com",
+     "group": "ait1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 10
+    },
+    {
+     "unit": "ait2:fox",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 8
+    },
+    {
+     "unit": "ait2:harrison",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 5
+    },
+    {
+     "unit": "ait2:russellmitchell",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 4
+    },
+    {
+     "unit": "ait2:santos",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 5
+    },
+    {
+     "unit": "ait2:shaw",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 4
+    },
+    {
+     "unit": "ait2:wardbeck",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 8
+    },
+    {
+     "unit": "ait2:wheeler",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 6
+    },
+    {
+     "unit": "ait2:wilson",
+     "group": "ait2",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 10
+    },
+    {
+     "unit": "camlds:scenario_1_autostart_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_autostart_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_autostart_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_cron_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 3
+    },
+    {
+     "unit": "camlds:scenario_1_cron_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_cron_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_pwnkit_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_pwnkit_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_pwnkit_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_racecondition_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_racecondition_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_sudo_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 3
+    },
+    {
+     "unit": "camlds:scenario_1_sudo_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_sudo_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_validaccount_localaccount/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 2
+    },
+    {
+     "unit": "camlds:scenario_1_validaccount_pam/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_1_validaccount_sshkey/videoserver",
+     "group": "camlds_s1",
+     "truth": "breached",
+     "rules": "breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_3_ssh_apt/reposerver",
+     "group": "camlds_s3",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_3_ssh_healthcheck/reposerver",
+     "group": "camlds_s3",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "breached",
+     "n_incidents_top": 1
+    },
+    {
+     "unit": "camlds:scenario_3_ssh_puppet/reposerver",
+     "group": "camlds_s3",
+     "truth": "breached",
+     "rules": "likely_breached",
+     "ai": "likely_breached",
+     "n_incidents_top": 1
+    }
+   ]
+  }
+ },
+ "repeat": {
+  "runs": [
+   "run1",
+   "run2",
+   "run3"
+  ],
+  "incidents_in_all": 104,
+  "verdict_changed": 40
+ }
+}

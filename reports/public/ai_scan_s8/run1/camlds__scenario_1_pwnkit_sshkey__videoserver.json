@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_pwnkit_sshkey/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_pwnkit_sshkey/videoserver",
+ "n_events": 26406,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21472,
+    "output_tokens": 4606,
+    "usd": 0.00445
+   },
+   "validation": {
+    "evidence_total": 37,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36883,
+   "summary": "192.42.1.174에서 Nikto 같은 취약점 스캐너와 퍼저로 보이는 대량 요청이 약 1분간(13:36:27~13:37:34) 들어왔습니다. 확인된 요청은 대부분 404·400 응답으로 실패했고, 웹셸 파일이나 업로드 스크립트 실행, 로그인 성공, 대량 데이터 유출의 흔적은 이 로그에서 보이지 않습니다. 다만 집계상 RFI 성공 4건, XSS 성공 1건이 표시되어 있어 실제 2xx 응답인지 확인이 필요합니다. 웹 루트 파일 점검 결과는 입력에 없어서 웹셸 여부는 아직 판단할 수 없습니다."
+  }
+ ],
+ "usd": 0.00445,
+ "seconds": 24.4,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

@@ -1,0 +1,413 @@
+{
+ "plan": "B1",
+ "plan_file_commit": "0a155bf",
+ "engine_commit": "91c9c3a",
+ "baseline_period": [
+  "2019-12-01",
+  "2019-12-14"
+ ],
+ "eval_days": [
+  "2019-12-15",
+  "2019-12-21"
+ ],
+ "baseline_ips": 45058,
+ "baseline_ips_7days_or_more": 374,
+ "suppress_scope": [
+  "WEBLOG_DIR_LISTING",
+  "WEBLOG_ENUM_404",
+  "WEBLOG_ROBOTS_HIDDEN",
+  "WEBLOG_SCANNER",
+  "WEBLOG_SENSITIVE_FILE"
+ ],
+ "experimental_rules": [
+  "CT_DATA_EXPORT",
+  "CT_DEFENSE_IMPAIR",
+  "CT_KEY_EXPOSED",
+  "CT_RESOURCE_PUBLIC",
+  "WEBLOG_ROBOTS_HIDDEN"
+ ],
+ "days": [
+  {
+   "day": "2019-12-15",
+   "precheck": {
+    "distinct_ips": 3966,
+    "top_share": 0.097,
+    "pass": true
+   },
+   "access_lines": 314469,
+   "all_rules": {
+    "flagged_lines": 3,
+    "attack_lines": 1,
+    "attack_by_reason": {
+     "A2": 1
+    },
+    "fp_lines": 2,
+    "fp_by_rule": {
+     "WEBLOG_BACKUP_LEAK": 2
+    },
+    "suppressed_lines": 0,
+    "fp_after": 2,
+    "fp_after_by_rule": {
+     "WEBLOG_BACKUP_LEAK": 2
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   },
+   "stable_only": {
+    "flagged_lines": 3,
+    "attack_lines": 1,
+    "attack_by_reason": {
+     "A2": 1
+    },
+    "fp_lines": 2,
+    "fp_by_rule": {
+     "WEBLOG_BACKUP_LEAK": 2
+    },
+    "suppressed_lines": 0,
+    "fp_after": 2,
+    "fp_after_by_rule": {
+     "WEBLOG_BACKUP_LEAK": 2
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   }
+  },
+  {
+   "day": "2019-12-16",
+   "precheck": {
+    "distinct_ips": 4613,
+    "top_share": 0.0445,
+    "pass": true
+   },
+   "access_lines": 336378,
+   "all_rules": {
+    "flagged_lines": 3,
+    "attack_lines": 2,
+    "attack_by_reason": {
+     "A2": 2
+    },
+    "fp_lines": 1,
+    "fp_by_rule": {
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "suppressed_lines": 0,
+    "fp_after": 1,
+    "fp_after_by_rule": {
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   },
+   "stable_only": {
+    "flagged_lines": 3,
+    "attack_lines": 2,
+    "attack_by_reason": {
+     "A2": 2
+    },
+    "fp_lines": 1,
+    "fp_by_rule": {
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "suppressed_lines": 0,
+    "fp_after": 1,
+    "fp_after_by_rule": {
+     "WEBLOG_CMD_INJECTION": 1
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   }
+  },
+  {
+   "day": "2019-12-17",
+   "precheck": {
+    "distinct_ips": 3849,
+    "top_share": 0.0482,
+    "pass": true
+   },
+   "access_lines": 296593,
+   "all_rules": {
+    "flagged_lines": 6,
+    "attack_lines": 6,
+    "attack_by_reason": {
+     "A2": 6
+    },
+    "fp_lines": 0,
+    "fp_by_rule": {},
+    "suppressed_lines": 0,
+    "fp_after": 0,
+    "fp_after_by_rule": {},
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   },
+   "stable_only": {
+    "flagged_lines": 6,
+    "attack_lines": 6,
+    "attack_by_reason": {
+     "A2": 6
+    },
+    "fp_lines": 0,
+    "fp_by_rule": {},
+    "suppressed_lines": 0,
+    "fp_after": 0,
+    "fp_after_by_rule": {},
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   }
+  },
+  {
+   "day": "2019-12-18",
+   "precheck": {
+    "distinct_ips": 3828,
+    "top_share": 0.0381,
+    "pass": true
+   },
+   "access_lines": 246403,
+   "all_rules": {
+    "flagged_lines": 109,
+    "attack_lines": 5,
+    "attack_by_reason": {
+     "A2": 5
+    },
+    "fp_lines": 104,
+    "fp_by_rule": {
+     "WEBLOG_ENUM_404": 104
+    },
+    "suppressed_lines": 0,
+    "fp_after": 104,
+    "fp_after_by_rule": {
+     "WEBLOG_ENUM_404": 104
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   },
+   "stable_only": {
+    "flagged_lines": 109,
+    "attack_lines": 5,
+    "attack_by_reason": {
+     "A2": 5
+    },
+    "fp_lines": 104,
+    "fp_by_rule": {
+     "WEBLOG_ENUM_404": 104
+    },
+    "suppressed_lines": 0,
+    "fp_after": 104,
+    "fp_after_by_rule": {
+     "WEBLOG_ENUM_404": 104
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   }
+  },
+  {
+   "day": "2019-12-19",
+   "precheck": {
+    "distinct_ips": 3439,
+    "top_share": 0.0334,
+    "pass": true
+   },
+   "access_lines": 197379,
+   "all_rules": {
+    "flagged_lines": 0,
+    "attack_lines": 0,
+    "attack_by_reason": {},
+    "fp_lines": 0,
+    "fp_by_rule": {},
+    "suppressed_lines": 0,
+    "fp_after": 0,
+    "fp_after_by_rule": {},
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   },
+   "stable_only": {
+    "flagged_lines": 0,
+    "attack_lines": 0,
+    "attack_by_reason": {},
+    "fp_lines": 0,
+    "fp_by_rule": {},
+    "suppressed_lines": 0,
+    "fp_after": 0,
+    "fp_after_by_rule": {},
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   }
+  },
+  {
+   "day": "2019-12-20",
+   "precheck": {
+    "distinct_ips": 2226,
+    "top_share": 0.0383,
+    "pass": true
+   },
+   "access_lines": 126414,
+   "all_rules": {
+    "flagged_lines": 55,
+    "attack_lines": 4,
+    "attack_by_reason": {
+     "A2": 4
+    },
+    "fp_lines": 51,
+    "fp_by_rule": {
+     "WEBLOG_ENUM_404": 49,
+     "WEBLOG_ADMIN_FORGED": 1,
+     "WEBLOG_ROBOTS_HIDDEN": 1
+    },
+    "suppressed_lines": 0,
+    "fp_after": 51,
+    "fp_after_by_rule": {
+     "WEBLOG_ENUM_404": 49,
+     "WEBLOG_ADMIN_FORGED": 1,
+     "WEBLOG_ROBOTS_HIDDEN": 1
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   },
+   "stable_only": {
+    "flagged_lines": 54,
+    "attack_lines": 4,
+    "attack_by_reason": {
+     "A2": 4
+    },
+    "fp_lines": 50,
+    "fp_by_rule": {
+     "WEBLOG_ENUM_404": 49,
+     "WEBLOG_ADMIN_FORGED": 1
+    },
+    "suppressed_lines": 0,
+    "fp_after": 50,
+    "fp_after_by_rule": {
+     "WEBLOG_ENUM_404": 49,
+     "WEBLOG_ADMIN_FORGED": 1
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   }
+  },
+  {
+   "day": "2019-12-21",
+   "precheck": {
+    "distinct_ips": 2118,
+    "top_share": 0.0679,
+    "pass": true
+   },
+   "access_lines": 122463,
+   "all_rules": {
+    "flagged_lines": 9,
+    "attack_lines": 4,
+    "attack_by_reason": {
+     "A2": 4
+    },
+    "fp_lines": 5,
+    "fp_by_rule": {
+     "WEBLOG_ROBOTS_HIDDEN": 3,
+     "WEBLOG_SENSITIVE_FILE": 2
+    },
+    "suppressed_lines": 0,
+    "fp_after": 5,
+    "fp_after_by_rule": {
+     "WEBLOG_ROBOTS_HIDDEN": 3,
+     "WEBLOG_SENSITIVE_FILE": 2
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   },
+   "stable_only": {
+    "flagged_lines": 6,
+    "attack_lines": 4,
+    "attack_by_reason": {
+     "A2": 4
+    },
+    "fp_lines": 2,
+    "fp_by_rule": {
+     "WEBLOG_SENSITIVE_FILE": 2
+    },
+    "suppressed_lines": 0,
+    "fp_after": 2,
+    "fp_after_by_rule": {
+     "WEBLOG_SENSITIVE_FILE": 2
+    },
+    "attack_suppressed": 0,
+    "attack_suppressed_by_rule": {},
+    "attack_suppressed_by_reason": {}
+   }
+  }
+ ],
+ "total_all_rules": {
+  "flagged_lines": 185,
+  "attack_lines": 22,
+  "fp_lines": 163,
+  "suppressed_lines": 0,
+  "fp_after": 163,
+  "attack_suppressed": 0,
+  "access_lines": 1640099,
+  "fp_rate_before": 9.938557762836744e-05,
+  "fp_rate_before_upper95": 0.00011585817707048557,
+  "fp_rate_after": 9.938557762836744e-05,
+  "fp_rate_after_upper95": 0.00011585817707048557,
+  "fp_reduction": 0.0,
+  "attack_suppressed_share": 0.0
+ },
+ "total_stable_only": {
+  "flagged_lines": 181,
+  "attack_lines": 22,
+  "fp_lines": 159,
+  "suppressed_lines": 0,
+  "fp_after": 159,
+  "attack_suppressed": 0,
+  "access_lines": 1640099,
+  "fp_rate_before": 9.694666774791671e-05,
+  "fp_rate_before_upper95": 0.0001132314880368885,
+  "fp_rate_after": 9.694666774791671e-05,
+  "fp_rate_after_upper95": 0.0001132314880368885,
+  "fp_reduction": 0.0,
+  "attack_suppressed_share": 0.0
+ },
+ "judge_all_rules": "효과 없음 또는 위험",
+ "judge_stable_only": "효과 없음 또는 위험",
+ "input": {
+  "zip": "eclog.zip",
+  "bytes": 597837816,
+  "md5": "fd6ab82d63d252c39650a913c3d7b511",
+  "md5_matches_dataverse": true,
+  "sha256": "5eca76585b5d96a6907ad80c37ece9302c6aec6a014bf40a1601db71066e0364",
+  "csv_in_zip": "eclog.csv (9,808,668,379 bytes)",
+  "extract": "scripts/public/eclog_extract_days.py: 6,667,505줄 읽고 마지막 날 뒤 100만 줄 연속이라 멈춤",
+  "day_boundary_check": "2019-12-11 뽑은 줄 350,683 = Dataverse의 1일치 표본 eclog_1day.csv 줄 수와 같음",
+  "lines_per_day": {
+   "2019-12-01": 330593,
+   "2019-12-02": 363765,
+   "2019-12-03": 297821,
+   "2019-12-04": 254649,
+   "2019-12-05": 264312,
+   "2019-12-06": 243054,
+   "2019-12-07": 205614,
+   "2019-12-08": 270802,
+   "2019-12-09": 312836,
+   "2019-12-10": 337665,
+   "2019-12-11": 350683,
+   "2019-12-12": 280243,
+   "2019-12-13": 276147,
+   "2019-12-14": 239222,
+   "2019-12-15": 314469,
+   "2019-12-16": 336378,
+   "2019-12-17": 296593,
+   "2019-12-18": 246403,
+   "2019-12-19": 197379,
+   "2019-12-20": 126414,
+   "2019-12-21": 122463
+  }
+ }
+}

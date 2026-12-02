@@ -1,0 +1,6 @@
+{"decided_at":"2026-11-28T21:16Z, 라벨 파일 분포만 보고 엔진 출력을 보기 전",
+ "label_column":"첫 번째(시간 기준) 라벨이 주 숫자, 두 번째는 보조",
+ "steps":{"nikto":["nikto"],"smtp_user_enum":["vrfy"],"hydra":["hydra"],"webshell_upload":["upload","mail-curl"],"webshell_cmd_and_exim_privesc":["webshell-*"]},
+ "not_in_labels":"nmap(접근 로그 라벨 없음), 공격 2(okay-upload-webshell·okay-curl: attackLog에 있으나 접근 로그 라벨 이름에 없음)",
+ "step_visible":"그 서버 접근·auth 로그에 해당 라벨 줄이 1줄 이상",
+ "step_detected":"해당 라벨 줄 중 1줄 이상을 LogFinder가 표시"}

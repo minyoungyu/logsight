@@ -1,0 +1,426 @@
+{
+ "05_elastic_web": {
+  "lines_parsed": {
+   "k": 55,
+   "n": 69,
+   "rate": 0.7971,
+   "ci95": [
+    0.6878,
+    0.8751
+   ]
+  },
+  "by_file": {
+   "test-access-basic.log": {
+    "k": 17,
+    "n": 17,
+    "rate": 1.0,
+    "ci95": [
+     0.8157,
+     1
+    ]
+   },
+   "test-access-darwin.log": {
+    "k": 6,
+    "n": 6,
+    "rate": 1.0,
+    "ci95": [
+     0.6097,
+     1.0
+    ]
+   },
+   "test-access-ssl-request.log": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.6576
+    ]
+   },
+   "test-access-ubuntu.log": {
+    "k": 9,
+    "n": 9,
+    "rate": 1.0,
+    "ci95": [
+     0.7008,
+     1
+    ]
+   },
+   "test-access-vhost.log": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.7935
+    ]
+   },
+   "test-access.log": {
+    "k": 12,
+    "n": 14,
+    "rate": 0.8571,
+    "ci95": [
+     0.6006,
+     0.9599
+    ]
+   },
+   "test-nginx.log": {
+    "k": 8,
+    "n": 10,
+    "rate": 0.8,
+    "ci95": [
+     0.4902,
+     0.9433
+    ]
+   },
+   "test-test-with-host.log": {
+    "k": 3,
+    "n": 10,
+    "rate": 0.3,
+    "ci95": [
+     0.1078,
+     0.6032
+    ]
+   }
+  }
+ },
+ "05_elastic_cloudfront": {
+  "lines_parsed": {
+   "k": 0,
+   "n": 13,
+   "rate": 0.0,
+   "ci95": [
+    0,
+    0.2281
+   ]
+  },
+  "by_file": {
+   "test-cloudfront.log": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.2281
+    ]
+   }
+  }
+ },
+ "05_elastic_ssh": {
+  "attempt_lines_parsed": {
+   "k": 14,
+   "n": 16,
+   "rate": 0.875,
+   "ci95": [
+    0.6398,
+    0.965
+   ]
+  },
+  "by_file": {
+   "test-5424.log": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.7935
+    ]
+   },
+   "test-auth-ubuntu1204.log": {
+    "k": 9,
+    "n": 9,
+    "rate": 1.0,
+    "ci95": [
+     0.7008,
+     1
+    ]
+   },
+   "test-auth.log": {
+    "k": 4,
+    "n": 4,
+    "rate": 1.0,
+    "ci95": [
+     0.5101,
+     1
+    ]
+   },
+   "test-rfc5424-header.log": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.7935
+    ]
+   },
+   "test-secure-rhel7.log": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "ci95": [
+     0.2065,
+     1
+    ]
+   }
+  }
+ },
+ "10_fail2ban_web": {
+  "lines_parsed": {
+   "k": 21,
+   "n": 164,
+   "rate": 0.128,
+   "ci95": [
+    0.0853,
+    0.1878
+   ]
+  },
+  "by_file": {
+   "apache-auth": {
+    "k": 0,
+    "n": 45,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.0787
+    ]
+   },
+   "apache-badbots": {
+    "k": 3,
+    "n": 4,
+    "rate": 0.75,
+    "ci95": [
+     0.3006,
+     0.9544
+    ]
+   },
+   "apache-botsearch": {
+    "k": 0,
+    "n": 19,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.1682
+    ]
+   },
+   "apache-fakegooglebot": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.5615
+    ]
+   },
+   "apache-modsecurity": {
+    "k": 0,
+    "n": 4,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.4899
+    ]
+   },
+   "apache-nohome": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.6576
+    ]
+   },
+   "apache-noscript": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.2281
+    ]
+   },
+   "apache-overflows": {
+    "k": 0,
+    "n": 11,
+    "rate": 0.0,
+    "ci95": [
+     0.0,
+     0.2588
+    ]
+   },
+   "apache-pass": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "ci95": [
+     0.2065,
+     1
+    ]
+   },
+   "apache-shellshock": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.6576
+    ]
+   },
+   "lighttpd-auth": {
+    "k": 0,
+    "n": 8,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.3244
+    ]
+   },
+   "nginx-bad-request": {
+    "k": 8,
+    "n": 8,
+    "rate": 1.0,
+    "ci95": [
+     0.6756,
+     1
+    ]
+   },
+   "nginx-botsearch": {
+    "k": 8,
+    "n": 14,
+    "rate": 0.5714,
+    "ci95": [
+     0.3259,
+     0.7862
+    ]
+   },
+   "nginx-forbidden": {
+    "k": 0,
+    "n": 2,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.6576
+    ]
+   },
+   "nginx-http-auth": {
+    "k": 0,
+    "n": 18,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.1759
+    ]
+   },
+   "nginx-limit-req": {
+    "k": 0,
+    "n": 9,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.2992
+    ]
+   },
+   "php-url-fopen": {
+    "k": 1,
+    "n": 1,
+    "rate": 1.0,
+    "ci95": [
+     0.2065,
+     1
+    ]
+   }
+  }
+ },
+ "10_fail2ban_ssh": {
+  "attempt_lines_parsed": {
+   "k": 26,
+   "n": 35,
+   "rate": 0.7429,
+   "ci95": [
+    0.5793,
+    0.8584
+   ]
+  },
+  "by_file": {
+   "sshd": {
+    "k": 26,
+    "n": 35,
+    "rate": 0.7429,
+    "ci95": [
+     0.5793,
+     0.8584
+    ]
+   }
+  }
+ },
+ "15_wazuh_web": {
+  "lines_parsed": {
+   "k": 1,
+   "n": 65,
+   "rate": 0.0154,
+   "ci95": [
+    0.0027,
+    0.0821
+   ]
+  },
+  "by_file": {
+   "apache.ini": {
+    "k": 0,
+    "n": 12,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.2425
+    ]
+   },
+   "nginx.ini": {
+    "k": 0,
+    "n": 12,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.2425
+    ]
+   },
+   "web_appsec.ini": {
+    "k": 0,
+    "n": 31,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.1103
+    ]
+   },
+   "web_rules.ini": {
+    "k": 1,
+    "n": 10,
+    "rate": 0.1,
+    "ci95": [
+     0.0179,
+     0.4042
+    ]
+   }
+  }
+ },
+ "15_wazuh_ssh": {
+  "attempt_lines_parsed": {
+   "k": 10,
+   "n": 21,
+   "rate": 0.4762,
+   "ci95": [
+    0.2834,
+    0.6763
+   ]
+  },
+  "by_file": {
+   "sshd.ini": {
+    "k": 10,
+    "n": 21,
+    "rate": 0.4762,
+    "ci95": [
+     0.2834,
+     0.6763
+    ]
+   }
+  }
+ }
+}

@@ -17,7 +17,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Iterable, Iterator
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 from .netaddr import is_internal
 
@@ -140,6 +140,8 @@ def mask_obj(o):
         return mask_text(o)
     if isinstance(o, list):
         return [mask_obj(x) for x in o]
+    if isinstance(o, tuple):  # Counter.most_common() 같은 (값, 수) 쌍도 가린다(NFR-06)
+        return tuple(mask_obj(x) for x in o)
     if isinstance(o, dict):
         out = {}
         for k, v in o.items():
@@ -398,6 +400,33 @@ _SSH_RESULT = re.compile(
     r"(?:invalid user\s+)?(?P<user>\S+)\s+from\s+(?P<ip>[\d.a-fA-F:]+)(?:\s+port\s+(?P<port>\d+))?")
 # 키 인증만 허용한 서버는 "Failed password" 없이 이 줄만 남는다(없는 사용자 이름으로 접속 시도)
 _SSH_INVALID = re.compile(r"^Invalid user\s+(?P<user>\S*)\s+from\s+(?P<ip>[\d.a-fA-F:]+)(?:\s+port\s+(?P<port>\d+))?")
+# 비밀번호 줄 없이 인증 단계에서 끊긴 접속(OpenSSH 7.5 이후): 공개키만 허용한 서버나 MaxAuthTries에 걸린
+# 무차별 대입은 이 줄만 남는다. 같은 접속(pid)에 Failed·Invalid 줄이 있으면 세지 않는다(한 시도를 두 번 셈)
+_SSH_PREAUTH = re.compile(r"^(?:Disconnected from|Connection closed by|Connection reset by)\s+"
+                          r"(?:authenticating|invalid) user\s+(?P<user>\S*)\s+(?P<ip>[\d.a-fA-F:]+)\s+port\s+(?P<port>\d+)"
+                          r"\s+\[preauth\]$")
+# 다른 줄 머리를 _AUTH_HEAD 모양으로 바꾼다.
+#   RFC 5424(rsyslog·syslog-ng의 새 형식): <38>1 2026-01-15T08:22:41+00:00 host sshd 20451 - - 메시지
+#   ISO 날짜와 시각 사이가 공백: 2020-03-24 08:38:42.344447-0700  host sshd[2519]: 메시지
+#   Solaris: host sshd[123]: [ID 800047 auth.notice] 메시지
+_RFC5424 = re.compile(r"^<\d{1,3}>1\s+(?P<ts>\S+)\s+(?P<host>\S+)\s+(?P<app>\S+)\s+(?P<pid>\S+)\s+\S+\s+"
+                      r"(?:-|(?:\[(?:[^\]\\]|\\.)*\])+)\s?(?P<msg>.*)$")
+_ISO_SPACE = re.compile(r"^(\d{4}-\d\d-\d\d) (\d\d:\d\d:\d\d(?:\.\d+)?)((?:Z|[+-]\d\d:?\d\d)?)\s")
+_SOLARIS_ID = re.compile(r"^(?P<head>.*?\S+(?:\[\d+\])?:\s+)\[ID \d+ [\w.]+\]\s+")
+
+
+def _auth_norm(line: str) -> str:
+    """여러 syslog 줄 머리를 전통 형식(시각 host proc[pid]: msg)으로 맞춘다. 바꿀 것이 없으면 그대로."""
+    m = _RFC5424.match(line)
+    if m:
+        pid = f"[{m['pid']}]" if m["pid"].isdigit() else ""
+        line = f"{m['ts']} {m['host']} {m['app']}{pid}: {m['msg'].lstrip(chr(0xfeff))}"
+    m = _ISO_SPACE.match(line)
+    if m:
+        line = f"{m[1]}T{m[2]}{m[3]} " + line[m.end():].lstrip()
+    if "[ID " in line:
+        line = _SOLARIS_ID.sub(lambda x: x["head"], line, count=1)
+    return line
 _SUDO = re.compile(r"(?P<who>\S+)\s*:.*?COMMAND=(?P<cmd>.+)$")
 _SUDO_TARGET = re.compile(r"\bUSER=(?P<target>[^\s;]+)")
 # sudo가 거부한 줄: "www-data : user NOT in sudoers ; ... COMMAND=..." / "3 incorrect password attempts ; ..."
@@ -427,9 +456,13 @@ def parse_sshauth(text: str, name: str = "sshauth", year: int | None = None) -> 
     """SSH 로그인 성공·실패(action=ssh_login)와 sudo·계정 생성(action=sudo|useradd)을 읽는다.
     year: 연도 없는 syslog 줄에 붙일 연도. 없으면 올해(미래가 되면 작년)로 본다."""
     events = []
-    heads = [(i, line.strip(), _AUTH_HEAD.match(line.strip())) for i, line in enumerate(text.splitlines())]
+    heads = [(i, n, _AUTH_HEAD.match(n)) for i, n in ((i, _auth_norm(line.strip()))
+                                                      for i, line in enumerate(text.splitlines()))]
     # 같은 접속(pid)의 "Failed password" 줄이 있으면 "Invalid user" 줄은 세지 않는다(한 시도를 두 번 셈)
     failed_pids = {m["pid"] for _, _, m in heads if m and m["pid"] and m["msg"].startswith("Failed ")}
+    # 인증 중 끊김 줄은 같은 접속의 Failed·Invalid 줄이 있으면 세지 않는다
+    tried_pids = failed_pids | {m["pid"] for _, _, m in heads
+                                if m and m["pid"] and m["msg"].startswith("Invalid user")}
     su_seen: set[str] = set()
     for i, line, m in heads:
         if not m:
@@ -442,6 +475,10 @@ def parse_sshauth(text: str, name: str = "sshauth", year: int | None = None) -> 
             if not r:
                 r = _SSH_INVALID.match(msg)
                 if r and m["pid"] in failed_pids:
+                    continue
+            if not r:
+                r = _SSH_PREAUTH.match(msg)
+                if r and m["pid"] in tried_pids:
                     continue
             if r:
                 ev = Event(ts=None, source="sshauth", src_ip=r["ip"], actor=r["user"], dst_port=22,
@@ -580,8 +617,8 @@ def parse_hostfw(text: str, name: str = "hostfw", year: int | None = None) -> li
 # Apache vhost_combined 형식은 줄 앞에 '가상호스트:포트'가 붙는다(Debian·Ubuntu 기본 other_vhosts_access.log). 예:
 #   www.example.com:443 203.0.113.5 - - [01/Nov/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 512 "-" "curl/8.0"
 # 앞 칸이 '이름:포트'이고 그 뒤에 세 칸(출발지·ident·user)이 더 있을 때만 가상호스트로 본다.
-_WEB = re.compile(r'^(?:(?P<vhost>[^\s:\[\]"]*[^\s\d:.\[\]"][^\s:\[\]"]*|\[[\da-fA-F:]+\]|\d{1,3}(?:\.\d{1,3}){3}):'
-                  r'(?P<vport>\d{1,5})\s+(?=\S+\s+\S+\s+\S+\s+\[))?'
+_WEB = re.compile(r'^(?:(?P<vhost>[^\s:,\[\]"]*[^\s\d:.,\[\]"][^\s:,\[\]"]*|\[[\da-fA-F:]+\]|\d{1,3}(?:\.\d{1,3}){3})'
+                  r'(?::(?P<vport>\d{1,5}))?\s+(?=[^\s,]+(?:,\s*[^\s,]+)*\s+\S+\s+\S+\s+\[))?'
                   r'(?P<ip>[^\s,]+(?:,\s*[^\s,]+)*)\s+\S+\s+(?P<user>\S+)\s+\[(?P<ts>[^\]]+)\]\s+'
                   r'"(?P<req>[^"]*)"\s+(?P<status>\d{3}|-)\s+(?P<size>\S+)'
                   r'(?:\s+"(?P<ref>[^"]*)"\s+"(?P<ua>[^"]*)")?'
@@ -592,7 +629,8 @@ _WEB = re.compile(r'^(?:(?P<vhost>[^\s:\[\]"]*[^\s\d:.\[\]"][^\s:\[\]"]*|\[[\da-
 
 _MONTHS = {m: i for i, m in enumerate(
     ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
-_CLF_TIME = re.compile(r"(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2})(?:\s*([+-]\d{4}))?$")
+# 초 뒤 소수(밀리초)가 붙는 형식도 받는다(nginx $time_local을 바꾼 설정, Splunk 공격 데이터 등)
+_CLF_TIME = re.compile(r"(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2})(?:[.,]\d+)?(?:\s*([+-]\d{4}))?$")
 
 
 def parse_clf_time(s: str) -> datetime | None:
@@ -634,6 +672,51 @@ def _client_ip(remote: str, xff: str | None) -> tuple[str, dict]:
     return remote, {"behind_proxy": True}  # 프록시 뒤인데 실제 IP를 알 수 없음
 
 
+# 접속 로그 줄이 syslog로 전달되어 앞에 syslog 머리가 붙은 경우(nginx access_log syslog:server=…, rsyslog 수집)
+#   Mar  1 10:00:00 web1 nginx[2869]: 203.0.113.5 - - [01/Mar/2026:10:00:00 +0000] "GET / HTTP/1.1" 200 …
+_SYSLOG_WRAP = re.compile(r"^(?:<\d{1,3}>)?(?:\w{3}\s+\d+\s+\d\d:\d\d:\d\d|\d{4}-\d\d-\d\dT\S+)\s+\S+\s+"
+                          r"[\w./-]+(?:\[\d+\])?:\s+(?=\S+\s)")
+# 이름="값" 형식(nginx log_format을 key="value"로 바꾼 설정. Splunk 공격 데이터의 nginx_kv 등)
+_KV = re.compile(r'(\w+)="([^"]*)"')
+# CloudFront 표준 로그(W3C, 탭 구분): date time edge bytes c-ip method host stem status referer ua query …
+_CF_LINE = re.compile(r"^\d{4}-\d\d-\d\d\t\d\d:\d\d:\d\d\t")
+_MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def _web_alt(line: str) -> str | None:
+    """Combined 형식이 아닌 접속 로그 한 줄을 Combined 형식 한 줄로 바꾼다. 모르는 형식이면 None."""
+    m = _SYSLOG_WRAP.match(line)
+    if m:
+        return line[m.end():]
+    if 'time_local="' in line:
+        d = dict(_KV.findall(line))
+        req = d.get("request")
+        if not req and d.get("uri_path"):
+            q = d.get("uri_query", "-")
+            req = f'{d.get("http_method", "GET")} {d["uri_path"]}{"?" + q if q not in ("-", "") else ""} ' \
+                  f'{d.get("protocol", "HTTP/1.1")}'
+        ip = d.get("src_ip") or d.get("remote_addr") or d.get("src")
+        if not req or not ip:
+            return None
+        cl = lambda v: (v or "-").replace('"', "%22")
+        return (f'{ip} - {d.get("user") or d.get("remote_user") or "-"} [{d["time_local"]}] "{cl(req)}" '
+                f'{d.get("status", "-")} {d.get("bytes_out") or d.get("body_bytes_sent") or "-"} '
+                f'"{cl(d.get("http_referer"))}" "{cl(d.get("http_user_agent"))}" "{cl(d.get("http_x_forwarded_for"))}"')
+    if "\t" in line and _CF_LINE.match(line):
+        f = line.split("\t")
+        if len(f) < 12:
+            return None
+        y, mo, dd = f[0].split("-")
+        if not mo.isdigit() or not 1 <= int(mo) <= 12:
+            return None
+        uq = lambda v: unquote(v or "-").replace('"', "%22")
+        uri = f[7] + ("?" + f[11] if f[11] not in ("-", "") else "")
+        proto = f[23] if len(f) > 23 and f[23].startswith("HTTP/") else "HTTP/1.1"
+        return (f'{f[4]} - - [{dd}/{_MON[int(mo) - 1]}/{y}:{f[1]} +0000] "{f[5]} {uri.replace(chr(34), "%22")} {proto}" '
+                f'{f[8]} {f[3]} "{uq(f[9])}" "{uq(f[10])}"')
+    return None
+
+
 def parse_web_line(line: str) -> dict | None:
     """nginx·Apache 접속 로그 한 줄 → 공통 웹 요청 필드. 두 파서(이 모듈의 parse_weblog, 웹서버 점검의
     web/weblog.parse_access)가 같이 쓴다. 같은 줄이면 어느 경로로 읽어도 같은 IP·필드가 나온다.
@@ -643,7 +726,10 @@ def parse_web_line(line: str) -> dict | None:
     """
     m = _WEB.match(line)
     if not m:
-        return None
+        alt = _web_alt(line)
+        m = _WEB.match(alt) if alt else None
+        if not m:
+            return None
     ts = parse_clf_time(m["ts"])
     if ts is None:
         return None
@@ -669,7 +755,7 @@ def parse_web_line(line: str) -> dict | None:
             "status": st, "http_status": int(st) if st.isdigit() else None,
             "resp_bytes": int(size) if size.isdigit() else 0,
             "referer": (m["ref"] or "")[:300], "ua": (m["ua"] or "")[:300],
-            "vhost": f"{m['vhost']}:{m['vport']}" if m["vhost"] else None}
+            "vhost": (f"{m['vhost']}:{m['vport']}" if m["vport"] else m["vhost"]) if m["vhost"] else None}
 
 
 def web_extra(w: dict) -> dict:
@@ -687,7 +773,7 @@ def parse_weblog(text: str, name: str = "weblog") -> list[Event]:
     events = []
     for i, line in enumerate(text.splitlines()):
         line = line.strip()
-        if not line:
+        if not line or line.startswith("#"):  # W3C 머리 줄(#Version·#Fields: CloudFront·IIS)
             continue
         w = parse_web_line(line)
         if not w:
@@ -884,6 +970,10 @@ def ct_flags(action: str, params, record: dict) -> list[str]:
     flags = []
     if action == "ec2:ModifyInstanceAttribute" and "userData" in txt:
         flags.append("userdata")
+    # EventBridge 예약 실행: 주기(scheduleExpression) 규칙을 만들거나 그 대상으로 Lambda를 붙임(지속성)
+    if (action == "events:PutRule" and "scheduleExpression" in txt) or (
+            action == "events:PutTargets" and ":lambda:" in txt) or action == "scheduler:CreateSchedule":
+        flags.append("schedule")
     if action == "ec2:DescribeInstanceAttribute" and "userData" in txt:
         flags.append("userdata_read")  # 시작 스크립트에는 비밀번호·키가 자주 들어 있다
     if action == "s3:PutBucketVersioning" and re.search(r'"Status"\s*:\s*"Suspended"', txt):
@@ -964,6 +1054,9 @@ def _console_failed(r: dict) -> bool:
     return isinstance(re_, dict) and str(re_.get("ConsoleLogin", "")).lower() == "failure"
 
 
+SERVICE_PRINCIPALS = ("lambda.amazonaws.com", "ecs-tasks.amazonaws.com", "ec2.amazonaws.com")
+
+
 def cloudtrail_record_to_event(r: dict, ref: str) -> Event | None:
     try:
         ts = _iso(r["eventTime"])
@@ -997,6 +1090,12 @@ def cloudtrail_record_to_event(r: dict, ref: str) -> Event | None:
     if flags:
         extra["flags"] = flags
     src = r.get("sourceIPAddress")
+    # AWS 서비스(Lambda·ECS 작업·EC2)가 역할을 맡으며 받은 임시 키. 이 키가 서비스 밖에서 쓰이면 유출이다
+    if act == "sts:AssumeRole" and isinstance(src, str) and src.endswith(SERVICE_PRINCIPALS):
+        cred = (r.get("responseElements") or {}).get("credentials") if isinstance(r.get("responseElements"), dict) else None
+        if isinstance(cred, dict) and cred.get("accessKeyId"):
+            extra["issued_key"] = str(cred["accessKeyId"])
+            extra["issued_by"] = src
     actor = arn or ident.get("type") or ident.get("invokedBy")
     key = ident.get("accessKeyId")
     return Event(
@@ -1128,7 +1227,7 @@ def detect_kind(name: str, text: str) -> str | None:
                        ("waf", ("waf",)), ("alb", ("alb", "elb")),
                        ("hostfw", ("hostfw", "iptables", "nftables", "ufw", "kern", "firewall")),
                        ("weberror", ("error",)),
-                       ("weblog", ("nginx", "apache", "httpd", "access", "weblog")),
+                       ("weblog", ("nginx", "apache", "httpd", "access", "weblog", "cloudfront")),
                        ("sshauth", ("auth", "secure", "ssh"))):
         if any(k in n for k in keys):
             return kind
@@ -1145,7 +1244,8 @@ def detect_kind(name: str, text: str) -> str | None:
         return "sshauth"
     if _NGINX_ERR.match(head) or _APACHE_ERR.match(head):
         return "weberror"
-    if _WEB.match(head.splitlines()[0] if head else ""):
+    first_data = next((ln for ln in head.splitlines() if ln.strip() and not ln.startswith("#")), "")
+    if parse_web_line(first_data.strip()):
         return "weblog"
     first = head.splitlines()[0] if head else ""
     parts = first.split()

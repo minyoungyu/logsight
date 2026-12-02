@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_autostart_sshkey/videoserver",
+ "run": 3,
+ "site": "CAM-LDS scenario_1_autostart_sshkey/videoserver",
+ "n_events": 26415,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 22407,
+    "output_tokens": 4133,
+    "usd": 0.004307
+   },
+   "validation": {
+    "evidence_total": 34,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 37826,
+   "summary": "192.42.1.174 주소에서 2025-09-22 16:29~16:30 사이 자동 취약점 스캐너(Nikto)와 퍼징 도구로 보이는 대량 요청이 있었습니다. 제시된 주요 공격 요청은 404, 400 응답으로 실패했고, 웹셸 파일이나 명령 실행 흔적은 확인되지 않았습니다. 다만 집계에 RFI 성공 4건, XSS 성공 1건, 스캐너 성공 79건이 적혀 있으나 해당 로그 줄은 이 입력에 없어 실제 성공 여부는 확인하지 못했습니다. 이 부분을 직접 확인하기 전까지는 침해로 단정할 수 없습니다."
+  }
+ ],
+ "usd": 0.004307,
+ "seconds": 21.7,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

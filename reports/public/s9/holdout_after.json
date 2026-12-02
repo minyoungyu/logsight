@@ -1,0 +1,314 @@
+{
+ "16_online_shop": {
+  "lines": 178939,
+  "parsed": 178939,
+  "lines_flagged": {
+   "k": 1062,
+   "n": 178939,
+   "rate": 0.0059,
+   "ci95": [
+    0.0056,
+    0.0063
+   ]
+  },
+  "ips_flagged": {
+   "k": 17,
+   "n": 6924,
+   "rate": 0.0025,
+   "ci95": [
+    0.0015,
+    0.0039
+   ]
+  },
+  "rules_on_lines": {
+   "WEBLOG_ENUM_404": 623,
+   "WEBLOG_ROBOTS_HIDDEN": 265,
+   "WEBLOG_ADMIN_FORGED": 126,
+   "WEBLOG_ADMIN_ACCESS": 126,
+   "WEBLOG_SENSITIVE_FILE": 16,
+   "WEBLOG_WEBSHELL_ACCESS": 14,
+   "WEBLOG_UPLOAD_EXEC": 14,
+   "WEBLOG_DIR_LISTING": 5
+  }
+ },
+ "08_kyoushi_access": {
+  "lines": 408477,
+  "attack_lines_flagged": {
+   "k": 406205,
+   "n": 406402,
+   "rate": 0.9995,
+   "ci95": [
+    0.9994,
+    0.9996
+   ]
+  },
+  "benign_lines_flagged": {
+   "k": 0,
+   "n": 2075,
+   "rate": 0.0,
+   "ci95": [
+    0,
+    0.0018
+   ]
+  },
+  "by_label": {
+   "dirb": {
+    "k": 406198,
+    "n": 406392,
+    "rate": 0.9995,
+    "ci95": [
+     0.9995,
+     0.9996
+    ]
+   },
+   "webshell_upload": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.5615
+    ]
+   },
+   "webshell_cmd": {
+    "k": 7,
+    "n": 7,
+    "rate": 1.0,
+    "ci95": [
+     0.6457,
+     1
+    ]
+   }
+  },
+  "attacker_ips_flagged": [
+   "172.16.100.151"
+  ]
+ },
+ "08_kyoushi_auth": {
+  "lines": 777,
+  "attack_lines_flagged": {
+   "k": 4,
+   "n": 12,
+   "rate": 0.3333,
+   "ci95": [
+    0.1381,
+    0.6094
+   ]
+  },
+  "benign_lines_flagged": {
+   "k": 0,
+   "n": 765,
+   "rate": 0.0,
+   "ci95": [
+    0,
+    0.005
+   ]
+  },
+  "by_label": {
+   "escalate": {
+    "k": 2,
+    "n": 9,
+    "rate": 0.2222,
+    "ci95": [
+     0.0632,
+     0.5474
+    ]
+   },
+   "escalated_sudo_command": {
+    "k": 0,
+    "n": 1,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.7935
+    ]
+   },
+   "escalated_sudo_session": {
+    "k": 2,
+    "n": 2,
+    "rate": 1.0,
+    "ci95": [
+     0.3424,
+     1
+    ]
+   }
+  },
+  "attacker_ips_flagged": [
+   null
+  ]
+ },
+ "08_kyoushi_unlabeled_access": {
+  "lines": 9039,
+  "parsed": 9039,
+  "lines_flagged": {
+   "k": 128,
+   "n": 9039,
+   "rate": 0.0142,
+   "ci95": [
+    0.0119,
+    0.0168
+   ]
+  },
+  "rules": {
+   "WEBLOG_ADMIN_ACCESS": 107,
+   "WEBLOG_UPLOAD_EXEC": 21,
+   "WEBLOG_LARGE_EXFIL": 10
+  }
+ },
+ "09_botsv1_iis": {
+  "lines": 22613,
+  "parsed": 22613,
+  "lines_flagged": {
+   "k": 3272,
+   "n": 22613,
+   "rate": 0.1447,
+   "ci95": [
+    0.1402,
+    0.1493
+   ]
+  },
+  "ips_flagged": {
+   "k": 2,
+   "n": 5,
+   "rate": 0.4,
+   "ci95": [
+    0.1176,
+    0.7693
+   ]
+  },
+  "rules_on_lines": {
+   "WEBLOG_ENUM_404": 2108,
+   "WEBLOG_SQLI": 493,
+   "WEBLOG_TRAVERSAL": 353,
+   "WEBLOG_RFI": 223,
+   "WEBLOG_EXPLOIT_5XX": 213,
+   "WEBLOG_XSS": 112,
+   "WEBLOG_CMD_INJECTION": 72,
+   "WEBLOG_IDOR_ENUM": 47,
+   "WEBLOG_SENSITIVE_FILE": 24,
+   "WEBLOG_UPLOAD_EXEC": 17,
+   "WEBLOG_SCANNER": 7,
+   "WEBLOG_EXPLOIT_PROBE": 1
+  },
+  "skipped_raw": 2,
+  "known_attackers": {
+   "40.80.148.42": [
+    "WEBLOG_CMD_INJECTION",
+    "WEBLOG_ENUM_404",
+    "WEBLOG_EXPLOIT_5XX",
+    "WEBLOG_IDOR_ENUM",
+    "WEBLOG_RFI",
+    "WEBLOG_SENSITIVE_FILE",
+    "WEBLOG_SQLI",
+    "WEBLOG_TRAVERSAL",
+    "WEBLOG_UPLOAD_EXEC",
+    "WEBLOG_XSS"
+   ],
+   "23.22.63.114": []
+  },
+  "other_ips_flagged": [
+   [
+    "192.168.2.50",
+    [
+     "WEBLOG_ENUM_404",
+     "WEBLOG_EXPLOIT_PROBE",
+     "WEBLOG_SCANNER"
+    ]
+   ]
+  ]
+ },
+ "14_tanner": {
+  "requests": 2544,
+  "parsed": 2544,
+  "non_index_flagged": {
+   "k": 449,
+   "n": 483,
+   "rate": 0.9296,
+   "ci95": [
+    0.9032,
+    0.9492
+   ]
+  },
+  "index_flagged": {
+   "k": 448,
+   "n": 2061,
+   "rate": 0.2174,
+   "ci95": [
+    0.2001,
+    0.2357
+   ]
+  },
+  "by_type": {
+   "index": {
+    "k": 448,
+    "n": 2061,
+    "rate": 0.2174,
+    "ci95": [
+     0.2001,
+     0.2357
+    ]
+   },
+   "unknown": {
+    "k": 446,
+    "n": 464,
+    "rate": 0.9612,
+    "ci95": [
+     0.9395,
+     0.9753
+    ]
+   },
+   "xss": {
+    "k": 0,
+    "n": 13,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.2281
+    ]
+   },
+   "wp-content": {
+    "k": 0,
+    "n": 3,
+    "rate": 0.0,
+    "ci95": [
+     0,
+     0.5615
+    ]
+   },
+   "rfi": {
+    "k": 3,
+    "n": 3,
+    "rate": 1.0,
+    "ci95": [
+     0.4385,
+     1
+    ]
+   }
+  }
+ },
+ "18_web_robot_library": {
+  "lines": 42546,
+  "parsed": 42546,
+  "lines_flagged": {
+   "k": 1,
+   "n": 42546,
+   "rate": 0.0,
+   "ci95": [
+    0.0,
+    0.0001
+   ]
+  },
+  "ips_flagged": {
+   "k": 1,
+   "n": 490,
+   "rate": 0.002,
+   "ci95": [
+    0.0004,
+    0.0115
+   ]
+  },
+  "rules_on_lines": {
+   "WEBLOG_SCANNER": 1
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_validaccount_sshkey/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_validaccount_sshkey/videoserver",
+ "n_events": 26406,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21465,
+    "output_tokens": 4388,
+    "usd": 0.00434
+   },
+   "validation": {
+    "evidence_total": 25,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36876,
+   "summary": "192.42.1.174에서 자동 스캐너(Nikto 등)와 퍼저로 보이는 대량 요청이 10:34~10:35 사이에 들어왔습니다. 경로 조작, 명령 삽입, RFI, SQL 인젝션, 업로드 폴더 접근 같은 공격 '시도'가 대부분 404·400 같은 실패 응답으로 끝났고, 공격이 성공했다는 확인 근거(웹셸, 업로드 스크립트 실행, 공격 후 로그인 성공, 500 응답, 대량 데이터 유출)는 이 사건 자료에서 찾지 못했습니다. 다만 집계상 RFI 성공 4건, XSS 성공 1건이 있는데 해당 요청 원문이 제공되지 않아 확인이 필요합니다."
+  }
+ ],
+ "usd": 0.004341,
+ "seconds": 22.5,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

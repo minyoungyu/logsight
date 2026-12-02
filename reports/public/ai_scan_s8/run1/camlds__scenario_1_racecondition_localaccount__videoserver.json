@@ -1,0 +1,63 @@
+{
+ "unit": "camlds:scenario_1_racecondition_localaccount/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_racecondition_localaccount/videoserver",
+ "n_events": 21,
+ "n_groups": 2,
+ "overall_rules": "likely_breached",
+ "overall_ai": "likely_breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2557,
+    "output_tokens": 2624,
+    "usd": 0.001568
+   },
+   "validation": {
+    "evidence_total": 8,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1315,
+   "summary": "webadmin 계정으로 192.42.1.174에서 sudo가 성공했고, 그 명령으로 /etc/shadow(비밀번호 해시 파일)를 읽은 기록이 있습니다. 웹 서비스 계정이 비밀번호 해시를 읽은 것은 정상 업무로 보기 어려워 권한 상승이 있었을 가능성이 높습니다. 다만 이 한 건만으로 공격자가 확실히 들어왔다고 단정할 수는 없어 '가능성 높음'으로 판단합니다. 같은 계정의 로그인과 sudo 기록이 더 있다고 나오지만 이 자료에는 없어 함께 확인이 필요합니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2434,
+    "output_tokens": 1514,
+    "usd": 0.001
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1168,
+   "summary": "서버에 'webadmin'이라는 새 계정이 생성된 기록이 1건 확인됐습니다. 웹 공격 시도, 웹셸, 업로드된 스크립트 실행, 공격 뒤 로그인 성공 같은 근거는 없습니다. 관리자가 직접 만든 계정일 수도 있어서, 승인된 작업인지 확인하기 전까지는 침해라고 단정하기 어렵습니다."
+  }
+ ],
+ "usd": 0.002568,
+ "seconds": 20.2,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

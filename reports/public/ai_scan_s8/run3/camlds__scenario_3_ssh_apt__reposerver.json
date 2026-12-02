@@ -1,0 +1,37 @@
+{
+ "unit": "camlds:scenario_3_ssh_apt/reposerver",
+ "run": 3,
+ "site": "CAM-LDS scenario_3_ssh_apt/reposerver",
+ "n_events": 52,
+ "n_groups": 1,
+ "overall_rules": "likely_breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 6652,
+    "output_tokens": 2862,
+    "usd": 0.002096
+   },
+   "validation": {
+    "evidence_total": 42,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 9085,
+   "summary": "192.42.1.174 주소에서 10초 남짓 사이에 SSH 로그인 실패가 17번 있었고, 그 뒤 john 계정 로그인이 두 번 성공했습니다. 공격자가 비밀번호를 알아낸 것으로 보이므로 침해된 것으로 판단합니다. 로그인 이후 무엇을 했는지는 로그에 없어 확인하지 못했습니다."
+  }
+ ],
+ "usd": 0.002096,
+ "seconds": 13.5,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

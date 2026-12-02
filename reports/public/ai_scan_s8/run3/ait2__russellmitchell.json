@@ -1,0 +1,106 @@
+{
+ "unit": "ait2:russellmitchell",
+ "run": 3,
+ "site": "AIT-LDS russellmitchell/intranet_server",
+ "n_events": 11239,
+ "n_groups": 4,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 18069,
+    "output_tokens": 5742,
+    "usd": 0.004678
+   },
+   "validation": {
+    "evidence_total": 35,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 31591,
+   "summary": "외부 IP 172.19.131.174에서 웹 서버 취약점을 찾는 스캔이 시작된 뒤, 업로드 폴더에 있던 PHP 파일(ekmkimzkps-1642996700.9285.php)을 통해 서버 명령 실행이 여러 번 성공(HTTP 200)했습니다. 명령 실행 뒤 큰 응답도 나갔고, 관리자 페이지 접근도 로그인 기록 없이 한 번 성공했습니다. 이 근거로 침해된 것으로 판단합니다. 다만 파일 점검 결과와 전체 로그가 없어 피해 범위는 아직 확정하기 어렵습니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3219,
+    "output_tokens": 3562,
+    "usd": 0.002103
+   },
+   "validation": {
+    "evidence_total": 14,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2428,
+   "summary": "공격자 IP 172.19.131.174가 업로드 폴더에 있던 PHP 파일(ekmkimzkps-1642996700.9285.php)을 실행했고 서버가 200 응답을 돌려줬습니다. 요청 파라미터(wp_meta)에는 base64로 감싼 bash 명령이 들어 있었고, 이 명령은 외부 주소 192.168.230.122의 47124번 포트로 연결을 여는 역접속(리버스 셸) 형태입니다. 연결이 실제로 성공했는지는 로그에 없어 확인되지 않았습니다. 웹셸 실행과 명령 삽입이 성공 상태로 기록되어 침해된 것으로 판단합니다."
+  },
+  {
+   "id": "INC-003",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2480,
+    "output_tokens": 1972,
+    "usd": 0.001234
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1215,
+   "summary": "웹 서비스 계정 www-data가 jhall 사용자로 su 전환에 성공한 기록이 1건 있습니다. 웹 공격이나 웹셸 흔적은 이 사건 데이터에 없어서 침해로 확정할 수는 없지만, 웹 계정이 일반 사용자 권한을 얻은 것은 실제로 성공한 사실이므로 가볍게 넘기면 안 됩니다. 지금 당장 어떤 경로로 이 전환이 일어났는지 확인해야 합니다."
+  },
+  {
+   "id": "INC-005",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2505,
+    "output_tokens": 2140,
+    "usd": 0.001321
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1234,
+   "summary": "인증 로그에서 계정 'jhall'이 sudo로 권한 상승에 성공한 기록이 1건 확인되었습니다. 탐지 내용에는 /etc/shadow 읽기도 포함되어 있습니다. 웹 공격이나 외부 접속 흔적은 이 사건에서 확인되지 않았습니다. 관리자가 정상 작업을 한 것일 수도 있으므로, jhall 계정의 사용 목적을 바로 확인해야 합니다."
+  }
+ ],
+ "usd": 0.009335,
+ "seconds": 62.7,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

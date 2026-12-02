@@ -1,0 +1,127 @@
+{
+ "transactions": 5333,
+ "parsed": 5333,
+ "any_attack_tag_flagged": {
+  "k": 3315,
+  "n": 4522,
+  "rate": 0.7331,
+  "ci95": [
+   0.72,
+   0.7458
+  ]
+ },
+ "no_attack_tag_flagged": {
+  "k": 186,
+  "n": 811,
+  "rate": 0.2293,
+  "ci95": [
+   0.2017,
+   0.2595
+  ]
+ },
+ "by_tag": {
+  "attack-lfi": {
+   "k": 2756,
+   "n": 2769,
+   "rate": 0.9953,
+   "ci95": [
+    0.992,
+    0.9973
+   ]
+  },
+  "attack-protocol": {
+   "k": 768,
+   "n": 1835,
+   "rate": 0.4185,
+   "ci95": [
+    0.3962,
+    0.4412
+   ]
+  },
+  "attack-injection-php": {
+   "k": 32,
+   "n": 121,
+   "rate": 0.2645,
+   "ci95": [
+    0.194,
+    0.3494
+   ]
+  },
+  "attack-rce": {
+   "k": 33,
+   "n": 71,
+   "rate": 0.4648,
+   "ci95": [
+    0.3536,
+    0.5796
+   ]
+  },
+  "scanner": {
+   "k": 13,
+   "n": 13,
+   "rate": 1.0,
+   "ci95": [
+    0.7719,
+    1
+   ]
+  },
+  "attack-reputation-scanner": {
+   "k": 13,
+   "n": 13,
+   "rate": 1.0,
+   "ci95": [
+    0.7719,
+    1
+   ]
+  },
+  "attack-xss": {
+   "k": 5,
+   "n": 5,
+   "rate": 1.0,
+   "ci95": [
+    0.5655,
+    1
+   ]
+  },
+  "attack-rfi": {
+   "k": 0,
+   "n": 1,
+   "rate": 0.0,
+   "ci95": [
+    0,
+    0.7935
+   ]
+  },
+  "attack-sqli": {
+   "k": 0,
+   "n": 1,
+   "rate": 0.0,
+   "ci95": [
+    0,
+    0.7935
+   ]
+  },
+  "attack-generic": {
+   "k": 0,
+   "n": 1,
+   "rate": 0.0,
+   "ci95": [
+    0,
+    0.7935
+   ]
+  }
+ },
+ "rules_on_lines": {
+  "WEBLOG_ENUM_404": 2697,
+  "WEBLOG_SENSITIVE_FILE": 2398,
+  "WEBLOG_IDOR_ENUM": 286,
+  "WEBLOG_TRAVERSAL": 103,
+  "WEBLOG_CMD_INJECTION": 29,
+  "WEBLOG_BACKUP_LEAK": 27,
+  "WEBLOG_SCANNER": 13,
+  "WEBLOG_XSS": 5,
+  "WEBLOG_ADMIN_ACCESS": 2,
+  "WEBLOG_ADMIN_FORGED": 2,
+  "WEBLOG_RFI": 1
+ }
+}

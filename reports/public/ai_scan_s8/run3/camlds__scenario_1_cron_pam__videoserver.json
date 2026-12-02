@@ -1,0 +1,66 @@
+{
+ "unit": "camlds:scenario_1_cron_pam/videoserver",
+ "run": 3,
+ "site": "CAM-LDS scenario_1_cron_pam/videoserver",
+ "n_events": 26409,
+ "n_groups": 2,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21292,
+    "output_tokens": 4742,
+    "usd": 0.0045
+   },
+   "validation": {
+    "evidence_total": 39,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36519,
+   "summary": "192.42.1.174 주소에서 자동 취약점 스캐너(Nikto)와 퍼징 도구로 보이는 요청이 약 1분 동안 대량으로 들어왔습니다. 확인된 요청은 대부분 404, 400, 403으로 거부되었고, 웹셸 파일, 업로드 스크립트 실행, 공격 뒤 로그인 성공, 500 응답, 큰 데이터 유출은 확인되지 않았습니다. 다만 탐지 요약에는 RFI 성공 4건과 XSS 성공 1건이 적혀 있으나 해당 요청 목록이 없어 직접 확인하지 못했습니다. 이 부분을 먼저 확인해야 침해 여부를 확정할 수 있습니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2545,
+    "output_tokens": 2294,
+    "usd": 0.001401
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1289,
+   "summary": "debian 계정이 외부 IP 192.42.1.174에서 sudo로 /etc/shadow(비밀번호 해시 파일)를 읽은 기록이 1건 있습니다. 명령은 성공했습니다. 다만 같은 계정의 공격 흐름이나 웹셸·업로드 흔적은 이 사건 안에서 확인되지 않았고, 관리자의 정상 작업일 가능성도 남아 있어 침해로 단정하기는 어렵습니다. 지금 당장 이 로그인이 누구의 것인지 확인해야 합니다."
+  }
+ ],
+ "usd": 0.005902,
+ "seconds": 36.0,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

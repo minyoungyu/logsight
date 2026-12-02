@@ -1,0 +1,42 @@
+{
+ "name": "S9 새 공개 데이터 20개: 개발용·보류용을 먼저 나누고 고치기 전 코드로 한 번 잰다",
+ "decided_at": "2026-11-29T16:50Z (엔진 출력을 보기 전. 내려받을 때 파일 목록과 첫 몇 줄만 봄)",
+ "requested_by": "사용자 2026-11-29 16:38Z(01:38 KST) '현재 받은 데이터들을 기반으로 돌려서 테스트 진행하고 부족한 부분들을 매꿔'",
+ "data_root": "/mnt/project-files/공개데이터셋_수집 (README_데이터셋_목록.md). 원본은 저장소에 넣지 않고 결과 숫자만 둔다",
+ "engine_commit": "b9dfb4381dd5f99ef3867754d26158774c491f96 (main, S8과 같은 엔진)",
+ "engine_rule": "모든 데이터를 이 커밋으로 먼저 잰다. 개발용의 놓침·오탐·못 읽는 줄만 열어 보고 고친다. 고친 뒤 개발용·보류용을 한 번씩 다시 잰다. 개발용의 고친 뒤 숫자는 '개발 점수'로 따로 적는다",
+ "dev": {
+  "17_security_gym": "exp_7d_brute_v4(정상 서버 auth·nginx + SSH 대입)와 campaigns_v2(공격 5종). 줄 라벨 is_malicious로 줄 재현율·정상 줄 오탐률, 공격 캠페인 단위 탐지",
+  "12_cloud_attack_observability_2026": "AWS 공격 35종의 y(공격 있음)/n(공격 없음) 짝. 공격별로 y에서 표시된 규칙과 n에서 표시된 규칙을 비교. y에만 있는 표시 = 탐지, n의 표시 = 오탐 후보",
+  "06_crowdsec_hub_tests": "LogSight가 읽는 형식(nginx·apache·ssh·AWS CloudTrail·ALB·CloudFront)의 시나리오 시험. 기대 경보가 있는 시험에서 LogSight가 무언가를 표시했는지",
+  "13_splunk_attack_data_web_linux": "CloudTrail 아닌 웹·리눅스 38개. 데이터마다 표시 여부",
+  "04_loghub": "OpenSSH 실제 SSH 대입(LabSZ). 대입 IP를 잡는지와 성공 로그인 뒤 흐름",
+  "02_modsecurity_owasp": "CRS가 막은 실제 악성 요청. 요청 줄로 바꿔 넣고, CRS 공격 분류(SQLi·XSS·LFI·RCE 등)별로 LogSight가 표시한 비율. 하루치(01-Aug-2025)만",
+  "01_flaws2_cloudtrail": "공격자 IP 104.102.221.250의 흐름을 잡는지"
+ },
+ "holdout": {
+  "16_online_shop_dec2025": "정상 기준선. 표시된 줄을 규칙별로 세고 EClog처럼 사람이 실제 공격인지 분류해 라벨 보정 오탐률",
+  "08_kyoushi_lds": "labels의 줄 라벨로 줄 재현율·정상 줄 오탐률·공격 단계 탐지 (scenario1·2 인트라넷 서버)",
+  "09_botsv1_web": "IIS 로그를 접근 로그 줄로 바꿔 공개 정답(40.80.148.42 Acunetix 스캔, 23.22.63.114 관리자 로그인 대입)을 잡는지",
+  "14_tpot_sweetie_tanner_web_honeypot": "Tanner 탐지 유형(lfi·rfi·sqli·xss·cmd_exec)별 표시 비율",
+  "18_web_robot_detection_auth_gr": "정상 기준선(앞 30MB). 규칙별 표시 줄 수"
+ },
+ "holdout_rule": "고치는 동안 보류용은 전체 숫자만 보고 놓친 줄·오탐 줄은 열지 않는다",
+ "parser_coverage_only": {
+  "05_elastic_integrations_fixtures": "형식별로 읽은 줄 비율",
+  "10_fail2ban_test_logs": "sshd·apache·nginx 계열 파일에서 읽은 줄 비율",
+  "15_wazuh_ruleset_tests": "sshd·sudo·su·pam·apache·nginx 시험 줄에서 읽은 줄 비율"
+ },
+ "excluded": {
+  "03_cyberlab_cowrie": "Cowrie JSON은 LogSight 입력 형식이 아님(못 읽는 형식으로 보고)",
+  "07_cse_cic_ids2018_ubuntu": "sshd·웹 접근 로그가 없음",
+  "11_casinolimit": "라벨이 auditd 이벤트 기준이라 auth.log 정답이 없음",
+  "19_opencitations_access_2026": "IP 해시 CSV, 이번 범위에서 뺌",
+  "20_multisource_lan_2026": "대부분 네트워크 플로"
+ },
+ "limits": [
+  "내려받을 때 각 데이터의 첫 몇 줄은 이미 봤다",
+  "CrowdSec·fail2ban·Wazuh 시험 로그는 다른 도구의 규칙 시험용이라 실제 공격 분포가 아니다",
+  "열린 PR #66(규칙 62→76)·#67(ENUM_404)은 main에 없으므로 이 측정에 들어가지 않는다"
+ ]
+}

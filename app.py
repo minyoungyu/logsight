@@ -187,13 +187,15 @@ class _Syslog:
 
 
 def _same_origin(request: Request) -> bool:
-    if request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
+    fetch_site = request.headers.get("sec-fetch-site")
+    if (fetch_site or "same-origin") not in ("same-origin", "none"):
         return False
     origin = request.headers.get("origin")
     if origin == "null":
-        # 이 앱은 Referrer-Policy: no-referrer라 브라우저가 같은 사이트의 폼 POST에도 Origin: null을 보낸다(Fetch 표준).
-        # 그때는 브라우저가 붙이는 Sec-Fetch-Site가 same-origin일 때만 받는다(이 머리글이 없는 오래된 브라우저는 거부)
-        return request.headers.get("sec-fetch-site") == "same-origin"
+        # 크롬은 Referrer-Policy: no-referrer인 화면에서 보낸 폼에도 Origin을 null로 붙인다.
+        # 이때는 브라우저가 직접 채우는(페이지가 바꿀 수 없는) Sec-Fetch-Site가 same-origin일 때만 받는다.
+        # 샌드박스 iframe·다른 사이트발 null은 Sec-Fetch-Site가 cross-site라 위에서 걸린다.
+        return fetch_site == "same-origin"
     if not origin:
         return True
     return urlsplit(origin).netloc == request.headers.get("host", "")

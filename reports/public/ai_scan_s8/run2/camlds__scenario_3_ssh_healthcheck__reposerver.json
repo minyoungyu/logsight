@@ -1,0 +1,37 @@
+{
+ "unit": "camlds:scenario_3_ssh_healthcheck/reposerver",
+ "run": 2,
+ "site": "CAM-LDS scenario_3_ssh_healthcheck/reposerver",
+ "n_events": 26,
+ "n_groups": 1,
+ "overall_rules": "likely_breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 6857,
+    "output_tokens": 3177,
+    "usd": 0.002274
+   },
+   "validation": {
+    "evidence_total": 40,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 9480,
+   "summary": "IP 192.42.1.174에서 admin, root, john 계정으로 SSH 로그인을 18번 연속 실패한 뒤, 같은 IP에서 john 계정 로그인이 성공했습니다. 이후 27초 뒤에도 john 로그인 성공이 한 번 더 기록되어, 공격자가 계정에 들어갔을 가능성이 높습니다. 웹 파일 점검 결과는 입력에 없어 확인하지 못했습니다."
+  }
+ ],
+ "usd": 0.002274,
+ "seconds": 14.1,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}
