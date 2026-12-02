@@ -94,12 +94,16 @@
    },
    "auto_linked_to_pytest": 114
   },
-  "total": 549,
+  "total": 568,
   "files": 56,
   "top_files": [
    {
     "file": "tests/test_web.py",
     "n": 44
+   },
+   {
+    "file": "tests/test_dashboard.py",
+    "n": 30
    },
    {
     "file": "tests/test_normalize.py",
@@ -112,10 +116,6 @@
    {
     "file": "tests/test_report_briefing.py",
     "n": 25
-   },
-   {
-    "file": "tests/test_ctf_rehearsal_fp.py",
-    "n": 18
    }
   ],
   "sources": [
@@ -299,7 +299,7 @@
  ],
  "inputs_sha256_12": {
   "docs/데이터_전수_라벨검증_2026-11-26.md": "86a0ec6b4556",
-  "docs/테스트_체크리스트.md": "a32fbf313ad9",
+  "docs/테스트_체크리스트.md": "fb2be978a53a",
   "reports/public/camlds_s1.json": "0176ac0678d1",
   "reports/public/camlds_s3_inetfw.json": "e9cb082089aa",
   "reports/public/camlds_s3_linuxshare.json": "e1b2d8af40e2",

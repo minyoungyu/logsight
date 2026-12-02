@@ -541,7 +541,7 @@ def plain_extras(r: dict, x: dict) -> tuple[str, str]:
         more.append(f"<b>분석하며 가정한 것 {len(asm)}가지</b><br>시간대나 빠진 설정 파일처럼 개발자가 확인할 내용입니다. ‘자세히’ 보기의 전체 분석에 있습니다.")
     about_html = (f"<div class='card pad' data-role=about style='margin-bottom:14px'><b>이 판정에 대해</b>{_plain_list([T(a) if '<' not in a else a for a in about])}</div>"
                   if about else "")
-    more_html = (f"<div class=hd><h2>더 확인할 것</h2></div><div class='card pad' data-role=more>"
+    more_html = ("<div class=hd><h2>더 확인할 것</h2></div><div class='card pad' data-role=more>"
                  + "<hr style='border:0;border-top:1px solid var(--line);margin:14px 0'>".join(more) + "</div>") if more else ""
     return about_html, more_html
 
@@ -823,7 +823,7 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
             f"<button data-p=p4 role=tab>{'기록' if simple else '근거'}</button>"
             + ("" if simple or not full else "<button data-p=p5 role=tab>전체 분석</button>") + "</nav>"
             "<div class='grid cols' style='margin-top:22px'><div>"
-            f"<section class='pane on' id=p1><div class=hd style='margin-top:0'><h2>먼저 할 일</h2>"
+            "<section class='pane on' id=p1><div class=hd style='margin-top:0'><h2>먼저 할 일</h2>"
             + (f"<span class='act deskonly'>{send}</span>" if simple else "<span class='t3 xs act'>자동으로 실행하지 않습니다</span>") + "</div>"
             + ("<p class='t2 sm' style='margin:-4px 2px 12px'>명령은 숨겼습니다. ‘개발자에게 보내기’로 넘기거나 위에서 ‘자세히’로 바꾸면 보입니다.</p>" if simple and x["first"] else "")
             + 
