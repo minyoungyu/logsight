@@ -11,7 +11,7 @@ import os
 import sys
 from pathlib import Path
 
-SIZES = {"데스크톱 1366×768": (1366, 768), "휴대폰 390×664": (390, 664)}
+SIZES = {"데스크톱 1366×768": (1366, 768), "휴대폰 390×844": (390, 844)}
 TARGETS = {"결론 문장": "#conclusion .lead", "먼저 할 일 1번": "#conclusion ol.now li"}
 
 
