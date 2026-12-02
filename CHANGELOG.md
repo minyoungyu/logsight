@@ -5,6 +5,12 @@
 
 ## [Unreleased]
 
+코드 프리즈(12/2) 뒤에는 시연을 막는 버그 고침만 들어간다([코드프리즈_판단.md](docs/코드프리즈_판단.md)).
+
+## [0.5.0] - 2026-12-02 (코드 프리즈, 시험판)
+
+대회 최종보고서(12/11)·본선 시연(12/18)에 쓰는 코드. 규칙 62개, 테스트 549개. 열린 PR 중 #62·#63·#64·#65·#67·#68·#69·#70을 넣었고 #66(규칙 62→76)은 대회 뒤로 미뤘다.
+
 ### Added
 - 정량 결과 표(`docs/정량_결과표.md`, `reports/quant/quant_table.json`): 규칙 수, 테스트 케이스 수(pytest 수집 수·사양서 체크리스트 TC 수), 정답 데이터 분포를 `scripts/quant_table.py`가 코드·결과 파일에서만 계산한다. CI가 `--check`로 표와 README·docs/README의 규칙·테스트 수가 최신인지 본다. README 테스트 수 511→512, docs/README 체크리스트 TC 수 120→129로 바로잡음.
 - 관리자 대시보드 초안(`logsight/dashboard.py`, `docs/관리자_대시보드.md`): 알림 링크 → `/alerts/<경보 폴더>` 요약(등급·숫자·공격 흐름·먼저 고칠 설정) → 상세 보고서. `/alerts` 경보 목록, `/alerts/sample` 합성 샘플, `LOGSIGHT_TOKEN`이 있으면 `/login` 로그인. 숫자는 경보 폴더의 report.json·run.json 값만 쓴다. 통지에 `dashboard_url`(또는 `LOGSIGHT_DASHBOARD_URL`)을 주면 알림에 대시보드 주소가 들어가고 디스코드 카드 제목이 링크가 된다.
@@ -275,7 +281,8 @@
 
 - AWS 로그 분석(CloudTrail, VPC Flow Logs, WAF, ALB, SSH 인증 로그), 규칙 탐지, 사건 묶기, 설정 점검, 보고서.
 
-[Unreleased]: https://github.com/minyoungyu/logsight/compare/v0.4.2...HEAD
+[Unreleased]: https://github.com/minyoungyu/logsight/compare/v0.5.0...HEAD
+[0.5.0]: https://github.com/minyoungyu/logsight/releases/tag/v0.5.0
 [0.4.2]: https://github.com/minyoungyu/logsight/releases/tag/v0.4.2
 [0.4.1]: https://github.com/minyoungyu/logsight/releases/tag/v0.4.1
 [0.4.0]: https://github.com/minyoungyu/logsight/releases/tag/v0.4.0
