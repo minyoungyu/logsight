@@ -1,0 +1,63 @@
+{
+ "unit": "camlds:scenario_1_sudo_pam/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_sudo_pam/videoserver",
+ "n_events": 26411,
+ "n_groups": 2,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 18964,
+    "output_tokens": 4348,
+    "usd": 0.00407
+   },
+   "validation": {
+    "evidence_total": 29,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 32110,
+   "summary": "192.42.1.174 IP에서 자동 스캐너로 웹 취약점을 대량 탐색했고 대부분 실패했습니다. 그러나 약 25분 뒤 같은 IP에서 'debian' 계정으로 sudo 권한 상승에 성공해 /etc/shadow(비밀번호 해시 파일)를 읽었습니다. 이는 실제로 성공한 공격 행위이므로 침해로 판단합니다. 다만 공격자가 계정에 어떻게 들어왔는지는 로그에서 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2494,
+    "output_tokens": 2141,
+    "usd": 0.00132
+   },
+   "validation": {
+    "evidence_total": 4,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1218,
+   "summary": "웹 서비스 계정 www-data가 sudo로 /usr/bin/dmesg -H 명령을 root 권한으로 실행한 기록이 1건 있습니다(2025-09-22 14:06:29 UTC). 명령 자체는 시스템 정보를 보는 용도라 피해 흔적은 확인되지 않았습니다. 다만 웹 계정이 root 권한 명령을 실행할 수 있었다는 점은 비정상이므로, 누가 어떤 경로로 실행했는지 확인이 필요합니다. 같은 시간대의 웹 공격이나 웹셸 흔적은 이 사건에 없습니다."
+  }
+ ],
+ "usd": 0.00539,
+ "seconds": 34.0,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

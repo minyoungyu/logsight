@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_validaccount_sshkey/videoserver",
+ "run": 2,
+ "site": "CAM-LDS scenario_1_validaccount_sshkey/videoserver",
+ "n_events": 26406,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21465,
+    "output_tokens": 4680,
+    "usd": 0.004487
+   },
+   "validation": {
+    "evidence_total": 58,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36876,
+   "summary": "192.42.1.174에서 10분 남짓 자동 취약점 스캐너(Nikto)와 퍼저(Fuzz Faster U Fool)로 보이는 대량 요청이 들어왔습니다. 웹셸 업로드, 스크립트 실행 성공, 로그인 성공, 데이터 유출을 보여주는 근거는 찾지 못했습니다. 대부분의 공격 요청은 404, 400, 403으로 막혔습니다. 다만 RFI 성공 4건과 XSS 성공 1건이 집계되어 있으나, 해당 요청의 상세 기록이 이번 자료에 없어 확인이 필요합니다. 지금 당장은 공격 시도로 보고, 성공 여부를 먼저 확인하세요."
+  }
+ ],
+ "usd": 0.004486,
+ "seconds": 24.0,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

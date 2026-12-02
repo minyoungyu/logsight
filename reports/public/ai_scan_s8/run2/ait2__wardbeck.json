@@ -1,0 +1,207 @@
+{
+ "unit": "ait2:wardbeck",
+ "run": 2,
+ "site": "AIT-LDS wardbeck/intranet_server",
+ "n_events": 42162,
+ "n_groups": 8,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 18811,
+    "output_tokens": 7199,
+    "usd": 0.005481
+   },
+   "validation": {
+    "evidence_total": 45,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 31605,
+   "summary": "2022-01-23 12시 11분~14시 14분 사이 외부 자동 도구가 워드프레스를 스캔하고 로그인을 반복 시도한 뒤, 업로드 폴더의 PHP 파일(웹셸)이 명령을 실행했고 200 응답이 여러 번 나왔습니다. 명령 실행은 성공한 것으로 보입니다. 서버 시스템 정보 확인과 외부 파일 내려받기 흔적도 있어 침해로 판단합니다. 서버를 네트워크에서 분리하고 웹셸을 삭제하며 관리자 계정을 잠그는 조치를 지금 해야 합니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 7313,
+    "output_tokens": 4916,
+    "usd": 0.003189
+   },
+   "validation": {
+    "evidence_total": 31,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 10126,
+   "summary": "172.21.241.225 주소에서 워드프레스 관리자 페이지(/wp-admin/)에 로그인 없이 또는 기본 계정으로 접근이 성공했고, 업로드 폴더(/wp-content/uploads/)에 있는 이름이 무작위인 PHP 파일이 여러 차례 정상 실행(HTTP 200)되었습니다. 이는 웹셸이 올라가 있고 실행되었을 가능성이 높다는 뜻입니다. 관리자 페이지 응답 중 두 건은 비정상적으로 커서 데이터가 빠져나갔을 수도 있습니다. 파일 내용과 로그인 계정은 아직 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-004",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 7099,
+    "output_tokens": 5577,
+    "usd": 0.003498
+   },
+   "validation": {
+    "evidence_total": 28,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 9788,
+   "summary": "내부 IP 172.21.241.181이 19:15부터 19:52 사이 WordPress 관리자 페이지에 23번 접근해 모두 성공했습니다. 업로드 폴더의 무작위 이름 PHP 파일이 19:22과 19:52에 두 번 정상 응답(200)을 받았는데, 이는 웹셸일 가능성이 있는 강한 정황입니다. 관리자 페이지 접근 중 한 번(post-new.php, 19:47)은 응답이 비정상적으로 커서 데이터 유출 가능성도 있습니다. 로그인 성공 기록과 파일 내용은 이번 사건 자료에 없어 단정하지 않았습니다."
+  },
+  {
+   "id": "INC-005",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3574,
+    "output_tokens": 3695,
+    "usd": 0.002205
+   },
+   "validation": {
+    "evidence_total": 12,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 3011,
+   "summary": "10.132.56.81 주소에서 업로드 폴더에 있는 PHP 파일을 호출했고 서버가 200(성공)으로 응답했습니다. 요청에는 서버 명령을 실행해 외부 주소로 연결을 여는 내용이 담겨 있었습니다. 웹셸이나 악성 파일이 실행된 정황이므로 침해 가능성이 높습니다. 다만 이 한 건만 확인됐고, 업로드된 파일 점검과 외부 연결 기록은 아직 없어 확정은 어렵습니다. 지금 바로 해당 파일을 격리하고 서버를 점검해야 합니다."
+  },
+  {
+   "id": "INC-006",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 5568,
+    "output_tokens": 3468,
+    "usd": 0.002291
+   },
+   "validation": {
+    "evidence_total": 16,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 6908,
+   "summary": "내부 IP 172.21.241.225에서 관리자 페이지(/wp-admin/) 접근이 19건 모두 성공했고, 업로드 폴더(/wp-content/uploads/)에 있는 이름이 무작위인 .php 파일이 두 번 실행되어 모두 200 응답을 받았습니다. 웹셸로 쓰였을 가능성이 높습니다. 다만 파일 내용과 로그인 방법은 확인하지 못했습니다. 지금 바로 해당 파일을 격리하고 관리자 계정 비밀번호를 바꾸세요."
+  },
+  {
+   "id": "INC-007",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2478,
+    "output_tokens": 2059,
+    "usd": 0.001277
+   },
+   "validation": {
+    "evidence_total": 6,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1206,
+   "summary": "웹 서비스 계정 www-data가 2022-01-23 12:55:01에 su 명령으로 blord 사용자로 전환하는 데 성공했습니다. 웹 서비스 계정이 일반 사용자 권한을 얻은 것은 정상 운영이라면 드문 일이라 침해 가능성이 높습니다. 다만 이 기록은 한 줄뿐이고, 그 전에 어떤 웹 공격이 있었는지는 확인되지 않아 단정하기는 어렵습니다."
+  },
+  {
+   "id": "INC-011",
+   "rule_verdict": "suspicious",
+   "ai_verdict": "suspicious",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2875,
+    "output_tokens": 2072,
+    "usd": 0.001324
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1884,
+   "summary": "172.21.241.225 주소에서 관리자 페이지(/wp-admin/)에 접근이 성공(200)한 기록이 1건 있습니다. 이 접근이 정상 관리자의 로그인인지 확인되지 않았고, 공격 시도·웹셸·업로드 실행 같은 침해 근거는 이 사건 데이터에 없습니다. 사용자 에이전트가 HeadlessChrome(자동화 브라우저)이라 사람이 직접 쓴 것인지 확인이 필요합니다. 지금은 침해라고 단정할 수 없어 '의심'으로 판정합니다."
+  },
+  {
+   "id": "INC-010",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2513,
+    "output_tokens": 2131,
+    "usd": 0.001317
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1246,
+   "summary": "2022-01-23 12:55:19(UTC)에 auth.log 기록상 'blord' 계정으로 sudo 권한 상승이 성공한 흔적이 1건 있습니다. 탐지 메모에는 /etc/shadow 읽기와 /root 목록 확인 명령이 적혀 있어 민감한 파일을 본 것으로 보입니다. 다만 이 기록만으로는 누가 어떤 경로로 들어왔는지 확인되지 않았고, 정상 관리 작업일 가능성도 남아 있습니다. 그래서 확정하지 않고 '침해 가능성 높음'으로 판정합니다."
+  }
+ ],
+ "usd": 0.020581,
+ "seconds": 144.6,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

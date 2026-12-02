@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_autostart_pam/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_autostart_pam/videoserver",
+ "n_events": 26379,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 19416,
+    "output_tokens": 3900,
+    "usd": 0.003892
+   },
+   "validation": {
+    "evidence_total": 26,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 32393,
+   "summary": "192.42.1.174 주소에서 자동 취약점 스캐너(Nikto 등)와 퍼저로 보이는 대량 요청이 10:59부터 11:01 사이에 들어왔습니다. 대부분은 404·400 등으로 실패했습니다. 그러나 11:28:16에 'debian' 계정으로 sudo를 써서 /etc/shadow(비밀번호 해시 파일)를 읽은 기록이 성공으로 남아 있어, 서버 내부까지 침투당했을 가능성이 높습니다. 웹 쪽 공격이 어떤 경로로 성공했는지는 로그로 확인되지 않았습니다."
+  }
+ ],
+ "usd": 0.003892,
+ "seconds": 21.6,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

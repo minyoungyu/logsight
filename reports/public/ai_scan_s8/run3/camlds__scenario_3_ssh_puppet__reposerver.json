@@ -1,0 +1,37 @@
+{
+ "unit": "camlds:scenario_3_ssh_puppet/reposerver",
+ "run": 3,
+ "site": "CAM-LDS scenario_3_ssh_puppet/reposerver",
+ "n_events": 37,
+ "n_groups": 1,
+ "overall_rules": "likely_breached",
+ "overall_ai": "likely_breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 6645,
+    "output_tokens": 3153,
+    "usd": 0.002241
+   },
+   "validation": {
+    "evidence_total": 42,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 9076,
+   "summary": "192.42.1.174 주소에서 SSH 로그인 실패가 짧은 시간에 17건 이어졌고, 그 뒤 'john' 계정 로그인이 두 번 성공했습니다(12:42:37, 12:42:55). 같은 IP에서 연속 실패 뒤 성공했으므로 비밀번호가 맞혀졌을 가능성이 높습니다. 다만 로그인 뒤 무엇을 했는지는 로그에 없어 확정은 어렵습니다. 지금 바로 john 계정 잠금과 세션 종료, 접속 IP 차단이 필요합니다."
+  }
+ ],
+ "usd": 0.002241,
+ "seconds": 13.9,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

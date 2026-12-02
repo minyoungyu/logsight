@@ -1,0 +1,37 @@
+{
+ "unit": "camlds:scenario_3_ssh_apt/reposerver",
+ "run": 2,
+ "site": "CAM-LDS scenario_3_ssh_apt/reposerver",
+ "n_events": 52,
+ "n_groups": 1,
+ "overall_rules": "likely_breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 6652,
+    "output_tokens": 3616,
+    "usd": 0.002473
+   },
+   "validation": {
+    "evidence_total": 47,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 9085,
+   "summary": "같은 IP(192.42.1.174)에서 10초 남짓 사이에 SSH 로그인 실패가 17회 발생했고, 그 중간에 'john' 계정 로그인이 성공했습니다. 무차별 대입 뒤 로그인이 성공했으므로 계정이 침해됐을 가능성이 높습니다. 같은 계정으로 10:28:44에 한 번 더 로그인이 성공했습니다. 로그인 후 무슨 작업을 했는지는 로그에 없어 확인이 필요합니다."
+  }
+ ],
+ "usd": 0.002473,
+ "seconds": 18.7,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

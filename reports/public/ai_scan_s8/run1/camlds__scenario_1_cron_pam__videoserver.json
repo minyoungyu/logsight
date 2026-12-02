@@ -1,0 +1,63 @@
+{
+ "unit": "camlds:scenario_1_cron_pam/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_cron_pam/videoserver",
+ "n_events": 26409,
+ "n_groups": 2,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21292,
+    "output_tokens": 4080,
+    "usd": 0.004169
+   },
+   "validation": {
+    "evidence_total": 41,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36519,
+   "summary": "192.42.1.174 주소에서 자동 취약점 스캐너(Nikto)와 퍼저(Fuzz Faster U Fool)로 보이는 공격 시도가 약 1분 동안 대량으로 있었습니다. 대부분 404, 400, 403으로 막혔고, 웹셸 파일 생성, 업로드 스크립트 실행 성공, 공격 뒤 로그인 성공, 500 응답, 대용량 응답 유출은 확인되지 않았습니다. 다만 탐지 요약에 '성공' 응답 79건(스캐너), 4건(RFI), 1건(XSS)이 있다고 나와 있는데, 이 건들의 실제 응답 코드와 내용은 입력에 없어 확인이 필요합니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2545,
+    "output_tokens": 2561,
+    "usd": 0.001535
+   },
+   "validation": {
+    "evidence_total": 9,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1289,
+   "summary": "debian 계정이 192.42.1.174에서 접속한 뒤 sudo로 /etc/shadow(비밀번호 해시 파일)을 읽는 데 성공했습니다. 로그상 성공 기록이 있어 권한 상승이 실제로 일어났을 가능성이 높습니다. 다만 이 계정이 정상 관리자인지, 웹 서비스 계정인지는 확인되지 않았습니다. 지금 당장 계정 주인에게 확인하고, 아니라면 계정을 잠그세요."
+  }
+ ],
+ "usd": 0.005704,
+ "seconds": 33.9,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

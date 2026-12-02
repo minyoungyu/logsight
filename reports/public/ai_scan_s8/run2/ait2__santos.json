@@ -1,0 +1,138 @@
+{
+ "unit": "ait2:santos",
+ "run": 2,
+ "site": "AIT-LDS santos/intranet_server",
+ "n_events": 15843,
+ "n_groups": 5,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 19387,
+    "output_tokens": 6020,
+    "usd": 0.004949
+   },
+   "validation": {
+    "evidence_total": 40,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 34170,
+   "summary": "172.21.128.119 주소에서 자동 도구로 사이트를 먼저 살핀 뒤, 업로드 폴더에 있는 PHP 파일(yvmuplzucm-1642418578.1653.php)을 실행해 서버 명령을 여러 번 성공시켰습니다. 요청 값은 base64로 인코딩돼 있었고, 디코딩하면 시스템 정보 조회와 외부 파일 내려받기, 비밀번호 크래킹 도구 실행으로 보이는 명령이 나옵니다. 응답 200이 반복됐으므로 침해가 확실하다고 볼 수 있습니다. 당장 그 PHP 파일을 격리하고 서버를 네트워크에서 분리하세요."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3539,
+    "output_tokens": 3987,
+    "usd": 0.002347
+   },
+   "validation": {
+    "evidence_total": 13,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2983,
+   "summary": "2022-01-17 11:58:04 UTC에 내부 IP 172.21.128.119가 업로드 폴더(/wp-content/uploads/)에 있는 PHP 파일을 요청했고, 서버가 200 응답을 보냈습니다. 요청에 들어 있는 값을 base64로 풀면 외부 IP 10.229.2.216의 16486 포트로 셸 연결을 여는 명령입니다. 즉, 업로드된 스크립트가 실행됐고 역방향 셸 시도가 성공 응답을 받았습니다. 파일 점검과 연결 결과 로그가 없어서 완전한 침해로 확정하지는 못하지만, 침해 가능성이 높습니다. 지금 당장 해당 파일 격리, 외부 "
+  },
+  {
+   "id": "INC-003",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 5862,
+    "output_tokens": 3691,
+    "usd": 0.002432
+   },
+   "validation": {
+    "evidence_total": 21,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 7655,
+   "summary": "내부 IP 172.21.128.119에서 관리자 화면(/wp-admin/)에 17:11부터 17:41 사이 10번 접근했고 모두 성공(200)했습니다. 17:15와 17:28에는 업로드 폴더의 무작위 이름 PHP 파일(yvmuplzucm-1642418578.1653-225x300.php)이 정상 응답(200)으로 실행되었습니다. 이는 웹셸 등 악성 파일이 실행되었을 가능성을 보여 주지만, 파일 내용과 업로드 경로는 확인되지 않아 침해로 단정하기는 어렵습니다. 로그인 과정이 로그에 보이지 않아 초기 침투 경로도 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-004",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2478,
+    "output_tokens": 2125,
+    "usd": 0.00131
+   },
+   "validation": {
+    "evidence_total": 6,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1208,
+   "summary": "웹 서비스 계정 www-data가 gmorgan 사용자로 전환(su)하는 데 성공한 기록이 1건 있습니다. 웹 서버 계정이 사람 계정 권한을 얻은 것이므로 권한 상승이 실제로 일어났을 가능성이 높습니다. 다만 이 로그 한 줄만으로는 누가, 어떤 경로로 그렇게 했는지 확인할 수 없습니다. 웹 로그나 다른 사건 기록이 없어 웹셸이나 공격 경로는 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-007",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2522,
+    "output_tokens": 2565,
+    "usd": 0.001535
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1254,
+   "summary": "인트라넷 서버에서 gmorgan 계정으로 sudo가 성공한 기록이 1건 있습니다. 다만 이 기록만으로는 공격자가 권한을 얻었다고 확정하기 어렵습니다. 탐지 설명에는 웹 서비스 계정에서 넘어갔다는 내용과 /etc/shadow 읽기 등 명령이 적혀 있지만, 실제 로그 이벤트에는 해당 내용이 없습니다. 계정 주인이 정상적으로 작업한 것인지 먼저 확인해야 합니다."
+  }
+ ],
+ "usd": 0.012573,
+ "seconds": 89.2,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

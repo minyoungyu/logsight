@@ -1,0 +1,63 @@
+{
+ "unit": "camlds:scenario_1_racecondition_localaccount/videoserver",
+ "run": 3,
+ "site": "CAM-LDS scenario_1_racecondition_localaccount/videoserver",
+ "n_events": 21,
+ "n_groups": 2,
+ "overall_rules": "likely_breached",
+ "overall_ai": "likely_breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2557,
+    "output_tokens": 2769,
+    "usd": 0.00164
+   },
+   "validation": {
+    "evidence_total": 8,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1315,
+   "summary": "webadmin 계정이 sudo로 /etc/shadow(비밀번호 해시 파일)를 읽는 데 성공한 기록이 1건 있습니다. 웹 서비스 계정이 이런 작업을 하는 것은 흔하지 않아 침해 가능성이 높습니다. 다만 이 한 줄만으로는 공격자인지 관리자 실수인지 확정할 수 없고, 웹셸이나 업로드 파일 같은 다른 흔적은 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2434,
+    "output_tokens": 2071,
+    "usd": 0.001279
+   },
+   "validation": {
+    "evidence_total": 4,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1168,
+   "summary": "2025-12-05 14:08:24에 videoserver에 'webadmin'이라는 새 계정이 만들어졌다는 기록이 1건 있습니다. 이 계정을 누가 만들었는지, 관리자 권한을 줬는지는 로그로 확인되지 않았습니다. 같은 시간대의 웹 공격이나 웹셸, 업로드 파일 실행 같은 근거는 없어서 침해로 확정하기는 어렵습니다. 다만 관리자 계정을 만드는 것은 공격자가 흔히 남기는 흔적이므로, 관리자가 만든 것인지 지금 확인해야 합니다."
+  }
+ ],
+ "usd": 0.002919,
+ "seconds": 25.0,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

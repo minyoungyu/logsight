@@ -1,0 +1,37 @@
+{
+ "unit": "camlds:scenario_3_ssh_puppet/reposerver",
+ "run": 1,
+ "site": "CAM-LDS scenario_3_ssh_puppet/reposerver",
+ "n_events": 37,
+ "n_groups": 1,
+ "overall_rules": "likely_breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 6645,
+    "output_tokens": 3312,
+    "usd": 0.00232
+   },
+   "validation": {
+    "evidence_total": 34,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 9076,
+   "summary": "192.42.1.174 주소에서 약 6초 동안 SSH 로그인 실패 17건이 나온 뒤 'john' 계정 로그인이 성공했습니다. 이후에도 실패와 두 번째 'john' 로그인 성공이 이어졌습니다. 공격 뒤 로그인 성공이 확인되어 침해된 것으로 판단합니다. 로그인 이후 공격자가 무엇을 했는지는 로그에 없어 확인하지 못했습니다."
+  }
+ ],
+ "usd": 0.002321,
+ "seconds": 15.3,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

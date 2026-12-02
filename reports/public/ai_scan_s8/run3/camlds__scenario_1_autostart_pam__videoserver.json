@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_autostart_pam/videoserver",
+ "run": 3,
+ "site": "CAM-LDS scenario_1_autostart_pam/videoserver",
+ "n_events": 26379,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 19416,
+    "output_tokens": 4724,
+    "usd": 0.004304
+   },
+   "validation": {
+    "evidence_total": 27,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 32393,
+   "summary": "192.42.1.174에서 온 자동 스캔과 웹 공격 시도가 10시 59분부터 11시 1분 사이에 대량으로 있었습니다. 대부분 404·400·403으로 막혔고, 웹 공격이 성공했다는 직접 증거는 찾지 못했습니다. 다만 11시 28분에 'debian' 계정으로 sudo가 성공해 /etc/shadow(비밀번호 해시 파일)를 읽은 기록이 있어, 이 IP가 서버 안에서 권한을 얻었을 가능성이 높습니다. 웹에서 어떻게 들어왔는지는 확인되지 않았습니다."
+  }
+ ],
+ "usd": 0.004304,
+ "seconds": 23.3,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}
