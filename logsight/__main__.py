@@ -122,6 +122,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--no-ai", action="store_true")
         p.add_argument("--model")
         p.add_argument("--team", help="확인된 우리 팀 목록 team.json")
+        p.add_argument("--orgs", default=os.environ.get("LOGSIGHT_ORGS"),
+                       help="조직 설정 orgs.json(여러 조직이 함께 쓸 때). 경보의 AWS 계정 번호로 --out/<조직 id>/에 넣음")
         p.add_argument("--notify", help="통지 설정 notify.json(이메일·디스코드·슬랙·웹훅 중 골라 쓰기)")
         p.add_argument("--notify-cmd", help="보고서가 나오면 실행할 명령(환경변수 LOGSIGHT_SUMMARY 등 전달)")
         p.add_argument("--region")
@@ -137,6 +139,9 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--queue-url", required=True)
     w.add_argument("--once", action="store_true", help="한 번만 받고 끝내기")
     alert_opts(w)
+    sub.add_parser("member-key", help="대시보드 구성원 접속 키 만들기(키는 본인에게, 해시는 orgs.json에)")
+    oc = sub.add_parser("orgs-check", help="조직 설정 orgs.json 검사(계정 겹침·역할·키 형식)")
+    oc.add_argument("path", nargs="?", default=os.environ.get("LOGSIGHT_ORGS"))
     nt = sub.add_parser("notify-test", help="통지 설정 확인: 시험 메시지를 모든 채널로 보냄")
     nt.add_argument("config", help="notify.json")
     hb = sub.add_parser("heartbeat", help="서버 로그 전송 생존 신호 확인(끊긴 서버가 있으면 종료 코드 1)")
@@ -185,6 +190,26 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{i}. {ln['region']} — {what}\n   {ln['url']}")
         print(f"\nExternalId(고객 기록에 저장): {r['external_id']}")
         print("고객 계정 ID를 허브 스택 CustomerAccountIds와 보관 스택 SourceAccountIds에 더해야 경보·로그가 들어온다.")
+        return 0
+    if args.cmd == "member-key":
+        from .tenants import new_key
+        k, h = new_key()
+        print(f"접속 키(본인에게만 전하고 저장하지 마세요): {k}")
+        print(f'orgs.json의 구성원에 넣을 값: "key_sha256": "{h}"')
+        return 0
+    if args.cmd == "orgs-check":
+        from .tenants import ROLES, ConfigError, load
+        if not args.path:
+            print("orgs.json 경로를 주세요(또는 LOGSIGHT_ORGS).", file=sys.stderr)
+            return 2
+        try:
+            t = load(args.path)
+        except ConfigError as e:
+            print(f"문제: {e}", file=sys.stderr)
+            return 1
+        for o in t.orgs.values():
+            mem = [f"{m.name}({ROLES[m.role(o.id)]})" for m in t.members if m.role(o.id)]
+            print(f"{o.id} · {o.name} · AWS {', '.join(o.aws_accounts) or '없음'} · 구성원 {', '.join(mem) or '없음'}")
         return 0
     if args.cmd == "notify-test":
         from .notify import load_config, send_all, test_message
@@ -360,7 +385,7 @@ def _alert_cmd(args) -> int:
                      min_severity=args.min_severity, lookback_h=args.lookback_hours, cooldown_min=args.cooldown,
                      top=args.top, use_ai=not args.no_ai, model=args.model, notify_cmd=args.notify_cmd,
                      region=args.region, respond=args.respond, notify=args.notify, heartbeat=args.heartbeat,
-                     heartbeat_max_min=args.heartbeat_max, team=args.team)
+                     heartbeat_max_min=args.heartbeat_max, team=args.team, orgs=args.orgs)
     if args.notify:
         from .notify import load_config
         try:

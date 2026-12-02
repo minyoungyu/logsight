@@ -35,6 +35,9 @@ version = { attr = "logsight.__version__" }
 [tool.setuptools.packages.find]
 include = ["logsight", "logsight.*"]
 
+[tool.setuptools.package-data]
+logsight = ["console.css", "static/brand/*"]
+
 [tool.ruff]
 line-length = 130
 target-version = "py310"

@@ -1,0 +1,13 @@
+{
+ "_comment": "조직과 구성원. 키 원문은 넣지 말고 python -m logsight member-key 가 주는 key_sha256만 넣는다. 검사: python -m logsight orgs-check deploy/orgs.example.json. 역할: admin(설정 보기) · triage(경보 끝내기·완료 표시) · viewer(읽기만)",
+ "orgs": [
+  {"id": "hanbit-shop", "name": "한빛쇼핑몰", "aws_accounts": ["111122223333"], "notify": "/etc/logsight/notify.hanbit.json"},
+  {"id": "security-club", "name": "보안동아리 실습팀", "aws_accounts": ["444455556666"]}
+ ],
+ "members": [
+  {"id": "kim", "name": "김개발", "email": "dev@hanbit.example", "view": "expert", "key_sha256": "0000000000000000000000000000000000000000000000000000000000000001",
+   "roles": {"hanbit-shop": "admin", "security-club": "viewer"}},
+  {"id": "lee", "name": "이대표", "email": "ceo@hanbit.example", "view": "simple", "key_sha256": "0000000000000000000000000000000000000000000000000000000000000002",
+   "roles": {"hanbit-shop": "viewer"}}
+ ]
+}

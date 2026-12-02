@@ -10,14 +10,14 @@ import json
 import os
 from html import escape
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 
 from fastapi import FastAPI, File, Form, Request
 from fastapi import UploadFile as FUploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.datastructures import UploadFile
 
-from logsight import dashboard, normalize
+from logsight import console, dashboard, normalize, tenants
 from logsight.normalize import PARSERS, load_uploads, parse_tz, parse_when
 from logsight.pipeline import run, run_paths
 from logsight.report import render
@@ -57,7 +57,7 @@ SECURITY_HEADERS = {
     "X-Frame-Options": "DENY",
     # 보고서는 한 파일로 열리고 외부 리소스를 부르지 않는다(FR-12). 그 약속을 브라우저가 강제하게 한다
     "Content-Security-Policy": ("default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; "
-                                "script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; "
+                                "script-src 'unsafe-inline'; connect-src 'self'; form-action 'self'; manifest-src 'self'; "
                                 "frame-ancestors 'none'; base-uri 'none'"),
 }
 KINDS_KO = "CloudTrail, VPC Flow Logs, AWS WAF, ALB, GuardDuty, SSH auth.log, 서버 방화벽(kern.log), nginx/apache"
@@ -152,12 +152,12 @@ def _bar() -> str:
     return CONSOLE_BAR.replace("{docs}", "" if DEMO else "<a href='/docs'>API 문서</a>")
 
 
-def _page_with_back(html: str) -> str:
+def _page_with_back(html: str, back: tuple[str, str] = ("/", "← 다른 로그 분석하기")) -> str:
     """보고서·비교 화면 위에 콘솔과 같은 상단 막대를 붙여 앱 안에서 연 것임을 보여 준다."""
     bar = (f"<style>.lsbar{{{BAR_CSS}}}.lsbar a{{color:#8b939d;text-decoration:none}}.lsbar a:hover{{color:#d7dbe0}}"
            ".lsbar b{color:#d7dbe0;letter-spacing:.04em}.lsbar i{display:inline-block;width:8px;height:8px;background:#ff5a4e;"
            "margin-right:8px}</style><div class=lsbar><a href='/'><b><i></i>LOGFINDER</b></a>"
-           "<a href='/'>← 다른 로그 분석하기</a></div>")
+           f"<a href='{escape(back[0])}'>{escape(back[1])}</a></div>")
     i = html.find("</style>")
     return html[:i + 8] + bar + html[i + 8:] if i >= 0 else bar + html
 
@@ -190,8 +190,12 @@ def _same_origin(request: Request) -> bool:
     if request.headers.get("sec-fetch-site", "same-origin") not in ("same-origin", "none"):
         return False
     origin = request.headers.get("origin")
-    if not origin or origin == "null":
-        return origin is None
+    if origin == "null":
+        # 이 앱은 Referrer-Policy: no-referrer라 브라우저가 같은 사이트의 폼 POST에도 Origin: null을 보낸다(Fetch 표준).
+        # 그때는 브라우저가 붙이는 Sec-Fetch-Site가 same-origin일 때만 받는다(이 머리글이 없는 오래된 브라우저는 거부)
+        return request.headers.get("sec-fetch-site") == "same-origin"
+    if not origin:
+        return True
     return urlsplit(origin).netloc == request.headers.get("host", "")
 
 
@@ -199,7 +203,8 @@ def _upload_refusal(request: Request) -> tuple[int, str] | None:
     """업로드(POST)를 받지 않을 이유. 받아도 되면 None."""
     if not _same_origin(request):
         return 403, "다른 사이트에서 보낸 업로드는 받지 않습니다."
-    if request.url.path == "/login":  # 토큰을 처음 넣는 곳이라 토큰을 요구하지 않는다(같은 사이트에서 온 것만)
+    if request.url.path in ("/login", "/logout") or request.url.path.startswith("/o/"):
+        # 로그인은 키를 처음 넣는 곳, 조직 화면의 처리 버튼은 경로 함수가 구성원·역할을 직접 확인한다(같은 사이트에서 온 것만)
         return None
     if TOKEN:
         given = request.headers.get("x-logsight-token") or request.cookies.get("logsight_token") or ""
@@ -227,15 +232,6 @@ async def _guard(request: Request, call_next):
             for k, v in SECURITY_HEADERS.items():
                 resp.headers[k] = v
             return resp
-    if request.method == "GET" and _is_private_dashboard(request.url.path) and not _dashboard_allowed(request):
-        if TOKEN:  # 알림 링크로 처음 들어온 사람은 로그인 화면으로 보냈다가 원래 화면으로 돌려보낸다
-            resp = RedirectResponse(f"/login?next={request.url.path}", status_code=303)
-        else:
-            resp = _error("경보 화면은 이 컴퓨터에서만 볼 수 있습니다. 다른 컴퓨터·알림 링크로 보려면 서버를 "
-                          "LOGSIGHT_TOKEN과 함께 띄우고 /login에서 로그인하세요.", 403)
-        for k, v in SECURITY_HEADERS.items():
-            resp.headers[k] = v
-        return resp
     token_q = request.query_params.get("token")
     resp = await call_next(request)
     if not request.url.path.startswith(("/docs", "/redoc")):  # API 문서 화면은 외부 스크립트를 쓴다
@@ -469,112 +465,359 @@ async def api_web_scan(
         return JSONResponse(assess(profile, use_ai=not no_ai))
 
 
-# --------------------------------------------------------------- 관리자 대시보드(알림 → 요약 → 상세 보고서)
-# 경보 폴더(logsight watch·on-alert의 --out)를 읽어 보여 준다. 화면의 숫자는 모두 그 폴더의 report.json·run.json 값이다.
-# 경보 보고서에는 내부 IP·계정이 들어 있어 업로드와 같은 규칙으로 막는다: 토큰이 있으면 로그인(쿠키), 없으면 이 컴퓨터만.
-# 공개 데모(LOGSIGHT_DEMO=1)에서는 디스크의 경보를 보여 주지 않고 합성 샘플 경보만 보여 준다.
+# --------------------------------------------------------------- 관리자 대시보드(조직별)
+# 경보 폴더(logsight watch·on-alert의 --out)를 조직별로 읽어 보여 준다. 화면의 숫자는 모두 그 폴더의 report.json·run.json 값이다.
+# - LOGSIGHT_ORGS(조직 설정 파일)가 있으면: 구성원마다 접속 키로 로그인하고, 속한 조직의 경보만 본다(logsight/tenants.py).
+# - 없으면: 조직 하나(default). 토큰이 있으면 그 토큰으로 로그인, 없으면 이 컴퓨터에서 연 사람만 본다.
+# - 속하지 않은 조직·없는 경보는 모두 같은 404로 답한다(다른 조직이 있는지조차 알려 주지 않음).
+# - 공개 데모(LOGSIGHT_DEMO=1)에서는 디스크의 경보를 보여 주지 않고 합성 샘플 조직만 보여 준다.
 ALERTS_DIR = Path(os.environ.get("LOGSIGHT_ALERTS_DIR") or Path(__file__).parent / "reports" / "alerts")
+ORGS_FILE = os.environ.get("LOGSIGHT_ORGS") or None
+TENANTS = tenants.load(ORGS_FILE) if ORGS_FILE else tenants.legacy(TOKEN, os.environ.get("LOGSIGHT_ORG_NAME") or "내 조직")
+NOTIFY_FILE = os.environ.get("LOGSIGHT_NOTIFY") or None
 SAMPLE_ALERT = ROOT / "alerts" / "guardduty_event.json"
+SAMPLE_ORG = tenants.Org(tenants.SAMPLE_ID, "샘플 조직")
+SAMPLE_NOTE = ("samples/alerts의 GuardDuty 경보를 samples/demo 로그로 지금 실제로 분석한 결과(AI 끔). "
+               "IP·계정은 문서용 예약 값이고, 처리 버튼은 누를 수 없습니다.")
+BRAND = Path(__file__).parent / "logsight" / "static" / "brand"
+COOKIE = "logsight_token"
+VIEW_COOKIE = "logsight_view"
 _sample_dir: list[Path] = []
 
 
-def _is_private_dashboard(path: str) -> bool:
-    return (path == "/alerts" or path.startswith("/alerts/")) and not path.startswith("/alerts/sample")
-
-
-def _dashboard_allowed(request: Request) -> bool:
-    if TOKEN:
-        given = request.cookies.get("logsight_token") or request.query_params.get("token") or ""
-        return hmac.compare_digest(given.encode(), TOKEN.encode())
-    return (request.client.host if request.client else "") in LOCAL_HOSTS
-
-
-LOGIN = """<div class=hero><h1>관리자 로그인</h1><p>서버를 띄울 때 정한 LOGSIGHT_TOKEN 값을 넣으세요.
-로그인하면 이 브라우저가 기억하고, 알림의 링크를 누르면 바로 경보 화면이 열립니다.</p></div>
-<form action=/login method=post><input type=hidden name=next value="{next}">
-<label>토큰 <input type=password name=token autocomplete=current-password required autofocus></label>
-{msg}<button>로그인</button></form>"""
-
-
-def _safe_next(n: str | None) -> str:
-    return n if n and _is_private_dashboard(n) and "//" not in n and "\\" not in n else "/alerts"
-
-
-def _login_page(nxt: str, msg: str = "", code: int = 200) -> HTMLResponse:
-    body = LOGIN.replace("{next}", escape(_safe_next(nxt))).replace("{msg}", f"<p style='color:var(--red)'>{escape(msg)}</p>" if msg else "")
-    return HTMLResponse(f"<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-                        f"<title>로그인 · LogFinder</title><style>{CONSOLE_CSS}</style>{_bar()}<div style='max-width:520px'>{body}</div></html>",
-                        status_code=code)
-
-
-@app.get("/login", response_class=HTMLResponse)
-def login_form(next: str | None = None):  # noqa: A002 - 주소의 매개변수 이름
-    if not TOKEN:
-        return _error("이 서버는 토큰 없이 떠 있어 로그인이 필요 없습니다(이 컴퓨터에서만 경보 화면을 엽니다).", 404)
-    return _login_page(next or "/alerts")
-
-
-@app.post("/login", response_class=HTMLResponse)
-async def login(request: Request):
-    form = await request.form()
-    nxt = _safe_next(str(form.get("next") or ""))
-    if not TOKEN:
-        return _error("이 서버는 토큰 없이 떠 있어 로그인이 필요 없습니다.", 404)
-    if not hmac.compare_digest(str(form.get("token") or "").encode(), TOKEN.encode()):
-        return _login_page(nxt, "토큰이 맞지 않습니다.", 401)
-    resp = RedirectResponse(nxt, status_code=303)
-    resp.set_cookie("logsight_token", TOKEN, httponly=True, samesite="lax", max_age=30 * 24 * 3600,
-                    secure=request.url.scheme == "https")
-    return resp
-
-
-def _sample_alert_dir() -> Path:
+def _sample_root() -> Path:
     """합성 샘플 경보(samples/alerts)를 샘플 로그(samples/demo)로 실제 분석해 임시 폴더에 한 번 만든다(AI 끔)."""
     if not _sample_dir:
         import tempfile
 
         from logsight import alert as al
         ev = al.parse_event(json.loads(SAMPLE_ALERT.read_text(encoding="utf-8")))
+        root = Path(tempfile.mkdtemp(prefix="logsight_sample_"))
         with _Syslog(year=2026):
-            res = al.handle(ev, al.Options(logs=[str(ROOT / "demo")], out=tempfile.mkdtemp(prefix="logsight_sample_"),
-                                           use_ai=False))
-        _sample_dir.append(Path(res["out"]))
+            al.handle(ev, al.Options(logs=[str(ROOT / "demo")], out=str(root), use_ai=False))
+        _sample_dir.append(root)
     return _sample_dir[0]
 
 
-SAMPLE_NOTE = ("합성 샘플입니다. samples/alerts의 GuardDuty 경보를 samples/demo 로그로 지금 실제로 분석한 결과이며(AI 끔), "
-               "IP·계정은 문서용 예약 값입니다. '받은 시각'은 이 화면을 처음 연 시각입니다.")
+def _is_private_dashboard(path: str) -> bool:
+    return path in ("/app", "/alerts") or path.startswith(("/o/", "/alerts/"))
 
 
-@app.get("/alerts", response_class=HTMLResponse)
-def alerts(min: str = "low"):  # noqa: A002
-    m = min if min in dashboard.SEV_ORDER else "low"
-    items = [] if DEMO else dashboard.list_alerts(ALERTS_DIR, m)
-    return dashboard.render_index(items, CONSOLE_CSS, _bar(), m, sample=True)
+def _member(request: Request) -> tenants.Member | None:
+    """이 요청을 보낸 구성원. 예전 방식에서 토큰 없이 띄웠으면 이 컴퓨터에서 연 사람이 관리자다."""
+    if DEMO:
+        return None
+    if TENANTS.legacy and not TOKEN:
+        return TENANTS.members[0] if (request.client.host if request.client else "") in LOCAL_HOSTS else None
+    return TENANTS.find_member(request.cookies.get(COOKIE) or "")
 
 
-@app.get("/alerts/sample", response_class=HTMLResponse)
-def alert_sample():
-    d = dashboard.load(_sample_alert_dir())
-    return dashboard.render_alert(d, CONSOLE_CSS, _bar(), "/alerts/sample/report", note=SAMPLE_NOTE)
+def _can_login() -> bool:
+    return not DEMO and (not TENANTS.legacy or bool(TOKEN))
 
 
-@app.get("/alerts/sample/report", response_class=HTMLResponse)
-def alert_sample_report():
-    return _page_with_back((_sample_alert_dir() / "report.html").read_text(encoding="utf-8"))
+def _need_login(request: Request):
+    if _can_login():
+        return RedirectResponse(f"/login?next={quote(request.url.path)}", status_code=303)
+    if DEMO:
+        return HTMLResponse(console.message("공개 데모입니다", "이 서버는 공개 데모라 합성 샘플 조직만 볼 수 있습니다.",
+                                            ("/o/sample", "샘플 조직 보기")), status_code=404)
+    return HTMLResponse(console.message("이 컴퓨터에서만 열 수 있습니다",
+                                        "다른 컴퓨터나 휴대폰에서 보려면 서버를 LOGSIGHT_TOKEN 또는 LOGSIGHT_ORGS와 함께 띄우세요.",
+                                        ("/", "처음으로"), "lock"), status_code=403)
 
 
-@app.get("/alerts/{name}", response_class=HTMLResponse)
-def alert_view(name: str):
-    p = None if DEMO else dashboard.folder(ALERTS_DIR, name)
+def _not_found(msg: str = "없는 주소이거나 볼 수 있는 권한이 없습니다.") -> HTMLResponse:
+    return HTMLResponse(console.message("찾을 수 없습니다", msg), status_code=404)
+
+
+def _view(request: Request, m: tenants.Member | None) -> str:
+    v = request.cookies.get(VIEW_COOKIE)
+    return v if v in tenants.VIEWS else (m.view if m else "simple")
+
+
+def _ctx(request: Request, org_id: str):
+    """조직 화면의 공통 값. 볼 수 없으면 응답(로그인으로 보내기·404)을 돌려준다."""
+    ctx = _ctx0(request, org_id)
+    if isinstance(ctx, dict):
+        ctx["view"] = _view(request, _member(request))
+        ctx["path"] = request.url.path + (f"?{request.url.query}" if request.url.query else "")
+    return ctx
+
+
+def _ctx0(request: Request, org_id: str):
+    if org_id == tenants.SAMPLE_ID:
+        m = _member(request)
+        return {"org": SAMPLE_ORG, "base": "/o/sample", "member": m, "role": "viewer", "root": _sample_root(),
+                "n_orgs": len(TENANTS.orgs_of(m)) + 1 if m else 1, "can_logout": bool(m) and _can_login(),
+                "note": SAMPLE_NOTE, "sample": True}
+    m = _member(request)
+    if DEMO:
+        return _not_found()
+    if not m:
+        return _need_login(request)
+    org = TENANTS.org(org_id)
+    role = m.role(org_id) if org else None
+    if not role:
+        return _not_found()
+    return {"org": org, "base": f"/o/{org_id}", "member": m if not (TENANTS.legacy and not TOKEN) else None, "role": role,
+            "root": TENANTS.alerts_dir(ALERTS_DIR, org_id), "n_orgs": len(TENANTS.orgs_of(m)) + 1,
+            "can_logout": _can_login(), "note": "", "sample": False}
+
+
+def _items(ctx: dict) -> list[dict]:
+    return dashboard.list_alerts(ctx["root"])
+
+
+def _dpage(ctx: dict, html: str) -> HTMLResponse:
+    if ctx.get("sample"):
+        html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=demo><b>합성 샘플</b>"
+                            "<span>· 공개 예시 조직, 경보 내용은 실제 분석 결과</span></div>", 1)
+    resp = HTMLResponse(html)
+    resp.headers["Cache-Control"] = "no-store"  # 경보 내용을 공용 캐시·뒤로 가기 캐시에 남기지 않는다
+    return resp
+
+
+@app.get("/manifest.webmanifest")
+def manifest():
+    """휴대폰·PC에서 '홈 화면에 추가'·'앱 설치'를 하면 주소창 없는 앱처럼 열린다."""
+    icons = [{"src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png"},
+             {"src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png"},
+             {"src": "/brand/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
+             {"src": "/brand/favicon.svg", "sizes": "any", "type": "image/svg+xml"}]
+    return JSONResponse({"name": "LogFinder 보안 대시보드", "short_name": "LogFinder", "id": "/app", "start_url": "/app",
+                         "scope": "/", "display": "standalone", "lang": "ko", "background_color": "#0b0d12",
+                         "theme_color": "#0f766e", "description": "AWS 경보를 받아 공격인지, 지금 무엇을 할지 보여 줍니다.",
+                         "icons": icons}, media_type="application/manifest+json")
+
+
+@app.get("/brand/{name}")
+def brand(name: str):
+    from fastapi.responses import FileResponse
+    p = BRAND / name
+    if "/" in name or "\\" in name or not p.is_file() or p.parent != BRAND:
+        return _not_found()
+    return FileResponse(p, headers={"Cache-Control": "public, max-age=86400"})
+
+
+@app.get("/login", response_class=HTMLResponse)
+def login_form(request: Request, next: str | None = None):  # noqa: A002 - 주소의 매개변수 이름
+    if not _can_login():
+        return RedirectResponse(_safe_next(next), status_code=303)
+    if _member(request):
+        return RedirectResponse(_safe_next(next), status_code=303)
+    return HTMLResponse(console.login(_safe_next(next), legacy=TENANTS.legacy))
+
+
+def _safe_next(n: str | None) -> str:
+    return n if n and _is_private_dashboard(n) and "//" not in n and "\\" not in n and n != "/alerts" else "/app"
+
+
+@app.post("/login", response_class=HTMLResponse)
+async def login(request: Request):
+    form = await request.form()
+    nxt = _safe_next(str(form.get("next") or ""))
+    if not _can_login():
+        return RedirectResponse(nxt, status_code=303)
+    key = str(form.get("token") or "").strip()
+    if not TENANTS.find_member(key):
+        return HTMLResponse(console.login(nxt, "접속 키가 맞지 않습니다.", TENANTS.legacy), status_code=401)
+    resp = RedirectResponse(nxt, status_code=303)
+    resp.set_cookie(COOKIE, key, httponly=True, samesite="lax", max_age=30 * 24 * 3600,
+                    secure=request.url.scheme == "https")
+    return resp
+
+
+@app.post("/logout")
+def logout():
+    resp = RedirectResponse("/login" if _can_login() else "/", status_code=303)
+    resp.delete_cookie(COOKIE)
+    return resp
+
+
+@app.get("/app", response_class=HTMLResponse)
+def app_home(request: Request):
+    """조직 선택. 한 조직에만 속하면 바로 그 조직으로."""
+    if DEMO:
+        return RedirectResponse("/o/sample", status_code=303)
+    m = _member(request)
+    if not m:
+        return _need_login(request)
+    mine = TENANTS.orgs_of(m)
+    if len(mine) == 1:
+        return RedirectResponse(f"/o/{mine[0][0].id}", status_code=303)
+    rows = []
+    for org, role in mine:
+        items = dashboard.list_alerts(TENANTS.alerts_dir(ALERTS_DIR, org.id))
+        rows.append({"id": org.id, "name": org.name, "role": role, "n_accounts": len(org.aws_accounts),
+                     "n_open": sum(1 for it in items if it.get("closed") not in dashboard.CLOSE)})
+    return _dpage({}, console.orgs(m.name, rows, _can_login()))
+
+
+@app.get("/alerts")
+def alerts_legacy():
+    return RedirectResponse("/app", status_code=303)
+
+
+@app.get("/alerts/sample")
+def alert_sample_legacy():
+    name = next(p.name for p in _sample_root().iterdir() if dashboard.folder(_sample_root(), p.name))
+    return RedirectResponse(f"/o/sample/alerts/{name}", status_code=303)
+
+
+@app.get("/alerts/{name}")
+def alert_link(name: str, request: Request):
+    """알림에 넣는 짧은 주소(/alerts/<경보 폴더>). 이 사람이 속한 조직에서 그 경보를 찾아 조직 주소로 보낸다.
+    알림 문구에 조직 이름을 넣지 않아도 되고, 속하지 않은 조직의 경보는 찾지 않는다."""
+    m = _member(request)
+    if DEMO:
+        return _not_found()
+    if not m:
+        return _need_login(request)
+    for org, _role in TENANTS.orgs_of(m):
+        if dashboard.folder(TENANTS.alerts_dir(ALERTS_DIR, org.id), name):
+            return RedirectResponse(f"/o/{org.id}/alerts/{name}", status_code=303)
+    return _not_found("없는 경보이거나, 내가 속한 조직의 경보가 아닙니다.")
+
+
+@app.get("/view/{mode}")
+def set_view(mode: str, next: str | None = None):  # noqa: A002
+    """쉬운 보기·자세히 보기 스위치. 이 브라우저에만 기억한다(권한은 바뀌지 않음)."""
+    nxt = next if next and next.startswith("/o/") and "//" not in next and "\\" not in next else "/app"
+    resp = RedirectResponse(nxt, status_code=303)
+    if mode in tenants.VIEWS:
+        resp.set_cookie(VIEW_COOKIE, mode, samesite="lax", max_age=365 * 24 * 3600)
+    return resp
+
+
+@app.get("/o/{org_id}", response_class=HTMLResponse)
+def org_home(org_id: str, request: Request):
+    ctx = _ctx(request, org_id)
+    if not isinstance(ctx, dict):
+        return ctx
+    items = _items(ctx)
+    ctx["n_open"] = sum(1 for it in items if it.get("closed") not in dashboard.CLOSE)
+    latest = dashboard.load(ctx["root"] / items[0]["id"]) if items else None
+    return _dpage(ctx, console.home(ctx, items, latest))
+
+
+@app.get("/o/{org_id}/alerts", response_class=HTMLResponse)
+def org_alerts(org_id: str, request: Request, show: str = "open", min: str = "low"):  # noqa: A002
+    ctx = _ctx(request, org_id)
+    if not isinstance(ctx, dict):
+        return ctx
+    items = _items(ctx)
+    ctx["n_open"] = sum(1 for it in items if it.get("closed") not in dashboard.CLOSE)
+    return _dpage(ctx, console.alerts(ctx, items, "all" if show == "all" else "open",
+                                         min if min in dashboard.SEV_ORDER else "low"))
+
+
+def _alert_folder(request: Request, org_id: str, name: str):
+    ctx = _ctx(request, org_id)
+    if not isinstance(ctx, dict):
+        return ctx, None
+    p = dashboard.folder(ctx["root"], name)
+    return ctx, p
+
+
+@app.get("/o/{org_id}/alerts/{name}", response_class=HTMLResponse)
+def org_alert(org_id: str, name: str, request: Request):
+    ctx, p = _alert_folder(request, org_id, name)
+    if not isinstance(ctx, dict):
+        return ctx
     if not p:
-        return _error("없는 경보입니다.", 404)
-    return dashboard.render_alert(dashboard.load(p), CONSOLE_CSS, _bar(), f"/alerts/{name}/report")
+        return _not_found()
+    ctx["n_open"] = sum(1 for it in _items(ctx) if it.get("closed") not in dashboard.CLOSE)
+    can_act = not ctx["sample"] and tenants.can(ctx["role"], "triage")
+    return _dpage(ctx, console.alert(ctx, dashboard.load(p), f"{ctx['base']}/alerts/{name}/report", can_act))
 
 
-@app.get("/alerts/{name}/report", response_class=HTMLResponse)
-def alert_report(name: str):
-    p = None if DEMO else dashboard.folder(ALERTS_DIR, name)
+@app.get("/o/{org_id}/alerts/{name}/report", response_class=HTMLResponse)
+def org_alert_report(org_id: str, name: str, request: Request):
+    ctx, p = _alert_folder(request, org_id, name)
+    if not isinstance(ctx, dict):
+        return ctx
     if not p or not (p / "report.html").is_file():
-        return _error("없는 보고서입니다.", 404)
-    return _page_with_back((p / "report.html").read_text(encoding="utf-8"))
+        return _not_found()
+    resp = HTMLResponse(_page_with_back((p / "report.html").read_text(encoding="utf-8"),
+                                        (f"{ctx['base']}/alerts/{name}", "← 경보 화면")))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.get("/o/{org_id}/alerts/{name}/report.json")
+def org_alert_json(org_id: str, name: str, request: Request):
+    """분석 결과 원본(자세히 보기의 'report.json'). 같은 조직 구성원만."""
+    ctx, p = _alert_folder(request, org_id, name)
+    if not isinstance(ctx, dict):
+        return ctx
+    if not p:
+        return _not_found()
+    return JSONResponse(json.loads((p / "report.json").read_text(encoding="utf-8")), headers={"Cache-Control": "no-store"})
+
+
+def _actor(ctx: dict) -> str | None:
+    m = ctx.get("member")
+    return m.name if m else None
+
+
+@app.post("/o/{org_id}/alerts/{name}/close")
+async def org_alert_close(org_id: str, name: str, request: Request):
+    """사람이 고른 '경보 끝내기'(해결함·우리 팀이 한 일·잘 모르겠음)를 그 경보 폴더의 triage.json에 남긴다."""
+    ctx, p = _alert_folder(request, org_id, name)
+    if not isinstance(ctx, dict):
+        return ctx
+    if not p:
+        return _not_found()
+    if ctx["sample"] or not tenants.can(ctx["role"], "triage"):
+        return HTMLResponse(console.message("처리 권한이 없습니다", "보기 전용 역할은 경보를 끝낼 수 없습니다.",
+                                            (f"{ctx['base']}/alerts/{name}", "경보로 돌아가기"), "lock"), status_code=403)
+    form = await request.form()
+    verdict = str(form.get("verdict") or "")
+    if verdict not in dashboard.CLOSE:
+        return _error("고를 수 있는 값이 아닙니다.", 400)
+    dashboard.save_triage(p, verdict, by=_actor(ctx))
+    return RedirectResponse(f"{ctx['base']}/alerts/{name}#saved", status_code=303)
+
+
+@app.post("/o/{org_id}/alerts/{name}/task")
+async def org_alert_task(org_id: str, name: str, request: Request):
+    """'먼저 할 일' 하나의 완료 표시(화면의 동그라미 버튼). 명령을 실행하지는 않는다."""
+    ctx, p = _alert_folder(request, org_id, name)
+    if not isinstance(ctx, dict):
+        return JSONResponse({"error": "로그인이 필요합니다."}, status_code=401)
+    if not p:
+        return JSONResponse({"error": "없는 경보입니다."}, status_code=404)
+    if ctx["sample"] or not tenants.can(ctx["role"], "triage"):
+        return JSONResponse({"error": "처리 권한이 없습니다."}, status_code=403)
+    form = await request.form()
+    key = str(form.get("fix") or "")
+    if key not in dashboard.task_keys(dashboard.load(p)["report"]):
+        return JSONResponse({"error": "이 경보의 할 일이 아닙니다."}, status_code=400)
+    t = dashboard.save_task(p, key, str(form.get("done")) == "1", by=_actor(ctx))
+    return JSONResponse({"ok": True, "done": sorted(t["done"])})
+
+
+@app.get("/o/{org_id}/settings", response_class=HTMLResponse)
+def org_settings(org_id: str, request: Request):
+    ctx = _ctx(request, org_id)
+    if not isinstance(ctx, dict):
+        return ctx
+    if ctx["role"] != "admin":
+        return _not_found("설정은 조직 관리자만 볼 수 있습니다.")
+    org = ctx["org"]
+    members = [(m.name, m.email, m.role(org.id), m.view) for m in TENANTS.members if m.role(org.id)]
+    if TENANTS.legacy:
+        members = [("관리자", "", "admin", "expert")]
+    npath = org.notify or NOTIFY_FILE
+    try:
+        channels = json.loads(Path(npath).read_text(encoding="utf-8-sig")).get("channels") or [] if npath else []
+    except (OSError, ValueError, AttributeError):
+        channels = []
+    items = _items(ctx)
+    ctx["n_open"] = sum(1 for it in items if it.get("closed") not in dashboard.CLOSE)
+    folder = ("<경보 루트>/" if TENANTS.legacy else f"<경보 루트>/{org.id}/")
+    info = {"members": members, "channels": [c for c in channels if isinstance(c, dict)], "accounts": org.aws_accounts,
+            "folder": folder, "n_alerts": len(items), "legacy": TENANTS.legacy,
+            "ai_key": bool(os.environ.get("ANTHROPIC_API_KEY"))}
+    return _dpage(ctx, console.settings(ctx, info))
