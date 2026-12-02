@@ -266,6 +266,7 @@ class Options:
     heartbeat: str | None = None                      # s3://보관 버킷/heartbeat/ (서버 로그 전송 끊김 감시)
     heartbeat_max_min: float = 5.0
     team: str | None = None                           # 확인된 우리 팀 목록 team.json
+    orgs: str | None = None                           # 조직 설정 orgs.json(있으면 경보 계정 번호로 조직 폴더를 고른다)
 
 
 def handle(alert: Alert, opt: Options, *, s3=None, session=None,
@@ -280,6 +281,16 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
             rs.Responder(rcfg).observe([alert.detail])
     if SEV_ORDER[alert.severity] < SEV_ORDER[opt.min_severity]:
         return {"status": "skipped", "reason": f"등급 {alert.severity} < 기준 {opt.min_severity}", "alert": alert.summary()}
+    org_id = None
+    if opt.orgs:  # 여러 조직이 쓰는 서버: 경보의 AWS 계정 번호로 조직을 찾아 그 조직 폴더에만 넣는다
+        from dataclasses import replace
+
+        from . import tenants
+        cfg = tenants.load(opt.orgs)
+        org_id = cfg.org_for_account(alert.account)
+        org = cfg.org(org_id) if org_id else None
+        opt = replace(opt, out=str(Path(opt.out) / (org_id or tenants.UNASSIGNED)),
+                      notify=(org.notify if org and org.notify else opt.notify) if org else None)
     seen = SeenStore(Path(opt.out) / ".seen.json", opt.cooldown_min)
     if seen.recent(alert.id, received):
         return {"status": "skipped", "reason": f"{opt.cooldown_min}분 안에 이미 분석함", "alert": alert.summary()}
@@ -365,7 +376,7 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
         run_info["notify"] = notify(opt.notify_cmd, out, alert)
     (out / "run.json").write_text(json.dumps(run_info, ensure_ascii=False, indent=1), encoding="utf-8")
     seen.mark(alert.id, received)
-    return {"status": "done", "out": str(out), **run_info}
+    return {"status": "done", "out": str(out), **({"org": org_id} if opt.orgs else {}), **run_info}
 
 
 def summary_text(alert: Alert, result: dict, out: Path, link: str | None = None) -> str:
