@@ -1,0 +1,115 @@
+{
+ "03_cowrie": {
+  "login_attempts": 80157,
+  "parsed": 80157,
+  "src_ips": 653,
+  "ips_5fail_10min_flagged_brute": {
+   "k": 58,
+   "n": 58,
+   "rate": 1.0,
+   "ci95": [
+    0.9379,
+    1.0
+   ]
+  },
+  "ips_success_after_2fail_flagged": {
+   "k": 26,
+   "n": 26,
+   "rate": 1.0,
+   "ci95": [
+    0.8713,
+    1
+   ]
+  },
+  "ips_flagged_any": {
+   "k": 295,
+   "n": 653,
+   "rate": 0.4518,
+   "ci95": [
+    0.414,
+    0.4901
+   ]
+  },
+  "rules": {
+   "SSH_BRUTE_FORCE": 301,
+   "SSH_SUCCESS_AFTER_FAIL": 515
+  }
+ },
+ "11_casinolimit": {
+  "bastion": {
+   "files": 5,
+   "lines": 4133,
+   "events": 1013,
+   "lines_flagged": 86,
+   "files_flagged": 5,
+   "rules": {
+    "HOST_PRIV_ESC": 10,
+    "HOST_ACCOUNT_CREATED": 10,
+    "SSH_BRUTE_FORCE": 1,
+    "SSH_SUCCESS_AFTER_FAIL": 10
+   }
+  },
+  "intranet": {
+   "files": 5,
+   "lines": 38800,
+   "events": 16601,
+   "lines_flagged": 15919,
+   "files_flagged": 5,
+   "rules": {
+    "SSH_BRUTE_FORCE": 379
+   }
+  },
+  "meetingcam": {
+   "files": 5,
+   "lines": 341,
+   "events": 78,
+   "lines_flagged": 0,
+   "files_flagged": 0,
+   "rules": {}
+  },
+  "start": {
+   "files": 5,
+   "lines": 161604,
+   "events": 42495,
+   "lines_flagged": 41845,
+   "files_flagged": 5,
+   "rules": {
+    "SSH_BRUTE_FORCE": 533,
+    "HOST_PRIV_ESC_FAIL": 1,
+    "SSH_SUCCESS_AFTER_FAIL": 5
+   }
+  }
+ },
+ "19_opencitations": {
+  "lines": 100000,
+  "parsed": 100000,
+  "lines_flagged": {
+   "k": 619,
+   "n": 100000,
+   "rate": 0.0062,
+   "ci95": [
+    0.0057,
+    0.0067
+   ]
+  },
+  "ips_flagged": {
+   "k": 7,
+   "n": 3754,
+   "rate": 0.0019,
+   "ci95": [
+    0.0009,
+    0.0038
+   ]
+  },
+  "rules_on_lines": {
+   "WEBLOG_ENUM_404": 538,
+   "WEBLOG_IDOR_ENUM": 186,
+   "WEBLOG_SENSITIVE_FILE": 44,
+   "WEBLOG_ADMIN_ACCESS": 24,
+   "WEBLOG_ADMIN_FORGED": 24,
+   "WEBLOG_WEBSHELL_ACCESS": 8,
+   "WEBLOG_SQLI": 5,
+   "WEBLOG_UPLOAD_EXEC": 3
+  }
+ }
+}

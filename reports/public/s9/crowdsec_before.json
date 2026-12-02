@@ -1,0 +1,1472 @@
+{
+ "tests": 107,
+ "attack_tests_flagged": {
+  "k": 36,
+  "n": 91,
+  "rate": 0.3956,
+  "ci95": [
+   0.3013,
+   0.4983
+  ]
+ },
+ "benign_tests_flagged": {
+  "k": 5,
+  "n": 16,
+  "rate": 0.3125,
+  "ci95": [
+   0.1416,
+   0.556
+  ]
+ },
+ "by_log_type": {
+  "nginx": {
+   "k": 15,
+   "n": 46,
+   "rate": 0.3261,
+   "ci95": [
+    0.2087,
+    0.4703
+   ]
+  },
+  "apache2": {
+   "k": 10,
+   "n": 18,
+   "rate": 0.5556,
+   "ci95": [
+    0.3372,
+    0.7544
+   ]
+  },
+  "aws-alb": {
+   "k": 1,
+   "n": 1,
+   "rate": 1.0,
+   "ci95": [
+    0.2065,
+    1
+   ]
+  },
+  "aws-cloudtrail": {
+   "k": 7,
+   "n": 15,
+   "rate": 0.4667,
+   "ci95": [
+    0.2481,
+    0.6988
+   ]
+  },
+  "syslog": {
+   "k": 3,
+   "n": 11,
+   "rate": 0.2727,
+   "ci95": [
+    0.0975,
+    0.5657
+   ]
+  }
+ },
+ "unread_tests": [
+  "endlessh-syslogs",
+  "http-bf-wordpress-bf",
+  "http-wordpress_wpconfig",
+  "nginx-cve-2021-41773",
+  "nginx-mail-bf",
+  "nginx_http-catch-npm",
+  "nginx_req_limit_exceeded",
+  "opnsense-sshd",
+  "spring4shell_cve-2022-22965",
+  "ssh-timeout",
+  "sshd-bad-keyexchange-bf",
+  "sshd-invalid-bf",
+  "sshd-refused-conn",
+  "sshd_banner_exchange"
+ ],
+ "rows": [
+  {
+   "test": "CVE-2017-9841",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2017-9841.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2019-18935",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2019-18935.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2022-26134",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2022-26134.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2022-35914",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2022-35914.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 1,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2022-40684",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2022-40684.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2022-41697",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2022-41697.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 6,
+   "events": 6,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2022-42889",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2022-42889.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 4,
+   "events": 4,
+   "rules": [
+    "WEBLOG_XSS"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "CVE-2022-44877",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2022-44877.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 3,
+   "events": 3,
+   "rules": [
+    "WEBLOG_CMD_INJECTION"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "CVE-2022-46169",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2022-46169.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 9,
+   "events": 9,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2023-22515",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2023-22515.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2023-22518",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2023-22518.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2024-0012",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2024-0012.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2024-38475",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2024-38475.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 12,
+   "events": 12,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "CVE-2024-9474",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2024-9474.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "CVE-2025-0108",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-cve-probing.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "actual-budget-whitelist",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 9,
+   "events": 9,
+   "rules": [
+    "WEBLOG_BACKUP_LEAK"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "apache-cve-2021-41773",
+   "log_type": "apache2",
+   "scenarios": [
+    "scenarios/crowdsecurity/http-cve-2021-41773.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 3,
+   "events": 2,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "apache-http-probing",
+   "log_type": "apache2",
+   "scenarios": [
+    "crowdsecurity/http-probing"
+   ],
+   "expected_alert": true,
+   "lines": 77,
+   "events": 76,
+   "rules": [
+    "WEBLOG_ENUM_404",
+    "WEBLOG_RFI"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "apache2-http-sensitive-files",
+   "log_type": "apache2",
+   "scenarios": [
+    "crowdsecurity/http-sensitive-files"
+   ],
+   "expected_alert": true,
+   "lines": 13,
+   "events": 13,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "apache2-logs",
+   "log_type": "apache2",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 9,
+   "events": 6,
+   "rules": [
+    "WEBLOG_SCANNER"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "apache2-malformed",
+   "log_type": "apache2",
+   "scenarios": [
+    "crowdsecurity/http-probing"
+   ],
+   "expected_alert": true,
+   "lines": 11,
+   "events": 11,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "apache_log4j2_cve-2021-44228",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/apache_log4j2_cve-2021-44228.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 3,
+   "events": 3,
+   "rules": [
+    "WEBLOG_EXPLOIT_PROBE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "apiscp-bf",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-apiscp-bf.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 7,
+   "events": 7,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "aws-alb-http-bad-user-agent",
+   "log_type": "aws-alb",
+   "scenarios": [
+    "crowdsecurity/http-bad-user-agent"
+   ],
+   "expected_alert": true,
+   "lines": 4,
+   "events": 4,
+   "rules": [
+    "WEBLOG_SCANNER"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "aws-alb-logs",
+   "log_type": "aws-alb",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 14,
+   "events": 14,
+   "rules": [
+    "WEBLOG_CMD_INJECTION",
+    "WEBLOG_EXPLOIT_PROBE",
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "aws-bf",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "scenarios/crowdsecurity/aws-bf.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 6,
+   "events": 6,
+   "rules": [
+    "CT_CONSOLE_BRUTE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "aws-bf-survey",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "scenarios/crowdsecurity/aws-bf-survey.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 10,
+   "events": 10,
+   "rules": [
+    "CT_CONSOLE_BRUTE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "aws-cis-benchmark-console-auth-fail",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-console-auth-fail"
+   ],
+   "expected_alert": true,
+   "lines": 6,
+   "events": 6,
+   "rules": [
+    "CT_CONSOLE_NO_MFA"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "aws-cis-benchmark-iam-policy-change",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-iam-policy-change"
+   ],
+   "expected_alert": true,
+   "lines": 13,
+   "events": 13,
+   "rules": [
+    "CT_IAM_PERSISTENCE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "aws-cis-benchmark-login-no-mfa",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-login-no-mfa"
+   ],
+   "expected_alert": true,
+   "lines": 4,
+   "events": 4,
+   "rules": [
+    "CT_CONSOLE_NO_MFA",
+    "CT_ROOT_USAGE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "aws-cis-benchmark-nacl-change",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-nacl-change"
+   ],
+   "expected_alert": true,
+   "lines": 6,
+   "events": 6,
+   "rules": [
+    "CT_SG_OPENED"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "aws-cis-benchmark-ngw-change",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-ngw-change"
+   ],
+   "expected_alert": true,
+   "lines": 7,
+   "events": 7,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "aws-cis-benchmark-root-usage",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-root-usage"
+   ],
+   "expected_alert": true,
+   "lines": 8,
+   "events": 8,
+   "rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "aws-cis-benchmark-route-table-change",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-route-table-change"
+   ],
+   "expected_alert": true,
+   "lines": 4,
+   "events": 4,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "aws-cis-benchmark-s3-policy-change",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-s3-policy-change"
+   ],
+   "expected_alert": true,
+   "lines": 8,
+   "events": 8,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "aws-cis-benchmark-security-group-change",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-security-group-change"
+   ],
+   "expected_alert": true,
+   "lines": 7,
+   "events": 7,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "aws-cis-benchmark-unauthorized-call",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-unauthorized-call"
+   ],
+   "expected_alert": true,
+   "lines": 8,
+   "events": 8,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "aws-cis-benchmark-vpc-change",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "crowdsecurity/aws-cis-benchmark-vpc-change"
+   ],
+   "expected_alert": true,
+   "lines": 6,
+   "events": 6,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "aws-cloudtrail",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "aws-cloudtrail-postexploit",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "./scenarios/crowdsecurity/aws-cloudtrail-postexploit.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 4,
+   "events": 4,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "aws-nwo-login",
+   "log_type": "aws-cloudtrail",
+   "scenarios": [
+    "scenarios/crowdsecurity/aws-nwo-login.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "calibre-web-whitelist",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 16,
+   "events": 16,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "cve-2021-42013",
+   "log_type": "apache2",
+   "scenarios": [
+    "scenarios/crowdsecurity/http-cve-2021-42013.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "cve-2023-49103",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2023-49103.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "cve_2022_37042",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/CVE-2022-37042.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "endlessh-syslogs",
+   "log_type": "syslog",
+   "scenarios": [
+    "./scenarios/crowdsecurity/endlessh-bf.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 24,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "f5-big-ip-cve-2020-5902",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/f5-big-ip-cve-2020-5902.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 4,
+   "events": 4,
+   "rules": [
+    "WEBLOG_WEBSHELL_ACCESS"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "fortinet-cve-2018-13379",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/fortinet-cve-2018-13379.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "grafana_cve-2021-43798",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/grafana-cve-2021-43798.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "http-admin-interface-probing",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-admin-interface-probing.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 3,
+   "events": 3,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-bf-wordpress-bf",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-bf-wordpress_bf"
+   ],
+   "expected_alert": true,
+   "lines": 9,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-cve-probing",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-cve-probing.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 3,
+   "events": 3,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-dos-bypass-cache",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-dos-bypass-cache.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 356,
+   "events": 356,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-dos-invalid-http-versions",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-dos-invalid-http-versions.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 6,
+   "events": 6,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-dos-random-uri",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-dos-random-uri.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 66,
+   "events": 66,
+   "rules": [
+    "WEBLOG_ENUM_404"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "http-dos-switching-ua",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-dos-switching-ua.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 15,
+   "events": 15,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-generic-test",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-generic-test.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-technology-probing",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-technology-probing.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 5,
+   "events": 5,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-wordpress-scan",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-wordpress-scan.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 8,
+   "events": 8,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-wordpress_user-enum",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-wordpress_user-enum.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 12,
+   "events": 12,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "http-wordpress_wpconfig",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-wordpress_wpconfig"
+   ],
+   "expected_alert": true,
+   "lines": 14,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "ipv6-postoverflow",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-bad-user-agent"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [
+    "WEBLOG_SCANNER"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "jellyfin-whitelist",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 5,
+   "events": 5,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "jellyseerr-whitelist",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 5,
+   "events": 5,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "jira_cve-2021-26086",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/jira_cve-2021-26086.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "netgear_rce",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/crowdsecurity/netgear_rce.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [
+    "WEBLOG_CMD_INJECTION"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "nextcloud-whitelist",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 32,
+   "events": 32,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx-bad-user-agent",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-bad-user-agent"
+   ],
+   "expected_alert": true,
+   "lines": 3,
+   "events": 3,
+   "rules": [
+    "WEBLOG_SCANNER"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "nginx-cve-2021-41773",
+   "log_type": "nginx",
+   "scenarios": [
+    "scenarios/crowdsecurity/http-cve-2021-41773.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx-http-backdoor",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-backdoors-attempts"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx-http-generic-bf",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-generic-bf"
+   ],
+   "expected_alert": true,
+   "lines": 28,
+   "events": 12,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx-http-malformed",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-probing"
+   ],
+   "expected_alert": true,
+   "lines": 12,
+   "events": 12,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx-http-open-proxy",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-open-proxy"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx-http-path-traversal",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-path-traversal-probing"
+   ],
+   "expected_alert": true,
+   "lines": 9,
+   "events": 9,
+   "rules": [
+    "WEBLOG_IDOR_ENUM",
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "nginx-http-sensitive-files",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-sensitive-files"
+   ],
+   "expected_alert": true,
+   "lines": 9,
+   "events": 9,
+   "rules": [
+    "WEBLOG_SENSITIVE_FILE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "nginx-http-sqli-probing",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-sqli-probing"
+   ],
+   "expected_alert": true,
+   "lines": 16,
+   "events": 16,
+   "rules": [
+    "WEBLOG_SQLI"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "nginx-http-w00twoot",
+   "log_type": "nginx",
+   "scenarios": [
+    "ltsich/http-w00tw00t"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx-http-xss-probing",
+   "log_type": "nginx",
+   "scenarios": [
+    "crowdsecurity/http-xss-probing"
+   ],
+   "expected_alert": true,
+   "lines": 26,
+   "events": 26,
+   "rules": [
+    "WEBLOG_XSS"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "nginx-mail-bf",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/hitech95/mail-generic-bf.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 11,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx-mail-logs",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 17,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx_http-catch-npm",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 6,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx_http-logs",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 9,
+   "events": 5,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "nginx_req_limit_exceeded",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/nginx-req-limit-exceeded.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 9,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "opnsense-sshd",
+   "log_type": "syslog",
+   "scenarios": [
+    "crowdsecurity/ssh-bf"
+   ],
+   "expected_alert": true,
+   "lines": 10,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "overseerr-whitelist",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 5,
+   "events": 5,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "plex-allowlist",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 3,
+   "events": 3,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "pulse-secure-sslvpn-cve-2019-11510",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/pulse-secure-sslvpn-cve-2019-11510.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "rocketchat-whitelist",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 3,
+   "events": 3,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "sap-probing",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/http-sap-interface-probing.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "spring4shell_cve-2022-22965",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/spring4shell_cve-2022-22965.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "ssh-bf",
+   "log_type": "syslog",
+   "scenarios": [
+    "crowdsecurity/ssh-bf"
+   ],
+   "expected_alert": true,
+   "lines": 6,
+   "events": 6,
+   "rules": [
+    "SSH_BRUTE_FORCE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "ssh-generic-test",
+   "log_type": "syslog",
+   "scenarios": [
+    "./scenarios/crowdsecurity/ssh-generic-test.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 1,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "ssh-slow-bf",
+   "log_type": "syslog",
+   "scenarios": [
+    "crowdsecurity/ssh-slow-bf",
+    "crowdsecurity/ssh-bf"
+   ],
+   "expected_alert": true,
+   "lines": 22,
+   "events": 22,
+   "rules": [
+    "SSH_BRUTE_FORCE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "ssh-time-based-bf",
+   "log_type": "syslog",
+   "scenarios": [
+    "./scenarios/crowdsecurity/ssh-time-based-bf.yaml",
+    "crowdsecurity/ssh-bf",
+    "crowdsecurity/ssh-slow-bf"
+   ],
+   "expected_alert": true,
+   "lines": 15,
+   "events": 15,
+   "rules": [
+    "SSH_SUCCESS_AFTER_FAIL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "ssh-timeout",
+   "log_type": "syslog",
+   "scenarios": [
+    "./scenarios/crowdsecurity/ssh-cve-2024-6387.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 8,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "sshd-bad-keyexchange-bf",
+   "log_type": "syslog",
+   "scenarios": [
+    "./scenarios/LePresidente/ssh-bad-keyexchange-bf.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 19,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "sshd-invalid-bf",
+   "log_type": "syslog",
+   "scenarios": [
+    "crowdsecurity/ssh-bf"
+   ],
+   "expected_alert": true,
+   "lines": 6,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "sshd-refused-conn",
+   "log_type": "syslog",
+   "scenarios": [
+    "./scenarios/crowdsecurity/ssh-refused-conn.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 1,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "sshd_banner_exchange",
+   "log_type": "syslog",
+   "scenarios": [
+    "crowdsecurity/ssh-bf"
+   ],
+   "expected_alert": true,
+   "lines": 12,
+   "events": 0,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "thinkphp-cve-2018-20062",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/thinkphp-cve-2018-20062.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 8,
+   "events": 8,
+   "rules": [],
+   "flagged": false
+  },
+  {
+   "test": "vmware-cve-2022-22954",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/vmware-cve-2022-22954.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "vmware-vcenter-vmsa-2021-0027",
+   "log_type": "nginx",
+   "scenarios": [
+    "./scenarios/crowdsecurity/vmware-vcenter-vmsa-2021-0027.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 2,
+   "events": 2,
+   "rules": [
+    "WEBLOG_RFI",
+    "WEBLOG_SSRF",
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "zammad-whitelist",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 5,
+   "events": 5,
+   "rules": [
+    "WEBLOG_SENSITIVE_FILE"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "zammad-whitelist-bypass",
+   "log_type": "nginx",
+   "scenarios": [
+    ""
+   ],
+   "expected_alert": false,
+   "lines": 4,
+   "events": 4,
+   "rules": [
+    "WEBLOG_ADMIN_ACCESS",
+    "WEBLOG_ADMIN_FORGED",
+    "WEBLOG_SENSITIVE_FILE",
+    "WEBLOG_TRAVERSAL"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "zoneminder_cve-39285",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/baudneo/zoneminder_cve-2022-39285.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 4,
+   "events": 4,
+   "rules": [
+    "WEBLOG_RFI",
+    "WEBLOG_SQLI",
+    "WEBLOG_SSRF"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "zoneminder_cve-39290",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/baudneo/zoneminder_cve-2022-39290.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 15,
+   "events": 15,
+   "rules": [
+    "WEBLOG_LARGE_EXFIL",
+    "WEBLOG_RFI",
+    "WEBLOG_SQLI",
+    "WEBLOG_SSRF"
+   ],
+   "flagged": true
+  },
+  {
+   "test": "zoneminder_cve-39291",
+   "log_type": "apache2",
+   "scenarios": [
+    "./scenarios/baudneo/zoneminder_cve-2022-39291.yaml"
+   ],
+   "expected_alert": true,
+   "lines": 15,
+   "events": 15,
+   "rules": [
+    "WEBLOG_RFI",
+    "WEBLOG_SQLI",
+    "WEBLOG_SSRF"
+   ],
+   "flagged": true
+  }
+ ]
+}

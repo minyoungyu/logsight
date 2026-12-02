@@ -78,7 +78,7 @@ RULES: dict[str, tuple[str, str, str, str]] = {
     "WEBLOG_CSRF_SUSPECT": ("T1190", "initial-access", "외부 사이트에서 관리자 작업 요청(CSRF 의심)", "high"),
     "WEBLOG_BACKUP_LEAK": ("T1213", "collection", "백업·덤프·소스(.git 등) 파일이 외부에 노출됨", "high"),
     "WEBLOG_DIR_LISTING": ("T1083", "discovery", "업로드 폴더 목록이 외부에 공개됨", "medium"),
-    "WEBLOG_EXPLOIT_PROBE": ("T1190", "initial-access", "알려진 취약점 공격 문자열(헤더) 시도 — Log4Shell·Shellshock 등", "medium"),
+    "WEBLOG_EXPLOIT_PROBE": ("T1190", "initial-access", "알려진 취약점 공격 문자열·CVE 경로 시도 — Log4Shell·Shellshock 등", "medium"),
     "WEBLOG_EXPLOIT_5XX": ("T1190", "initial-access", "공격 요청에 서버 오류(500) 응답 — 취약점 반응", "high"),
     "WEBLOG_LARGE_EXFIL": ("T1030", "exfiltration", "공격 요청 뒤 비정상적으로 큰 응답(데이터 유출 의심)", "high"),
     "FILE_WEBSHELL":      ("T1505.003", "persistence", "웹 루트에서 웹셸 의심 파일 발견", "high"),
@@ -246,6 +246,24 @@ def _is_ip(s: str | None) -> bool:
         return False
     parts = s.split(".")
     return len(parts) == 4 and all(p.isdigit() for p in parts)
+
+
+# 느린 무차별 대입: 10분에 5번은 안 되지만 하루 내내 시간당 몇 번씩 두드리는 것(fail2ban을 피하는 봇넷 수법).
+# Loghub SSH 공개 로그에서 실패 1,707건을 시간당 2~3건씩 나눠 보낸 IP가 10분 규칙에 걸리지 않았다
+SSH_SLOW_WINDOW, SSH_SLOW_MIN = timedelta(hours=24), 20
+
+
+def ssh_slow_bursts(fails: list[Event], fast: list[list[Event]]) -> list[list[Event]]:
+    """10분 규칙(fast)에 들어가지 않은 실패만 모아 24시간 안에 SSH_SLOW_MIN건 이상인 구간."""
+    seen = {id(e) for seg in fast for e in seg}
+    rest = [e for e in fails if id(e) not in seen]
+    return _bursts(rest, SSH_SLOW_WINDOW, SSH_SLOW_MIN, key=lambda e: e.raw_ref)
+
+
+# 서비스 실행 환경이 남기는 User-Agent(Lambda 런타임·ECS·SDK의 exec-env 표시)
+_SERVICE_UA = re.compile(r"(?i)awslambda-worker|exec-env/AWS_|aws-internal")
+# 사람이 쓰는 도구의 User-Agent(노트북의 aws-cli, 브라우저, curl, 공격 도구)
+_HUMAN_UA = re.compile(r"(?i)aws-cli|Darwin/|Windows|Mozilla/|curl/|python-requests|Postman|kali|parrot|pacu")
 
 
 def _bursts(evs: list[Event], window: timedelta, min_count: int, key=lambda e: e.action):
@@ -558,7 +576,7 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
             singles[("CT_ACCOUNT_SECURITY", e.actor or "")].append(e)
         if a in INSTANCE_EXEC or "userdata" in flags:
             singles[("CT_INSTANCE_EXEC", e.actor or "")].append(e)
-        if a in SERVERLESS or (a in ("lambda:AddPermission", "lambda:AddLayerVersionPermission")
+        if a in SERVERLESS or "schedule" in flags or (a in ("lambda:AddPermission", "lambda:AddLayerVersionPermission")
                                and "external" in flags) or (
                 a == "lambda:UpdateFunctionConfiguration" and "layers" in str(params).lower()):
             singles[("CT_SERVERLESS_CHANGE", e.actor or "")].append(e)
@@ -650,6 +668,29 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
             findings.append(Finding("CT_INSTANCE_CRED_MULTI_IP", sorted(odd, key=lambda e: e.ts),
                                     f"정상 추정 IP {normal} 외 {len(ips) - 1}개 IP", inst))
 
+    # --- CloudTrail: Lambda·ECS 작업이 받은 역할 임시 키를 서비스 밖(사람의 CLI·SDK)에서 사용.
+    # 인스턴스 ID가 세션에 남지 않아 위 규칙이 못 보는 경우다(flaws2: Lambda 환경변수의 키를 노트북 aws-cli로 사용).
+    # 서비스가 발급한 키(같은 기록의 AssumeRole 응답)이거나 서비스 실행 환경 표시(awslambda-worker·exec-env/AWS_)로
+    # 쓰인 키가, 실행 환경 표시가 없는 사람용 도구(aws-cli·브라우저·curl 등)로 공인 IP에서 쓰이면 알린다.
+    issued = {e.extra["issued_key"]: e.extra.get("issued_by", "") for e in ct if e.extra.get("issued_key")}
+    by_key: dict[str, list[Event]] = defaultdict(list)
+    for e in ct:
+        if e.access_key and e.access_key.startswith("ASIA") and not e.instance_id:
+            by_key[e.access_key].append(e)
+    for key, evs in by_key.items():
+        svc = [e for e in evs if _SERVICE_UA.search(e.extra.get("userAgent") or "")]
+        if key not in issued and not svc:
+            continue
+        svc_ips = {e.src_ip for e in svc}
+        odd = [e for e in evs if _is_ip(e.src_ip) and not _is_private(e.src_ip) and e.src_ip not in svc_ips
+               and not _SERVICE_UA.search(e.extra.get("userAgent") or "")
+               and _HUMAN_UA.search(e.extra.get("userAgent") or "")]
+        if odd:
+            who = issued.get(key) or "서비스 실행 환경"
+            findings.append(Finding("CT_INSTANCE_CRED_MULTI_IP", sorted(odd, key=lambda e: e.ts),
+                                    f"{who}에서 쓰던 역할 키가 사람용 도구로 {len({e.src_ip for e in odd})}개 IP에서 사용",
+                                    odd[0].actor or key))
+
     # --- CloudTrail: 같은 주체가 짧은 시간에 여러 비밀값을 읽거나 데이터를 지움
     for actor, evs in by_actor.items():
         reads = [e for e in evs if (e.action in SECRET_READ
@@ -726,8 +767,11 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
     for ip, evs in by_ssrc.items():
         evs.sort(key=lambda e: e.ts)
         fails = [e for e in evs if e.outcome == "failure"]
-        for seg in _bursts(fails, timedelta(minutes=10), 5, key=lambda e: e.raw_ref):
+        fast = _bursts(fails, timedelta(minutes=10), 5, key=lambda e: e.raw_ref)
+        for seg in fast:
             findings.append(Finding("SSH_BRUTE_FORCE", seg, f"10분 안에 실패 {len(seg)}건", ip))
+        for seg in ssh_slow_bursts(fails, fast):
+            findings.append(Finding("SSH_BRUTE_FORCE", seg, f"24시간 안에 실패 {len(seg)}건(느린 무차별 대입)", ip))
         for e in evs:
             if e.outcome == "success":
                 prior = [f for f in fails if timedelta(0) <= e.ts - f.ts <= timedelta(minutes=30)]

@@ -19,7 +19,7 @@ from datetime import timedelta
 from urllib.parse import parse_qsl, unquote_plus, urlparse
 
 from ..normalize import Event, _private
-from ..detect import Finding, _bursts, _ok_fail, _route, host_auth_findings, sqli_success_signal
+from ..detect import Finding, _bursts, _ok_fail, _route, host_auth_findings, sqli_success_signal, ssh_slow_bursts
 from .webprofile import SiteProfile
 
 # ------------------------------------------------------------------ 공격 패턴
@@ -42,14 +42,25 @@ SQLI_MISC = re.compile(
 SQLI_SELECT = re.compile(r"(?i)\bselect\b.+\bfrom\b")
 # 사후 분석에서 쓰던 판단을 합친 것: 따옴표 바로 뒤의 SQL 키워드·주석·문장 끝(';'), 값 끝의 따옴표 하나
 # (sqlmap 등이 오류를 일으켜 보려고 처음 보내는 요청), 쌓은 질의(;select …), PostgreSQL의 pg_sleep
-SQLI_QUOTE = re.compile(r"(?i)'\s*(?:union\b|select\b|;|--|#)|'\s*(?:&|$)")
+SQLI_QUOTE = re.compile(r"(?i)'\s*(?:union\b|select\b|;|--|#)")
+# 값이 작은따옴표로 끝나는 것(id=1')은 따옴표 수가 홀수일 때만 본다. 따옴표로 감싼 검색어(q='guangzhou')는
+# 짝이 맞아 SQL 문장을 깨뜨리지 않는다(Security-Gym 정상 웹 로그의 따옴표 검색이 SQLi로 걸렸다)
+_TRAIL_QUOTE = re.compile(r"'\s*$")
+
+
+def _odd_trailing_quote(text: str) -> bool:
+    path, _, query = text.partition("?")
+    for v in [path] + [x.partition("=")[2] or x for x in query.split("&")]:
+        if _TRAIL_QUOTE.search(v) and v.count("'") % 2 == 1:
+            return True
+    return False
 SQLI_STACKED = re.compile(r"(?i);\s*(?:select|insert|update|delete|drop|exec|declare)\b|\bpg_sleep\s*\(")
 
 
 def is_sqli(text: str) -> bool:
     """SQL 인젝션 패턴. 사후 분석(WEBLOG_SQLI, 예전 WEB_SQLI_PATTERN)과 웹서버 점검이 같은 판단을 쓴다."""
     if SQLI_UNION.search(text) or SQLI_TAUTOLOGY.search(text) or SQLI_MISC.search(text) \
-            or SQLI_QUOTE.search(text) or SQLI_STACKED.search(text):
+            or SQLI_QUOTE.search(text) or _odd_trailing_quote(text) or SQLI_STACKED.search(text):
         return True
     return bool(SQLI_SELECT.search(text) and SQLI_TAIL.search(text))
 
@@ -63,8 +74,35 @@ TRAVERSAL = re.compile(
     r"access\.log|error\.log|/var/log/)")
 # 헤더(User-Agent·Referer)에 실행 가능한 코드가 들어 있으면 로그 포이즈닝 준비일 가능성이 크다.
 CODE_IN_HEADER = re.compile(r"(?i)<\?php|<\?=|\beval\s*\(|base64_decode\s*\(|system\s*\(\s*\$_")
-# 알려진 취약점 공격 문자열(헤더): Log4Shell(JNDI 조회), Shellshock(빈 함수 정의)
+# 알려진 취약점 공격 문자열(헤더·주소): Log4Shell(JNDI 조회), Shellshock(빈 함수 정의)
 EXPLOIT_PROBE = re.compile(r"(?i)\$\{jndi:|\$\{(?:lower|upper|env|sys):|\(\)\s*\{\s*:\s*;\s*\}")
+# 공개 취약점(CVE) 공격 도구가 두드리는 경로·인자. 정상 사용자가 열 일이 거의 없는 것만 넣는다.
+# 요청 주소(경로+쿼리, URL 디코딩 후)에서 찾는다. 같은 줄에 Log4Shell 문자열이 주소에 들어 있어도 잡는다.
+EXPLOIT_PATH = re.compile(
+    r"(?i)/phpunit/.*eval-stdin\.php"                       # PHPUnit RCE (CVE-2017-9841)
+    r"|Telerik\.Web\.UI\.WebResource\.axd\?type=rau"        # Telerik UI (CVE-2019-18935)
+    r"|\$\{[^}]{0,40}(?:@java\.lang|getRuntime|#[a-z_]+=|#_memberAccess|ognl)"  # OGNL·EL 주입(Confluence CVE-2022-26134 등)
+    r"|/htmLawedTest\.php"                                   # GLPI htmLawed (CVE-2022-35914)
+    r"|/remote_agent\.php\?.*action=polldata"                # Cacti (CVE-2022-46169)
+    r"|/setup/setup(?:administrator|-restore)\.action|/json/setup-restore\.action"  # Confluence (CVE-2023-22515·22518)
+    r"|/php/ztp_gate\.php|createRemoteAppwebSession\.php"    # PAN-OS (CVE-2024-0012·3400)
+    r"|/GetPhpInfo\.php"                                     # ownCloud graphapi (CVE-2023-49103)
+    r"|/service/extension/backup/mboximport"                 # Zimbra (CVE-2022-27925)
+    r"|/;/(?:META-INF|WEB-INF)|/\.%2e/WEB-INF"               # Jira·Tomcat 경로 우회 (CVE-2021-26086 등)
+    r"|invokefunction&function=|think\\app/invokefunction"  # ThinkPHP (CVE-2018-20062)
+    r"|class\.module\.classLoader"                           # Spring4Shell (CVE-2022-22965)
+    r"|/_ignition/execute-solution"                          # Laravel Ignition (CVE-2021-3129)
+    r"|w00tw00t\.at\."                                       # DFind 스캐너
+    r"|/mgmt/tm/util/bash"                                   # F5 BIG-IP (CVE-2022-1388)
+    r"|/api/v1/totp/user-backup-code/"                       # Ivanti Connect Secure (CVE-2023-46805)
+    r"|/actuator/gateway/routes"                             # Spring Cloud Gateway (CVE-2022-22947)
+    r"|/webtools/control/(?:ProgramExport|xmlrpc)"           # Apache OFBiz (CVE-2023-51467·2020-9496)
+    r"|/cgi-bin/(?:\.%2e/|%%32%65)"                          # Apache 2.4.49·50 (CVE-2021-41773·42013)
+    r"|/SetupWizard\.aspx/"                                  # ConnectWise ScreenConnect (CVE-2024-1709)
+    r"|/com\.jsos\.shell/ShellServlet"                        # Confluence 웹셸 플러그인
+    r"|/boaform/admin/formLogin|/GponForm/diag_Form|/HNAP1/?$|/setup\.cgi\?next_file=")  # 공유기·IoT 봇넷
+# 메서드까지 봐야 하는 것: FortiOS 관리자 추가(CVE-2022-40684)
+EXPLOIT_METHOD_PATH = (("PUT", re.compile(r"(?i)^/api/v2/cmdb/system/admin(?:/|$)")),)
 # 서버가 대신 내부 주소를 요청하게 만드는 주소 인자(SSRF)
 SSRF_TARGET = re.compile(
     r"(?i)[?&](?:url|src|dest|uri|callback|file|path)=https?://(?:127\.|localhost|0\.0\.0\.0|"
@@ -394,7 +432,10 @@ def run_web_detections(events: list[Event], profile: SiteProfile | None = None, 
             buckets["WEBLOG_SSRF_IMDS"][ip].append(e); matched = True
         if REDIRECT_TARGET.search(target):
             buckets["WEBLOG_OPEN_REDIRECT"][ip].append(e)
-        if EXPLOIT_PROBE.search(ua) or EXPLOIT_PROBE.search(e.extra.get("referer", "")):
+        if EXPLOIT_PROBE.search(ua) or EXPLOIT_PROBE.search(e.extra.get("referer", "")) \
+                or EXPLOIT_PROBE.search(target) or EXPLOIT_PATH.search(target) \
+                or EXPLOIT_PATH.search(e.extra.get("path", "")) \
+                or any(method == m and pat.search(path) for m, pat in EXPLOIT_METHOD_PATH):
             buckets["WEBLOG_EXPLOIT_PROBE"][ip].append(e)
         # 내려받기(GET·POST)만 유출로 본다. WebDAV로 자기 파일을 올리고(PUT) 살피고(PROPFIND) 지우는(DELETE)
         # 것은 백업 파일 노출이 아니다(Nextcloud 사용자의 unit.zip 업로드가 걸린 것을 AIT fox에서 확인).
@@ -540,8 +581,11 @@ def run_web_detections(events: list[Event], profile: SiteProfile | None = None, 
     for ip, evs in by_ssh.items():
         evs.sort(key=lambda e: e.ts)
         fails = [e for e in evs if e.outcome == "failure"]
-        for seg in _bursts(fails, timedelta(minutes=10), 5, key=lambda e: e.raw_ref):
+        fast = _bursts(fails, timedelta(minutes=10), 5, key=lambda e: e.raw_ref)
+        for seg in fast:
             findings.append(Finding("SSH_BRUTE_FORCE", seg, f"10분 안에 SSH 실패 {len(seg)}건", ip))
+        for seg in ssh_slow_bursts(fails, fast):
+            findings.append(Finding("SSH_BRUTE_FORCE", seg, f"24시간 안에 SSH 실패 {len(seg)}건(느린 무차별 대입)", ip))
         for e in evs:
             if e.outcome == "success":
                 prior = [f for f in fails if timedelta(0) <= e.ts - f.ts <= timedelta(minutes=30)]

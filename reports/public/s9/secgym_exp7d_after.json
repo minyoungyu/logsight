@@ -1,0 +1,68 @@
+{
+ "lines": 115139,
+ "parsed": 114563,
+ "unparsed_by_type": {
+  "brute_force/auth": 202,
+  "benign/auth": 356,
+  "benign/web": 18
+ },
+ "line_recall": {
+  "k": 170,
+  "n": 401,
+  "rate": 0.4239,
+  "ci95": [
+   0.3765,
+   0.4728
+  ]
+ },
+ "benign_fp": {
+  "k": 795,
+  "n": 114738,
+  "rate": 0.0069,
+  "ci95": [
+   0.0065,
+   0.0074
+  ]
+ },
+ "recall_by_type": {
+  "brute_force": {
+   "k": 170,
+   "n": 401,
+   "rate": 0.4239,
+   "ci95": [
+    0.3765,
+    0.4728
+   ]
+  }
+ },
+ "campaigns": {
+  "campaign_220423a6360f": {
+   "type": "brute_force",
+   "lines": 401,
+   "flagged": 170,
+   "rules": [
+    "SSH_BRUTE_FORCE"
+   ]
+  }
+ },
+ "campaign_detected": {
+  "k": 1,
+  "n": 1,
+  "rate": 1.0,
+  "ci95": [
+   0.2065,
+   1
+  ]
+ },
+ "benign_fp_by_rule": {
+  "WEBLOG_ENUM_404": 622,
+  "WEBLOG_IDOR_ENUM": 552,
+  "WEBLOG_RFI": 64,
+  "WEBLOG_SQLI": 46,
+  "WEBLOG_ADMIN_ACCESS": 22,
+  "WEBLOG_ADMIN_FORGED": 20,
+  "WEBLOG_CSRF_SUSPECT": 10,
+  "WEBLOG_EXPLOIT_5XX": 4
+ },
+ "findings": 124
+}

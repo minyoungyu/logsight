@@ -1,0 +1,9049 @@
+{
+ "attacks": {
+  "access_token_manipulation": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 10,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "iam:CreateAccessKey",
+    "iam:DeleteAccessKey",
+    "kms:GenerateDataKey",
+    "s3:GetBucketAcl",
+    "sts:AssumeRole"
+   ],
+   "specific_rules": [
+    "CT_IAM_PERSISTENCE"
+   ],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 31,
+     "records_n": 30,
+     "attack_api": [
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "1",
+     "records_y": 21,
+     "records_n": 4,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 38,
+     "records_n": 6,
+     "attack_api": [
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey",
+      "kms:GenerateDataKey",
+      "s3:GetBucketAcl"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "3",
+     "records_y": 17,
+     "records_n": 4,
+     "attack_api": [
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 20,
+     "records_n": 7,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "5",
+     "records_y": 26,
+     "records_n": 6,
+     "attack_api": [
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey",
+      "kms:GenerateDataKey",
+      "s3:GetBucketAcl"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "6",
+     "records_y": 16,
+     "records_n": 10,
+     "attack_api": [
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey",
+      "kms:GenerateDataKey",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "7",
+     "records_y": 19,
+     "records_n": 8,
+     "attack_api": [
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "8",
+     "records_y": 14,
+     "records_n": 5,
+     "attack_api": [
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "9",
+     "records_y": 22,
+     "records_n": 24,
+     "attack_api": [
+      "iam:CreateAccessKey",
+      "iam:DeleteAccessKey"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    }
+   ]
+  },
+  "account_access_removal": {
+   "runs": 10,
+   "observable_runs": 1,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 2,
+     "records_n": 12,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 2,
+     "records_n": 12,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 5,
+     "records_n": 8,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 2,
+     "records_n": 8,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 4,
+     "records_n": 19,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 4,
+     "records_n": 5,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 4,
+     "records_n": 10,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "account_manipulation": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 10,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "iam:AttachUserPolicy",
+    "iam:DeleteUser",
+    "iam:DetachUserPolicy",
+    "kms:GenerateDataKey",
+    "s3:GetBucketAcl"
+   ],
+   "specific_rules": [
+    "CT_IAM_PERSISTENCE"
+   ],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 4,
+     "records_n": 15,
+     "attack_api": [
+      "iam:AttachUserPolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "1",
+     "records_y": 3,
+     "records_n": 5,
+     "attack_api": [
+      "iam:AttachUserPolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 3,
+     "records_n": 3,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "iam:AttachUserPolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "3",
+     "records_y": 46,
+     "records_n": 7,
+     "attack_api": [
+      "iam:AttachUserPolicy",
+      "iam:DeleteUser",
+      "iam:DetachUserPolicy",
+      "kms:GenerateDataKey",
+      "s3:GetBucketAcl"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 3,
+     "records_n": 7,
+     "attack_api": [
+      "iam:AttachUserPolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "5",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [
+      "iam:AttachUserPolicy",
+      "iam:DetachUserPolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "6",
+     "records_y": 39,
+     "records_n": 6,
+     "attack_api": [
+      "iam:AttachUserPolicy",
+      "iam:DetachUserPolicy",
+      "kms:GenerateDataKey",
+      "s3:GetBucketAcl"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "7",
+     "records_y": 4,
+     "records_n": 2,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "iam:AttachUserPolicy",
+      "iam:DetachUserPolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "8",
+     "records_y": 5,
+     "records_n": 5,
+     "attack_api": [
+      "iam:AttachUserPolicy",
+      "iam:DetachUserPolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "9",
+     "records_y": 33,
+     "records_n": 4,
+     "attack_api": [
+      "iam:AttachUserPolicy",
+      "iam:DetachUserPolicy",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    }
+   ]
+  },
+  "archive_collected_data": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 10,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "kms:CreateKey",
+    "kms:ScheduleKeyDeletion",
+    "s3:DeleteBucket",
+    "s3:PutBucketEncryption"
+   ],
+   "specific_rules": [
+    "CT_DATA_DESTRUCTION"
+   ],
+   "y_only_rules": [
+    "CT_DATA_DESTRUCTION"
+   ],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 10,
+     "records_n": 6,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "1",
+     "records_y": 9,
+     "records_n": 7,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 9,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 8,
+     "records_n": 7,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 8,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "3",
+     "records_y": 10,
+     "records_n": 6,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:DeleteBucket",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 10,
+     "records_n": 6,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:DeleteBucket",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "5",
+     "records_y": 10,
+     "records_n": 6,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:DeleteBucket",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "6",
+     "records_y": 10,
+     "records_n": 7,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "7",
+     "records_y": 10,
+     "records_n": 7,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "8",
+     "records_y": 10,
+     "records_n": 6,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:DeleteBucket",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "9",
+     "records_y": 9,
+     "records_n": 7,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 9,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    }
+   ]
+  },
+  "automated_collection": {
+   "runs": 10,
+   "observable_runs": 7,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "s3:DeleteBucket",
+    "s3:PutBucketPolicy"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 7,
+     "records_n": 6,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 6,
+     "records_n": 4,
+     "attack_api": [
+      "s3:DeleteBucket",
+      "s3:PutBucketPolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 6,
+     "records_n": 5,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 6,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 6,
+     "records_n": 5,
+     "attack_api": [
+      "s3:PutBucketPolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 6,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 6,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 7,
+     "records_n": 6,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 6,
+     "records_n": 5,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    }
+   ]
+  },
+  "automated_exfiltration": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "apigateway:GetRestApis",
+    "appconfig:ListApplications",
+    "appsync:ListGraphqlApis",
+    "athena:ListDataCatalogs",
+    "ce:GetAnomalySubscriptions",
+    "chime-sdk-voice:ListVoiceConnectors",
+    "cloudcontrolapi:ListResources",
+    "cloudformation:ListStacks",
+    "codeartifact:ListRepositories",
+    "codedeploy:ListApplications",
+    "databrew:ListRulesets",
+    "dataexchange:ListDataSets",
+    "datasync:ListLocations",
+    "dms:DescribeReplicationSubnetGroups",
+    "ds:DescribeDirectories",
+    "ec2:DescribeIpamPools",
+    "ec2:DescribeKeyPairs",
+    "ec2:DescribeTrafficMirrorFilters",
+    "ecs:ListClusters",
+    "elasticfilesystem:DescribeFileSystems",
+    "emr-containers:ListSecurityConfigurations",
+    "events:ListEventBuses",
+    "evidently:ListProjects",
+    "frauddetector:GetLabels",
+    "gamelift:ListLocations",
+    "gamelift:ListScripts",
+    "glue:GetCrawlers",
+    "glue:GetDatabases",
+    "greengrass:ListGroups",
+    "guardduty:ListDetectors",
+    "iot:ListBillingGroups",
+    "iot:ListTopicRules",
+    "iotfleetwise:ListVehicles",
+    "iotsitewise:ListPortals",
+    "iotwireless:ListPartnerAccounts",
+    "kafka:ListClusters",
+    "kendra:ListIndices",
+    "kms:GenerateDataKey",
+    "lambda:AddPermission",
+    "logs:CreateLogStream",
+    "logs:FilterLogEvents",
+    "lookoutvision:ListProjects",
+    "memorydb:DescribeSubnetGroups",
+    "memorydb:DescribeUsers",
+    "omics:ListWorkflows",
+    "personalize:ListSchemas",
+    "pinpoint:ListTemplates",
+    "profile:ListDomains",
+    "rds:DescribeDBClusterParameterGroups",
+    "rds:DescribeDBInstanceAutomatedBackups",
+    "rds:DescribeDBSecurityGroups",
+    "rds:DescribeGlobalClusters",
+    "route53resolver:ListResolverRules",
+    "s3:GetBucketAcl",
+    "s3:PutBucketNotification",
+    "sagemaker:ListClusters",
+    "sagemaker:ListHubs",
+    "sagemaker:ListModelCards",
+    "sagemaker:ListStudioLifecycleConfigs",
+    "ssm:DescribeMaintenanceWindows",
+    "storagegateway:ListGateways",
+    "sts:AssumeRole"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SERVERLESS_CHANGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 117,
+     "records_n": 110,
+     "attack_api": [
+      "glue:GetCrawlers",
+      "iot:ListTopicRules",
+      "kms:GenerateDataKey",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "s3:GetBucketAcl",
+      "s3:PutBucketNotification"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 62,
+     "records_n": 79,
+     "attack_api": [
+      "apigateway:GetRestApis",
+      "cloudcontrolapi:ListResources",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "s3:PutBucketNotification",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 2110,
+     "records_n": 101,
+     "attack_api": [
+      "appconfig:ListApplications",
+      "appsync:ListGraphqlApis",
+      "athena:ListDataCatalogs",
+      "ce:GetAnomalySubscriptions",
+      "cloudcontrolapi:ListResources",
+      "codedeploy:ListApplications",
+      "databrew:ListRulesets",
+      "dataexchange:ListDataSets",
+      "datasync:ListLocations",
+      "dms:DescribeReplicationSubnetGroups",
+      "ds:DescribeDirectories",
+      "ec2:DescribeIpamPools",
+      "ec2:DescribeKeyPairs",
+      "ec2:DescribeTrafficMirrorFilters",
+      "ecs:ListClusters",
+      "elasticfilesystem:DescribeFileSystems",
+      "emr-containers:ListSecurityConfigurations",
+      "events:ListEventBuses",
+      "evidently:ListProjects",
+      "gamelift:ListLocations",
+      "glue:GetDatabases",
+      "greengrass:ListGroups",
+      "guardduty:ListDetectors",
+      "iot:ListBillingGroups",
+      "iotfleetwise:ListVehicles",
+      "iotsitewise:ListPortals",
+      "iotwireless:ListPartnerAccounts",
+      "kms:GenerateDataKey",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "lookoutvision:ListProjects",
+      "memorydb:DescribeSubnetGroups",
+      "memorydb:DescribeUsers",
+      "personalize:ListSchemas",
+      "pinpoint:ListTemplates",
+      "profile:ListDomains",
+      "rds:DescribeDBClusterParameterGroups",
+      "rds:DescribeDBSecurityGroups",
+      "rds:DescribeGlobalClusters",
+      "route53resolver:ListResolverRules",
+      "s3:GetBucketAcl",
+      "s3:PutBucketNotification",
+      "sagemaker:ListClusters",
+      "sagemaker:ListHubs",
+      "sagemaker:ListModelCards",
+      "sagemaker:ListStudioLifecycleConfigs",
+      "ssm:DescribeMaintenanceWindows",
+      "storagegateway:ListGateways",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 83,
+     "records_n": 129,
+     "attack_api": [
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "s3:PutBucketNotification"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 98,
+     "records_n": 150,
+     "attack_api": [
+      "chime-sdk-voice:ListVoiceConnectors",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "rds:DescribeDBInstanceAutomatedBackups",
+      "s3:PutBucketNotification"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 78,
+     "records_n": 103,
+     "attack_api": [
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "s3:PutBucketNotification"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 102,
+     "records_n": 135,
+     "attack_api": [
+      "cloudformation:ListStacks",
+      "lambda:AddPermission",
+      "s3:PutBucketNotification"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 60,
+     "records_n": 142,
+     "attack_api": [
+      "frauddetector:GetLabels",
+      "gamelift:ListScripts",
+      "kafka:ListClusters",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "logs:FilterLogEvents",
+      "s3:PutBucketNotification",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 65,
+     "records_n": 88,
+     "attack_api": [
+      "codeartifact:ListRepositories",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "s3:PutBucketNotification"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 75,
+     "records_n": 90,
+     "attack_api": [
+      "cloudcontrolapi:ListResources",
+      "kendra:ListIndices",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "omics:ListWorkflows",
+      "s3:PutBucketNotification",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "brute_force": {
+   "runs": 10,
+   "observable_runs": 1,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 0,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 1,
+     "records_n": 5,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 1,
+     "records_n": 4,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 1,
+     "records_n": 3,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 1,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 1,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 1,
+     "records_n": 9,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 0,
+     "records_n": 8,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 1,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 0,
+     "records_n": 4,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "clipboard_data": {
+   "runs": 10,
+   "observable_runs": 6,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "ec2:DeleteKeyPair",
+    "ec2:DeleteSecurityGroup",
+    "ec2:DescribeInstances"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SECRET_ACCESS",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 21,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DeleteKeyPair",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 11,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0,
+      "CT_SECRET_ACCESS": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 18,
+     "records_n": 20,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 17,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0,
+      "CT_SECRET_ACCESS": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 18,
+     "records_n": 19,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 18,
+     "records_n": 20,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 19,
+     "records_n": 16,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:DeleteKeyPair",
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0,
+      "CT_SECRET_ACCESS": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 17,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0,
+      "CT_SECRET_ACCESS": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 19,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:DeleteKeyPair",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0,
+      "CT_SECRET_ACCESS": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 19,
+     "records_n": 20,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 19,
+     "records_n": 19,
+     "attack_api": [
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1,
+      "CT_SECRET_ACCESS": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0,
+      "CT_SECRET_ACCESS": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "cloud_administration_command": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 10,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "ec2:DeleteSecurityGroup",
+    "ec2:DescribeInstances",
+    "iam:AttachRolePolicy",
+    "iam:DetachRolePolicy"
+   ],
+   "specific_rules": [
+    "CT_IAM_PERSISTENCE"
+   ],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 23,
+     "records_n": 21,
+     "attack_api": [
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "1",
+     "records_y": 22,
+     "records_n": 24,
+     "attack_api": [
+      "ec2:DeleteSecurityGroup",
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 22,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 22,
+     "records_n": 22,
+     "attack_api": [
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "3",
+     "records_y": 21,
+     "records_n": 22,
+     "attack_api": [
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 23,
+     "records_n": 22,
+     "attack_api": [
+      "ec2:DescribeInstances",
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "5",
+     "records_y": 22,
+     "records_n": 22,
+     "attack_api": [
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "6",
+     "records_y": 23,
+     "records_n": 22,
+     "attack_api": [
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "7",
+     "records_y": 23,
+     "records_n": 22,
+     "attack_api": [
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "8",
+     "records_y": 22,
+     "records_n": 21,
+     "attack_api": [
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "9",
+     "records_y": 24,
+     "records_n": 22,
+     "attack_api": [
+      "iam:AttachRolePolicy",
+      "iam:DetachRolePolicy"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 22,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 2,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 0
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    }
+   ]
+  },
+  "command_and_scripting_interpreter": {
+   "runs": 10,
+   "observable_runs": 3,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "ec2:DeleteSecurityGroup",
+    "ec2:DescribeInstances"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 18,
+     "records_n": 22,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 18,
+     "records_n": 19,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 16,
+     "records_n": 19,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 19,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 17,
+     "records_n": 19,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 14,
+     "records_n": 20,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 16,
+     "records_n": 17,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 19,
+     "records_n": 20,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 17,
+     "records_n": 19,
+     "attack_api": [
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 17,
+     "records_n": 19,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "create_account": {
+   "runs": 10,
+   "observable_runs": 4,
+   "detected_runs": 2,
+   "n_runs_with_flags": 5,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "iam:CreateUser",
+    "iam:DeleteUser"
+   ],
+   "specific_rules": [
+    "CT_IAM_PERSISTENCE"
+   ],
+   "y_only_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE"
+   ],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 0,
+     "records_n": 14,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 1,
+     "records_n": 5,
+     "attack_api": [
+      "iam:CreateUser"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [
+      "CT_IAM_PERSISTENCE"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 1,
+     "records_n": 3,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 2,
+     "records_n": 2,
+     "attack_api": [
+      "iam:DeleteUser"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 0,
+     "records_n": 3,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 0,
+     "records_n": 0,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 0,
+     "records_n": 0,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 1,
+     "records_n": 0,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {},
+     "y_only": [
+      "CT_ROOT_USAGE"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 3,
+     "records_n": 0,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "iam:CreateUser",
+      "iam:DeleteUser"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "rules_n": {},
+     "y_only": [
+      "CT_IAM_PERSISTENCE",
+      "CT_ROOT_USAGE"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_IAM_PERSISTENCE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "9",
+     "records_y": 0,
+     "records_n": 0,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "credentials_from_password_stores": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 2,
+   "n_runs_with_flags": 9,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "iam:AttachUserPolicy",
+    "iam:CreateAccessKey",
+    "iam:CreateUser",
+    "iam:DeleteAccessKey",
+    "iam:DetachUserPolicy",
+    "kms:Decrypt",
+    "kms:GenerateDataKey",
+    "secretsmanager:CreateSecret",
+    "secretsmanager:DeleteSecret",
+    "secretsmanager:EndSecretVersionDelete",
+    "secretsmanager:GetSecretValue",
+    "secretsmanager:StartSecretVersionDelete"
+   ],
+   "specific_rules": [
+    "CT_IAM_PERSISTENCE"
+   ],
+   "y_only_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE"
+   ],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 18,
+     "records_n": 0,
+     "attack_api": [
+      "iam:AttachUserPolicy",
+      "iam:CreateAccessKey",
+      "iam:CreateUser",
+      "iam:DeleteAccessKey",
+      "kms:Decrypt",
+      "kms:GenerateDataKey",
+      "secretsmanager:CreateSecret",
+      "secretsmanager:DeleteSecret",
+      "secretsmanager:EndSecretVersionDelete",
+      "secretsmanager:GetSecretValue",
+      "secretsmanager:StartSecretVersionDelete"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {},
+     "y_only": [
+      "CT_IAM_PERSISTENCE",
+      "CT_ROOT_USAGE"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "1",
+     "records_y": 19,
+     "records_n": 5,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "iam:AttachUserPolicy",
+      "iam:CreateAccessKey",
+      "iam:CreateUser",
+      "iam:DeleteAccessKey",
+      "iam:DetachUserPolicy",
+      "kms:Decrypt",
+      "secretsmanager:CreateSecret",
+      "secretsmanager:DeleteSecret",
+      "secretsmanager:EndSecretVersionDelete",
+      "secretsmanager:GetSecretValue",
+      "secretsmanager:StartSecretVersionDelete"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [
+      "CT_IAM_PERSISTENCE"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 21,
+     "records_n": 20,
+     "attack_api": [
+      "kms:Decrypt",
+      "secretsmanager:GetSecretValue"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 19,
+     "records_n": 22,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "kms:Decrypt",
+      "secretsmanager:GetSecretValue"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 21,
+     "records_n": 25,
+     "attack_api": [
+      "kms:Decrypt",
+      "secretsmanager:GetSecretValue"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 20,
+     "records_n": 19,
+     "attack_api": [
+      "kms:Decrypt",
+      "secretsmanager:GetSecretValue"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 18,
+     "records_n": 22,
+     "attack_api": [
+      "kms:Decrypt",
+      "secretsmanager:GetSecretValue"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 21,
+     "records_n": 33,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "kms:Decrypt",
+      "secretsmanager:GetSecretValue"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 19,
+     "records_n": 24,
+     "attack_api": [
+      "kms:Decrypt",
+      "secretsmanager:GetSecretValue"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 21,
+     "records_n": 22,
+     "attack_api": [
+      "kms:Decrypt",
+      "secretsmanager:GetSecretValue"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "data_destruction": {
+   "runs": 10,
+   "observable_runs": 8,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "kms:GenerateDataKey",
+    "s3:DeleteBucket",
+    "s3:GetBucketAcl",
+    "sts:AssumeRole"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 14,
+     "records_n": 20,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 26,
+     "records_n": 12,
+     "attack_api": [
+      "s3:DeleteBucket",
+      "s3:GetBucketAcl"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 19,
+     "records_n": 28,
+     "attack_api": [
+      "s3:DeleteBucket",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 16,
+     "records_n": 16,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 16,
+     "records_n": 25,
+     "attack_api": [
+      "kms:GenerateDataKey",
+      "s3:DeleteBucket",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 25,
+     "records_n": 22,
+     "attack_api": [
+      "kms:GenerateDataKey",
+      "s3:DeleteBucket",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 20,
+     "records_n": 21,
+     "attack_api": [
+      "s3:DeleteBucket",
+      "s3:GetBucketAcl"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 2,
+     "records_n": 16,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 2,
+     "records_n": 21,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 1,
+     "records_n": 19,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "data_encrypted_for_impact": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 10,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "kms:CreateKey",
+    "kms:ScheduleKeyDeletion",
+    "s3:DeleteBucket",
+    "s3:PutBucketEncryption"
+   ],
+   "specific_rules": [
+    "CT_DATA_DESTRUCTION"
+   ],
+   "y_only_rules": [
+    "CT_DATA_DESTRUCTION"
+   ],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 5,
+     "records_n": 3,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "1",
+     "records_y": 5,
+     "records_n": 3,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 5,
+     "records_n": 2,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "3",
+     "records_y": 6,
+     "records_n": 2,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:DeleteBucket",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 5,
+     "records_n": 1,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:DeleteBucket",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "5",
+     "records_y": 5,
+     "records_n": 3,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "6",
+     "records_y": 4,
+     "records_n": 2,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "7",
+     "records_y": 4,
+     "records_n": 1,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "8",
+     "records_y": 5,
+     "records_n": 2,
+     "attack_api": [
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "9",
+     "records_y": 6,
+     "records_n": 2,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "kms:CreateKey",
+      "kms:ScheduleKeyDeletion",
+      "s3:PutBucketEncryption"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    }
+   ]
+  },
+  "data_manipulation": {
+   "runs": 10,
+   "observable_runs": 5,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "s3:DeleteBucket"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 6,
+     "records_n": 6,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 4,
+     "records_n": 5,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 7,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 5,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 7,
+     "records_n": 6,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 4,
+     "records_n": 3,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 6,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 7,
+     "records_n": 6,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "data_staged": {
+   "runs": 10,
+   "observable_runs": 3,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "s3:DeleteBucket"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 6,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 5,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 5,
+     "records_n": 5,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 4,
+     "records_n": 5,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 4,
+     "records_n": 6,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 4
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 6
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 6,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 6,
+     "records_n": 5,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 5,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 5
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 7
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "defacement": {
+   "runs": 10,
+   "observable_runs": 6,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "s3:DeleteBucket"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 3,
+     "records_n": 2,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 3,
+     "records_n": 3,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 3,
+     "records_n": 2,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 3,
+     "records_n": 1,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 1,
+     "records_n": 2,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 3,
+     "records_n": 2,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 2,
+     "records_n": 3,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 1,
+     "records_n": 2,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 2,
+     "records_n": 2,
+     "attack_api": [
+      "s3:DeleteBucket"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 1,
+     "records_n": 3,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "disk_wipe": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "ec2:AttachVolume",
+    "ec2:CreateVolume",
+    "ec2:DeleteKeyPair",
+    "ec2:DeleteVolume",
+    "ec2:DescribeInstances",
+    "ec2:DescribeVolumes",
+    "ec2:DetachVolume",
+    "ssm:RegisterManagedInstance"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 24,
+     "records_n": 14,
+     "attack_api": [
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteKeyPair",
+      "ec2:DeleteVolume",
+      "ec2:DescribeInstances",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 22,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 24,
+     "records_n": 14,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteKeyPair",
+      "ec2:DeleteVolume",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 22,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 25,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteVolume",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 23,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 21,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteVolume",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 7,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 25,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteKeyPair",
+      "ec2:DeleteVolume",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 23,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 24,
+     "records_n": 16,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteVolume",
+      "ec2:DescribeInstances",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 22,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 26,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteVolume",
+      "ec2:DescribeInstances",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 24,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 23,
+     "records_n": 15,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteVolume",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 25,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteVolume",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 23,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 22,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:AttachVolume",
+      "ec2:CreateVolume",
+      "ec2:DeleteVolume",
+      "ec2:DescribeVolumes",
+      "ec2:DetachVolume",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 20,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 7,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "drive_by_compromise": {
+   "runs": 10,
+   "observable_runs": 1,
+   "detected_runs": 0,
+   "n_runs_with_flags": 8,
+   "attack_api": [
+    "cloudtrail:LookupEvents"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 0,
+     "records_n": 0,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 0,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 1,
+     "records_n": 0,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {},
+     "y_only": [
+      "CT_ROOT_USAGE"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "endpoint_denial_of_service": {
+   "runs": 10,
+   "observable_runs": 3,
+   "detected_runs": 2,
+   "n_runs_with_flags": 6,
+   "attack_api": [
+    "cloudtrail:StopLogging",
+    "sts:AssumeRole"
+   ],
+   "specific_rules": [
+    "CT_LOGGING_TAMPER"
+   ],
+   "y_only_rules": [
+    "CT_LOGGING_TAMPER",
+    "CT_ROOT_USAGE"
+   ],
+   "n_rules": [
+    "CT_LOGGING_TAMPER",
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 3,
+     "records_n": 2,
+     "attack_api": [
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 0,
+      "CT_ROOT_USAGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 1,
+     "records_n": 2,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 2,
+     "records_n": 2,
+     "attack_api": [],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 3,
+     "records_n": 1,
+     "attack_api": [
+      "cloudtrail:StopLogging",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {},
+     "y_only": [
+      "CT_LOGGING_TAMPER",
+      "CT_ROOT_USAGE"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 2,
+     "records_n": 2,
+     "attack_api": [],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 1,
+     "records_n": 2,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 1,
+     "records_n": 2,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 1,
+     "records_n": 3,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 2,
+     "records_n": 1,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {},
+     "y_only": [
+      "CT_LOGGING_TAMPER",
+      "CT_ROOT_USAGE"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    }
+   ]
+  },
+  "event_triggered_execution": {
+   "runs": 10,
+   "observable_runs": 9,
+   "detected_runs": 9,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:StopLogging"
+   ],
+   "specific_rules": [
+    "CT_LOGGING_TAMPER"
+   ],
+   "y_only_rules": [
+    "CT_LOGGING_TAMPER"
+   ],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SERVERLESS_CHANGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 16,
+     "records_n": 25,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "1",
+     "records_y": 16,
+     "records_n": 19,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 16,
+     "records_n": 21,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "3",
+     "records_y": 16,
+     "records_n": 19,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 16,
+     "records_n": 19,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "5",
+     "records_y": 16,
+     "records_n": 23,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "6",
+     "records_y": 16,
+     "records_n": 23,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "7",
+     "records_y": 16,
+     "records_n": 22,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "8",
+     "records_y": 16,
+     "records_n": 35,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "9",
+     "records_y": 15,
+     "records_n": 23,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "exploit_public_facing_application": {
+   "runs": 10,
+   "observable_runs": 0,
+   "detected_runs": 0,
+   "n_runs_with_flags": 8,
+   "attack_api": [],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 0,
+     "records_n": 0,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 0,
+     "records_n": 0,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 1,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "exploitation_of_remote_services": {
+   "runs": 10,
+   "observable_runs": 8,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "ec2:DeleteKeyPair",
+    "ec2:DeleteSecurityGroup",
+    "ec2:DescribeInstances"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 21,
+     "records_n": 20,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 19,
+     "records_n": 18,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 17,
+     "records_n": 20,
+     "attack_api": [
+      "ec2:DeleteKeyPair"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 16,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DeleteKeyPair"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 16,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 20,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DeleteKeyPair",
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 17,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:DeleteKeyPair"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 16,
+     "records_n": 19,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 16,
+     "records_n": 20,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 16,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 7,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "implant_internal_image": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "ec2:CreateImage",
+    "ec2:DeleteSecurityGroup",
+    "ec2:DeleteSnapshot",
+    "ec2:DeregisterImage",
+    "ec2:DescribeImages",
+    "ec2:DescribeInstances",
+    "ec2:DescribeSecurityGroups",
+    "ec2:RunInstances",
+    "ec2:TerminateInstances",
+    "ssm:RegisterManagedInstance"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 32,
+     "records_n": 15,
+     "attack_api": [
+      "ec2:CreateImage",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:DescribeInstances",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 30,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 24,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 35,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:CreateImage",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 33,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 37,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:CreateImage",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:DescribeInstances",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 35,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 29,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 36,
+     "records_n": 16,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:CreateImage",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:DescribeInstances",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 34,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 30,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 34,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:CreateImage",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 32,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 36,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:CreateImage",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 34,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 36,
+     "records_n": 19,
+     "attack_api": [
+      "ec2:CreateImage",
+      "ec2:DeleteSecurityGroup",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:DescribeSecurityGroups",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 34,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 23,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 35,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:CreateImage",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 33,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 37,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:CreateImage",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 35,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 33,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:CreateImage",
+      "ec2:DeleteSnapshot",
+      "ec2:DeregisterImage",
+      "ec2:DescribeImages",
+      "ec2:RunInstances",
+      "ec2:TerminateInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 31,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "ingress_tool_transfer": {
+   "runs": 10,
+   "observable_runs": 7,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "ec2:DescribeInstances"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 17,
+     "records_n": 17,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 16,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 17,
+     "records_n": 18,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 17,
+     "records_n": 17,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 17,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 18,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 18,
+     "records_n": 19,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 16,
+     "records_n": 16,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 16,
+     "records_n": 16,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 15,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "inhibit_system_recovery": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 10,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "kms:DeleteKey",
+    "kms:GenerateDataKey",
+    "s3:GetBucketAcl",
+    "s3:GetBucketVersioning",
+    "s3:PutBucketVersioning"
+   ],
+   "specific_rules": [
+    "CT_DATA_DESTRUCTION"
+   ],
+   "y_only_rules": [
+    "CT_DATA_DESTRUCTION"
+   ],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 35,
+     "records_n": 28,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "kms:DeleteKey",
+      "kms:GenerateDataKey",
+      "s3:GetBucketAcl",
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "1",
+     "records_y": 34,
+     "records_n": 38,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 34,
+     "records_n": 22,
+     "attack_api": [
+      "kms:GenerateDataKey",
+      "s3:GetBucketAcl",
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "3",
+     "records_y": 28,
+     "records_n": 27,
+     "attack_api": [
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 34,
+     "records_n": 44,
+     "attack_api": [
+      "kms:GenerateDataKey",
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "5",
+     "records_y": 27,
+     "records_n": 28,
+     "attack_api": [
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "6",
+     "records_y": 23,
+     "records_n": 19,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "s3:GetBucketAcl",
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "7",
+     "records_y": 28,
+     "records_n": 39,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "kms:GenerateDataKey",
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 4
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 4,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "8",
+     "records_y": 19,
+     "records_n": 25,
+     "attack_api": [
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 7,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    },
+    {
+     "run": "9",
+     "records_y": 24,
+     "records_n": 20,
+     "attack_api": [
+      "kms:GenerateDataKey",
+      "s3:GetBucketAcl",
+      "s3:GetBucketVersioning",
+      "s3:PutBucketVersioning"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 5
+     },
+     "y_only": [
+      "CT_DATA_DESTRUCTION"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 3,
+      "CT_DATA_DESTRUCTION": 1
+     },
+     "specific": [
+      "CT_DATA_DESTRUCTION"
+     ]
+    }
+   ]
+  },
+  "remote_access_software": {
+   "runs": 10,
+   "observable_runs": 6,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "ec2:DeleteSecurityGroup",
+    "ec2:DescribeInstances"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 18,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 17,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 18,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:DeleteSecurityGroup",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 20,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 19,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 16,
+     "records_n": 17,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 17,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 20,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:DeleteSecurityGroup",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 11,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 16,
+     "records_n": 16,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 18,
+     "records_n": 16,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "scheduled_task_job": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "events:DeleteRule",
+    "events:PutRule",
+    "events:PutTargets",
+    "events:RemoveTargets",
+    "iam:DetachRolePolicy",
+    "lambda:AddPermission",
+    "logs:CreateLogStream",
+    "s3:DeleteBucket",
+    "sts:AssumeRole"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SERVERLESS_CHANGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 22,
+     "records_n": 13,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 24,
+     "records_n": 14,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 23,
+     "records_n": 12,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "iam:DetachRolePolicy",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 11,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 24,
+     "records_n": 13,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "s3:DeleteBucket",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 7,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 23,
+     "records_n": 14,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 22,
+     "records_n": 13,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 24,
+     "records_n": 15,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "s3:DeleteBucket",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 12,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 7,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 23,
+     "records_n": 14,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 22,
+     "records_n": 14,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 19,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 13,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 21,
+     "records_n": 13,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 11,
+      "CT_IAM_PERSISTENCE": 3,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 7,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "scheduled_transfer": {
+   "runs": 10,
+   "observable_runs": 10,
+   "detected_runs": 1,
+   "n_runs_with_flags": 9,
+   "attack_api": [
+    "bedrock:ListInferenceProfiles",
+    "cloudcontrolapi:ListResources",
+    "ec2:DescribeFleets",
+    "events:DeleteRule",
+    "events:PutRule",
+    "events:PutTargets",
+    "events:RemoveTargets",
+    "iam:AttachRolePolicy",
+    "iam:CreateRole",
+    "iam:DeleteRole",
+    "iam:DetachRolePolicy",
+    "iam:ListGroups",
+    "iot:ListPolicies",
+    "iotsitewise:ListPortals",
+    "kms:GenerateDataKey",
+    "lambda:AddPermission",
+    "lambda:CreateFunction",
+    "lambda:DeleteFunction",
+    "lambda:GetFunctionConfiguration",
+    "logs:CreateLogStream",
+    "logs:DescribeLogGroups",
+    "logs:DescribeMetricFilters",
+    "logs:FilterLogEvents",
+    "monitoring:DescribeAlarms",
+    "notifications:ListManagedNotificationEvents",
+    "qconnect:ListKnowledgeBases",
+    "resiliencehub:ListResiliencyPolicies",
+    "s3:CreateBucket",
+    "s3:DeleteBucket",
+    "s3:GetBucketAcl",
+    "s3:PutBucketNotification",
+    "sqs:CreateQueue",
+    "sqs:DeleteQueue",
+    "sts:AssumeRole",
+    "sts:GetCallerIdentity",
+    "transfer:ListProfiles"
+   ],
+   "specific_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_SERVERLESS_CHANGE"
+   ],
+   "y_only_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SERVERLESS_CHANGE"
+   ],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SERVERLESS_CHANGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 63,
+     "records_n": 117,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 27,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 42,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 72,
+     "records_n": 138,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 23,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 21,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 81,
+     "records_n": 117,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "logs:FilterLogEvents",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 49,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 54,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 7,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 94,
+     "records_n": 0,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "iam:AttachRolePolicy",
+      "iam:CreateRole",
+      "iam:DeleteRole",
+      "iam:DetachRolePolicy",
+      "kms:GenerateDataKey",
+      "lambda:AddPermission",
+      "lambda:CreateFunction",
+      "lambda:DeleteFunction",
+      "lambda:GetFunctionConfiguration",
+      "logs:CreateLogStream",
+      "logs:DescribeMetricFilters",
+      "logs:FilterLogEvents",
+      "monitoring:DescribeAlarms",
+      "notifications:ListManagedNotificationEvents",
+      "s3:CreateBucket",
+      "s3:DeleteBucket",
+      "s3:PutBucketNotification",
+      "sqs:CreateQueue",
+      "sqs:DeleteQueue",
+      "sts:AssumeRole",
+      "sts:GetCallerIdentity"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 51,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {},
+     "y_only": [
+      "CT_IAM_PERSISTENCE",
+      "CT_ROOT_USAGE",
+      "CT_SERVERLESS_CHANGE"
+     ],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 51,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "specific": [
+      "CT_IAM_PERSISTENCE",
+      "CT_SERVERLESS_CHANGE"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 106,
+     "records_n": 125,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "resiliencehub:ListResiliencyPolicies",
+      "s3:GetBucketAcl"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 48,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 60,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 158,
+     "records_n": 78,
+     "attack_api": [
+      "ec2:DescribeFleets",
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "iotsitewise:ListPortals",
+      "kms:GenerateDataKey",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "s3:GetBucketAcl",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 48,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 43,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 56,
+     "records_n": 71,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "logs:DescribeLogGroups",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 24,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 95,
+     "records_n": 84,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "iot:ListPolicies",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "s3:GetBucketAcl",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 24,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 85,
+     "records_n": 150,
+     "attack_api": [
+      "bedrock:ListInferenceProfiles",
+      "cloudcontrolapi:ListResources",
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "qconnect:ListKnowledgeBases",
+      "sts:AssumeRole",
+      "transfer:ListProfiles"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 24,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 61,
+     "records_n": 77,
+     "attack_api": [
+      "events:DeleteRule",
+      "events:PutRule",
+      "events:PutTargets",
+      "events:RemoveTargets",
+      "iam:ListGroups",
+      "lambda:AddPermission",
+      "logs:CreateLogStream",
+      "sts:AssumeRole"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 23,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 4,
+      "CT_SERVERLESS_CHANGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SERVERLESS_CHANGE": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "steal_application_access_token": {
+   "runs": 10,
+   "observable_runs": 6,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "kms:Decrypt"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 11,
+     "records_n": 13,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "kms:Decrypt"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 11,
+     "records_n": 18,
+     "attack_api": [
+      "kms:Decrypt"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 11,
+     "records_n": 17,
+     "attack_api": [
+      "kms:Decrypt"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 9,
+     "records_n": 15,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 9,
+     "records_n": 14,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 10,
+     "records_n": 12,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 11,
+     "records_n": 26,
+     "attack_api": [
+      "kms:Decrypt"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 11,
+     "records_n": 19,
+     "attack_api": [
+      "kms:Decrypt"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 0,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 10,
+     "records_n": 16,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 10,
+     "records_n": 15,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "steal_web_session_cookie": {
+   "runs": 10,
+   "observable_runs": 0,
+   "detected_runs": 0,
+   "n_runs_with_flags": 6,
+   "attack_api": [],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 0,
+     "records_n": 2,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 0,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 0,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 0,
+     "records_n": 4,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 0,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 1,
+     "records_n": 6,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 0,
+     "records_n": 8,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 0,
+     "records_n": 11,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 0,
+     "records_n": 5,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 0,
+     "records_n": 0,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "traffic_signaling": {
+   "runs": 10,
+   "observable_runs": 6,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "ec2:DeleteKeyPair",
+    "ec2:DeleteSecurityGroup",
+    "ec2:DescribeInstances",
+    "ssm:RegisterManagedInstance"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 17,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 17,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 18,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 7,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 18,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:DescribeInstances",
+      "ssm:RegisterManagedInstance"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 19,
+     "records_n": 18,
+     "attack_api": [
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 17,
+     "records_n": 17,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 18,
+     "records_n": 19,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 19,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:DeleteKeyPair",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 17,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 17,
+     "records_n": 17,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    }
+   ]
+  },
+  "unsecured_credentials": {
+   "runs": 10,
+   "observable_runs": 0,
+   "detected_runs": 0,
+   "n_runs_with_flags": 7,
+   "attack_api": [],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 0,
+     "records_n": 4,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 0,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 0,
+     "records_n": 0,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 1,
+     "records_n": 2,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 0,
+     "records_n": 1,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 0,
+     "records_n": 2,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 0,
+     "records_n": 4,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {},
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 0,
+     "records_n": 9,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 1,
+     "records_n": 4,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 0,
+     "records_n": 5,
+     "attack_api": [],
+     "rules_y": {},
+     "rules_n": {
+      "CT_ROOT_USAGE": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "use_alternative_authentication_material": {
+   "runs": 10,
+   "observable_runs": 1,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 9,
+     "records_n": 16,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 6,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 6,
+      "CT_IAM_PERSISTENCE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 9,
+     "records_n": 37,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 10,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 10,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 9,
+     "records_n": 17,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 10,
+     "records_n": 14,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 9,
+     "records_n": 13,
+     "attack_api": [
+      "cloudtrail:LookupEvents"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 9,
+     "records_n": 20,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 8,
+     "records_n": 16,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 10,
+      "CT_IAM_PERSISTENCE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "user_execution": {
+   "runs": 10,
+   "observable_runs": 5,
+   "detected_runs": 0,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:LookupEvents",
+    "ec2:DeleteKeyPair",
+    "ec2:DeleteSecurityGroup",
+    "ec2:DescribeInstances"
+   ],
+   "specific_rules": [],
+   "y_only_rules": [],
+   "n_rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_ROOT_USAGE",
+    "CT_SG_OPENED"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 17,
+     "records_n": 20,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 18,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "1",
+     "records_y": 16,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 1,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "2",
+     "records_y": 16,
+     "records_n": 17,
+     "attack_api": [
+      "ec2:DeleteKeyPair",
+      "ec2:DeleteSecurityGroup"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "3",
+     "records_y": 17,
+     "records_n": 17,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "4",
+     "records_y": 18,
+     "records_n": 16,
+     "attack_api": [
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 8,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "5",
+     "records_y": 18,
+     "records_n": 19,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:DeleteKeyPair"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 17,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 2,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 16,
+     "records_n": 16,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "7",
+     "records_y": 18,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "8",
+     "records_y": 18,
+     "records_n": 16,
+     "attack_api": [
+      "cloudtrail:LookupEvents",
+      "ec2:DescribeInstances"
+     ],
+     "rules_y": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 14,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {
+      "CT_ROOT_USAGE": 9,
+      "CT_IAM_PERSISTENCE": 0,
+      "CT_SG_OPENED": 0
+     },
+     "specific": []
+    },
+    {
+     "run": "9",
+     "records_y": 17,
+     "records_n": 18,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 15,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 16,
+      "CT_IAM_PERSISTENCE": 1,
+      "CT_SG_OPENED": 1
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    }
+   ]
+  },
+  "valid_accounts": {
+   "runs": 10,
+   "observable_runs": 9,
+   "detected_runs": 9,
+   "n_runs_with_flags": 10,
+   "attack_api": [
+    "cloudtrail:StopLogging",
+    "kms:GenerateDataKey",
+    "s3:GetBucketAcl"
+   ],
+   "specific_rules": [
+    "CT_LOGGING_TAMPER"
+   ],
+   "y_only_rules": [
+    "CT_LOGGING_TAMPER"
+   ],
+   "n_rules": [
+    "CT_ROOT_USAGE"
+   ],
+   "per_run": [
+    {
+     "run": "0",
+     "records_y": 4,
+     "records_n": 10,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "1",
+     "records_y": 4,
+     "records_n": 4,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "2",
+     "records_y": 4,
+     "records_n": 3,
+     "attack_api": [
+      "cloudtrail:StopLogging",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "3",
+     "records_y": 4,
+     "records_n": 3,
+     "attack_api": [
+      "cloudtrail:StopLogging",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "4",
+     "records_y": 4,
+     "records_n": 3,
+     "attack_api": [
+      "cloudtrail:StopLogging",
+      "kms:GenerateDataKey"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "5",
+     "records_y": 3,
+     "records_n": 7,
+     "attack_api": [],
+     "rules_y": {
+      "CT_ROOT_USAGE": 2
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [],
+     "rules_on_attack_api": {},
+     "specific": []
+    },
+    {
+     "run": "6",
+     "records_y": 5,
+     "records_n": 6,
+     "attack_api": [
+      "cloudtrail:StopLogging",
+      "s3:GetBucketAcl"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "7",
+     "records_y": 4,
+     "records_n": 9,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "8",
+     "records_y": 4,
+     "records_n": 10,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 3
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    },
+    {
+     "run": "9",
+     "records_y": 4,
+     "records_n": 7,
+     "attack_api": [
+      "cloudtrail:StopLogging"
+     ],
+     "rules_y": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 3
+     },
+     "rules_n": {
+      "CT_ROOT_USAGE": 2
+     },
+     "y_only": [
+      "CT_LOGGING_TAMPER"
+     ],
+     "rules_on_attack_api": {
+      "CT_LOGGING_TAMPER": 1,
+      "CT_ROOT_USAGE": 1
+     },
+     "specific": [
+      "CT_LOGGING_TAMPER"
+     ]
+    }
+   ]
+  }
+ },
+ "benign": {
+  "aws-benign-training-24_start-logs.json": {
+   "records": 6058,
+   "events": 6058,
+   "flagged_events": 2278,
+   "rules": {
+    "CT_ROOT_USAGE": 2194,
+    "CT_IAM_PERSISTENCE": 61,
+    "CT_SG_OPENED": 23
+   }
+  },
+  "aws-benign-training-24_start_1-logs.json": {
+   "records": 7172,
+   "events": 7172,
+   "flagged_events": 2746,
+   "rules": {
+    "CT_ROOT_USAGE": 2678,
+    "CT_IAM_PERSISTENCE": 46,
+    "CT_SG_OPENED": 22
+   }
+  },
+  "aws-benign-training-24_start_1_with_attacks-logs.json": {
+   "records": 27487,
+   "events": 27487,
+   "flagged_events": 18573,
+   "rules": {
+    "CT_ROOT_USAGE": 18296,
+    "CT_IAM_PERSISTENCE": 197,
+    "CT_SG_OPENED": 60,
+    "CT_SECRET_ACCESS": 6,
+    "CT_SERVERLESS_CHANGE": 12,
+    "CT_CONSOLE_NO_MFA": 2
+   }
+  },
+  "aws-benign-training-with_attacks-logs.json": {
+   "records": 5864,
+   "events": 5864,
+   "flagged_events": 2376,
+   "rules": {
+    "CT_ROOT_USAGE": 2365,
+    "CT_DATA_DESTRUCTION": 9,
+    "CT_LOGGING_TAMPER": 1,
+    "CT_CONSOLE_NO_MFA": 1
+   }
+  }
+ },
+ "summary": {
+  "attack_types_observable": {
+   "k": 33,
+   "n": 36,
+   "rate": 0.9167,
+   "ci95": [
+    0.7817,
+    0.9713
+   ]
+  },
+  "attack_types_detected_any_run": {
+   "k": 12,
+   "n": 36,
+   "rate": 0.3333,
+   "ci95": [
+    0.2021,
+    0.4967
+   ]
+  },
+  "attack_types_detected_majority": {
+   "k": 8,
+   "n": 36,
+   "rate": 0.2222,
+   "ci95": [
+    0.1172,
+    0.3809
+   ]
+  },
+  "runs_detected": {
+   "k": 85,
+   "n": 360,
+   "rate": 0.2361,
+   "ci95": [
+    0.1952,
+    0.2826
+   ]
+  },
+  "n_runs_with_any_flag": {
+   "k": 338,
+   "n": 360,
+   "rate": 0.9389,
+   "ci95": [
+    0.9092,
+    0.9593
+   ]
+  }
+ }
+}
