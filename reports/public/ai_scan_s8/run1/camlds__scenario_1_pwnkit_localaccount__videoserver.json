@@ -1,0 +1,66 @@
+{
+ "unit": "camlds:scenario_1_pwnkit_localaccount/videoserver",
+ "run": 1,
+ "site": "CAM-LDS scenario_1_pwnkit_localaccount/videoserver",
+ "n_events": 26411,
+ "n_groups": 2,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 19143,
+    "output_tokens": 4790,
+    "usd": 0.004309
+   },
+   "validation": {
+    "evidence_total": 31,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 32469,
+   "summary": "192.42.1.174 주소에서 06:26~06:27 사이 자동 스캐너로 웹 취약점을 대량 탐색했지만, 대부분 404·400·403으로 막혔고 웹셸이나 업로드 파일 실행 성공은 확인되지 않았습니다. 그 뒤 06:46:39에 webadmin 계정으로 sudo를 써서 /etc/shadow(비밀번호 해시 파일)를 읽는 데 성공한 기록이 있어, 서버 권한이 넘어갔을 가능성이 높습니다. 다만 공격자가 webadmin 계정을 어떻게 얻었는지는 로그에 없어 확인하지 못했습니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2435,
+    "output_tokens": 1908,
+    "usd": 0.001197
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1161,
+   "summary": "2025-09-22 06:44:01에 서버에 'webadmin' 계정이 새로 만들어졌고 관리자 권한이 부여된 기록이 있습니다. 누가 만들었는지 확인되지 않았습니다. 웹 공격 로그나 웹셸 파일은 발견되지 않았습니다. 관리자가 직접 만든 계정일 수도 있으니, 맞는지 먼저 확인해야 합니다."
+  }
+ ],
+ "usd": 0.005506,
+ "seconds": 34.4,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

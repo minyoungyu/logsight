@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_validaccount_sshkey/videoserver",
+ "run": 3,
+ "site": "CAM-LDS scenario_1_validaccount_sshkey/videoserver",
+ "n_events": 26406,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21465,
+    "output_tokens": 4174,
+    "usd": 0.004233
+   },
+   "validation": {
+    "evidence_total": 31,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36876,
+   "summary": "같은 IP(192.42.1.174)에서 자동 취약점 스캐너(Nikto)와 열거 도구로 약 2만 4천 건의 요청이 10분 안에 들어왔습니다. 대부분 404·400·403으로 막혔고, 경로 조작·명령 삽입·RFI·업로드 스크립트 실행 시도도 실패로 보입니다. 다만 RFI 성공 4건과 XSS 성공 1건이 집계에 있으나 해당 로그가 입력에 없어 실제 성공인지 확인하지 못했습니다. 웹셸 파일, 로그인 성공, 500 응답 등 침해 성공 근거는 확인되지 않았습니다."
+  }
+ ],
+ "usd": 0.004234,
+ "seconds": 26.0,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

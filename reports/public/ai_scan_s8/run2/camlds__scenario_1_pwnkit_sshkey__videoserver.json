@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_pwnkit_sshkey/videoserver",
+ "run": 2,
+ "site": "CAM-LDS scenario_1_pwnkit_sshkey/videoserver",
+ "n_events": 26406,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21472,
+    "output_tokens": 4387,
+    "usd": 0.004341
+   },
+   "validation": {
+    "evidence_total": 44,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36883,
+   "summary": "192.42.1.174 주소에서 2025-09-17 13:36~13:37 사이 자동 스캐너(Nikto)와 퍼징 도구로 약 24,700건의 요청이 왔습니다. 대부분 404, 400, 403으로 막혔고, 경로 조작, 명령 삽입, RFI, SQL 인젝션, XSS 같은 공격 패턴이 섞여 있었지만 실제로 성공했다는 증거는 확인되지 않았습니다. 업로드 폴더 스크립트 실행도 모두 실패했고 웹셸 파일도 보고되지 않았습니다. 다만 시스템이 성공으로 표시한 일부 건(RFI 4건, XSS 1건, 스캐너 79건)은 제시된 로그 항목에서 직접 확인되지 않"
+  }
+ ],
+ "usd": 0.004341,
+ "seconds": 22.7,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

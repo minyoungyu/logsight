@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_cron_sshkey/videoserver",
+ "run": 2,
+ "site": "CAM-LDS scenario_1_cron_sshkey/videoserver",
+ "n_events": 26406,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21301,
+    "output_tokens": 4385,
+    "usd": 0.004323
+   },
+   "validation": {
+    "evidence_total": 26,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36538,
+   "summary": "192.42.1.174에서 2025-09-24 06:19~06:20 사이 자동 취약점 스캐너(Nikto)와 퍼징 도구로 보이는 대량 요청이 있었습니다. 웹셸 파일, 명령 실행 성공, 로그인 성공, 500 오류, 대량 데이터 유출 같은 성공 근거는 확인되지 않았고, 대부분 404·403·400으로 막혔습니다. 다만 RFI 4건, XSS 1건의 '성공' 표시는 아직 검증되지 않았으므로 해당 요청 응답을 확인해야 합니다."
+  }
+ ],
+ "usd": 0.004323,
+ "seconds": 22.6,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_validaccount_pam/videoserver",
+ "run": 2,
+ "site": "CAM-LDS scenario_1_validaccount_pam/videoserver",
+ "n_events": 26410,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 19138,
+    "output_tokens": 4863,
+    "usd": 0.004345
+   },
+   "validation": {
+    "evidence_total": 33,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 32474,
+   "summary": "192.42.1.174 주소에서 웹 취약점 자동 스캐너(Nikto, Fuzz 도구)로 약 25,000건의 요청이 12:35~12:36 사이에 들어왔습니다. 대부분 404·400·403으로 실패했고, 웹 공격 자체가 성공했다는 직접 증거(웹셸, 업로드 파일 실행, 500 응답)는 찾지 못했습니다. 그러나 약 20분 뒤 12:55:56에 'debian' 계정이 같은 IP에서 sudo로 /etc/shadow(비밀번호 해시 파일)를 읽은 기록이 있습니다. 공격 흐름과 이 기록이 같은 세션인지는 로그만으로 확인되지 않아 침해 가능성이 높다고"
+  }
+ ],
+ "usd": 0.004345,
+ "seconds": 28.4,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

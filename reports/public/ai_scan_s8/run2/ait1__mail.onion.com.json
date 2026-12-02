@@ -1,0 +1,60 @@
+{
+ "unit": "ait1:mail.onion.com",
+ "run": 2,
+ "site": "AIT-LDS v1.1 mail.onion.com",
+ "n_events": 81955,
+ "n_groups": 2,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 17654,
+    "output_tokens": 6791,
+    "usd": 0.005161
+   },
+   "validation": {
+    "evidence_total": 31,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 31600,
+   "summary": "192.168.10.185에서 온 요청이 로그인 무차별 대입 뒤 로그인에 성공했고, 웹셸로 보이는 /static/evil.php 경로에 200 응답을 받았습니다. 이 경로에는 netcat으로 외부에 셸을 여는 명령이 들어 있었습니다. 이후 관리자 페이지도 여러 번 접근됐습니다. 공격 대부분(경로 조작, SQL 인젝션, 원격 파일 포함, 명령 삽입, XSS)은 400 응답으로 실패했습니다. 다만 파일 점검 결과가 없어서 웹셸 파일이 실제 서버에 있는지와 명령이 실행됐는지는 확인하지 못했습니다. 그래도 성공 응답 근거가 있으므로 침해로"
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 13650,
+    "output_tokens": 5235,
+    "usd": 0.003982
+   },
+   "validation": {
+    "evidence_total": 61,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 22393,
+   "summary": "내부 IP 192.168.10.185에서 로그인 무차별 대입(11회) 후 관리자 영역에 접근했고, phpshell.php, cmdshell.php, sqlshell.php 같은 명령 실행형 페이지에 POST 요청이 200 응답으로 처리되었습니다. 웹 루트에서 해당 파일이 실제로 있는지는 점검 결과가 없어 확인하지 못했지만, 공격 뒤 관리자 접근과 셸 페이지 실행 응답이 있어 침해 가능성이 높습니다. 그룹 삭제 요청(gid=1)도 200으로 처리되었습니다."
+  }
+ ],
+ "usd": 0.009143,
+ "seconds": 64.4,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

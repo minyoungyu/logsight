@@ -1,0 +1,37 @@
+{
+ "unit": "camlds:scenario_3_ssh_apt/reposerver",
+ "run": 1,
+ "site": "CAM-LDS scenario_3_ssh_apt/reposerver",
+ "n_events": 52,
+ "n_groups": 1,
+ "overall_rules": "likely_breached",
+ "overall_ai": "likely_breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 6652,
+    "output_tokens": 3356,
+    "usd": 0.002343
+   },
+   "validation": {
+    "evidence_total": 34,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 9085,
+   "summary": "192.42.1.174 주소에서 10초도 안 되는 짧은 시간에 SSH 로그인 실패 17건이 발생했고(admin, root, john 계정 이름 사용), 그 사이 john 계정 로그인이 성공했습니다. 공격 시도 뒤에 성공한 로그인이 있으므로 침해 가능성이 높습니다. 다만 로그인 후 실제로 무엇을 했는지는 로그에 충분히 없어 확정은 어렵습니다. 지금 바로 해당 IP를 차단하고 john 계정 비밀번호를 바꾸고 접속 세션을 확인하세요."
+  }
+ ],
+ "usd": 0.002343,
+ "seconds": 15.2,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

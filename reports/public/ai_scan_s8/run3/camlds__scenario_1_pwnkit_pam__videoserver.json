@@ -1,0 +1,40 @@
+{
+ "unit": "camlds:scenario_1_pwnkit_pam/videoserver",
+ "run": 3,
+ "site": "CAM-LDS scenario_1_pwnkit_pam/videoserver",
+ "n_events": 26409,
+ "n_groups": 1,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "likely_breached",
+   "contested": {
+    "rules": "breached",
+    "ai": "likely_breached"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 18961,
+    "output_tokens": 3901,
+    "usd": 0.003847
+   },
+   "validation": {
+    "evidence_total": 27,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 32108,
+   "summary": "192.42.1.174에서 자동 스캐너로 대량 탐색이 있었고, 대부분의 공격은 404나 400으로 실패했습니다. 다만 공격 약 20분 뒤 'debian' 계정으로 sudo를 통해 /etc/shadow(비밀번호 해시 파일)를 읽은 성공 기록이 있습니다. 이 IP와 계정이 같은 공격자로 보이므로 침해 가능성이 높습니다. 웹셸이나 업로드 스크립트 실행 성공은 확인되지 않았습니다. 지금 바로 debian 계정 비밀번호를 바꾸고 세션을 끊어 주세요."
+  }
+ ],
+ "usd": 0.003847,
+ "seconds": 20.1,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

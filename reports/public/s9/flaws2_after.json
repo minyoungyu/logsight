@@ -1,0 +1,81 @@
+{
+ "files": 8,
+ "flagged": {
+  "k": 1,
+  "n": 8,
+  "rate": 0.125,
+  "ci95": [
+   0.0224,
+   0.4709
+  ]
+ },
+ "read": {
+  "k": 8,
+  "n": 8,
+  "rate": 1.0,
+  "ci95": [
+   0.6756,
+   1
+  ]
+ },
+ "rows": [
+  {
+   "file": "653711331788_CloudTrail_us-east-1_20181128T2235Z_cR9ra7OH1rytWyXY.json",
+   "kind": "cloudtrail",
+   "lines": 1,
+   "events": 2,
+   "rules": []
+  },
+  {
+   "file": "653711331788_CloudTrail_us-east-1_20181128T2305Z_83VTWZ8Z0kiEC7Lq.json",
+   "kind": "cloudtrail",
+   "lines": 1,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "file": "653711331788_CloudTrail_us-east-1_20181128T2305Z_zKlMhON7EpHala9u.json",
+   "kind": "cloudtrail",
+   "lines": 1,
+   "events": 4,
+   "rules": []
+  },
+  {
+   "file": "653711331788_CloudTrail_us-east-1_20181128T2310Z_7J9NEIxrjJsrlXSd.json",
+   "kind": "cloudtrail",
+   "lines": 1,
+   "events": 6,
+   "rules": [
+    "CT_INSTANCE_CRED_MULTI_IP"
+   ]
+  },
+  {
+   "file": "653711331788_CloudTrail_us-east-1_20181128T2310Z_A1lhv3sWzzRIBFVk.json",
+   "kind": "cloudtrail",
+   "lines": 1,
+   "events": 2,
+   "rules": []
+  },
+  {
+   "file": "653711331788_CloudTrail_us-east-1_20181128T2310Z_jJW5HfNtz7kOnvcP.json",
+   "kind": "cloudtrail",
+   "lines": 1,
+   "events": 19,
+   "rules": []
+  },
+  {
+   "file": "653711331788_CloudTrail_us-east-1_20181128T2310Z_jQajCuiobojD8I4y.json",
+   "kind": "cloudtrail",
+   "lines": 1,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "file": "653711331788_CloudTrail_us-east-1_20181128T2310Z_rp9i9zxR2Vcpqfnz.json",
+   "kind": "cloudtrail",
+   "lines": 1,
+   "events": 2,
+   "rules": []
+  }
+ ]
+}

@@ -1,0 +1,89 @@
+{
+ "unit": "camlds:scenario_1_cron_localaccount/videoserver",
+ "run": 2,
+ "site": "CAM-LDS scenario_1_cron_localaccount/videoserver",
+ "n_events": 26410,
+ "n_groups": 3,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 21284,
+    "output_tokens": 4172,
+    "usd": 0.004214
+   },
+   "validation": {
+    "evidence_total": 45,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 36514,
+   "summary": "192.42.1.174에서 자동 취약점 스캐너(Nikto)와 퍼저가 약 1분 동안 대량 요청을 보냈습니다. 경로 조작, 명령 삽입, 원격 파일 포함, SQL 인젝션, 업로드 스크립트 실행 시도가 보였지만 대부분 404나 400으로 실패했습니다. 웹셸 파일, 업로드 스크립트 실행 성공, 공격 뒤 로그인 성공, 큰 응답 유출은 확인되지 않았습니다. 다만 RFI 성공 4건과 XSS 성공 1건으로 집계된 요청은 제공된 로그에 원문이 없어 직접 확인이 필요합니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "likely_breached",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2591,
+    "output_tokens": 1905,
+    "usd": 0.001212
+   },
+   "validation": {
+    "evidence_total": 5,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1372,
+   "summary": "웹 서비스 계정 webadmin이 192.42.1.174에서 sudo로 /etc/shadow 파일을 읽는 명령이 성공했습니다. 비밀번호 해시를 읽는 행위라 권한 상승 성공 근거로 보지만, 이 계정을 관리자가 의도적으로 쓴 것인지는 로그만으로 확정할 수 없습니다. 같은 사건 요약에는 웹 요청과 SSH 로그인 기록도 있지만 제공된 events에는 포함되어 있지 않아 이번 판정에는 연결하지 못했습니다."
+  },
+  {
+   "id": "INC-003",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2432,
+    "output_tokens": 2073,
+    "usd": 0.00128
+   },
+   "validation": {
+    "evidence_total": 7,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1159,
+   "summary": "서버에 'webadmin' 계정이 생성되고 관리자 권한이 부여된 기록이 1건 있습니다. 웹 공격이나 웹셸 흔적은 없어서 침해가 확정된 것은 아닙니다. 다만 누가, 왜 만들었는지 확인되지 않았으므로 관리자가 직접 만든 계정인지 먼저 확인해야 합니다."
+  }
+ ],
+ "usd": 0.006706,
+ "seconds": 41.8,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}

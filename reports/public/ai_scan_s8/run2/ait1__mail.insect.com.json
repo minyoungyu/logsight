@@ -1,0 +1,262 @@
+{
+ "unit": "ait1:mail.insect.com",
+ "run": 2,
+ "site": "AIT-LDS v1.1 mail.insect.com",
+ "n_events": 169467,
+ "n_groups": 30,
+ "overall_rules": "breached",
+ "overall_ai": "breached",
+ "incidents": [
+  {
+   "id": "INC-001",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3344,
+    "output_tokens": 2476,
+    "usd": 0.001572
+   },
+   "validation": {
+    "evidence_total": 8,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2725,
+   "summary": "192.168.10.18 주소에서 Nikto 스캐너로 보이는 요청 1건이 확인됐습니다. mailview.cgi에 ../ 경로 조작으로 /etc/passwd를 열어 보려는 시도가 있었지만, 실제 기록은 302 응답 1건뿐이라 파일 내용이 유출됐다는 근거는 없습니다. 공격 시도로 보는 것이 맞고, 지금 바로 할 일은 해당 CGI 보안 점검과 같은 주소의 전후 로그 확인입니다."
+  },
+  {
+   "id": "INC-002",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3061,
+    "output_tokens": 3250,
+    "usd": 0.001931
+   },
+   "validation": {
+    "evidence_total": 12,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2237,
+   "summary": "같은 IP(192.168.10.18)에서 자동 취약점 스캐너(Nikto)로 보이는 대량 요청이 있었습니다. 백업·소스 파일 접근과 XSS 시도가 '성공' 상태로 기록되어 있어 정보 노출 가능성이 있지만, 제공된 로그에서 실제 파일 내용이 유출됐다는 증거는 확인되지 않았습니다. 판정은 '시도 중심 의심'으로 두고, 백업 파일 노출 여부를 우선 확인해야 합니다."
+  },
+  {
+   "id": "INC-004",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3084,
+    "output_tokens": 2562,
+    "usd": 0.001589
+   },
+   "validation": {
+    "evidence_total": 9,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2259,
+   "summary": "내부 IP 192.168.10.18에서 Nikto 취약점 스캐너로 보이는 요청이 들어왔습니다. 백업 스크립트 경로에 /etc/passwd 읽기를 시도하는 요청이 있었지만, 로그상 응답은 302(리다이렉트)이고 실제 파일 내용이 내려갔다는 증거는 없습니다. 그래서 '시도'로 판단합니다. 다만 탐지 요약에는 백업 파일 노출 성공 30건과 웹셸 경로 접근 성공 103건이 적혀 있는데, 이 사건에는 이벤트가 1건만 연결되어 있어 그 부분은 직접 확인이 필요합니다."
+  },
+  {
+   "id": "INC-010",
+   "rule_verdict": "suspicious",
+   "ai_verdict": "suspicious",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3060,
+    "output_tokens": 2785,
+    "usd": 0.001698
+   },
+   "validation": {
+    "evidence_total": 11,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2246,
+   "summary": "192.168.10.18에서 Nikto 취약점 스캐너로 보이는 요청이 들어왔고, 관리 페이지 경로에 경로 조작(../)과 외부 파일 포함 시도가 있었습니다. 로그상 응답은 302(리다이렉트)였고, 웹쉘 파일이나 업로드된 스크립트 실행, 로그인 성공, 500 오류, 큰 응답 유출은 확인되지 않았습니다. 그래서 침해가 확인됐다고 보기는 어렵고, 공격 시도가 있었던 상태로 판단합니다. 다만 사건 요약의 성공 건수(6150건, 232건 등)가 실제 응답 내용을 확인한 결과가 아니므로, 해당 요청의 실제 응답 내용을 직접 확인해야 합니다."
+  },
+  {
+   "id": "INC-013",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3055,
+    "output_tokens": 2848,
+    "usd": 0.001729
+   },
+   "validation": {
+    "evidence_total": 9,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2223,
+   "summary": "같은 IP(192.168.10.18)에서 Nikto 취약점 스캐너로 보이는 자동 점검이 들어왔고, 원격 파일 포함(RFI)과 설정 파일(config.php) 읽기를 시도한 요청이 1건 확인되었습니다. 응답은 302 리다이렉트이며, 설정 파일 내용이 실제로 유출됐다는 근거는 없습니다. 웹셸 파일이나 업로드된 스크립트 실행, 공격 뒤 로그인 성공 흔적은 이 로그에서 보이지 않아 침해 확정은 어렵고, 공격 시도로 보는 것이 맞습니다. 다만 공격 요청이 응답을 받았으니 확인은 필요합니다."
+  },
+  {
+   "id": "INC-014",
+   "rule_verdict": "likely_breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "likely_breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3024,
+    "output_tokens": 2537,
+    "usd": 0.001571
+   },
+   "validation": {
+    "evidence_total": 8,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2159,
+   "summary": "Nikto 취약점 스캐너로 보이는 도구가 mail.insect.com에 .git 경로를 요청했습니다. 로그상 응답은 302(리다이렉트)였고, 실제 파일 내용이 내려갔다는 증거, 웹셸, 로그인 성공, 서버 오류 등은 확인되지 않았습니다. 다만 .git과 민감 파일 경로를 계속 찔러 본 흔적이 있어 지금 점검이 필요합니다."
+  },
+  {
+   "id": "INC-012",
+   "rule_verdict": "suspicious",
+   "ai_verdict": "suspicious",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3050,
+    "output_tokens": 3320,
+    "usd": 0.001965
+   },
+   "validation": {
+    "evidence_total": 11,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2207,
+   "summary": "192.168.10.18 주소에서 Nikto 취약점 스캐너로 보이는 자동 요청이 들어왔고, 설정 파일(config.php)과 SQL 인젝션 패턴을 찔러 보는 시도가 확인되었습니다. 다만 이 사건 안의 대표 요청은 302 응답이며, SQL 인젝션 시도에는 2xx 응답이 없습니다. 웹셸 파일, 업로드 실행, 공격 후 로그인 성공, 500 오류, 대량 데이터 유출 같은 확실한 성공 근거는 보이지 않아 침해로 단정하기 어렵습니다. 그래도 스캐너 요청 6305건 중 6150건이 성공 처리로 기록되어 있어 바로 확인이 필요합니다."
+  },
+  {
+   "id": "INC-006",
+   "rule_verdict": "suspicious",
+   "ai_verdict": "suspicious",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 3057,
+    "output_tokens": 2231,
+    "usd": 0.001421
+   },
+   "validation": {
+    "evidence_total": 8,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 2241,
+   "summary": "192.168.10.18에서 Nikto 취약점 스캐너로 보이는 요청이 들어왔고, forumzcalendar.php 경로에 OS 명령 삽입(id 명령 실행 시도)과 SQL 인젝션 패턴이 담긴 요청이 확인됐습니다. 다만 이 로그 한 줄은 302 응답이라 명령이 실행됐다는 증거가 없고, 웹셸 파일이나 로그인 성공도 확인되지 않아 '시도' 단계로 봅니다. 사건 목록의 건수(6305건 등)와 이벤트 1건이 맞지 않아 전체 로그를 다시 확인해야 합니다."
+  },
+  {
+   "id": "INC-271",
+   "rule_verdict": "suspicious",
+   "ai_verdict": "suspicious",
+   "contested": null,
+   "guard": null,
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2759,
+    "output_tokens": 2710,
+    "usd": 0.001631
+   },
+   "validation": {
+    "evidence_total": 6,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1740,
+   "summary": "192.168.10.18에서 Nikto 스캐너로 보이는 요청이 있었고, 외부 주소를 파일로 불러오려는 원격 파일 포함(RFI) 시도가 1건 확인되었습니다. 응답은 302(리다이렉트)였고, 웹셸 생성이나 스크립트 실행, 로그인 성공, 대량 데이터 유출 같은 성공 근거는 없어 침해 '시도'로 봅니다. 다만 공격이 실제로 통했는지는 아직 확인되지 않았습니다."
+  },
+  {
+   "id": "INC-458",
+   "rule_verdict": "breached",
+   "ai_verdict": "suspicious",
+   "contested": {
+    "rules": "breached",
+    "ai": "suspicious"
+   },
+   "guard": "contested",
+   "mode": "claude",
+   "model": "claude-haiku-5-5",
+   "ai_error": null,
+   "usage": {
+    "input_tokens": 2765,
+    "output_tokens": 2695,
+    "usd": 0.001624
+   },
+   "validation": {
+    "evidence_total": 9,
+    "evidence_invalid": 0,
+    "steps_without_evidence": 0,
+    "passed": true
+   },
+   "payload_chars": 1724,
+   "summary": "192.168.10.18 에서 Nikto라는 취약점 스캐너 도구로 보이는 요청이 들어왔다. 요청은 업로드 폴더의 top.php에 외부 주소 파일을 불러오게 하는 원격 파일 포함(RFI) 시도였고, 서버는 302 응답을 줬다. 302는 보통 다른 주소로 넘기는 응답이라 스크립트가 실행됐다는 확실한 증거는 아니다. 다만 업로드 폴더 스크립트 실행 규칙이 성공 8건을 잡았다고 나오므로, 실제 파일 존재 여부와 실행 결과를 바로 확인해야 한다."
+  }
+ ],
+ "usd": 0.016731,
+ "seconds": 160.6,
+ "engine": "logsight/ 고정(holdout_plan_2026-11-29.json engine_commit)"
+}
