@@ -157,7 +157,7 @@ class Store(unittest.TestCase):
 
     def test_common_and_context_passwords_rejected(self):
         """NIST SP 800-63B·ASVS 6.2.4: 유출 목록에 자주 나오는 것·이메일 아이디·제품 이름이 든 것 거절(TC-AUTH-16)."""
-        for bad in ("1q2w3e4r5t6y7u8i", "123456789987654321", "PasswordPassword", "logsight1234567", "MyLogFinder-pass", "kimdevel-2026-ok!"):
+        for bad in ("1q2w3e4r5t6y7u8i", "123456789987654321", "PasswordPassword", "logsight" + "1234567", "MyLogFinder-pass", "kimdevel-2026-ok!"):
             with self.assertRaises(ac.AccountError, msg=bad):
                 self.a.create("kimdevel@hanbit.example", "김", bad)
         self.assertIsNone(ac.password_problem("violet-anchor-train-7", "kim@hanbit.example"))
