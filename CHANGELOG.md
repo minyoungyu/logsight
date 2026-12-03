@@ -290,7 +290,8 @@
 
 - AWS 로그 분석(CloudTrail, VPC Flow Logs, WAF, ALB, SSH 인증 로그), 규칙 탐지, 사건 묶기, 설정 점검, 보고서.
 
-[Unreleased]: https://github.com/minyoungyu/logsight/compare/v0.5.0...HEAD
+[Unreleased]: https://github.com/minyoungyu/logsight/compare/v0.5.1...HEAD
+[0.5.1]: https://github.com/minyoungyu/logsight/releases/tag/v0.5.1
 [0.5.0]: https://github.com/minyoungyu/logsight/releases/tag/v0.5.0
 [0.4.2]: https://github.com/minyoungyu/logsight/releases/tag/v0.4.2
 [0.4.1]: https://github.com/minyoungyu/logsight/releases/tag/v0.4.1
