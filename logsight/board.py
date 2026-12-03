@@ -203,6 +203,9 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                 same = seen_inc[key]
                 same["stages"] = [s for s in STAGES if s in set(same["stages"]) | set(inc.get("stages") or [])]
                 same["n_alerts"] += 1
+                same["rules"] = sorted(set(same["rules"]) | {f.get("rule") for f in inc.get("findings") or [] if f.get("rule")})
+                same["techniques"] = sorted(set(same["techniques"]) | {f.get("technique") for f in inc.get("findings") or []
+                                                                       if f.get("technique")})
             else:
                 seen_inc[key] = {
                     "alert": p.name, "id": iid, "title": ttl or a.get("title") or "사건", "verdict": verdict,
@@ -210,7 +213,11 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                     "ips": list(inc.get("src_ips") or [])[:3], "n_ips": len(inc.get("src_ips") or []),
                     "start": inc.get("start"), "end": inc.get("end"), "received": run.get("received"),
                     "n_first": len(mine), "n_done": len(set(mine) & done), "n_alerts": 1,
-                    "next": ({"text": todo.get("text"), "target": todo.get("target")} if todo else None)}
+                    "next": ({"text": todo.get("text"), "target": todo.get("target")} if todo else None),
+                    # 자세히 보기용: 탐지 규칙·공격 기법 번호(MITRE ATT&CK)·이벤트 수
+                    "rules": sorted({f.get("rule") for f in inc.get("findings") or [] if f.get("rule")}),
+                    "techniques": sorted({f.get("technique") for f in inc.get("findings") or [] if f.get("technique")}),
+                    "n_events": inc.get("n_events")}
                 incidents.append(seen_inc[key])
             by_id = {c.get("id"): c for c in checks}
             for fc in (x.get("report") or {}).get("firewall_changes") or []:

@@ -306,3 +306,24 @@ class OpsScreen(unittest.TestCase):
         html = cs.home(self.ctx, db.list_alerts(self.root), None, now=NOW)
         for role in ("graph", "pathsvg", "gauges", "calendar", "ops"):
             self.assertIn(f"data-role={role}", html, role)
+
+
+class ExpertView(unittest.TestCase):
+    def test_expert_shows_rules_and_techniques_only_in_expert(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            _make_alert(str(root))
+            d = bd.collect(root)
+            inc = d["incidents"][0]
+            r = json.loads(next(root.iterdir()).joinpath("report.json").read_text(encoding="utf-8"))
+            fs = [f for x in r["results"] if x["incident"]["id"] == inc["id"] for f in x["incident"]["findings"]]
+            self.assertEqual(inc["rules"], sorted({f["rule"] for f in fs}))
+            self.assertEqual(inc["techniques"], sorted({f["technique"] for f in fs if f.get("technique")}))
+            ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin", "root": root}
+            expert = cs.home({**ctx, "view": "expert"}, db.list_alerts(root), None)
+            simple = cs.home({**ctx, "view": "simple"}, db.list_alerts(root), None)
+            self.assertIn("data-role=tech", expert)
+            self.assertIn(inc["techniques"][0], expert)
+            self.assertNotIn("data-role=tech", simple)
+            self.assertIn("자격증명 탈취", expert)      # 자세히: 원래 단계 이름
+            self.assertIn("비밀번호·키 탈취", simple)   # 쉽게: 쉬운 단계 이름

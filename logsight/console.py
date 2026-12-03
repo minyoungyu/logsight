@@ -361,7 +361,12 @@ def _flow(bd: dict, base: str, simple: bool) -> str:
             f"<a class='fr anim' href='{e(base)}/alerts/{e(i['alert'])}' data-role=incident>"
             f"<span class=fl><span class='sd {tone}'></span><span><b>{e(i['title'])}</b>"
             f"<small>{e(who) or '출발지 기록 없음'}" + (f" · 경보 {i['n_alerts']}건에 걸침" if i["n_alerts"] > 1 else "")
-            + f"</small></span></span>"
+            + "</small>"
+            + ("" if simple or not (i["rules"] or i["techniques"]) else
+               f"<small class=tech data-role=tech>{e(' '.join(i['techniques'][:4]))}"
+               + (f" · {e(', '.join(i['rules'][:3]))}" + (f" 외 {len(i['rules']) - 3}" if len(i['rules']) > 3 else "") if i["rules"] else "")
+               + (f" · 이벤트 {i['n_events']:,}" if isinstance(i.get("n_events"), int) else "") + "</small>")
+            + f"</span></span>"
             f"<span class=tr role=img aria-label='{e(chain_txt)}'>{line}{nodes}</span>"
             f"<span class=fs><span class='badge {st[0]}'>{st[1]}</span>{prog}</span>"
             f"<span class='fc t2 xs'>{e(chain_txt)}</span></a>")
