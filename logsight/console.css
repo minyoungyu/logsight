@@ -1,4 +1,4 @@
-/* LogFinder 관리자 대시보드 디자인 체계. 밝은·어두운 화면은 기기 설정(prefers-color-scheme)을 따른다.
+/* LogFinder 관리자 대시보드 디자인 체계. 검은 화면 하나만 쓴다(12/4 사용자 요청, 기기의 밝은 화면 설정과 상관없이).
    외부 글꼴·리소스를 부르지 않는다(CSP default-src none). */
 /* ── 디자인 토큰 ───────────────────────────────────────── */
 :root{
@@ -7,8 +7,9 @@
  --r-sm:8px;--r:12px;--r-lg:16px;--r-xl:20px;
  --sb:env(safe-area-inset-bottom);--sl:env(safe-area-inset-left);--sr:env(safe-area-inset-right);
  --ease:cubic-bezier(.2,.7,.2,1);
- /* 어두운 화면 */
- --bg:#0b0d12;--bg2:#0f1218;--surface:#141821;--raised:#1a1f2a;--hover:#212734;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
+ color-scheme:dark;
+ /* 검은 화면 */
+ --bg:#050608;--bg2:#0a0c10;--surface:#101318;--raised:#161a21;--hover:#1e232c;--line:rgba(255,255,255,.07);--line2:rgba(255,255,255,.12);
  --text:#eceef2;--text2:#a4acb9;--text3:#6f7886;
  --brand:#2dd4bf;--brand-ink:#042f2e;--brand-soft:rgba(45,212,191,.13);
  --danger:#ff5d57;--danger-soft:rgba(255,93,87,.12);--danger-line:rgba(255,93,87,.32);
@@ -17,18 +18,8 @@
  --info:#4aa8ff;--info-soft:rgba(74,168,255,.12);
  --shadow:0 1px 0 rgba(255,255,255,.03) inset,0 0 0 1px var(--line);
  --shadow-pop:0 20px 50px -12px rgba(0,0,0,.6),0 0 0 1px var(--line2);
- --code:#07090d;--codetext:#d6dce5;--glass:rgba(11,13,18,.82);
+ --code:#030405;--codetext:#d6dce5;--glass:rgba(5,6,8,.84);
 }
-@media (prefers-color-scheme:light){:root{
- --bg:#f5f6f8;--bg2:#eef0f3;--surface:#fff;--raised:#f7f8fa;--hover:#eff1f4;--line:#e5e7eb;--line2:#d7dae0;
- --text:#111318;--text2:#5b6372;--text3:#8a919e;
- --brand:#0f766e;--brand-ink:#fff;--brand-soft:rgba(15,118,110,.09);
- --danger:#e5332b;--danger-soft:#fff0ef;--danger-line:#ffc9c5;
- --warn:#b86e00;--warn-soft:#fff5e1;--ok:#14894a;--ok-soft:#e8f7ee;--info:#1a73d9;--info-soft:#eaf3fe;
- --shadow:0 1px 2px rgba(16,24,40,.05),0 0 0 1px var(--line);
- --shadow-pop:0 24px 48px -12px rgba(16,24,40,.22),0 0 0 1px var(--line);
- --code:#0f1218;--codetext:#e6eaf0;--glass:rgba(245,246,248,.86);
-}}
 *{box-sizing:border-box;min-width:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.6 var(--font);letter-spacing:-.005em;overflow-x:hidden;-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;font-feature-settings:"tnum" 0}

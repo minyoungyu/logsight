@@ -79,10 +79,10 @@ def ago(iso: str | None, now: datetime | None = None) -> str:
 # ------------------------------------------------------------------ 문서 틀
 HEAD = """<!doctype html><html lang=ko><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name=color-scheme content="light dark"><meta name=format-detection content="telephone=no">
-<meta name=theme-color content="#0b0d12" media="(prefers-color-scheme: dark)"><meta name=theme-color content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name=color-scheme content="dark"><meta name=format-detection content="telephone=no">
+<meta name=theme-color content="#050608">
 <meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes>
-<meta name=apple-mobile-web-app-title content=LogFinder><meta name=apple-mobile-web-app-status-bar-style content=default>
+<meta name=apple-mobile-web-app-title content=LogFinder><meta name=apple-mobile-web-app-status-bar-style content=black>
 <meta name=referrer content=no-referrer>
 <link rel=manifest href="/manifest.webmanifest">
 <link rel=icon type="image/svg+xml" href="/brand/favicon.svg"><link rel=icon type="image/png" sizes=32x32 href="/brand/favicon-32.png">

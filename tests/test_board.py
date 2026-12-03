@@ -352,3 +352,16 @@ class CalmBoard(unittest.TestCase):
             self.assertRegex(expert, r"<details class='card more' id=bmore data-role=more data-view=expert open>")
             db.save_triage(p, "resolved")
             self.assertNotEqual(bd.collect(root)["fingerprint"], d["fingerprint"])  # 바뀌면 새 소식 띠가 뜰 값이 달라짐
+
+
+class BlackTheme(unittest.TestCase):
+    """TC-BOARD-14: 대시보드는 기기 설정과 상관없이 검은 화면 하나."""
+
+    def test_no_light_branch(self):
+        css = (ROOT / "logsight/console.css").read_text(encoding="utf-8")
+        self.assertNotIn("prefers-color-scheme", css)
+        self.assertIn("color-scheme:dark", css)
+        ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin", "root": Path(tempfile.gettempdir()) / "none-board"}
+        html = cs.home(ctx, [], None)
+        self.assertIn('<meta name=color-scheme content="dark">', html)
+        self.assertNotIn("prefers-color-scheme", html)
