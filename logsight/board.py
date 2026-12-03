@@ -403,7 +403,7 @@ def _call_claude(payload: dict, model: str) -> str:
 
 def kst_hour_labels(since_iso: str) -> list[str]:
     s = _ts(since_iso) or datetime.now(timezone.utc)
-    return [(s + timedelta(hours=k)).astimezone(KST).strftime("%H시") for k in range(24)]
+    return [(s + timedelta(hours=k)).astimezone(KST).strftime("%H") + "시" for k in range(24)]
 
 
 

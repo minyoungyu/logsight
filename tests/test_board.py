@@ -312,10 +312,10 @@ class ExpertView(unittest.TestCase):
     def test_expert_shows_rules_and_techniques_only_in_expert(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
-            _make_alert(str(root))
+            p = _make_alert(str(root))
             d = bd.collect(root)
             inc = d["incidents"][0]
-            r = json.loads(next(root.iterdir()).joinpath("report.json").read_text(encoding="utf-8"))
+            r = json.loads(p.joinpath("report.json").read_text(encoding="utf-8"))
             fs = [f for x in r["results"] if x["incident"]["id"] == inc["id"] for f in x["incident"]["findings"]]
             self.assertEqual(inc["rules"], sorted({f["rule"] for f in fs}))
             self.assertEqual(inc["techniques"], sorted({f["technique"] for f in fs if f.get("technique")}))
