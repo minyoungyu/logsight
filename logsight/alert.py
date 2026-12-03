@@ -52,11 +52,22 @@ class Alert:
     account: str = ""
     region: str = ""
     detail: dict = field(default_factory=dict)  # 원본 detail(분석 입력으로도 쓴다)
+    # 같은 경보 묶음(사양서 FR-41): 묶인 경보 ID, 각 원본 detail, 받은 경보 수, 첫 경보 시각. 묶지 않았으면 비어 있다
+    members: list[str] = field(default_factory=list)
+    member_details: list[dict] = field(default_factory=list)
+    group_count: int = 0
+    group_from: datetime | None = None
 
     def summary(self) -> dict:
         d = asdict(self)
         d["time"], d["first_seen"] = _iso(self.time), _iso(self.first_seen)
         d.pop("detail")
+        d.pop("member_details")
+        if self.members:
+            d["group_from"] = _iso(self.group_from or self.time)
+        else:
+            for k in ("members", "group_count", "group_from"):
+                d.pop(k)
         return d
 
 
@@ -156,8 +167,61 @@ def alert_input(alert: Alert) -> tuple[str, str] | None:
         return "alert_guardduty.json", json.dumps({"detail-type": "GuardDuty Finding", "detail": alert.detail},
                                                   ensure_ascii=False)
     if alert.source == "cloudtrail":
-        return "alert_cloudtrail.json", json.dumps({"Records": [alert.detail]}, ensure_ascii=False)
+        return "alert_cloudtrail.json", json.dumps({"Records": alert.member_details or [alert.detail]},
+                                                   ensure_ascii=False)
     return None
+
+
+# ------------------------------------------------------------------ 같은 경보 묶기(사양서 FR-41)
+GROUP_MAX_S = 600  # 대기열 가시성 시간(900초, deploy/aws) 안에 묶기와 분석이 끝나도록
+
+
+def group_key(alert: Alert) -> tuple:
+    """같은 경보로 볼 열쇠. 같은 계정·지역·출처에서 같은 종류가 같은 대상·주체에게 반복될 때만 묶는다."""
+    d = alert.detail or {}
+    if alert.source == "cloudtrail":
+        ui = d.get("userIdentity") or {}
+        k: tuple = (d.get("eventName", ""), d.get("sourceIPAddress", ""), ui.get("arn") or ui.get("principalId") or "")
+    elif alert.source == "guardduty":
+        r = d.get("resource") or {}
+        target = ((r.get("instanceDetails") or {}).get("instanceId")
+                  or (r.get("accessKeyDetails") or {}).get("accessKeyId") or "")
+        k = (d.get("type", ""), r.get("resourceType", ""), target)
+    elif alert.source == "cloudwatch":
+        k = (d.get("alarmName", ""),)
+    elif alert.source == "securityhub":
+        k = (alert.title,)
+    else:  # 생존 신호 끊김·알 수 없는 경보는 묶지 않는다
+        k = (alert.id,)
+    return (alert.account, alert.region, alert.source, *k)
+
+
+def merge_alerts(alerts: list[Alert]) -> Alert:
+    """같은 열쇠의 경보 여러 개를 하나로. 등급은 가장 높은 것, 시각은 마지막, 처음 보인 시각은 가장 이른 것."""
+    alerts = sorted(alerts, key=lambda a: a.time)
+    first, last = alerts[0], alerts[-1]
+    ids = list(dict.fromkeys(a.id for a in alerts))
+    if len(alerts) == 1:
+        return first
+    details, seen_ids = [], set()
+    for a in alerts:  # 같은 경보가 여러 번 온 것(GuardDuty 갱신)은 detail을 한 번만
+        if a.id not in seen_ids:
+            seen_ids.add(a.id)
+            details.append(a.detail)
+    sev = max((a.severity for a in alerts), key=SEV_ORDER.__getitem__)
+    gid = "grp-" + hashlib.sha1("|".join(ids).encode()).hexdigest()[:12] if len(ids) > 1 else last.id
+    return Alert(id=gid, source=last.source, title=f"{last.title} (같은 경보 {len(alerts)}건 묶음)",
+                 severity=sev, time=last.time, first_seen=min(a.first_seen for a in alerts),
+                 account=last.account, region=last.region, detail=last.detail,
+                 members=ids, member_details=details, group_count=len(alerts), group_from=first.time)
+
+
+def group_alerts(alerts: Iterable[Alert]) -> list[Alert]:
+    """한꺼번에 받은 경보를 열쇠별로 묶는다(받은 순서 유지)."""
+    groups: dict[tuple, list[Alert]] = {}
+    for a in alerts:
+        groups.setdefault(group_key(a), []).append(a)
+    return [merge_alerts(g) for g in groups.values()]
 
 
 # ------------------------------------------------------------------ 중복 처리 막기
@@ -256,6 +320,7 @@ class Options:
     min_severity: str = "medium"
     lookback_h: float = 24.0                          # 처음 보인 시각보다 이만큼 앞부터
     cooldown_min: int = 60
+    group_s: float = 0.0                              # 같은 경보를 모아 한 번에 보내는 시간(초, 0이면 하나씩, FR-41)
     top: int = 5
     use_ai: bool = True
     model: str | None = None
@@ -292,7 +357,8 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
         opt = replace(opt, out=str(Path(opt.out) / (org_id or tenants.UNASSIGNED)),
                       notify=(org.notify if org and org.notify else opt.notify) if org else None)
     seen = SeenStore(Path(opt.out) / ".seen.json", opt.cooldown_min)
-    if seen.recent(alert.id, received):
+    keys = alert.members or [alert.id]
+    if all(seen.recent(k, received) for k in keys):
         return {"status": "skipped", "reason": f"{opt.cooldown_min}분 안에 이미 분석함", "alert": alert.summary()}
 
     from .normalize import load_paths
@@ -375,7 +441,8 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
     if opt.notify_cmd:
         run_info["notify"] = notify(opt.notify_cmd, out, alert)
     (out / "run.json").write_text(json.dumps(run_info, ensure_ascii=False, indent=1), encoding="utf-8")
-    seen.mark(alert.id, received)
+    for k in {alert.id, *keys}:
+        seen.mark(k, received)
     return {"status": "done", "out": str(out), **({"org": org_id} if opt.orgs else {}), **run_info}
 
 
@@ -386,6 +453,9 @@ def summary_text(alert: Alert, result: dict, out: Path, link: str | None = None)
              f"시각 {alert.time.strftime('%m-%d %H:%M')} UTC "
              f"(한국 {(alert.time + timedelta(hours=9)).strftime('%m-%d %H:%M')}), 계정 {alert.account or '-'} {alert.region}",
              f"이벤트 {result['n_events']:,}건 → 사건 {result['n_groups']:,}건"]
+    if alert.members:
+        lines.insert(2, f"묶음: 같은 경보 {alert.group_count}건을 보고서 하나로 "
+                        f"({(alert.group_from or alert.time).strftime('%H:%M:%S')}~{alert.time.strftime('%H:%M:%S')} UTC)")
     for r in result.get("results", [])[:3]:
         inc = r["incident"]
         first = next((c.get("title") for c in r.get("checks", []) if c.get("title")), None)
@@ -413,14 +483,18 @@ def notify(cmd: str, out: Path, alert: Alert) -> dict:
 # ------------------------------------------------------------------ SQS 대기열 감시
 def watch(queue_url: str, opt: Options, *, sqs=None, s3=None, session=None, once: bool = False,
           wait_s: int = 20, log: Callable[[str], None] = print, stop: Callable[[], bool] = lambda: False,
-          respond_session=None) -> list[dict]:
+          respond_session=None, clock: Callable[[], float] = time.time) -> list[dict]:
     """SQS를 긴 폴링으로 읽어 경보마다 handle()을 돌린다. 처리했거나 건너뛴 메시지만 지운다.
-    once=True면 한 번 받고 끝(시험·cron용)."""
+    opt.group_s > 0이면 같은 경보를 그 시간 동안 모아 보고서·알림 한 번으로 보낸다(FR-41).
+    묶는 동안 메시지는 지우지 않고(가시성 시간 안), 분석이 끝난 뒤 묶음 전체를 지운다.
+    once=True면 한 번 받고 끝(시험·cron용, 모은 묶음도 바로 처리)."""
     if sqs is None:
         import boto3
         sqs = (session or boto3.Session(region_name=opt.region)).client("sqs")
     done: list[dict] = []
     last_hb = 0.0
+    group_s = min(max(opt.group_s, 0), GROUP_MAX_S)
+    pending: dict[tuple, dict] = {}
     while not stop():
         if opt.heartbeat and time.time() - last_hb >= 60:  # 1분마다 생존 신호 확인
             last_hb = time.time()
@@ -435,12 +509,30 @@ def watch(queue_url: str, opt: Options, *, sqs=None, s3=None, session=None, once
                     r = process_message(json.dumps(to_event(row, opt.heartbeat)), opt, s3=s3, session=session, log=log)
                     if r is not None:
                         done.append(r)
-        resp = sqs.receive_message(QueueUrl=queue_url, MaxNumberOfMessages=10, WaitTimeSeconds=wait_s)
+        wait = wait_s
+        if pending:  # 가장 오래된 묶음이 찰 때까지만 기다린다
+            due = min(g["t0"] for g in pending.values()) + group_s
+            wait = max(0, min(wait_s, int(due - clock()) + 1))
+        resp = sqs.receive_message(QueueUrl=queue_url, MaxNumberOfMessages=10, WaitTimeSeconds=wait)
         for m in resp.get("Messages", []):
-            r = process_message(m.get("Body", ""), opt, s3=s3, session=session, log=log)
-            if r is not None:
+            if group_s <= 0:
+                r = process_message(m.get("Body", ""), opt, s3=s3, session=session, log=log)
+                if r is not None:
+                    sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=m["ReceiptHandle"])
+                    done.append(r)
+                continue
+            ev = unwrap(m.get("Body", ""))
+            a = parse_event(ev) if ev else None
+            if a is None:
+                log("[건너뜀] 경보가 아닌 메시지")
                 sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=m["ReceiptHandle"])
-                done.append(r)
+                done.append({"status": "skipped", "reason": "경보 아님"})
+                continue
+            g = pending.setdefault(group_key(a), {"t0": clock(), "alerts": [], "receipts": []})
+            g["alerts"].append(a)
+            g["receipts"].append(m["ReceiptHandle"])
+        _send_groups(flush_due(pending, group_s, clock(), force=once), opt, sqs, queue_url, done,
+                     s3=s3, session=session, log=log)
         if opt.respond:  # 마감이 지난 자동 격리 처리(최대 wait_s초 늦음)
             from . import respond as rs
             for resp in rs.tick(rs.Config.load(opt.respond), opt.out, session=respond_session):
@@ -448,7 +540,44 @@ def watch(queue_url: str, opt: Options, *, sqs=None, s3=None, session=None, once
                 log(f"[격리 {resp['status']}] {resp['alert']['id']}: {n}개")
         if once:
             break
+    # 끝낼 때 모으던 묶음도 보낸다(보내지 못하면 메시지가 남아 가시성 시간 뒤 다시 온다)
+    _send_groups(flush_due(pending, group_s, clock(), force=True), opt, sqs, queue_url, done,
+                 s3=s3, session=session, log=log)
     return done
+
+
+def _send_groups(groups: list[dict], opt: Options, sqs, queue_url: str, done: list[dict], *, s3=None, session=None,
+                 log: Callable[[str], None] = print) -> None:
+    for g in groups:
+        r = run_alert(merge_alerts(g["alerts"]), opt, s3=s3, session=session, log=log)
+        if r is not None:  # 성공(또는 건너뜀)한 묶음만 지운다
+            for h in g["receipts"]:
+                sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=h)
+            done.append(r)
+
+
+def flush_due(pending: dict[tuple, dict], group_s: float, now: float, force: bool = False) -> list[dict]:
+    """모으기 시간이 지난 묶음을 꺼낸다(force면 전부)."""
+    due = [k for k, g in pending.items() if force or now - g["t0"] >= group_s]
+    return [pending.pop(k) for k in due]
+
+
+def process_batch(bodies: Iterable[str], opt: Options, *, s3=None, session=None,
+                  log: Callable[[str], None] = print) -> list[dict | None]:
+    """한꺼번에 받은 메시지들(on-alert 여러 파일). opt.group_s > 0이면 같은 경보를 묶어 한 번씩 분석."""
+    if opt.group_s <= 0:
+        return [process_message(b, opt, s3=s3, session=session, log=log) for b in bodies]
+    out: list[dict | None] = []
+    alerts = []
+    for b in bodies:
+        ev = unwrap(b)
+        a = parse_event(ev) if ev else None
+        if a is None:
+            log("[건너뜀] 경보가 아닌 메시지")
+            out.append({"status": "skipped", "reason": "경보 아님"})
+        else:
+            alerts.append(a)
+    return out + [run_alert(a, opt, s3=s3, session=session, log=log) for a in group_alerts(alerts)]
 
 
 def process_message(body: str, opt: Options, *, s3=None, session=None,
@@ -459,6 +588,12 @@ def process_message(body: str, opt: Options, *, s3=None, session=None,
     if alert is None:
         log("[건너뜀] 경보가 아닌 메시지")
         return {"status": "skipped", "reason": "경보 아님"}
+    return run_alert(alert, opt, s3=s3, session=session, log=log)
+
+
+def run_alert(alert: Alert, opt: Options, *, s3=None, session=None,
+              log: Callable[[str], None] = print) -> dict | None:
+    """경보(또는 묶음) 하나를 분석하고 기록. None이면 실패."""
     try:
         r = handle(alert, opt, s3=s3, session=session)
     except Exception as exc:  # noqa: BLE001

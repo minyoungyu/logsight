@@ -123,6 +123,82 @@ class Handle(unittest.TestCase):
             self.assertIsNone(al.process_message(json.dumps(GD_EVENT), self.opt(), log=lambda s: None))
 
 
+def ct_burst(n, name="AuthorizeSecurityGroupIngress", ip="198.51.100.7", start=0):
+    """같은 주체가 같은 API를 1분 안에 n번 부른 CloudTrail 경보(eventID는 모두 다름)."""
+    out = []
+    for i in range(start, start + n):
+        ev = ct_event(name)
+        ev["detail"] = {**ev["detail"], "eventID": f"burst-{name}-{i}", "sourceIPAddress": ip,
+                        "eventTime": f"2026-11-04T02:00:{i % 60:02d}Z"}
+        out.append(ev)
+    return out
+
+
+class Grouping(unittest.TestCase):
+    """사양서 FR-41(TC-ALERT-GRP-01~05): 같은 경보를 모아 보고서·알림 한 번으로."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.out = Path(self.tmp.name) / "alerts"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def opt(self, **kw):
+        return al.Options(logs=[str(ROOT / "samples/demo")], out=str(self.out), use_ai=False, **kw)
+
+    def test_same_key_merges_into_one(self):
+        alerts = [al.parse_event(e) for e in ct_burst(30)]
+        merged = al.group_alerts(alerts)
+        self.assertEqual(len(merged), 1)
+        m = merged[0]
+        self.assertEqual((m.group_count, len(m.members), len(m.member_details)), (30, 30, 30))
+        self.assertIn("같은 경보 30건 묶음", m.title)
+        self.assertEqual(m.group_from, min(a.time for a in alerts))
+        self.assertEqual(m.time, max(a.time for a in alerts))
+
+    def test_different_api_or_ip_or_source_not_merged(self):
+        evs = ct_burst(3) + ct_burst(2, name="CreateAccessKey") + ct_burst(2, ip="203.0.113.9", start=10)
+        merged = al.group_alerts([al.parse_event(e) for e in evs + [GD_EVENT, cw_event()]])
+        self.assertEqual(sorted(m.group_count for m in merged), [0, 0, 2, 2, 3])
+
+    def test_highest_severity_and_repeated_guardduty_once(self):
+        a = al.parse_event(GD_EVENT)
+        b = al.parse_event(GD_EVENT)  # 같은 결과가 갱신돼 다시 옴
+        m = al.merge_alerts([a, b])
+        self.assertEqual((m.group_count, m.members, m.id), (2, [a.id], a.id))
+        self.assertEqual(len(m.member_details), 1)
+        lo = al.parse_event(ct_event("StopLogging"))
+        hi_name = ct_event("StopLogging")
+        hi_name["detail"] = {**hi_name["detail"], "eventID": "x2"}
+        self.assertEqual(al.merge_alerts([lo, al.parse_event(hi_name)]).severity, "high")
+
+    def test_batch_one_report_with_all_events_and_marks_seen(self):
+        bodies = [json.dumps(e) for e in ct_burst(20)]
+        rs = al.process_batch(bodies, self.opt(group_s=120), log=lambda s: None)
+        self.assertEqual([r["status"] for r in rs], ["done"])
+        d = Path(rs[0]["out"])
+        self.assertEqual(len(list(self.out.glob("*_cloudtrail_*"))), 1)
+        rec = json.loads((d / "inputs" / "alert_cloudtrail.json").read_text(encoding="utf-8"))["Records"]
+        self.assertEqual(len(rec), 20)  # 묶인 경보 이벤트가 모두 분석 입력에 들어감
+        txt = (d / "summary.txt").read_text(encoding="utf-8")
+        self.assertIn("묶음: 같은 경보 20건", txt)
+        self.assertEqual(json.loads((d / "alert.json").read_text(encoding="utf-8"))["group_count"], 20)
+        # 묶인 경보 하나가 늦게 다시 와도 cooldown 안이면 다시 분석하지 않는다
+        again = al.process_batch([bodies[5]], self.opt(group_s=120), log=lambda s: None)
+        self.assertEqual(again[0]["status"], "skipped")
+
+    def test_off_means_one_by_one(self):
+        rs = al.process_batch([json.dumps(e) for e in ct_burst(3)], self.opt(), log=lambda s: None)
+        self.assertEqual([r["status"] for r in rs], ["done"] * 3)
+
+    def test_flush_waits_for_window(self):
+        pending = {("k",): {"t0": 100.0, "alerts": [], "receipts": []}}
+        self.assertEqual(al.flush_due(pending, 120, 219.0), [])
+        self.assertEqual(len(al.flush_due(pending, 120, 220.0)), 1)
+        self.assertEqual(pending, {})
+
+
 @unittest.skipIf(boto3 is None, "moto 없음")
 class WithAws(unittest.TestCase):
     def setUp(self):
@@ -163,6 +239,35 @@ class WithAws(unittest.TestCase):
                                                                     "ApproximateNumberOfMessagesNotVisible"])
         self.assertEqual(sum(int(v) for v in left["Attributes"].values()), 0)
         self.assertEqual(len(list(self.out.glob("*_guardduty_*/report.html"))), 1)
+
+    def test_watch_groups_burst_and_deletes_all(self):
+        """FR-41: 1분 안에 같은 경보 25개 → 보고서 1개, 다른 경보는 따로, 메시지는 모두 지움."""
+        sqs = boto3.client("sqs", region_name=REGION)
+        q = sqs.create_queue(QueueName="logsight-alerts")["QueueUrl"]
+        for e in ct_burst(25) + ct_burst(1, name="CreateAccessKey"):
+            sqs.send_message(QueueUrl=q, MessageBody=json.dumps(e))
+        opt = al.Options(logs=[str(ROOT / "samples/demo")], out=str(self.out), use_ai=False, group_s=120)
+        t = [1000.0]
+
+        def clock():
+            return t[0]
+
+        loops = [0]
+
+        def stop():  # 한 바퀴에 40초가 지난다고 본다: 10·10·5+1개를 받는 동안(80초) 묶음은 아직 안 나감
+            loops[0] += 1
+            t[0] += 40
+            return loops[0] > 6
+
+        logs: list[str] = []
+        done = al.watch(q, opt, sqs=sqs, wait_s=0, log=logs.append, stop=stop, clock=clock)
+        self.assertEqual(sorted(d["status"] for d in done), ["done", "done"])
+        burst = [d for d in done if d["alert"].get("group_count") == 25]
+        self.assertEqual(len(burst), 1)
+        self.assertEqual(len(list(self.out.glob("*_cloudtrail_*/report.html"))), 2)
+        left = sqs.get_queue_attributes(QueueUrl=q, AttributeNames=["ApproximateNumberOfMessages",
+                                                                    "ApproximateNumberOfMessagesNotVisible"])
+        self.assertEqual(sum(int(v) for v in left["Attributes"].values()), 0)
 
     def test_heartbeat_stale_host_raises_alert(self):
         from logsight.heartbeat import check
