@@ -1,0 +1,9 @@
+통과 pc light simple 높이 768 {"level":275.28125,"why":394.34375,"go":454.34375,"incident":699.390625}
+통과 phone light simple 높이 664 {"level":255.078125,"why":395.828125,"go":461.828125}
+통과 pc light expert 높이 768 {"level":275.28125,"why":394.34375,"go":454.34375,"incident":686.203125}
+통과 phone light expert 높이 664 {"level":255.078125,"why":395.828125,"go":461.828125}
+통과 pc dark simple 높이 768 {"level":275.28125,"why":394.34375,"go":454.34375,"incident":699.390625}
+통과 phone dark simple 높이 664 {"level":255.078125,"why":395.828125,"go":461.828125}
+통과 pc dark expert 높이 768 {"level":275.28125,"why":394.34375,"go":454.34375,"incident":686.203125}
+통과 phone dark expert 높이 664 {"level":255.078125,"why":395.828125,"go":461.828125}
+모두 통과

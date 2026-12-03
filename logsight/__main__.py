@@ -218,6 +218,9 @@ def main(argv: list[str] | None = None) -> int:
     ac.add_argument("--org", action="append", default=[], metavar="조직ID:역할",
                     help="예: hanbit-shop:admin (여러 번 줄 수 있음)")
     ac.add_argument("--view", default="simple", choices=["simple", "expert"])
+    bs = sub.add_parser("board-summary", help="팀 현황판 상황 요약을 AI로 미리 만들어 조직 경보 폴더에 남김(시연 전 1번)")
+    bs.add_argument("folder", help="조직 경보 폴더(예: reports/alerts/hanbit-shop)")
+    bs.add_argument("--model", default=None)
     oc = sub.add_parser("orgs-check", help="조직 설정 orgs.json 검사(계정 겹침·역할·키 형식)")
     oc.add_argument("path", nargs="?", default=os.environ.get("LOGSIGHT_ORGS"))
     nt = sub.add_parser("notify-test", help="통지 설정 확인: 시험 메시지를 모든 채널로 보냄")
@@ -277,6 +280,12 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "account":
         return _account(args)
+    if args.cmd == "board-summary":
+        from .board import make_ai_summary
+        rec = make_ai_summary(args.folder, model=args.model)
+        print(("AI 요약 (" + rec["model"] + ")" if rec["by"] == "ai" else "규칙 요약 (" + rec.get("ai_error", "") + ")") + ":")
+        print(rec["text"])
+        return 0
     if args.cmd == "orgs-check":
         from .tenants import ROLES, ConfigError, load
         if not args.path:

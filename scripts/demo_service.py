@@ -6,7 +6,8 @@
       LOGSIGHT_ALERTS_DIR=demo_service/alerts uvicorn app:app --port 8000
 
 - 조직: 한빛쇼핑몰(hanbit-shop, AWS 111122223333) · 보안동아리 실습팀(security-club, 444455556666). 계정 번호는 문서용 예시 값이다.
-- 경보: samples/alerts의 GuardDuty 경보를 samples/demo 로그로 실제 분석한 것(AI 끔)을 각 조직에 하나씩.
+- 경보: samples/alerts의 GuardDuty 경보를 샘플 로그로 실제 분석한 것(AI 끔). 한빛쇼핑몰은 팀 현황판 시연용으로 지난 24시간
+  경보 18개(scripts/demo_board.py, 받은 시각은 만드는 순간 기준), 동아리는 하나.
 - 구성원: 김개발(한빛 관리자·동아리 보기), 이대표(한빛 보기 전용), 박보안(동아리 관리자), 최퇴사(한빛 처리 가능, 퇴사 시연용).
   비밀번호는 실행할 때마다 무작위로 만들어 화면에만 찍는다(파일·저장소에 남기지 않음). 시연 편의를 위해 첫 로그인 때 바꾸지 않게 만든다.
 - 이미 폴더가 있으면 멈춘다(--force로 지우고 다시 만듦).
@@ -28,6 +29,9 @@ sys.path.insert(0, str(ROOT))
 
 from logsight import accounts, normalize, tenants  # noqa: E402
 from logsight import alert as al  # noqa: E402
+
+sys.path.insert(0, str(ROOT / "scripts"))
+import demo_board  # noqa: E402
 
 ORGS = {"orgs": [{"id": "hanbit-shop", "name": "한빛쇼핑몰", "aws_accounts": ["111122223333"]},
                  {"id": "security-club", "name": "보안동아리 실습팀", "aws_accounts": ["444455556666"]}],
@@ -57,10 +61,11 @@ def main(argv: list[str] | None = None) -> int:
     saved = dict(normalize.SYSLOG)
     normalize.SYSLOG["year"] = 2026
     try:
-        for acct, i in (("111122223333", "shop-1"), ("444455556666", "club-1")):
-            e = {**ev, "account": acct, "detail": {**ev["detail"], "id": i, "accountId": acct}}
-            al.handle(al.parse_event(e), al.Options(logs=[str(ROOT / "samples/demo")], out=str(alerts), use_ai=False,
-                                                    orgs=str(orgs)))
+        # 한빛쇼핑몰: 팀 현황판(FR-42) 시연용으로 지난 24시간 경보 여러 개(scripts/demo_board.py)
+        demo_board.seed(alerts, account="111122223333", orgs=str(orgs))
+        e = {**ev, "account": "444455556666", "detail": {**ev["detail"], "id": "club-1", "accountId": "444455556666"}}
+        al.handle(al.parse_event(e), al.Options(logs=[str(ROOT / "samples/demo")], out=str(alerts), use_ai=False,
+                                                orgs=str(orgs)))
     finally:
         normalize.SYSLOG.clear()
         normalize.SYSLOG.update(saved)

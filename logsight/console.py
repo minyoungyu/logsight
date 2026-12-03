@@ -13,6 +13,7 @@ from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
+from . import board
 from . import briefing as bf
 from . import dashboard as db
 from . import plain
@@ -135,7 +136,7 @@ def _brand(color: str = "") -> str:
 def shell(ctx: dict, cur: str, crumb: str, body: str, dock: str = "") -> str:
     """왼쪽 메뉴(PC)·위 막대와 아래 탭(휴대폰)을 두른 앱 틀. ctx: org, base, member, role, n_open, n_orgs."""
     base, org = ctx["base"], ctx["org"]
-    items = [("home", "개요", base, 0, "home"), ("alerts", "경보", f"{base}/alerts", ctx.get("n_open", 0), "bell")]
+    items = [("home", "현황판", base, 0, "home"), ("alerts", "경보", f"{base}/alerts", ctx.get("n_open", 0), "bell")]
     if ctx.get("role") == "admin":
         if ctx.get("service"):  # 로그인 웹서비스(LOGSIGHT_DB): 화면에서 구성원을 관리하고 감사 기록을 본다
             items.append(("mem", "구성원", f"{base}/members", 0, "users"))
@@ -277,69 +278,212 @@ def _day(it: dict) -> str | None:
     return d.astimezone(KST).strftime("%Y-%m-%d")
 
 
-# ------------------------------------------------------------------ 개요
-def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None = None) -> str:
-    """items: dashboard.list_alerts 결과(최근 먼저). latest: 가장 최근 경보의 load() 결과(로그 종류 표시용)."""
+# ------------------------------------------------------------------ 개요(팀 현황판, FR-42)
+RISK_ICON = {"danger": "alert", "warn": "help", "ok": "shield"}
+PRI_KO = {"now": "지금", "soon": "곧", "later": "나중"}
+
+
+def _tip(text: str) -> str:
+    return f" data-tip='{e(text)}' tabindex=0"
+
+
+def _risk(bd: dict, base: str, pick: dict | None, simple: bool) -> str:
+    rk = bd["risk"]
+    lv = rk["level"]
+    seg = "".join(f"<i class='{k}{' on' if k == lv else ''}'><b>{RISK_LABEL[k]}</b></i>" for k in ("ok", "warn", "danger"))
+    why = "".join(f"<li>{e(x)}</li>" for x in rk["reasons"])
+    go = (f"<a class='btn pri lg' href='{e(base)}/alerts/{e(pick['alert'])}' data-role=go>{'이어서 처리하기' if pick['n_done'] else '가장 급한 경보 처리'} {sv('chevR', 's')}</a>"
+          if pick else f"<a class='btn lg' href='{e(base)}/alerts?show=all'>경보 기록 보기 {sv('chevR', 's')}</a>")
+    return (f"<section class='risk r-{lv}' data-role=risk aria-label='종합 위험도 {RISK_LABEL[lv]}'>"
+            f"<div class=rk-h><span class='ico {lv}'>{sv(RISK_ICON[lv])}</span><span class=t2>종합 위험도</span>"
+            f"<span class='t3 xs' style='margin-left:auto'>{'마지막 경보 ' + ago(bd['last_received']) if bd['last_received'] else '받은 경보 없음'}</span></div>"
+            f"<div class=rk-lvl data-role=level>{RISK_LABEL[lv]}</div>"
+            f"<div class=rk-meter aria-hidden=true>{seg}</div>"
+            f"<ul class=rk-why data-role=why>{why}</ul>"
+            f"<div class=rk-act>{go}<button class='btn lg' type=button data-ai aria-expanded=false aria-controls=aisum>{sv('zap', 's')}"
+            f"{'AI 상황 요약' if not simple else '한눈에 요약 듣기'}</button></div></section>")
+
+
+RISK_LABEL = {"danger": "위험", "warn": "주의", "ok": "정상"}
+
+
+def _summary(sm: dict) -> str:
+    if sm["by"] == "ai":
+        meta = f"AI 요약 · {e(sm.get('model') or '')} · {kst(sm.get('at')) or '시각 기록 없음'} 생성"
+    else:
+        meta = "규칙 요약 · AI 요약을 미리 만들지 않아 현황판 숫자로 만든 문장입니다"
+    stale = ("<div class='callout warn'>" + sv('help', 's') + "<span>요약을 만든 뒤 경보나 처리 상태가 바뀌었습니다. "
+             "아래 숫자가 최신입니다.</span></div>") if sm.get("stale") else ""
+    return (f"<section class='card pad aisum' id=aisum data-role=aisum hidden><div class=rk-h><span class='ico brand'>{sv('zap')}</span>"
+            f"<b>상황 요약</b><button class='iconbtn' type=button data-ai aria-label='요약 닫기' style='margin-left:auto'>{sv('chevD', 's')}</button></div>"
+            f"<p class=aitext>{e(sm['text'])}</p><div class='t3 xs'>{meta}</div>{stale}</section>")
+
+
+def _flow(bd: dict, base: str, simple: bool) -> str:
+    stages = board.STAGES
+    name = plain.stage if simple else (lambda s2: STAGE_KO.get(s2, s2))
+    heat = bd["stage_heat"]
+    mx = max(list(heat.values()) + [1])
+    head = "".join(
+        f"<span class='hc{' hot' if s2 in HOT else ''}' style='--h:{heat[s2] / mx * 100:.0f}%'{_tip(f'{name(s2)}: 열린 사건 {heat[s2]}개가 이 단계까지 옴')}>"
+        f"<em>{e(name(s2))}</em><b class=num>{heat[s2] or ''}</b></span>" for s2 in stages)
+    rows = []
+    for i in bd["incidents"][:6]:
+        idx = [stages.index(s2) for s2 in i["stages"] if s2 in stages]
+        att = i["verdict"] == "attack" and not i["blocked"]
+        tone = "danger" if att else "n" if i["blocked"] else "warn"
+        if i["blocked"]:
+            st = ("n", "막힘")
+        elif i["n_first"] and i["n_done"] >= i["n_first"]:
+            st = ("ok", "할 일 완료")
+        elif i["n_done"]:
+            st = ("warn", "대응 중")
+        elif i["n_first"]:
+            st = ("danger", "대응 전")
+        else:
+            st = ("n", "확인 필요")
+        line = (f"<span class=ln style='left:{(min(idx) + .5) * 10:.1f}%;width:{(max(idx) - min(idx)) * 10:.1f}%'></span>" if idx else "")
+        nodes = "".join(
+            (f"<span class='nd on {tone}{' hot' if s2 in HOT else ''}'{_tip(name(s2))}></span>" if s2 in i["stages"]
+             else "<span class=nd></span>") for s2 in stages)
+        chain_txt = " → ".join(name(s2) for s2 in stages if s2 in i["stages"]) or "단계 기록 없음"
+        prog = (f"<span class=pg aria-hidden=true><u style='width:{i['n_done'] / i['n_first'] * 100:.0f}%'></u></span>"
+                f"<span class='t3 xs num'>할 일 {i['n_done']}/{i['n_first']}</span>" if i["n_first"] else "")
+        who = ", ".join(i["ips"]) + (f" 외 {i['n_ips'] - len(i['ips'])}" if i["n_ips"] > len(i["ips"]) else "")
+        rows.append(
+            f"<a class='fr anim' href='{e(base)}/alerts/{e(i['alert'])}' data-role=incident>"
+            f"<span class=fl><span class='sd {tone}'></span><span><b>{e(i['title'])}</b>"
+            f"<small>{e(who) or '출발지 기록 없음'}" + (f" · 경보 {i['n_alerts']}건에 걸침" if i["n_alerts"] > 1 else "")
+            + f"</small></span></span>"
+            f"<span class=tr role=img aria-label='{e(chain_txt)}'>{line}{nodes}</span>"
+            f"<span class=fs><span class='badge {st[0]}'>{st[1]}</span>{prog}</span>"
+            f"<span class='fc t2 xs'>{e(chain_txt)}</span></a>")
+    more = len(bd["incidents"]) - 6
+    if not rows:
+        rows = [f"<div class='fr empty'><span class='ico ok'>{sv('check')}</span><span>끝나지 않은 경보에 공격·확인 필요 사건이 없습니다.</span></div>"]
+    return (f"<section class='card flow' data-role=flow><div class=fh><div><b>공격 흐름</b>"
+            f"<span class='t3 xs'> · 끝나지 않은 경보의 사건 {len(bd['incidents'])}개, 왼쪽 정찰에서 오른쪽 피해로</span></div>"
+            f"<div class=legend><span><i class=d></i>공격</span><span><i class=w></i>확인 필요</span><span><i></i>막힘</span></div></div>"
+            f"<div class='fr fhd' aria-hidden=true><span></span><span class=tr>{head}</span><span class='t3 xs'>대응 상태</span></div>"
+            + "".join(rows)
+            + (f"<a class='fmore link' href='{e(base)}/alerts'>사건 {more}개 더 보기{sv('chevR', 's')}</a>" if more > 0 else "")
+            + "</section>")
+
+
+def _trend(bd: dict) -> str:
+    hrs, att = bd["hours"], bd["hours_attack"]
+    labels = board.kst_hour_labels(bd["since"])
+    mx = max(hrs + [1])
+    top = mx if mx <= 4 else (mx + 1) // 2 * 2
+    cols = []
+    for k in range(24):
+        n, a = hrs[k], att[k]
+        o = n - a
+        tip = f"{labels[k]}~{labels[(k + 1) % 24]} · 경보 {n}건" + (f" (공격 판정 {a}건)" if n else "")
+        seg = ((f"<u class=o style='height:{o / top * 100:.1f}%'></u>" if o else "")
+               + (f"<u class=a style='height:{a / top * 100:.1f}%'></u>" if a else ""))
+        cols.append(f"<span class=col{_tip(tip)}>{seg}</span>")
+    return (f"<section class='card pad tch' data-role=trend24><div class=ch><b>지난 24시간 경보</b>"
+            f"<span class='t3 xs num'>{bd['n24']}건 · 공격 판정 {bd['a24']}건</span></div>"
+            f"<div class=legend style='margin-top:8px'><span><i class=d></i>공격 판정</span><span><i></i>그 밖</span></div>"
+            f"<div class=hplot role=img aria-label='지난 24시간 경보 {bd['n24']}건, 그중 공격 판정 {bd['a24']}건'>"
+            f"<span class='yt num' style='bottom:100%'>{top}</span><span class='yt num' style='bottom:0'>0</span>"
+            f"<div class=hcols>{''.join(cols)}</div></div>"
+            f"<div class=axis><span>{labels[0]}</span><span>{labels[6]}</span><span>{labels[12]}</span><span>{labels[18]}</span><span>지금</span></div></section>")
+
+
+def _hbars(title: str, rows: list[tuple[str, str, int, str]], empty: str, role: str, note: str) -> str:
+    """rows: (이름, 작은 설명, 값, 값 글자)."""
+    if not rows:
+        body = f"<p class='t2 sm' style='margin:10px 0 0'>{e(empty)}</p>"
+    else:
+        mx = max(r[2] for r in rows) or 1
+        body = "<div class=hb>" + "".join(
+            f"<div class=hr{_tip(f'{n} · {vt}')}><span class=hn><b class=mono>{e(n)}</b><small>{e(sub)}</small></span>"
+            f"<span class=hk><u style='width:{max(2, v / mx * 100):.0f}%'></u></span><span class='hv num'>{e(vt)}</span></div>"
+            for n, sub, v, vt in rows) + "</div>"
+    return (f"<section class='card pad' data-role={role}><div class=ch><b>{e(title)}</b></div>"
+            f"<div class='t3 xs'>{e(note)}</div>{body}</section>")
+
+
+def _fixes(bd: dict, base: str) -> str:
+    fx = bd["fixes"]
+    n_p, n_a = bd["n_fix_pending"], bd["n_fix_applied"]
+    tot = max(1, n_p + n_a)
+    bar = (f"<div class=sbar role=img aria-label='방화벽 수정안 {n_p + n_a}개 중 적용 표시 {n_a}개, 남음 {n_p}개'>"
+           + (f"<i class=ok style='width:{n_a / tot * 100:.1f}%'></i>" if n_a else "")
+           + (f"<i class=warn style='width:{n_p / tot * 100:.1f}%'></i>" if n_p else "") + "</div>"
+           f"<div class=legend style='margin-top:8px'><span><i class=k></i>적용 표시 {n_a}</span><span><i class=w></i>남음 {n_p}</span></div>")
+    rows = "".join(
+        f"<a class='fx anim' href='{e(base)}/alerts/{e(f['alert'])}' data-role=fix><span class='badge {'ok' if f['applied'] else 'n'}'>{e(f['kind'])}</span>"
+        f"<span class=tx><b class=mono>{e(f['resource'])}</b><small>{e(f['change'])}</small></span>"
+        + (f"<span class='badge ok'>{sv('check', 's')}적용 표시</span>" if f["applied"] else
+           f"<span class='badge {'danger' if f['priority'] == 'now' else 'warn'}'>{PRI_KO.get(f['priority'] or '', '곧')}</span>")
+        + "</a>" for f in fx[:5])
+    if not fx:
+        rows = "<p class='t2 sm' style='margin:10px 0 0'>끝나지 않은 경보에 보안 그룹·NACL·WAF 수정안이 없습니다.</p>"
+    return (f"<section class='card pad' data-role=fixes><div class=ch><b>방화벽 수정안</b><span class='t3 xs'>보안 그룹·NACL·WAF</span></div>"
+            f"{bar if fx else ''}<div class=fxl>{rows}</div>"
+            + (f"<a class='link' href='{e(base)}/alerts'>모두 보기 {len(fx)}개{sv('chevR', 's')}</a>" if len(fx) > 5 else "")
+            + "</section>")
+
+
+BOARD_JS = """<script>(function(){
+const $$=s=>[...document.querySelectorAll(s)],p=document.getElementById("aisum"),tip=document.getElementById("termtip");
+$$("[data-ai]").forEach(b=>b.addEventListener("click",()=>{const on=p.hidden;p.hidden=!on;$$("[data-ai]").forEach(x=>x.setAttribute("aria-expanded",on));if(on)p.scrollIntoView({behavior:"smooth",block:"nearest"})}));
+function show(el){if(!tip)return;tip.textContent=el.dataset.tip;tip.classList.add("on");const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ tip.style.left=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12)+"px";tip.style.top=(r.top-h-8<8?r.bottom+8:r.top-h-8)+"px"}
+$$("[data-tip]").forEach(el=>{el.addEventListener("mouseenter",()=>show(el));el.addEventListener("focus",()=>show(el));
+ el.addEventListener("mouseleave",()=>tip&&tip.classList.remove("on"));el.addEventListener("blur",()=>tip&&tip.classList.remove("on"))});
+setTimeout(function re(){if(document.visibilityState==="visible"&&p.hidden&&!document.activeElement.closest("[data-tip]"))location.reload();else setTimeout(re,60000)},60000);
+})();</script>"""
+
+
+def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None = None,
+         bd: dict | None = None, summary: dict | None = None) -> str:
+    """팀 현황판(FR-42). items: dashboard.list_alerts 결과(최근 먼저). latest: 가장 최근 경보의 load() 결과(로그 종류 표시용).
+    bd: board.collect() 결과(없으면 ctx['root']로 만든다). summary: board.summary_for() 결과."""
     base = ctx["base"]
     now = now or datetime.now(timezone.utc)
+    simple = ctx.get("view") == "simple"
     open_ = [it for it in items if it.get("closed") not in db.CLOSE]
-    today = now.astimezone(KST).date()
-    days = [(today - timedelta(days=13 - i)).strftime("%Y-%m-%d") for i in range(14)]
-    per = Counter(_day(it) for it in items)
-    att = Counter(_day(it) for it in items if it.get("tone") == "attack")
-    n14 = sum(per[d] for d in days)
-    a14 = sum(att[d] for d in days)
-    mx = max([per[d] for d in days] + [1])
-    bars = "".join(
-        (f"<div class=b style='height:{per[d] / mx * 100:.0f}%' title='{d[5:]} · {per[d]}건'><u style='height:{att[d] / per[d] * 100:.0f}%'></u></div>"
-         if per[d] else f"<div class='b z' title='{d[5:]} · 0건'></div>") for d in days)
+    if bd is None:
+        bd = board.collect(ctx["root"], now) if ctx.get("root") else board.empty(now, len(open_))
+    if summary is None:
+        summary = board.summary_for(ctx["root"], bd) if ctx.get("root") else {
+            "text": board.rule_summary(bd), "by": "rules", "stale": False}
+    live = [i for i in bd["incidents"] if i["verdict"] == "attack" and not i["blocked"]]
+    pick = (live or bd["incidents"] or [None])[0]
     name = e(ctx["member"].name if ctx.get("member") else "")
-    hi = f"안녕하세요, {name} 님" if name else "개요"
-
-    # 지금 처리할 경보: 안 끝난 것 중 공격 > 확인 필요 > 그 밖, 같으면 최근 것
-    pick = sorted(open_, key=lambda it: {"attack": 0, "medium": 1}.get(it.get("tone") or "", 2))[:1]
-    if pick:
-        it = pick[0]
-        t, word, ic = tone_of(it)
-        sb, sl = SEV_BADGE.get(it.get("severity") or "", ("n", "등급 없음"))
-        n_first, n_done = it.get("n_first") or 0, it.get("n_done") or 0
-        steps = "".join(f"<i class='{'on' if i < n_done else ''}'></i>" for i in range(n_first))
-        focus = (f"<a class=focus href='{e(base)}/alerts/{e(it['id'])}' style='display:block;margin-top:22px' data-role=now>"
-                 f"<div class=eyebrow>{sv(ic, 's')}{word}<span class='badge {sb}' style='margin-left:auto'>{sl}</span></div>"
-                 f"<div class=ttl>{e(it.get('title') or '경보')}</div><div class=vmeta style='margin-top:0'>"
-                 f"<span class=it>{sv('cloud', 's')}{e(db.SOURCE_KO.get(it.get('source') or '', it.get('source') or '-'))}</span>"
-                 f"<span class=it>{sv('clock', 's')}{kst(it.get('received')) or '기록 없음'}</span></div>"
-                 + (f"<div class=steps>{steps}</div><div class='t2 sm'>먼저 할 일 {n_first}개 중 {n_done}개 완료</div>" if n_first else
-                    "<div class='t2 sm' style='margin-top:14px'>지금 바로 할 일은 없습니다. 내용을 확인하고 경보를 끝내세요.</div>")
-                 + f"<div class=foot><span class='btn pri lg'>{'이어서 처리하기' if n_done else '처리 시작하기'} {sv('chevR', 's')}</span></div></a>")
-    else:
-        focus = (f"<div class='card pad' style='margin-top:22px;display:flex;gap:14px;align-items:center' data-role=now>"
-                 f"<span class='ico ok'>{sv('check')}</span><span><b>처리할 경보가 없습니다</b><br>"
-                 f"<span class='t2 sm'>{'받은 경보를 모두 끝냈습니다.' if items else '아직 받은 경보가 없습니다. 경보가 오면 알림과 함께 여기에 보입니다.'}</span></span></div>")
-    kpis = (f"<div class=kpis style='margin-top:14px' data-role=kpis>"
+    hi = f"안녕하세요, {name} 님" if name else "팀 현황판"
+    kpis = (f"<div class='kpis k4' data-role=kpis>"
             f"<a class='kpi {'danger' if open_ else ''} anim' href='{e(base)}/alerts'><div class=l>{sv('bell', 's')}안 끝난 경보</div><div class=v>{len(open_)}</div></a>"
-            f"<a class='kpi anim' href='{e(base)}/alerts?show=all'><div class=l>{sv('clock', 's')}지난 14일</div><div class=v>{n14}<small> 건</small></div></a>"
-            f"<a class='kpi anim' href='{e(base)}/alerts?show=all'><div class=l>{sv('alert', 's')}공격 의심</div><div class=v>{a14}<small> 건</small></div></a></div>")
-    chart = (f"<div class='card pad' data-role=trend><div style='display:flex;align-items:center;gap:12px;flex-wrap:wrap'><b>날짜별 경보</b>"
-             "<div class=legend style='margin-left:auto'><span><i class=d></i>공격 의심</span><span><i></i>그 밖</span></div></div>"
-             f"<div class=chart role=img aria-label='지난 14일 경보 {n14}건, 그중 공격 의심 {a14}건'>{bars}</div>"
-             f"<div class=axis><span>{days[0][5:].replace('-', '월 ', 1)}일</span><span>{days[7][5:].replace('-', '월 ', 1)}일</span><span>오늘</span></div></div>")
+            f"<a class='kpi {'danger' if live else ''} anim' href='{e(base)}/alerts'><div class=l>{sv('alert', 's')}공격 사건</div><div class=v>{len(live)}</div></a>"
+            f"<a class='kpi anim' href='{e(base)}/alerts?show=all'><div class=l>{sv('clock', 's')}24시간 경보</div><div class=v>{bd['n24']}</div></a>"
+            f"<a class='kpi {'warn' if bd['n_fix_pending'] else ''} anim' href='#fixes'><div class=l>{sv('shield', 's')}남은 방화벽 수정</div><div class=v>{bd['n_fix_pending']}</div></a></div>")
+    ips = [(x["ip"], f"사건 {x['incidents']}개", x["events"], f"{x['events']:,}건") for x in bd["top_ips"]]
+    res = [(x["name"], x["kind"], x["incidents"], f"사건 {x['incidents']}") for x in bd["top_resources"]]
     src = ((latest or {}).get("report") or {}).get("events_by_source") or {}
     if src:
-        rows = "".join(f"<div class=srow><span class='sd ok'></span>{e(k)}<span class='w num'>{v:,}건</span></div>"
-                       for k, v in sorted(src.items(), key=lambda kv: -kv[1] if isinstance(kv[1], int) else 0) if isinstance(v, int))
+        srows = "".join(f"<div class=srow><span class='sd ok'></span>{e(k)}<span class='w num'>{v:,}건</span></div>"
+                        for k, v in sorted(src.items(), key=lambda kv: -kv[1] if isinstance(kv[1], int) else 0) if isinstance(v, int))
         health = (f"<details class='card src-h' data-role=health><summary><span class='ico n'>{sv('db')}</span>"
                   f"<span style='flex:1;line-height:1.45'><b>최근 분석에 쓴 로그 {len(src)}종</b><br><span class='t2 sm'>"
-                  f"{kst((latest or {}).get('run', {}).get('received')) or '가장 최근 경보'} 분석 기준</span></span><span class=chev>{sv('chevR')}</span></summary>{rows}</details>")
+                  f"{kst((latest or {}).get('run', {}).get('received')) or '가장 최근 경보'} 분석 기준</span></span><span class=chev>{sv('chevR')}</span></summary>{srows}</details>")
     else:
         health = ("<div class='card pad' data-role=health><b>쓴 로그</b><p class='t2 sm' style='margin:6px 0 0'>"
                   "아직 분석한 경보가 없어 어떤 로그를 읽는지 보여 줄 수 없습니다.</p></div>")
     recent = "".join(_row(base, it) for it in items[:5])
-    body = (f"<h1>{hi}</h1><p class=sub>{e(ctx['org'].name)}에 처리할 경보가 {len(open_)}건 있습니다.</p>"
-            f"{focus}{kpis}<div class='grid cols' style='margin-top:14px'>{chart}{health}</div>"
+    body = (f"<div class=bhead><h1>{hi}</h1><p class=sub>{e(ctx['org'].name)} 보안 현황 · {kst(bd['now'])} 기준</p></div>"
+            f"<div class=btop>{_risk(bd, base, pick, simple)}{kpis}</div>{_summary(summary)}"
+            f"{_flow(bd, base, simple)}"
+            f"<div class=b3>{_trend(bd)}"
+            + _hbars("공격 출발지", ips, "지난 24시간·열린 경보에 공격 출발지가 없습니다.", "topips", "탐지 이벤트 수 · 지난 24시간과 열린 경보")
+            + _hbars("노린 자원", res, "공격이 닿은 자원 기록이 없습니다.", "targets", "관련 사건 수 · 서버·IAM·웹 경로·계정")
+            + f"</div><div class='grid cols' style='margin-top:14px' id=fixes>{_fixes(bd, base)}{health}</div>"
             + (f"<div class=hd><h2>최근 경보</h2><a class='link act' href='{e(base)}/alerts?show=all'>전체 보기{sv('chevR', 's')}</a></div>"
                f"<div class=list data-role=recent>{recent}</div>" if items else ""))
-    return page("개요", shell(ctx, "home", "<b>개요</b>", body))
+    return page("현황판", shell(ctx, "home", "<b>현황판</b>", body) + BOARD_JS)
 
 
 # ------------------------------------------------------------------ 경보 목록
