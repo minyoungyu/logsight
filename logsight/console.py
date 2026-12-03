@@ -137,6 +137,9 @@ def shell(ctx: dict, cur: str, crumb: str, body: str, dock: str = "") -> str:
     base, org = ctx["base"], ctx["org"]
     items = [("home", "개요", base, 0, "home"), ("alerts", "경보", f"{base}/alerts", ctx.get("n_open", 0), "bell")]
     if ctx.get("role") == "admin":
+        if ctx.get("service"):  # 로그인 웹서비스(LOGSIGHT_DB): 화면에서 구성원을 관리하고 감사 기록을 본다
+            items.append(("mem", "구성원", f"{base}/members", 0, "users"))
+            items.append(("aud", "감사 기록", f"{base}/audit", 0, "file"))
         items.append(("set", "설정", f"{base}/settings", 0, "gear"))
 
     def link(k, l, h, b, ic, cls=""):
@@ -150,13 +153,16 @@ def shell(ctx: dict, cur: str, crumb: str, body: str, dock: str = "") -> str:
     me = ctx.get("member")
     who = e(me.name if me else "이 컴퓨터")
     role = e(ROLES.get(ctx.get("role") or "", ""))
-    out = (f"<form method=post action=/logout style='margin:0'><button class=iconbtn aria-label='로그아웃' title='로그아웃'>{sv('out', 's')}</button></form>"
+    csrf = f"<input type=hidden name=csrf value='{e(ctx['csrf'])}'>" if ctx.get("csrf") else ""
+    out = (f"<form method=post action=/logout style='margin:0'>{csrf}<button class=iconbtn aria-label='로그아웃' title='로그아웃'>{sv('out', 's')}</button></form>"
            if ctx.get("can_logout") else "")
     bell = f"<a class=iconbtn href='{e(base)}/alerts' aria-label='경보'>{sv('bell')}" + ("<span class=dot></span>" if ctx.get("n_open") else "") + "</a>"
     return (f"<div class='app {'has-dock' if dock else ''}'><aside class=side>"
             f"<div class=brand>{MARK}LogFinder</div>{org_html}"
             f"<div class=navlbl>메뉴</div><nav class=nav data-role=nav>{nav}</nav>"
-            f"<div class=me><span class=av>{who[:1]}</span><span class=tx>{who}<span>{role}</span></span>{out}</div></aside>"
+            f"<div class=me><span class=av>{who[:1]}</span><span class=tx>{who}<span>{role}</span>"
+            + ("<a class='t3 xs' style='display:block' href='/account/password' data-role=pw>비밀번호 바꾸기</a>" if ctx.get("service") else "")
+            + f"</span>{out}</div></aside>"
             f"<div><header class=mtop>{org_html}<span style='flex:1'></span>{view_switch(ctx, 'mini')}{bell}{out}</header>"
             f"<main class=main><div class=dtop><nav class=crumb aria-label='위치'>{crumb}</nav><span style='flex:1'></span>{view_switch(ctx)}{bell}</div>{body}</main></div>"
             f"{dock}<nav class=tabbar data-role=tabs>{''.join(link(*it) for it in items)}</nav></div>")
@@ -873,6 +879,12 @@ def settings(ctx: dict, info: dict) -> str:
                  + ("조직이 하나뿐이라 받은 경보를 모두 이 조직에 넣습니다" if info.get("legacy") else
                     "계정 번호를 넣기 전에는 이 조직에 경보가 들어오지 않습니다") + "</small></span></div>")
     how = ("서버 설정 파일(orgs.json)" if not info.get("legacy") else "서버 환경변수와 알림 설정 파일")
+    keynote = (f"<div class=secnote>{sv('key')}<span>구성원마다 접속 키가 다릅니다. 새 키는 <code>python -m logsight member-key</code>로 만들고, "
+               "서버에는 키의 해시만 저장합니다.</span></div>")
+    if info.get("service"):
+        how = "알림·AWS 연결은 서버 설정 파일"
+        keynote = (f"<div class=secnote>{sv('users')}<span>구성원 추가·역할 변경·퇴사 처리(계정 끄기)는 "
+                   f"<a href='{e(ctx['base'])}/members'><b>구성원</b></a> 화면에서 합니다. 비밀번호는 해시로만 저장합니다.</span></div>")
     body = (f"<h1>조직 설정</h1><p class=sub>지금은 {how}에서 바꾸고, 여기서는 확인만 합니다.</p>"
             "<nav class=stabs data-role=stabs role=tablist><button class=on data-s=s1 role=tab>구성원</button><button data-s=s2 role=tab>알림</button>"
             "<button data-s=s3 role=tab>AWS 연결</button><button data-s=s4 role=tab>데이터</button></nav>"
@@ -880,8 +892,7 @@ def settings(ctx: dict, info: dict) -> str:
             f"<div class='card divide' data-role=members>{members}</div>"
             "<p class='t3 sm' style='margin-top:12px'>관리자: 설정 보기 · 처리 가능: 경보 끝내기와 완료 표시 · 보기 전용: 읽기만. "
             "‘처음 보기’는 쉽게(결론과 할 일만) 또는 자세히(명령·원본 로그까지)이며, 각자 화면 위 스위치로 바꿀 수 있습니다.</p>"
-            f"<div class=secnote>{sv('key')}<span>구성원마다 접속 키가 다릅니다. 새 키는 <code>python -m logsight member-key</code>로 만들고, "
-            "서버에는 키의 해시만 저장합니다.</span></div></section>"
+            f"{keynote}</section>"
             f"<section class=spane id=s2><div class='card divide' data-role=notify>{chans}</div>"
             f"<div class=secnote>{sv('lock')}<span>웹훅 주소와 비밀번호는 설정 파일에 환경변수 이름으로만 적고, 화면에는 보이지 않습니다.</span></div></section>"
             f"<section class=spane id=s3><div class='card divide' data-role=aws>{accts}</div>"

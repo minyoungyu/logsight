@@ -23,3 +23,6 @@ build/
 *.egg-info/
 reports/e2e_demo/
 logsight_audit.jsonl
+demo_service/
+*.db-wal
+*.db-shm

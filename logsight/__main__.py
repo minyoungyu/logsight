@@ -49,6 +49,65 @@ def _warn_ai_key(use_ai: bool) -> None:
         print(f"[알림] {w}", file=sys.stderr)
 
 
+def _account(args) -> int:
+    """서버 운영자가 명령줄에서 하는 계정 일. 첫 관리자는 화면이 없으니 여기서 만든다.
+    임시 비밀번호는 화면에 한 번만 찍고 어디에도 저장하지 않는다(첫 로그인 때 바꾸게 한다)."""
+    from . import accounts, tenants
+    if not args.db:
+        print("계정 DB 파일을 --db 또는 LOGSIGHT_DB로 주세요.", file=sys.stderr)
+        return 2
+    try:
+        t = tenants.load(args.orgs) if args.orgs else tenants.legacy(None)
+    except tenants.ConfigError as e:
+        print(f"문제: {e}", file=sys.stderr)
+        return 1
+    acc = accounts.Accounts(args.db, t.orgs)
+    if args.action == "list":
+        for u in acc.users():
+            roles = ", ".join(f"{o}:{r}" for o, r in u.roles.items()) or "조직 없음"
+            print(f"{u.id}\t{u.email}\t{u.name}\t{u.status}\t{roles}")
+        return 0
+    if not args.email:
+        print("--email을 주세요.", file=sys.stderr)
+        return 2
+    try:
+        if args.action == "add":
+            pairs = [x.split(":", 1) for x in args.org] or [[tenants.DEFAULT_ID, "admin"]]
+            u = acc.by_email(args.email)
+            temp = None
+            if u is None:
+                u, temp = acc.create(args.email, args.name or args.email.split("@")[0], view=args.view, actor="cli")
+            for oid, role in pairs:
+                acc.set_role(u.id, oid, role)
+                acc.audit("member_add", "cli", u.email, oid, f"역할 {tenants.ROLES.get(role, role)}")
+            print(f"{u.email}: {', '.join(f'{o}:{r}' for o, r in pairs)}")
+            if temp:
+                print(f"임시 비밀번호(본인에게만 전하고 저장하지 마세요. 첫 로그인 때 바꿉니다): {temp}")
+            return 0
+        u = acc.by_email(args.email)
+        if not u:
+            print("없는 계정입니다.", file=sys.stderr)
+            return 1
+        if args.action == "disable":
+            n = acc.end_sessions(u.id)
+            acc.set_status(u.id, False)
+            acc.audit("account_disable", "cli", u.email, detail=f"세션 {n}개 끊음")
+            print(f"{u.email} 계정을 껐습니다. 세션 {n}개를 끊었습니다.")
+        elif args.action == "enable":
+            acc.set_status(u.id, True)
+            acc.audit("account_enable", "cli", u.email)
+            print(f"{u.email} 계정을 다시 켰습니다.")
+        else:
+            temp = accounts.temp_password()
+            acc.set_password(u.id, temp, must_change=True)
+            acc.audit("password_reset", "cli", u.email, detail="세션 모두 끊음")
+            print(f"임시 비밀번호(본인에게만 전하세요): {temp}")
+    except accounts.AccountError as e:
+        print(f"문제: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # Windows 콘솔에서 한글 깨짐 방지
@@ -140,6 +199,15 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--once", action="store_true", help="한 번만 받고 끝내기")
     alert_opts(w)
     sub.add_parser("member-key", help="대시보드 구성원 접속 키 만들기(키는 본인에게, 해시는 orgs.json에)")
+    ac = sub.add_parser("account", help="로그인 웹서비스 계정(LOGSIGHT_DB): 첫 관리자 만들기·목록·끄기·켜기")
+    ac.add_argument("action", choices=["add", "list", "disable", "enable", "reset"])
+    ac.add_argument("--db", default=os.environ.get("LOGSIGHT_DB"), help="계정 DB 파일(기본: LOGSIGHT_DB)")
+    ac.add_argument("--orgs", default=os.environ.get("LOGSIGHT_ORGS"), help="조직 설정(없으면 조직 하나 default)")
+    ac.add_argument("--email")
+    ac.add_argument("--name")
+    ac.add_argument("--org", action="append", default=[], metavar="조직ID:역할",
+                    help="예: hanbit-shop:admin (여러 번 줄 수 있음)")
+    ac.add_argument("--view", default="simple", choices=["simple", "expert"])
     oc = sub.add_parser("orgs-check", help="조직 설정 orgs.json 검사(계정 겹침·역할·키 형식)")
     oc.add_argument("path", nargs="?", default=os.environ.get("LOGSIGHT_ORGS"))
     nt = sub.add_parser("notify-test", help="통지 설정 확인: 시험 메시지를 모든 채널로 보냄")
@@ -197,6 +265,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"접속 키(본인에게만 전하고 저장하지 마세요): {k}")
         print(f'orgs.json의 구성원에 넣을 값: "key_sha256": "{h}"')
         return 0
+    if args.cmd == "account":
+        return _account(args)
     if args.cmd == "orgs-check":
         from .tenants import ROLES, ConfigError, load
         if not args.path:
