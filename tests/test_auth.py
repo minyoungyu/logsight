@@ -79,7 +79,7 @@ class Store(unittest.TestCase):
         self.assertFalse(ac.check_password(PW + "x", row))
 
     def test_weak_passwords_rejected(self):
-        for bad in ("short", "aaaaaaaaaaaa", "kim@hanbit.example"):
+        for bad in ("short", "fourteen-chars", "aaaaaaaaaaaaaaaaaa", "kim@hanbit.example"):
             with self.assertRaises(ac.AccountError):
                 self.a.create("kim@hanbit.example", "김", bad)
         with self.assertRaises(ac.AccountError):
@@ -157,11 +157,12 @@ class Store(unittest.TestCase):
 
     def test_common_and_context_passwords_rejected(self):
         """NIST SP 800-63B·ASVS 6.2.4: 유출 목록에 자주 나오는 것·이메일 아이디·제품 이름이 든 것 거절(TC-AUTH-16)."""
-        for bad in ("password1234", "1234567890", "qwertyuiop", "logsight123", "MyLogFinder-pass", "kimdevel-2026!"):
+        for bad in ("1q2w3e4r5t6y7u8i", "123456789987654321", "PasswordPassword", "logsight1234567", "MyLogFinder-pass", "kimdevel-2026-ok!"):
             with self.assertRaises(ac.AccountError, msg=bad):
                 self.a.create("kimdevel@hanbit.example", "김", bad)
-        self.assertIsNone(ac.password_problem("violet-anchor-train", "kim@hanbit.example"))
+        self.assertIsNone(ac.password_problem("violet-anchor-train-7", "kim@hanbit.example"))
         self.assertGreater(len(ac.common_passwords()), 5000)
+        self.assertTrue(all(len(w) >= ac.MIN_PASSWORD for w in ac.common_passwords()))
 
     def test_production_scrypt_cost(self):
         """제품 설정은 OWASP 최소값 이상이고 그 값으로 실제 해시·확인이 된다(메모리 상한 포함, TC-AUTH-19)."""
