@@ -21,6 +21,16 @@ from tests.test_app import _load_app  # noqa: E402
 from tests.test_dashboard import ACCT_B, GD_EVENT, _make_alert, _orgs_file  # noqa: E402
 
 PW = "correct-horse-42"
+PROD_N = ac._SCRYPT["n"]  # 제품 설정(N=2^17, 해시 하나에 약 128MB·0.3초)
+
+
+def setUpModule():
+    # 시험 속도: 이 파일에서만 N을 낮춘다. 제품 값은 test_production_scrypt_cost가 따로 확인한다.
+    ac._SCRYPT["n"] = 2 ** 12
+
+
+def tearDownModule():
+    ac._SCRYPT["n"] = PROD_N
 
 
 class Clock:
@@ -144,6 +154,79 @@ class Store(unittest.TestCase):
         self.assertIsNotNone(self.a.session_user(new_sid))
         self.assertIsNotNone(self.a.login("kim@hanbit.example", "new-password-123")[0])
 
+
+    def test_common_and_context_passwords_rejected(self):
+        """NIST SP 800-63B·ASVS 6.2.4: 유출 목록에 자주 나오는 것·이메일 아이디·제품 이름이 든 것 거절(TC-AUTH-16)."""
+        for bad in ("password1234", "1234567890", "qwertyuiop", "logsight123", "MyLogFinder-pass", "kimdevel-2026!"):
+            with self.assertRaises(ac.AccountError, msg=bad):
+                self.a.create("kimdevel@hanbit.example", "김", bad)
+        self.assertIsNone(ac.password_problem("violet-anchor-train", "kim@hanbit.example"))
+        self.assertGreater(len(ac.common_passwords()), 5000)
+
+    def test_production_scrypt_cost(self):
+        """제품 설정은 OWASP 최소값 이상이고 그 값으로 실제 해시·확인이 된다(메모리 상한 포함, TC-AUTH-19)."""
+        self.assertGreaterEqual(PROD_N, 2 ** 17)
+        self.assertEqual((ac._SCRYPT["r"], ac._SCRYPT["p"]), (8, 1))
+        old = ac._SCRYPT["n"]
+        ac._SCRYPT["n"] = PROD_N
+        try:
+            h = ac.hash_password(PW)
+        finally:
+            ac._SCRYPT["n"] = old
+        self.assertTrue(h.startswith(f"scrypt${PROD_N}$8$1$"))
+        self.assertTrue(ac.check_password(PW, h))
+
+    def test_weak_hash_upgraded_on_login(self):
+        """예전 설정(N=2^14)으로 만든 해시는 다음 로그인 때 지금 설정으로 다시 만든다(TC-AUTH-19)."""
+        u = self._user()
+        old = dict(ac._SCRYPT)
+        ac._SCRYPT["n"] = 2 ** 10
+        try:
+            weak = ac.hash_password(PW)
+        finally:
+            ac._SCRYPT.update(old)
+        self.a._x("UPDATE users SET pw_hash=? WHERE id=?", (weak, u.id))
+        self.assertTrue(ac.needs_rehash(weak))
+        self.assertIsNotNone(self.a.login("kim@hanbit.example", PW)[0])
+        now = self.a._q("SELECT pw_hash FROM users WHERE id=?", (u.id,))[0]["pw_hash"]
+        self.assertEqual(now.split("$")[1], str(ac._SCRYPT["n"]))
+        self.assertFalse(ac.needs_rehash(now))
+        self.assertIsNotNone(self.a.login("kim@hanbit.example", PW)[0])
+
+    def test_temp_password_expires_after_72h(self):
+        """관리자가 준 임시 비밀번호는 72시간 안에만(ASVS 6.4.1, TC-AUTH-20). 다시 발급하면 새로 72시간."""
+        kim = self._user()
+        u, temp = self.a.admin_add(kim, "hanbit", "new@hanbit.example", "신입", "viewer")
+        self.clock.t += ac.TEMP_SECONDS + 1
+        user, _, why = self.a.login("new@hanbit.example", temp)
+        self.assertIsNone(user)
+        self.assertIn("만료", why)
+        temp2 = self.a.admin_reset(kim, "hanbit", u.id)
+        self.clock.t += ac.TEMP_SECONDS - 60
+        self.assertIsNotNone(self.a.login("new@hanbit.example", temp2)[0])
+
+    def test_admin_can_unlock_deliberately_locked_account(self):
+        """이메일만 아는 사람이 일부러 잠근 계정을 관리자가 임시 비밀번호 재발급으로 바로 풂(ASVS 6.1.1, TC-AUTH-18)."""
+        kim = self._user()
+        lee = self._user("lee@hanbit.example", {"hanbit": "admin"})
+        for _ in range(ac.FAIL_LIMIT):
+            self.a.login("lee@hanbit.example", "attacker-guess")
+        self.assertTrue(self.a.locked("lee@hanbit.example"))
+        temp = self.a.admin_reset(kim, "hanbit", lee.id)
+        self.assertFalse(self.a.locked("lee@hanbit.example"))
+        self.assertIsNotNone(self.a.login("lee@hanbit.example", temp)[0])
+
+    def test_audit_is_never_deleted(self):
+        """감사 기록을 지우는 코드가 없고, 계정을 꺼도 기록이 남는다(TC-AUTH-21)."""
+        src = (ROOT / "logsight" / "accounts.py").read_text(encoding="utf-8") + (ROOT / "app.py").read_text(encoding="utf-8")
+        self.assertNotRegex(src, r"(?i)(DELETE\s+FROM|DROP\s+TABLE|UPDATE)\s+audit")
+        kim = self._user()
+        lee = self._user("lee@hanbit.example", {"hanbit": "viewer"})
+        self.a.login("lee@hanbit.example", PW)
+        self.a.admin_disable(kim, "hanbit", lee.id)
+        acts = [r["action"] for r in self.a.audit_for_org("hanbit")]
+        self.assertIn("login", acts)
+        self.assertIn("account_disable", acts)
 
 def _close_app_db(client) -> None:
     """시험용으로 따로 읽은 app.py의 계정 DB 연결을 닫는다."""
@@ -313,6 +396,16 @@ class Web(unittest.TestCase):
         thief = self._client()
         thief.cookies.set("logsight_session", sid)
         self.assertEqual(thief.get("/o/hanbit", follow_redirects=False).status_code, 303)
+
+    def test_https_adds_hsts_and_secure_cookie(self):
+        """HTTPS로 받으면 HSTS 1년과 Secure 세션 쿠키(ASVS 3.4.1·3.3.1, TC-AUTH-17)."""
+        from fastapi.testclient import TestClient
+        c = self._client()
+        hs = TestClient(c.app, base_url="https://testserver", client=("203.0.113.5", 5000))
+        r = hs.post("/login", data={"email": "kim@hanbit.example", "password": PW, "next": "/app"}, follow_redirects=False)
+        self.assertIn("secure", r.headers["set-cookie"].lower())
+        self.assertEqual(r.headers.get("strict-transport-security"), "max-age=31536000")
+        self.assertNotIn("strict-transport-security", c.get("/login").headers)  # http에는 붙이지 않음
 
     def test_lockout_over_http(self):
         c = self._client()

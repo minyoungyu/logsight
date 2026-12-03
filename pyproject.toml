@@ -36,7 +36,7 @@ version = { attr = "logsight.__version__" }
 include = ["logsight", "logsight.*"]
 
 [tool.setuptools.package-data]
-logsight = ["console.css", "static/brand/*"]
+logsight = ["console.css", "static/brand/*", "static/common_passwords.txt"]
 
 [tool.ruff]
 line-length = 130

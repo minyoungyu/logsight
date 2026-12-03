@@ -5,12 +5,16 @@
 조직(어느 AWS 계정의 경보가 어느 조직으로 가나)은 지금처럼 orgs.json이 정하고, 사람(계정·비밀번호·조직별 역할·세션)은
 여기 SQLite 파일 하나(LOGSIGHT_DB)에 둔다. LOGSIGHT_DB를 주지 않으면 이 모듈은 쓰이지 않고 예전 접속 키 방식 그대로다.
 
-- 비밀번호는 원문을 두지 않고 scrypt(소금값 16바이트) 해시만 둔다.
+- 비밀번호는 원문을 두지 않고 scrypt(N=2^17·r=8·p=1, OWASP 최소값, 소금값 16바이트) 해시만 둔다. 예전 값(더 약한 N)으로
+  저장된 해시는 다음 로그인 때 새 값으로 다시 만든다. 흔한 비밀번호(유출 목록 상위)와 이메일·제품 이름이 든 비밀번호는 받지 않는다.
+- 관리자가 준 임시 비밀번호는 TEMP_SECONDS(72시간) 안에 첫 로그인해야 한다. 지나면 관리자가 다시 발급한다.
 - 세션은 무작위 32바이트 값을 쿠키로 주고, 서버에는 그 SHA-256만 둔다(DB가 새도 세션을 훔쳐 쓸 수 없음).
   마지막 사용 뒤 IDLE_SECONDS, 로그인 뒤 MAX_SECONDS가 지나면 끝난다. 로그아웃하면 서버에서 지운다.
 - 요청마다 계정 상태와 조직 역할을 DB에서 다시 읽는다. 그래서 관리자가 '계정 끄기'(퇴사 처리)를 누르면
   그 사람의 세션이 지워지고 다음 요청부터 바로 막힌다(설정 파일 수정·서버 재시작 필요 없음).
-- 같은 이메일로 FAIL_LIMIT번 틀리면 LOCK_SECONDS 동안 로그인을 받지 않는다(맞는 비밀번호여도).
+- 같은 이메일로 FAIL_LIMIT번 틀리면 LOCK_SECONDS 동안 로그인을 받지 않는다(맞는 비밀번호여도). 남이 일부러 잠그는 것을
+  풀 수 있게, 관리자가 '임시 비밀번호'를 다시 발급하거나 계정을 다시 켜면 실패 기록도 지운다.
+- 감사 기록은 지우는 코드가 없다(개인정보 안전성 확보조치 기준 제8조 접속기록 1년 이상 보관을 넘김). 보관 기간은 운영자가 DB 파일로 관리한다.
 - 로그인·로그아웃·구성원 변경은 감사 기록(audit)에 남는다. 비밀번호·세션 값은 기록하지 않는다.
 """
 from __future__ import annotations
@@ -34,8 +38,11 @@ LOCK_SECONDS = 15 * 60
 IP_FAIL_LIMIT = 30  # 한 IP에서 여러 이메일을 돌려 가며 맞혀 보는 것 막기
 MIN_PASSWORD = 10
 TOUCH_EVERY = 60  # 마지막 사용 시각은 1분에 한 번만 고쳐 쓴다
+TEMP_SECONDS = 72 * 3600  # 임시 비밀번호 유효 시간
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,190}\.[^@\s]{1,63}$")
-_SCRYPT = {"n": 2 ** 14, "r": 8, "p": 1, "dklen": 32}
+_SCRYPT = {"n": 2 ** 17, "r": 8, "p": 1, "dklen": 32}  # OWASP Password Storage Cheat Sheet 최소값(메모리 약 128MB, 0.2~0.4초)
+_COMMON: set[str] | None = None
+PRODUCT_WORDS = ("logsight", "logfinder")
 _DUMMY = None  # 없는 이메일에도 같은 시간이 걸리게 비교할 해시
 
 SCHEMA = """
@@ -49,7 +56,8 @@ CREATE TABLE IF NOT EXISTS users (
   must_change INTEGER NOT NULL DEFAULT 1,     -- 임시 비밀번호로 만든 계정은 첫 로그인 때 바꾼다
   created REAL NOT NULL,
   disabled_at REAL,
-  last_login REAL
+  last_login REAL,
+  temp_until REAL                             -- 임시 비밀번호 만료 시각(없으면 만료 없음)
 );
 CREATE TABLE IF NOT EXISTS memberships (
   user_id INTEGER NOT NULL REFERENCES users(id),
@@ -113,9 +121,13 @@ class User:
         return m
 
 
+def _maxmem(n: int, r: int) -> int:
+    return 128 * n * r * 2 + 1024 * 1024
+
+
 def hash_password(pw: str) -> str:
     salt = secrets.token_bytes(16)
-    dk = hashlib.scrypt(pw.encode(), salt=salt, **_SCRYPT)
+    dk = hashlib.scrypt(pw.encode(), salt=salt, maxmem=_maxmem(_SCRYPT["n"], _SCRYPT["r"]), **_SCRYPT)
     return f"scrypt${_SCRYPT['n']}${_SCRYPT['r']}${_SCRYPT['p']}${salt.hex()}${dk.hex()}"
 
 
@@ -124,14 +136,31 @@ def check_password(pw: str, stored: str) -> bool:
         kind, n, r, p, salt, dk = stored.split("$")
         if kind != "scrypt":
             return False
-        got = hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=int(n), r=int(r), p=int(p), dklen=len(dk) // 2)
+        got = hashlib.scrypt(pw.encode(), salt=bytes.fromhex(salt), n=int(n), r=int(r), p=int(p), dklen=len(dk) // 2,
+                             maxmem=_maxmem(int(n), int(r)))
     except (ValueError, TypeError):
         return False
     return hmac.compare_digest(got.hex(), dk)
 
 
+def needs_rehash(stored: str) -> bool:
+    try:
+        _, n, r, p, _, _ = stored.split("$")
+        return (int(n), int(r), int(p)) != (_SCRYPT["n"], _SCRYPT["r"], _SCRYPT["p"])
+    except ValueError:
+        return True
+
+
+def common_passwords() -> set[str]:
+    global _COMMON
+    if _COMMON is None:
+        f = Path(__file__).parent / "static" / "common_passwords.txt"
+        _COMMON = {ln.strip() for ln in f.read_text(encoding="utf-8").splitlines() if ln.strip() and not ln.startswith("#")}
+    return _COMMON
+
+
 def password_problem(pw: str, email: str = "") -> str | None:
-    """받지 않는 비밀번호면 그 이유."""
+    """받지 않는 비밀번호면 그 이유(NIST SP 800-63B: 길이·유출 목록·문맥 단어만 보고, 문자 종류 섞기는 강제하지 않음)."""
     if len(pw) < MIN_PASSWORD:
         return f"비밀번호는 {MIN_PASSWORD}자 이상이어야 합니다."
     if len(pw) > 256:
@@ -140,6 +169,12 @@ def password_problem(pw: str, email: str = "") -> str | None:
         return "비밀번호를 이메일과 같게 할 수 없습니다."
     if len(set(pw)) < 4:
         return "같은 글자만 반복한 비밀번호는 쓸 수 없습니다."
+    low = pw.lower()
+    if low in common_passwords():
+        return "유출 목록에 자주 나오는 비밀번호입니다. 다른 비밀번호를 쓰세요."
+    local = email.split("@")[0].lower() if email else ""
+    if any(w in low for w in PRODUCT_WORDS) or (len(local) >= 4 and local in low):
+        return "이메일 아이디나 제품 이름(LogFinder)이 든 비밀번호는 쓸 수 없습니다."
     return None
 
 
@@ -168,6 +203,9 @@ class Accounts:
         if self.path != ":memory:":
             self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
+        cols = {r[1] for r in self.db.execute("PRAGMA table_info(users)")}
+        if "temp_until" not in cols:  # 12/3 첫 판으로 만든 DB
+            self.db.execute("ALTER TABLE users ADD COLUMN temp_until REAL")
 
     def close(self) -> None:
         with self._lock:
@@ -229,8 +267,9 @@ class Accounts:
         elif (why := password_problem(password, email)):
             raise AccountError(why)
         mc = (temp is not None) if must_change is None else must_change
-        uid = self._x("INSERT INTO users(email, name, pw_hash, view, must_change, created) VALUES (?,?,?,?,?,?)",
-                      (email, name, hash_password(password), view, int(mc), self.now()))
+        uid = self._x("INSERT INTO users(email, name, pw_hash, view, must_change, created, temp_until) VALUES (?,?,?,?,?,?,?)",
+                      (email, name, hash_password(password), view, int(mc), self.now(),
+                       self.now() + TEMP_SECONDS if temp else None))
         self.audit("account_create", actor, email, ip=ip)
         return self.get(uid), temp  # type: ignore[return-value]
 
@@ -261,8 +300,13 @@ class Accounts:
             raise AccountError("없는 계정입니다.")
         if not must_change and (why := password_problem(pw, u.email)):
             raise AccountError(why)
-        self._x("UPDATE users SET pw_hash=?, must_change=? WHERE id=?", (hash_password(pw), int(must_change), uid))
+        self._x("UPDATE users SET pw_hash=?, must_change=?, temp_until=? WHERE id=?",
+                (hash_password(pw), int(must_change), self.now() + TEMP_SECONDS if must_change else None, uid))
         self.end_sessions(uid)
+
+    def clear_fails(self, email: str) -> None:
+        """로그인 잠금 풀기(남이 일부러 잠근 관리자 계정을 되살릴 때)."""
+        self._x("DELETE FROM login_fails WHERE email=?", (norm_email(email),))
 
     # ------------------------------------------------------------- 로그인·세션
     def locked(self, email: str, ip: str | None = None) -> bool:
@@ -294,6 +338,12 @@ class Accounts:
         if row["status"] != "active":
             self.audit("login_fail", email, email, ip=ip, detail="꺼진 계정")
             return None, None, "사용이 중지된 계정입니다. 조직 관리자에게 문의하세요."
+        if row["must_change"] and row["temp_until"] and self.now() > row["temp_until"]:
+            self.audit("login_fail", email, email, ip=ip, detail="임시 비밀번호 만료")
+            return None, None, (f"임시 비밀번호가 만료되었습니다({TEMP_SECONDS // 3600}시간). "
+                                "조직 관리자에게 다시 발급해 달라고 하세요.")
+        if needs_rehash(row["pw_hash"]):  # 예전 설정으로 만든 해시는 맞는 비밀번호를 받은 지금 새 설정으로
+            self._x("UPDATE users SET pw_hash=? WHERE id=?", (hash_password(password), row["id"]))
         self._x("DELETE FROM login_fails WHERE email=?", (email,))
         token = secrets.token_urlsafe(32)
         now = self.now()
@@ -423,6 +473,7 @@ class Accounts:
         if not self.can_disable(actor, t):
             raise AccountError("이 사람이 속한 다른 조직의 관리자만 다시 켤 수 있습니다.")
         self.set_status(t.id, True)
+        self.clear_fails(t.email)
         self.audit("account_enable", actor.email, t.email, org_id, ip=ip)
 
     def admin_reset(self, actor: User, org_id: str, uid: int, ip: str | None = None) -> str:
@@ -435,7 +486,8 @@ class Accounts:
             raise AccountError("이 사람이 속한 다른 조직의 관리자만 비밀번호를 다시 발급할 수 있습니다.")
         temp = temp_password()
         self.set_password(t.id, temp, must_change=True)
-        self.audit("password_reset", actor.email, t.email, org_id, "세션 모두 끊음", ip)
+        self.clear_fails(t.email)
+        self.audit("password_reset", actor.email, t.email, org_id, "세션 모두 끊음·로그인 잠금 풂", ip)
         return temp
 
     def change_password(self, u: User, old: str, new: str, ip: str | None = None) -> str:

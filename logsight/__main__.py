@@ -103,12 +103,14 @@ def _account_do(args, acc) -> int:
             print(f"{u.email} 계정을 껐습니다. 세션 {n}개를 끊었습니다.")
         elif args.action == "enable":
             acc.set_status(u.id, True)
-            acc.audit("account_enable", "cli", u.email)
+            acc.clear_fails(u.email)
+            acc.audit("account_enable", "cli", u.email, detail="로그인 잠금 풂")
             print(f"{u.email} 계정을 다시 켰습니다.")
         else:
             temp = accounts.temp_password()
             acc.set_password(u.id, temp, must_change=True)
-            acc.audit("password_reset", "cli", u.email, detail="세션 모두 끊음")
+            acc.clear_fails(u.email)
+            acc.audit("password_reset", "cli", u.email, detail="세션 모두 끊음·로그인 잠금 풂")
             print(f"임시 비밀번호(본인에게만 전하세요): {temp}")
     except accounts.AccountError as e:
         print(f"문제: {e}", file=sys.stderr)

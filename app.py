@@ -241,6 +241,10 @@ async def _guard(request: Request, call_next):
             resp.headers.setdefault(k, v)
     if request.method == "POST":
         resp.headers["Cache-Control"] = "no-store"  # 분석 결과를 브라우저·프록시 캐시에 남기지 않는다
+    if request.url.scheme == "https":
+        # HTTPS로 받았으면 1년 동안 HTTPS로만 오게 한다(OWASP ASVS 3.4.1). 프록시(ALB) 뒤에서는 uvicorn을
+        # --proxy-headers와 FORWARDED_ALLOW_IPS=<프록시 주소>로 띄워야 https로 보이고, 감사 기록·잠금에 실제 사용자 IP가 쓰인다.
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     if TOKEN and token_q and hmac.compare_digest(token_q.encode(), TOKEN.encode()):
         resp.set_cookie("logsight_token", TOKEN, httponly=True, samesite="strict")
     return resp
