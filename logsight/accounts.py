@@ -169,6 +169,10 @@ class Accounts:
             self.db.execute("PRAGMA journal_mode=WAL")
         self.db.executescript(SCHEMA)
 
+    def close(self) -> None:
+        with self._lock:
+            self.db.close()
+
     # ------------------------------------------------------------- 내부
     def _q(self, sql: str, args: tuple = ()) -> list[sqlite3.Row]:
         with self._lock:

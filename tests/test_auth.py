@@ -39,13 +39,13 @@ class Store(unittest.TestCase):
     """저장소 단위: 해시만 저장, 세션 만료, 잠금, 관리자 규칙."""
 
     def setUp(self):
-        self.tmp = tempfile.TemporaryDirectory()
+        self.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.clock = Clock()
         self.db = str(Path(self.tmp.name) / "acc.db")
         self.a = ac.Accounts(self.db, _orgs(), now=self.clock)
 
     def tearDown(self):
-        self.a.db.close()
+        self.a.close()
         self.tmp.cleanup()
 
     def _user(self, email="kim@hanbit.example", roles=None, pw=PW):
@@ -61,7 +61,9 @@ class Store(unittest.TestCase):
         raw = Path(self.db).read_bytes() + b"".join(p.read_bytes() for p in Path(self.tmp.name).glob("acc.db-*"))
         self.assertNotIn(PW.encode(), raw)
         self.assertNotIn(sid.encode(), raw)
-        row = sqlite3.connect(self.db).execute("SELECT pw_hash FROM users").fetchone()[0]
+        con = sqlite3.connect(self.db)
+        row = con.execute("SELECT pw_hash FROM users").fetchone()[0]
+        con.close()
         self.assertTrue(row.startswith("scrypt$"))
         self.assertTrue(ac.check_password(PW, row))
         self.assertFalse(ac.check_password(PW + "x", row))
@@ -143,6 +145,15 @@ class Store(unittest.TestCase):
         self.assertIsNotNone(self.a.login("kim@hanbit.example", "new-password-123")[0])
 
 
+def _close_app_db(client) -> None:
+    """시험용으로 따로 읽은 app.py의 계정 DB 연결을 닫는다."""
+    for r in client.app.routes:
+        acc = getattr(getattr(r, "endpoint", None), "__globals__", {}).get("ACCOUNTS")
+        if acc is not None:
+            acc.close()
+            return
+
+
 def _csrf(html: str) -> str:
     m = re.search(r"name=csrf value='([0-9a-f]+)'", html)
     assert m, "csrf 칸이 없음"
@@ -154,7 +165,7 @@ class Web(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.TemporaryDirectory()
+        cls.tmp = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         cls.orgs, _ = _orgs_file(cls.tmp.name)
         cls.root = Path(cls.tmp.name) / "alerts"
         cls.a = _make_alert(str(cls.root), orgs=cls.orgs)
@@ -174,11 +185,16 @@ class Web(unittest.TestCase):
             u, _ = acc.create(email, name, PW, must_change=False)
             for o, r in roles.items():
                 acc.set_role(u.id, o, r)
-        acc.db.close()
+        acc.close()
         self.env = {"LOGSIGHT_ALERTS_DIR": str(self.root), "LOGSIGHT_ORGS": self.orgs, "LOGSIGHT_DB": self.db}
+
+    def tearDown(self):
+        for c in getattr(self, "_clients", []):  # 윈도우: 열린 DB 파일은 지울 수 없다
+            _close_app_db(c)
 
     def _client(self, email: str | None = None, pw: str = PW):
         c = _load_app(False, self.env, client=("203.0.113.5", 5000))
+        self.__dict__.setdefault("_clients", []).append(c)
         if email:
             r = c.post("/login", data={"email": email, "password": pw, "next": "/app"}, follow_redirects=False)
             self.assertEqual(r.status_code, 303, r.text[:300])
@@ -311,7 +327,7 @@ class Compatibility(unittest.TestCase):
     """LOGSIGHT_DB가 없으면 예전 방식 그대로(NFR-27), 공개 데모에서는 계정 기능이 꺼짐."""
 
     def test_no_db_keeps_key_login_and_hides_member_pages(self):
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             orgs, keys = _orgs_file(d)
             c = _load_app(False, {"LOGSIGHT_ORGS": orgs, "LOGSIGHT_ALERTS_DIR": str(Path(d) / "alerts")},
                           client=("203.0.113.5", 5000))
@@ -321,7 +337,7 @@ class Compatibility(unittest.TestCase):
             self.assertEqual(c.get("/account/password").status_code, 404)
 
     def test_demo_ignores_db(self):
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             c = _load_app(True, {"LOGSIGHT_DB": str(Path(d) / "x.db")})
             self.assertEqual(c.get("/o/sample").status_code, 200)
             self.assertEqual(c.get("/account/password").status_code, 404)
@@ -331,7 +347,7 @@ class Compatibility(unittest.TestCase):
 class Cli(unittest.TestCase):
     def test_account_cli_add_disable(self):
         from logsight.__main__ import main
-        with tempfile.TemporaryDirectory() as d:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as d:
             db = str(Path(d) / "acc.db")
             self.assertEqual(main(["account", "add", "--db", db, "--email", "boss@x.example", "--name", "대표"]), 0)
             acc = ac.Accounts(db)
@@ -340,6 +356,7 @@ class Cli(unittest.TestCase):
             self.assertEqual(main(["account", "disable", "--db", db, "--email", "boss@x.example"]), 0)
             self.assertEqual(acc.by_email("boss@x.example").status, "disabled")
             self.assertEqual(main(["account", "add", "--db", db, "--email", "x@x.example", "--org", "default:owner"]), 1)
+            acc.close()
 
 
 if __name__ == "__main__":

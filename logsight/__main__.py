@@ -62,6 +62,14 @@ def _account(args) -> int:
         print(f"문제: {e}", file=sys.stderr)
         return 1
     acc = accounts.Accounts(args.db, t.orgs)
+    try:
+        return _account_do(args, acc)
+    finally:
+        acc.close()  # 윈도우에서 DB 파일이 잠긴 채로 남지 않게
+
+
+def _account_do(args, acc) -> int:
+    from . import accounts, tenants
     if args.action == "list":
         for u in acc.users():
             roles = ", ".join(f"{o}:{r}" for o, r in u.roles.items()) or "조직 없음"
