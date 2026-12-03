@@ -439,3 +439,12 @@ a.fx:hover .tx b{color:var(--brand)}
 .fl small.tech{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk-lvl{font-size:44px;margin:8px 0}.rk-why{margin-top:26px}
 .fhd .hc{padding:4px 2px}
+/* 현황판 둘째 층(그림으로 더 보기)·새 소식 띠: 화면이 저절로 바뀌지 않게 */
+.more{margin-top:14px;padding:0}
+.more>summary{display:flex;align-items:center;gap:12px;min-height:64px;padding:0 20px;cursor:pointer;list-style:none}
+.more>summary::-webkit-details-marker{display:none}
+.more>summary .chev{margin-left:auto;color:var(--text3);transition:transform .2s var(--ease)}.more[open]>summary .chev{transform:rotate(90deg)}
+.more-in{padding:0 14px 14px}.more-in>.b2{margin-top:0}
+.newbar{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:12px;justify-content:center;margin:0 auto 12px;width:max-content;max-width:100%;
+ padding:8px 10px 8px 16px;border-radius:999px;background:var(--surface,#fff);border:1px solid var(--line,#ddd);box-shadow:0 4px 16px rgba(0,0,0,.12);font-size:14px}
+.newbar[hidden]{display:none}

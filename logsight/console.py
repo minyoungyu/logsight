@@ -462,7 +462,13 @@ function show(el){if(!tip)return;tip.textContent=el.dataset.tip;tip.classList.ad
  tip.style.left=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12)+"px";tip.style.top=(r.top-h-8<8?r.bottom+8:r.top-h-8)+"px"}
 $$("[data-tip]").forEach(el=>{el.addEventListener("mouseenter",()=>show(el));el.addEventListener("focus",()=>show(el));
  el.addEventListener("mouseleave",()=>tip&&tip.classList.remove("on"));el.addEventListener("blur",()=>tip&&tip.classList.remove("on"))});
-setTimeout(function re(){if(document.visibilityState==="visible"&&p.hidden&&!document.activeElement.closest("[data-tip]"))location.reload();else setTimeout(re,60000)},60000);
+const mo=document.getElementById("bmore");if(mo){const k="ls.more."+mo.dataset.view,v=localStorage.getItem(k);if(v!==null)mo.open=v==="1";
+ mo.addEventListener("toggle",()=>localStorage.setItem(k,mo.open?"1":"0"))}
+const fp=document.querySelector("[data-fp]"),nb=document.getElementById("newbar");let idle=Date.now();
+["pointerdown","keydown","scroll"].forEach(t=>addEventListener(t,()=>{idle=Date.now()},{passive:true}));
+if(fp&&nb)setInterval(()=>{if(document.visibilityState!=="visible")return;fetch(location.href,{credentials:"same-origin"}).then(r=>r.ok?r.text():"").then(t=>{
+ const m=t.match(/data-fp=([0-9a-f]+)/);if(!m||m[1]===fp.dataset.fp)return;
+ if(Date.now()-idle>300000&&p.hidden)location.reload();else nb.hidden=false}).catch(()=>{})},60000);
 })();</script>"""
 
 
@@ -504,13 +510,22 @@ def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None
     body = (f"<div class=bhead><div><h1>{hi}</h1><p class=sub>{e(ctx['org'].name)} 보안 현황 · {kst(bd['now'])} 기준</p></div>"
             f"<a class='btn deskonly-f' href='{e(base)}/ops' data-role=ops>{sv('eye', 's')}관제 화면</a></div>"
             f"<div class=btop>{_risk(bd, base, pick, simple)}{kpis}</div>{_summary(summary)}"
-            f"{_flow(bd, base, simple)}{_visuals(bd, simple)}"
-            f"<div class=b3>{_trend(bd)}"
+            f"{_flow(bd, base, simple)}"
+            f"<div class='grid cols' style='margin-top:14px' id=fixes>{_trend(bd)}{_fixes(bd, base)}</div>"
+            # 둘째 층: 매일 볼 필요는 없는 그림·목록. 쉽게 보기에서는 접어 두고, 펼침 여부는 브라우저가 기억한다.
+            f"<details class='card more' id=bmore data-role=more data-view={'simple' if simple else 'expert'}{'' if simple else ' open'}>"
+            f"<summary><span class='ico n'>{sv('eye')}</span><span style='flex:1;line-height:1.45'><b>그림으로 더 보기</b><br>"
+            "<span class='t2 sm'>공격 경로 · 대응 고리 · 2주 달력 · 출발지 · 노린 자원 · 쓴 로그 · 최근 경보</span></span>"
+            f"<span class=chev>{sv('chevR')}</span></summary><div class=more-in>{_visuals(bd, simple)}"
+            "<div class=b3>"
             + _hbars("공격 출발지", ips, "지난 24시간·열린 경보에 공격 출발지가 없습니다.", "topips", "탐지 이벤트 수 · 지난 24시간과 열린 경보")
             + _hbars("노린 자원", res, "공격이 닿은 자원 기록이 없습니다.", "targets", "관련 사건 수 · 서버·IAM·웹 경로·계정")
-            + f"</div><div class='grid cols' style='margin-top:14px' id=fixes>{_fixes(bd, base)}{health}</div>"
+            + f"{health}</div>"
             + (f"<div class=hd><h2>최근 경보</h2><a class='link act' href='{e(base)}/alerts?show=all'>전체 보기{sv('chevR', 's')}</a></div>"
-               f"<div class=list data-role=recent>{recent}</div>" if items else ""))
+               f"<div class=list data-role=recent>{recent}</div>" if items else "") + "</div></details>")
+    body = (f"<div data-fp={e(bd.get('fingerprint') or '')} hidden></div>"
+            "<div id=newbar class=newbar role=status hidden>새 경보나 변경이 있습니다."
+            "<button type=button class=btn onclick='location.reload()'>새로 고침</button></div>" + body)
     return page("현황판", shell(ctx, "home", "<b>현황판</b>", body) + BOARD_JS)
 
 

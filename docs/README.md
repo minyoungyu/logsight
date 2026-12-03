@@ -13,7 +13,7 @@
 | [사양서_외부비교](사양서_외부비교.md) | GuardDuty ETD·Detective·Security Incident Response·Security Hub·Wazuh·CrowdSec·Suzaku·Panther·Matano 원문과 대조해 받은 것·받지 않은 것 |
 | [웹서비스_외부비교](웹서비스_외부비교.md) | 로그인 웹서비스(FR-37~40·NFR-26)를 OWASP ASVS 5.0·NIST 800-63B-4·개인정보 안전성 확보조치 기준과 Grafana·GitLab·Kibana·OpenSearch·Security Onion·Sentry·TheHive 원문에 대조, 직접 시험한 차이 4건과 수정 제안 |
 | [정량_결과표](정량_결과표.md) | 규칙 수·테스트 케이스 수·정답 데이터 분포. `scripts/quant_table.py`가 저장소 파일에서만 계산해 만들고 CI가 최신인지 확인 |
-| [테스트_체크리스트](테스트_체크리스트.md) | 사양서 기반 테스트 케이스 170개, 만드는 방법, 회차별 결과(`scripts/spec_trace.py`로 추적, `scripts/checklist_run.py`로 집계) |
+| [테스트_체크리스트](테스트_체크리스트.md) | 사양서 기반 테스트 케이스 171개, 만드는 방법, 회차별 결과(`scripts/spec_trace.py`로 추적, `scripts/checklist_run.py`로 집계) |
 | [모의 사용자 시험](사용자평가/모의시험_2026-11-21.md) | 보안 경험 없는 개발자 10명(가상)으로 보고서·사양서를 읽혀 막힌 곳 찾기. 실제 사용자 시험을 대신하지 않음 |
 | [코드프리즈_판단](코드프리즈_판단.md) | 기능·코드 프리즈 날짜와 프리즈 전에 넣은 것·안 넣은 것의 근거 |
 | [사용법](사용법.md) | 설치, 모든 명령, 설정(정상 작업 목록, 우리 팀 알아보기, 로그 점검) |

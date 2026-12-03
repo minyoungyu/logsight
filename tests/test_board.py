@@ -327,3 +327,28 @@ class ExpertView(unittest.TestCase):
             self.assertNotIn("data-role=tech", simple)
             self.assertIn("자격증명 탈취", expert)      # 자세히: 원래 단계 이름
             self.assertIn("비밀번호·키 탈취", simple)   # 쉽게: 쉬운 단계 이름
+
+
+class CalmBoard(unittest.TestCase):
+    """TC-BOARD-13: 첫 층은 판단·행동에 필요한 칸만, 나머지는 접힘(쉽게)·펼침(자세히). 화면은 저절로 바뀌지 않는다."""
+
+    def test_layers_and_change_notice(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            p = _make_alert(str(root))
+            d = bd.collect(root)
+            ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin", "root": root}
+            simple = cs.home({**ctx, "view": "simple"}, db.list_alerts(root), None)
+            expert = cs.home({**ctx, "view": "expert"}, db.list_alerts(root), None)
+            for html in (simple, expert):
+                more = html.index("data-role=more")
+                for role in ("risk", "kpis", "flow", "trend24", "fixes"):   # 첫 층
+                    self.assertLess(html.index(f"data-role={role}"), more, role)
+                for role in ("graph", "gauges", "calendar", "topips", "targets", "health", "recent"):  # 둘째 층
+                    self.assertGreater(html.index(f"data-role={role}"), more, role)
+                self.assertIn(f"data-fp={d['fingerprint']}", html)
+                self.assertNotIn("location.reload()},60000", html)   # 60초마다 강제로 새로 고치지 않음
+            self.assertRegex(simple, r"<details class='card more' id=bmore data-role=more data-view=simple>")
+            self.assertRegex(expert, r"<details class='card more' id=bmore data-role=more data-view=expert open>")
+            db.save_triage(p, "resolved")
+            self.assertNotEqual(bd.collect(root)["fingerprint"], d["fingerprint"])  # 바뀌면 새 소식 띠가 뜰 값이 달라짐
