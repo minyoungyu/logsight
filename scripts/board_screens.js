@@ -5,6 +5,7 @@
 //   LOGSIGHT_DB=… LOGSIGHT_ORGS=… LOGSIGHT_ALERTS_DIR=… uvicorn app:app --port 8000
 //   node scripts/board_screens.js http://127.0.0.1:8000 kim@hanbit.example '<비밀번호>' out_dir [/o/hanbit-shop]
 //
+// 관제 화면(/o/<조직>/ops)은 1366×768·1920×1080에서 스크롤 없이 한 장인지 본다.
 // Playwright(Node)가 있어야 한다. 화면을 찍지 않고 위치만 보려면 out_dir 대신 -.
 const { chromium, devices } = require('playwright');
 (async () => {
@@ -33,6 +34,24 @@ const { chromium, devices } = require('playwright');
       await p.screenshot({ path: `${out}/board_${name}_${scheme}_${view}.png` });
       if (view === 'expert') await p.screenshot({ path: `${out}/board_${name}_${scheme}_${view}_full.png`, fullPage: true });
     }
+    await ctx.close();
+  }
+  // 관제 화면(FR-43): 1366×768·1920×1080에서 세로·가로 스크롤 없이 한 장
+  for (const [w, h] of [[1366, 768], [1920, 1080]]) {
+    const ctx = await b.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: 2, colorScheme: 'dark' });
+    const p = await ctx.newPage();
+    const errs = [];
+    p.on('pageerror', e => errs.push(String(e)));
+    await p.goto(`${base}/login?next=${org}/ops`);
+    await p.fill('input[name=email]', email); await p.fill('input[name=password]', pw);
+    await Promise.all([p.waitForNavigation(), p.click('button.pri')]);
+    await p.goto(`${base}${org}/ops`);
+    const r = await p.evaluate(() => ({ sh: document.documentElement.scrollHeight, sw: document.documentElement.scrollWidth,
+      roles: ['level', 'graph', 'radar', 'gauges', 'calendar', 'timeline', 'fixes', 'incidents'].filter(x => !document.querySelector(`[data-role=${x}]`)) }));
+    const ok = r.sh <= h && r.sw <= w && !r.roles.length && !errs.length;
+    if (!ok) fail++;
+    console.log(`${ok ? '통과' : '실패'} 관제 ${w}×${h} 문서 ${r.sw}×${r.sh}` + (r.roles.length ? ' 빠진 칸 ' + r.roles : '') + (errs.length ? ' 오류 ' + errs : ''));
+    if (out !== '-') await p.screenshot({ path: `${out}/ops_${w}x${h}.png` });
     await ctx.close();
   }
   await b.close();

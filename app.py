@@ -17,7 +17,7 @@ from fastapi import UploadFile as FUploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.datastructures import UploadFile
 
-from logsight import accounts, console, console_auth, dashboard, normalize, tenants
+from logsight import accounts, board, console, console_auth, dashboard, normalize, ops, tenants
 from logsight.normalize import PARSERS, load_uploads, parse_tz, parse_when
 from logsight.pipeline import run, run_paths
 from logsight.report import render
@@ -736,6 +736,15 @@ def org_home(org_id: str, request: Request):
     ctx["n_open"] = sum(1 for it in items if it.get("closed") not in dashboard.CLOSE)
     latest = dashboard.load(ctx["root"] / items[0]["id"]) if items else None
     return _dpage(ctx, console.home(ctx, items, latest))
+
+
+@app.get("/o/{org_id}/ops", response_class=HTMLResponse)
+def org_ops(org_id: str, request: Request):
+    """관제 화면(FR-43): 회의실·발표용 한 장. 현황판과 같은 값(board.collect)."""
+    ctx = _ctx(request, org_id)
+    if not isinstance(ctx, dict):
+        return ctx
+    return _dpage(ctx, ops.page(ctx, board.collect(ctx["root"])))
 
 
 @app.get("/o/{org_id}/alerts", response_class=HTMLResponse)

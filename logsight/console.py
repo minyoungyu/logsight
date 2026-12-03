@@ -14,6 +14,7 @@ from html import escape
 from pathlib import Path
 
 from . import board
+from . import ops
 from . import briefing as bf
 from . import dashboard as db
 from . import plain
@@ -292,6 +293,11 @@ def _risk(bd: dict, base: str, pick: dict | None, simple: bool) -> str:
     lv = rk["level"]
     seg = "".join(f"<i class='{k}{' on' if k == lv else ''}'><b>{RISK_LABEL[k]}</b></i>" for k in ("ok", "warn", "danger"))
     why = "".join(f"<li>{e(x)}</li>" for x in rk["reasons"])
+    nx = ops.next_action(bd)
+    if nx:
+        why += (f"<li class=nx data-role=next><b>지금 할 일:</b> {e(nx['text'])}"
+                + (f" <span class='t3 mono xs'>{e(nx['target'][:60])}</span>" if nx.get("target") and nx["target"] not in nx["text"] else "")
+                + "</li>")
     go = (f"<a class='btn pri lg' href='{e(base)}/alerts/{e(pick['alert'])}' data-role=go>{'이어서 처리하기' if pick['n_done'] else '가장 급한 경보 처리'} {sv('chevR', 's')}</a>"
           if pick else f"<a class='btn lg' href='{e(base)}/alerts?show=all'>경보 기록 보기 {sv('chevR', 's')}</a>")
     return (f"<section class='risk r-{lv}' data-role=risk aria-label='종합 위험도 {RISK_LABEL[lv]}'>"
@@ -321,7 +327,8 @@ def _summary(sm: dict) -> str:
 
 def _flow(bd: dict, base: str, simple: bool) -> str:
     stages = board.STAGES
-    name = plain.stage if simple else (lambda s2: STAGE_KO.get(s2, s2))
+    def name(s2):
+        return board.stage_name(s2, simple)
     heat = bd["stage_heat"]
     mx = max(list(heat.values()) + [1])
     head = "".join(
@@ -347,7 +354,7 @@ def _flow(bd: dict, base: str, simple: bool) -> str:
             (f"<span class='nd on {tone}{' hot' if s2 in HOT else ''}'{_tip(name(s2))}></span>" if s2 in i["stages"]
              else "<span class=nd></span>") for s2 in stages)
         chain_txt = " → ".join(name(s2) for s2 in stages if s2 in i["stages"]) or "단계 기록 없음"
-        prog = (f"<span class=pg aria-hidden=true><u style='width:{i['n_done'] / i['n_first'] * 100:.0f}%'></u></span>"
+        prog = (f"<span class=prog aria-hidden=true><u style='width:{i['n_done'] / i['n_first'] * 100:.0f}%'></u></span>"
                 f"<span class='t3 xs num'>할 일 {i['n_done']}/{i['n_first']}</span>" if i["n_first"] else "")
         who = ", ".join(i["ips"]) + (f" 외 {i['n_ips'] - len(i['ips'])}" if i["n_ips"] > len(i["ips"]) else "")
         rows.append(
@@ -362,7 +369,7 @@ def _flow(bd: dict, base: str, simple: bool) -> str:
     if not rows:
         rows = [f"<div class='fr empty'><span class='ico ok'>{sv('check')}</span><span>끝나지 않은 경보에 공격·확인 필요 사건이 없습니다.</span></div>"]
     return (f"<section class='card flow' data-role=flow><div class=fh><div><b>공격 흐름</b>"
-            f"<span class='t3 xs'> · 끝나지 않은 경보의 사건 {len(bd['incidents'])}개, 왼쪽 정찰에서 오른쪽 피해로</span></div>"
+            f"<span class='t3 xs'> · 처리 중인 사건 {len(bd['incidents'])}개. 점이 오른쪽에 있을수록 공격이 깊이 들어온 것(큰 빨간 점 = 위험 단계)</span></div>"
             f"<div class=legend><span><i class=d></i>공격</span><span><i class=w></i>확인 필요</span><span><i></i>막힘</span></div></div>"
             f"<div class='fr fhd' aria-hidden=true><span></span><span class=tr>{head}</span><span class='t3 xs'>대응 상태</span></div>"
             + "".join(rows)
@@ -385,7 +392,7 @@ def _trend(bd: dict) -> str:
         cols.append(f"<span class=col{_tip(tip)}>{seg}</span>")
     return (f"<section class='card pad tch' data-role=trend24><div class=ch><b>지난 24시간 경보</b>"
             f"<span class='t3 xs num'>{bd['n24']}건 · 공격 판정 {bd['a24']}건</span></div>"
-            f"<div class=legend style='margin-top:8px'><span><i class=d></i>공격 판정</span><span><i></i>그 밖</span></div>"
+            f"<div class=legend style='margin-top:8px'><span><i class=d></i>공격으로 판정</span><span><i></i>공격 아님·확인 필요</span></div>"
             f"<div class=hplot role=img aria-label='지난 24시간 경보 {bd['n24']}건, 그중 공격 판정 {bd['a24']}건'>"
             f"<span class='yt num' style='bottom:100%'>{top}</span><span class='yt num' style='bottom:0'>0</span>"
             f"<div class=hcols>{''.join(cols)}</div></div>"
@@ -426,6 +433,21 @@ def _fixes(bd: dict, base: str) -> str:
             f"{bar if fx else ''}<div class=fxl>{rows}</div>"
             + (f"<a class='link' href='{e(base)}/alerts'>모두 보기 {len(fx)}개{sv('chevR', 's')}</a>" if len(fx) > 5 else "")
             + "</section>")
+
+
+def _visuals(bd: dict, simple: bool = True) -> str:
+    """그림 칸: 공격 경로(출발지 → 자원 → 단계)와 대응 고리·14일 달력. 관제 화면(ops.py)과 같은 그림을 같은 값으로."""
+    svg = ops.path_svg(bd, simple=simple)
+    graph = ("<section class='card pad vz' data-role=graph><div class=ch><b>공격 경로</b>"
+             "<span class='t3 xs'>지난 24시간·처리 중인 경보의 공격</span></div>"
+             f"<p class='t2 xs' style='margin:4px 0 0'>{ops.GRAPH_HOW}</p>"
+             + (svg + ops.GRAPH_LEGEND if svg else f"<p class='t2 sm'>{ops.GRAPH_EMPTY}</p>") + "</section>")
+    n14 = sum(x["n"] for x in bd["days"])
+    side = (f"<div class='grid' style='gap:14px'><section class='card pad vz' data-role=gauges><div class=ch><b>대응을 얼마나 했나</b></div>{ops.rings(bd)}"
+            f"<p class='t3 xs' style='margin:8px 0 0'>{ops.RINGS_HOW}</p></section>"
+            f"<section class='card pad vz' data-role=calendar><div class=ch><b>최근 2주 경보</b><span class='t3 xs num'>{n14}건</span></div>"
+            f"{ops.cal(bd)}</section></div>")
+    return f"<div class=b2>{graph}{side}</div>"
 
 
 BOARD_JS = """<script>(function(){
@@ -474,9 +496,10 @@ def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None
         health = ("<div class='card pad' data-role=health><b>쓴 로그</b><p class='t2 sm' style='margin:6px 0 0'>"
                   "아직 분석한 경보가 없어 어떤 로그를 읽는지 보여 줄 수 없습니다.</p></div>")
     recent = "".join(_row(base, it) for it in items[:5])
-    body = (f"<div class=bhead><h1>{hi}</h1><p class=sub>{e(ctx['org'].name)} 보안 현황 · {kst(bd['now'])} 기준</p></div>"
+    body = (f"<div class=bhead><div><h1>{hi}</h1><p class=sub>{e(ctx['org'].name)} 보안 현황 · {kst(bd['now'])} 기준</p></div>"
+            f"<a class='btn deskonly-f' href='{e(base)}/ops' data-role=ops>{sv('eye', 's')}관제 화면</a></div>"
             f"<div class=btop>{_risk(bd, base, pick, simple)}{kpis}</div>{_summary(summary)}"
-            f"{_flow(bd, base, simple)}"
+            f"{_flow(bd, base, simple)}{_visuals(bd, simple)}"
             f"<div class=b3>{_trend(bd)}"
             + _hbars("공격 출발지", ips, "지난 24시간·열린 경보에 공격 출발지가 없습니다.", "topips", "탐지 이벤트 수 · 지난 24시간과 열린 경보")
             + _hbars("노린 자원", res, "공격이 닿은 자원 기록이 없습니다.", "targets", "관련 사건 수 · 서버·IAM·웹 경로·계정")

@@ -1,9 +1,11 @@
-통과 pc light simple 높이 768 {"level":275.28125,"why":394.34375,"go":454.34375,"incident":699.390625}
-통과 phone light simple 높이 664 {"level":255.078125,"why":395.828125,"go":461.828125}
-통과 pc light expert 높이 768 {"level":275.28125,"why":394.34375,"go":454.34375,"incident":686.203125}
-통과 phone light expert 높이 664 {"level":255.078125,"why":395.828125,"go":461.828125}
-통과 pc dark simple 높이 768 {"level":275.28125,"why":394.34375,"go":454.34375,"incident":699.390625}
-통과 phone dark simple 높이 664 {"level":255.078125,"why":395.828125,"go":461.828125}
-통과 pc dark expert 높이 768 {"level":275.28125,"why":394.34375,"go":454.34375,"incident":686.203125}
-통과 phone dark expert 높이 664 {"level":255.078125,"why":395.828125,"go":461.828125}
+통과 pc light simple 높이 768 {"level":275.28125,"why":440.03125,"go":500.03125,"incident":731.890625}
+통과 phone light simple 높이 664 {"level":255.078125,"why":463.203125,"go":529.203125}
+통과 pc light expert 높이 768 {"level":275.28125,"why":440.03125,"go":500.03125,"incident":731.890625}
+통과 phone light expert 높이 664 {"level":255.078125,"why":463.203125,"go":529.203125}
+통과 pc dark simple 높이 768 {"level":275.28125,"why":440.03125,"go":500.03125,"incident":731.890625}
+통과 phone dark simple 높이 664 {"level":255.078125,"why":463.203125,"go":529.203125}
+통과 pc dark expert 높이 768 {"level":275.28125,"why":440.03125,"go":500.03125,"incident":731.890625}
+통과 phone dark expert 높이 664 {"level":255.078125,"why":463.203125,"go":529.203125}
+통과 관제 1366×768 문서 1366×768
+통과 관제 1920×1080 문서 1920×1080
 모두 통과

@@ -135,7 +135,7 @@ class BoardData(unittest.TestCase):
         self.assertIn("규칙 요약", text)  # AI 요약을 만들지 않았으면 그렇다고 적는다
         self.assertEqual(text.count("data-role=incident"), min(6, len(self.d["incidents"])))
         simple = cs.home({**ctx, "view": "simple"}, db.list_alerts(self.root), None, now=NOW)
-        self.assertIn("열쇠·비밀번호를 얻음", simple)  # 쉬운 보기는 단계 이름도 쉬운 말
+        self.assertIn("비밀번호·키 탈취", simple)  # 쉬운 보기는 단계 이름도 쉬운 말
 
     def test_empty_org(self):
         ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin", "root": Path(self.tmp.name) / "none"}
@@ -232,3 +232,77 @@ class BoardRoutes(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class OpsScreen(unittest.TestCase):
+    """관제 화면(FR-43)과 현황판 그림 칸: 그림의 숫자가 board.collect 값과 같고, 없는 값은 만들지 않는다."""
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.root = Path(cls.tmp.name) / "org"
+        demo_board.seed(cls.root, now=NOW)
+        cls.d = bd.collect(cls.root, NOW)
+        cls.ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin", "root": cls.root, "view": "expert"}
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def test_rings_match_data(self):
+        from logsight import ops
+        html = ops.rings(self.d)
+        got = dict((m[0], (int(m[1]), int(m[2]))) for m in re.findall(r"data-role=(g-\w+) data-done=(\d+) data-total=(\d+)", html))
+        live = [i for i in self.d["incidents"] if i["n_first"]]
+        self.assertEqual(got["g-tasks"], (sum(i["n_done"] for i in live), sum(i["n_first"] for i in live)))
+        self.assertEqual(got["g-fix"], (self.d["n_fix_applied"], self.d["n_fix_applied"] + self.d["n_fix_pending"]))
+        self.assertEqual(got["g-closed"], (self.d["closed24"], self.d["n24"]))
+        n24 = sum(1 for it in db.list_alerts(self.root)
+                  if NOW - timedelta(hours=24) <= datetime.fromisoformat(it["received"].replace("Z", "+00:00")) <= NOW
+                  and it["closed"] in db.CLOSE)
+        self.assertEqual(self.d["closed24"], n24)
+
+    def test_zero_total_is_dash_not_percent(self):
+        from logsight import ops
+        html = ops.ring("먼저 할 일", 0, 0, "ok", "g-tasks")
+        self.assertIn("—", html)
+        self.assertIn("기록 없음", html)
+        self.assertNotIn("%", html)
+
+    def test_calendar_and_graph_from_data(self):
+        from logsight import ops
+        cal = ops.cal(self.d)
+        self.assertEqual(len(re.findall(r"class='cd", cal)), 14)
+        self.assertEqual(sum(x["n"] for x in self.d["days"]), len(db.list_alerts(self.root)) - sum(
+            1 for it in db.list_alerts(self.root)
+            if datetime.fromisoformat(it["received"].replace("Z", "+00:00")).astimezone(bd.KST).date().isoformat() < self.d["days"][0]["day"]))
+        svg = ops.path_svg(self.d)
+        # 그린 출발지는 공격 출발지 상위 5개 그대로, 모든 출발지에 선이 하나 이상
+        drawn = re.findall(r"class='nd ip'.*?<title>([^ <]+) · 탐지 이벤트 ([\d,]+)건", svg)
+        self.assertEqual([ip for ip, _ in drawn], [x["ip"] for x in self.d["top_ips"]])
+        self.assertEqual([int(n.replace(",", "")) for _, n in drawn], [x["events"] for x in self.d["top_ips"]])
+        for ip, _ in drawn:
+            self.assertRegex(svg, rf"<title>{re.escape(ip)} → ")
+        # 선의 사건 수는 board 연결 값에 있는 것만
+        allowed = {(x["ip"], x["res"], x["n"]) for x in self.d["links_ip_res"]}
+        allowed |= {(x["res"], bd.stage_name(x["stage"]), x["n"]) for x in self.d["links_res_stage"]}
+        edges = re.findall(r"<title>([^<]+?) → ([^<]+?) · 사건 (\d+)</title>", svg)
+        self.assertTrue(edges)
+        for a, b, n in edges:
+            self.assertIn((a, b, int(n)), allowed)
+
+    def test_ops_page_and_no_invented_places(self):
+        from logsight import ops
+        html = ops.page(self.ctx, self.d, NOW)
+        for role in ("risk", "level", "gauges", "calendar", "graph", "timeline", "fixes", "radar", "incidents", "clock"):
+            self.assertIn(f"data-role={role}", html, role)
+        for word in ("국가", "나라", "country", "지도", "위도"):  # 로그에 없는 위치 정보는 그리지 않는다
+            self.assertNotIn(word, _strip(html))
+        empty = ops.page(self.ctx, bd.collect(Path(self.tmp.name) / "none", NOW), NOW)
+        self.assertIn(ops.GRAPH_EMPTY, empty)
+        self.assertIn("사건 없음", empty)
+        self.assertNotIn("%", _strip(empty).split("data-role=gauges", 1)[1].split("</section>", 1)[0])
+
+    def test_board_has_visuals(self):
+        html = cs.home(self.ctx, db.list_alerts(self.root), None, now=NOW)
+        for role in ("graph", "pathsvg", "gauges", "calendar", "ops"):
+            self.assertIn(f"data-role={role}", html, role)

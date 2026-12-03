@@ -32,6 +32,14 @@ STAGES = [s for s in STAGE_ORDER if s != "other"]          # 현황판 공격 �
 HOT = {"credential-access", "privilege-escalation", "persistence", "exfiltration", "impact"}  # 여기까지 오면 '위험'
 FIREWALL = {"security_group": "보안 그룹", "nacl": "NACL", "waf": "WAF", "network": "네트워크"}
 RISK = {"danger": "위험", "warn": "주의", "ok": "정상"}
+# 그림에 쓰는 짧은 쉬운 단계 이름(비전공자용). 자세한 이름은 analyze.STAGE_KO
+STAGE_EASY = {"discovery": "둘러봄", "initial-access": "들어옴", "execution": "명령 실행", "credential-access": "비밀번호·키 탈취",
+              "persistence": "뒷문 설치", "privilege-escalation": "권한 높임", "defense-evasion": "흔적 숨김",
+              "collection": "자료 모음", "exfiltration": "자료 빼감", "impact": "피해 줌"}
+
+
+def stage_name(s: str, simple: bool = True) -> str:
+    return STAGE_EASY.get(s, STAGE_KO.get(s, s)) if simple else STAGE_KO.get(s, s)
 SUMMARY_FILE = "board_summary.json"                        # 조직 경보 폴더 바로 아래(경보 폴더 이름 형식이 아니라 목록에 안 섞임)
 
 
@@ -64,8 +72,19 @@ def _resources(inc: dict, checks: list[dict]) -> list[tuple[str, str]]:
     for c in checks:
         t, res = c.get("target"), str(c.get("resource") or "")
         if t in ("app", "file") and res and "로그에" not in res:
-            out.append(("웹 경로", res.split(",")[0].strip()))
+            out.append(("웹 경로", _first_item(res)))
     return list(dict.fromkeys(out))
+
+
+def _first_item(res: str) -> str:
+    """'/a.php(f, c), /b.php' → '/a.php(f, c)': 괄호 밖 쉼표에서만 자른다."""
+    depth = 0
+    for k, ch in enumerate(res):
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth <= 0:
+            return res[:k].strip()
+    return res.strip()
 
 
 def _ip_events(inc: dict) -> dict[str, int]:
@@ -103,6 +122,13 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
     res_inc: Counter = Counter()
     fixes: dict[tuple, dict] = {}
     last_received = None
+    ip_res: Counter = Counter()        # 공격 경로 그래프: (출발지, 자원) 사건 수
+    res_stage: Counter = Counter()     # (자원 또는 출발지, 가장 멀리 간 단계) 사건 수
+    today = now.astimezone(KST).date()
+    days = [(today - timedelta(days=13 - k)).isoformat() for k in range(14)]
+    day_n: Counter = Counter()
+    day_a: Counter = Counter()
+    closed24 = 0
     if rootp.is_dir():
         folders = [p for p in sorted(rootp.iterdir(), reverse=True) if p.is_dir() and db.folder(rootp, p.name)]
     else:
@@ -126,6 +152,13 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                 a24 += 1
         if is_open:
             open_alerts += 1
+        elif recent:
+            closed24 += 1
+        if rec:
+            dk = rec.astimezone(KST).date().isoformat()
+            day_n[dk] += 1
+            if tone == "attack":
+                day_a[dk] += 1
         if not (is_open or recent):
             continue
         done = _done_keys(d)
@@ -140,16 +173,26 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                 continue
             checks = x.get("checks") or []
             blocked = bf.blocked_single(inc) if inc.get("events") is not None else False
+            reslist = _resources(inc, checks)
             if verdict == "attack" and not blocked:
+                far = max((s2 for s2 in inc.get("stages") or [] if s2 in STAGES), key=STAGES.index, default=None)
                 for ip, n in _ip_events(inc).items():
                     ip_ev[ip] += n
                     ip_inc[ip] += 1
-            for kind_name in _resources(inc, checks):
+                    for kn in reslist:
+                        ip_res[(ip, kn[1])] += 1
+                    if not reslist and far:
+                        res_stage[(ip, far)] += 1
+                if far:
+                    for kn in reslist:
+                        res_stage[(kn[1], far)] += 1
+            for kind_name in reslist:
                 res_inc[kind_name] += 1
             if not is_open:
                 continue
             iid = inc.get("id", "")
             mine = [f"{t['incident']}:{t['id']}" for t in first if t.get("incident") == iid]
+            todo = next((t for t in first if t.get("incident") == iid and f"{t['incident']}:{t['id']}" not in done), None)
             try:
                 ttl = bf.title(inc)
             except (KeyError, TypeError, ValueError):
@@ -166,7 +209,8 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                     "blocked": blocked, "severity": inc.get("severity"), "stages": [s for s in inc.get("stages") or []],
                     "ips": list(inc.get("src_ips") or [])[:3], "n_ips": len(inc.get("src_ips") or []),
                     "start": inc.get("start"), "end": inc.get("end"), "received": run.get("received"),
-                    "n_first": len(mine), "n_done": len(set(mine) & done), "n_alerts": 1}
+                    "n_first": len(mine), "n_done": len(set(mine) & done), "n_alerts": 1,
+                    "next": ({"text": todo.get("text"), "target": todo.get("target")} if todo else None)}
                 incidents.append(seen_inc[key])
             by_id = {c.get("id"): c for c in checks}
             for fc in (x.get("report") or {}).get("firewall_changes") or []:
@@ -196,7 +240,11 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                               sorted(res_inc.items(), key=lambda kv: (-kv[1], kv[0]))[:5]],
             "fixes": fix_list, "n_fix_pending": sum(1 for f in fix_list if not f["applied"]),
             "n_fix_applied": sum(1 for f in fix_list if f["applied"]),
-            "last_received": last_received.strftime("%Y-%m-%dT%H:%M:%SZ") if last_received else None}
+            "last_received": last_received.strftime("%Y-%m-%dT%H:%M:%SZ") if last_received else None,
+            "closed24": closed24,
+            "days": [{"day": k, "n": day_n[k], "attack": day_a[k]} for k in days],
+            "links_ip_res": [{"ip": a, "res": b, "n": n} for (a, b), n in sorted(ip_res.items())],
+            "links_res_stage": [{"res": a, "stage": b, "n": n} for (a, b), n in sorted(res_stage.items())]}
     data["risk"] = risk(data)
     data["fingerprint"] = fingerprint(data)
     return data
