@@ -118,6 +118,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--min-severity", default="medium", choices=["low", "medium", "high"])
         p.add_argument("--lookback-hours", type=float, default=24.0, help="활동이 처음 보인 시각보다 몇 시간 앞부터")
         p.add_argument("--cooldown", type=int, default=60, help="같은 경보를 다시 분석하지 않는 시간(분)")
+        p.add_argument("--group-seconds", type=float, default=120,
+                       help="같은 경보(같은 종류·같은 대상·같은 주체)를 이 시간 동안 모아 보고서·알림 한 번으로(초, 0이면 하나씩, 최대 600)")
         p.add_argument("--top", type=int, default=5)
         p.add_argument("--no-ai", action="store_true")
         p.add_argument("--model")
@@ -383,6 +385,7 @@ def _alert_cmd(args) -> int:
     from . import alert as al
     opt = al.Options(logs=args.logs, s3=args.s3, env=args.env, collect_env=args.collect_env, out=args.out,
                      min_severity=args.min_severity, lookback_h=args.lookback_hours, cooldown_min=args.cooldown,
+                     group_s=args.group_seconds,
                      top=args.top, use_ai=not args.no_ai, model=args.model, notify_cmd=args.notify_cmd,
                      region=args.region, respond=args.respond, notify=args.notify, heartbeat=args.heartbeat,
                      heartbeat_max_min=args.heartbeat_max, team=args.team, orgs=args.orgs)
@@ -419,11 +422,8 @@ def _alert_cmd(args) -> int:
             print("참고: on-alert 단독으로는 자동 격리가 집행되지 않고 response.json이 pending으로 남습니다. "
                   "집행하려면 watch로 돌리거나, cron에 'logsight respond tick --config <respond.json> "
                   "--out <결과 폴더>'를 등록하세요.", file=sys.stderr)
-        ok = True
-        for ev in al.load_events(args.events):
-            r = al.process_message(json.dumps(ev), opt, s3=s3, session=session)
-            ok &= r is not None
-        return 0 if ok else 1
+        rs_ = al.process_batch([json.dumps(ev) for ev in al.load_events(args.events)], opt, s3=s3, session=session)
+        return 0 if all(r is not None for r in rs_) else 1
     print(f"대기열 감시 시작: {args.queue_url} (기준 등급 {args.min_severity} 이상, Ctrl+C로 끝)")
     try:
         rsess = boto3.Session(profile_name=args.respond_profile, region_name=args.region) if args.respond_profile else None
