@@ -63,8 +63,11 @@ if __name__ == "__main__":
         if "--json" in sys.argv:
             import os
             import platform
+            import resource  # 리눅스: ru_maxrss는 KB
+            rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
             Path(sys.argv[sys.argv.index("--json") + 1]).write_text(json.dumps({
                 "n_events": n, "dense": dense, "elapsed_s": round(elapsed, 1), "peak_mb": round(peak),
+                "rss_peak_mb": round(rss),
                 "n_incidents": res["n_incidents"], "cpus": os.cpu_count(), "python": platform.python_version(),
-                "memory_note": "tracemalloc 최대값(파이썬이 잡은 메모리). 프로세스 전체 RSS와 다름"},
+                "memory_note": "peak_mb는 tracemalloc 최대값(파이썬이 잡은 메모리). rss_peak_mb는 프로세스 전체 최대 RSS로, 부하 데이터 생성과 tracemalloc 자체 사용분까지 들어가 실제보다 크게 나올 수 있다"},
                 ensure_ascii=False, indent=1), encoding="utf-8")
