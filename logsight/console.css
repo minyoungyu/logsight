@@ -51,7 +51,7 @@ body.has-bn{--bn:30px}
 .orgsw .chev{color:var(--text3)}
 .main{width:100%;max-width:1160px;margin:0 auto;padding:20px max(16px,var(--sr)) calc(96px + var(--sb)) max(16px,var(--sl))}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:10;display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:var(--sb);background:var(--glass);backdrop-filter:saturate(1.6) blur(16px);-webkit-backdrop-filter:saturate(1.6) blur(16px);border-top:1px solid var(--line)}
-.tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;color:var(--text3);font-size:12.5px;font-weight:600}
+.tabbar a{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;height:58px;color:var(--text3);font-size:13px;font-weight:600}
 .tabbar a.on{color:var(--text)}.tabbar a.on .i{color:var(--brand)}
 .tabbar .cnt{position:absolute;top:7px;left:calc(50% + 4px)}
 .cnt{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--danger);color:#fff;font:700 10.5px/1 var(--font)}
@@ -63,7 +63,7 @@ body.has-bn{--bn:30px}
 .brand{display:flex;align-items:center;gap:9px;height:40px;padding:0 8px;font:700 15px/1 var(--font);letter-spacing:-.01em}
 .mark{flex:none;width:28px;height:28px;display:block}.mark svg{display:block;width:100%;height:100%}
 .side .orgsw{margin:10px 0 14px;background:var(--surface);box-shadow:var(--shadow)}
-.navlbl{font-size:12.5px;font-weight:600;color:var(--text3);padding:0 10px;margin:6px 0 4px;letter-spacing:.02em}
+.navlbl{font-size:13px;font-weight:600;color:var(--text3);padding:0 10px;margin:6px 0 4px;letter-spacing:.02em}
 .nav{display:flex;flex-direction:column;gap:2px}
 .nav a{display:flex;align-items:center;gap:11px;height:40px;padding:0 10px;border-radius:9px;color:var(--text2);font-weight:500;font-size:14.5px}
 .nav a:hover{background:var(--hover);color:var(--text)}.nav a.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}.nav a.on .i{color:var(--brand)}
@@ -120,7 +120,7 @@ h1{font-size:26px;line-height:1.25;font-weight:700;letter-spacing:-.02em;margin:
 .chart .b{position:relative;z-index:1;border-radius:5px 5px 2px 2px;background:var(--line2);display:flex;flex-direction:column-reverse;overflow:hidden}
 .chart .b u{display:block;background:var(--danger)}
 .chart .b.z{height:3px!important;background:var(--line)}
-.axis{display:flex;justify-content:space-between;font-size:12.5px;color:var(--text3);margin-top:8px}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--text3);margin-top:8px}
 .legend{display:flex;gap:14px;font-size:13px;color:var(--text2)}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:8px;height:8px;border-radius:2px;background:var(--line2)}.legend i.d{background:var(--danger)}
 details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-marker{display:none}
 .src-h summary{display:flex;align-items:center;gap:12px;min-height:64px;padding:0 20px}
@@ -366,7 +366,7 @@ a.fr:hover{background:var(--hover)}
 .prog{display:inline-block;width:56px;height:6px;border-radius:3px;background:var(--line2);overflow:hidden}.prog u{display:block;height:100%;background:var(--ok);border-radius:3px}
 .fc{grid-column:1/-1}
 .fmore{padding:0 20px}
-.hc{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12.5px;line-height:1.2;text-align:center;color:var(--text2);padding:6px 2px;border-radius:8px;
+.hc{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;line-height:1.2;text-align:center;color:var(--text2);padding:6px 2px;border-radius:8px;
  background:color-mix(in srgb,var(--danger) calc(var(--h) * .22),transparent)}
 .hc em{font-style:normal;word-break:keep-all}.hc b{font-size:13px;color:var(--text);min-height:14px}
 .fhd .tr{height:auto;align-items:stretch;gap:2px}
@@ -381,7 +381,7 @@ a.fr:hover{background:var(--hover)}
 .ch{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.ch .t3{margin-left:auto}
 .hplot{position:relative;height:120px;margin:14px 0 0 18px;border-bottom:1px solid var(--line2)}
 .hplot::before{content:"";position:absolute;left:0;right:0;top:0;border-top:1px solid var(--line)}
-.yt{position:absolute;left:-18px;transform:translateY(50%);font-size:12.5px;color:var(--text3)}
+.yt{position:absolute;left:-18px;transform:translateY(50%);font-size:13px;color:var(--text3)}
 .hcols{position:absolute;inset:0;display:grid;grid-template-columns:repeat(24,1fr);gap:2px;align-items:end}
 .col{height:100%;display:flex;flex-direction:column-reverse;align-items:center;gap:2px;cursor:default}
 .col u{display:block;width:100%;max-width:24px;border-radius:0}
@@ -391,7 +391,7 @@ a.fr:hover{background:var(--hover)}
 .tch .axis{margin-left:18px}
 .hb{display:flex;flex-direction:column;gap:10px;margin-top:12px}
 .hr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n v" "k k";gap:4px 10px;align-items:center}
-.hn{grid-area:n;display:flex;gap:8px;align-items:baseline;min-width:0}.hn b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hn small{color:var(--text3);font-size:12.5px;white-space:nowrap}
+.hn{grid-area:n;display:flex;gap:8px;align-items:baseline;min-width:0}.hn b{font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hn small{color:var(--text3);font-size:13px;white-space:nowrap}
 .hk{grid-area:k;height:8px;border-radius:0 4px 4px 0;background:none}.hk u{display:block;height:100%;background:var(--info);border-radius:0 4px 4px 0}
 .hv{grid-area:v;font-size:13px;color:var(--text2)}
 /* 방화벽 수정안 */
@@ -426,7 +426,7 @@ a.fx:hover .tx b{color:var(--brand)}
 .vz .cd i{position:absolute;right:4px;top:3px;font-style:normal;font-size:11.5px;font-weight:700;color:#fff;background:var(--danger);border-radius:3px;padding:0 3px;line-height:14px}
 .rk-why li.nx{list-style:none;margin:8px 0 0 -18px;padding:8px 10px;border-radius:8px;background:var(--danger-soft)}.rk-why li.nx b{color:var(--danger)}
 .r-warn .rk-why li.nx{background:var(--warn-soft)}.r-warn .rk-why li.nx b{color:var(--warn)}
-.fl small.tech{font-family:var(--mono);font-size:12.5px;color:var(--text2);margin-top:2px}
+.fl small.tech{font-family:var(--mono);font-size:13px;color:var(--text2);margin-top:2px}
 .fl small.tech{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rk-lvl{font-size:44px;margin:8px 0}.rk-why{margin-top:26px}
 .fhd .hc{padding:4px 2px}
