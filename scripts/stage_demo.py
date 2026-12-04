@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import secrets
 import shutil
 import subprocess
@@ -54,6 +55,45 @@ def ct(name: str, t: datetime, req: dict, resp: dict | None = None) -> dict:
             "userIdentity": {"type": "IAMUser", "arn": f"arn:aws:iam::{ACCT}:user/app", "accountId": ACCT, "userName": "app",
                              "accessKeyId": "AKIABASEKEY", "sessionContext": {"attributes": {"mfaAuthenticated": "false"}}},
             "requestParameters": req, "responseElements": resp, "eventID": f"stage-{name}-{t:%H%M%S}", "recipientAccountId": ACCT}
+
+
+_MON = {m: i for i, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+_AP = re.compile(r"\[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\]")
+_SL = re.compile(r"^(\w{3})\s+(\d+)\s+(\d{2}):(\d{2}):(\d{2})")
+
+
+def _write_web_logs(weblogs: Path) -> None:
+    """실제 쇼핑몰 공격 로그(samples/web)를 '지금' 시각으로 당겨 weblogs 폴더에 넣는다."""
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    src = ROOT / "samples/web/logs"
+    acc = (src / "shopmall_access.log").read_text(encoding="utf-8").splitlines()
+
+    def ap_dt(line: str):
+        m = _AP.search(line)
+        if not m:
+            return None
+        d, mon, y, H, M, S, _tz = m.groups()
+        return datetime(int(y), _MON[mon], int(d), int(H), int(M), int(S), tzinfo=timezone.utc)
+
+    maxt = max(t for t in (ap_dt(x) for x in acc) if t)
+    delta = (now - timedelta(seconds=60)) - maxt
+    weblogs.mkdir(parents=True, exist_ok=True)
+    (weblogs / "shopmall_access.log").write_text(
+        "\n".join(_AP.sub("[" + (ap_dt(x) + delta).strftime("%d/%b/%Y:%H:%M:%S") + " +0000]", x) if ap_dt(x) else x
+                  for x in acc) + "\n", encoding="utf-8")
+    auth = (src / "shopmall_auth.log").read_text(encoding="utf-8").splitlines()
+
+    def shift_syslog(line: str) -> str:
+        m = _SL.match(line)
+        if not m:
+            return line
+        mon, d, H, M, S = m.groups()
+        dt = datetime(now.year, _MON[mon], int(d), int(H), int(M), int(S), tzinfo=timezone.utc) + delta
+        return dt.strftime("%b %d %H:%M:%S") + line[m.end():]
+
+    (weblogs / "shopmall_auth.log").write_text(
+        "\n".join(shift_syslog(x) for x in auth) + "\n", encoding="utf-8")
 
 
 def prepare(out: Path, port: int, webhook: str | None, hook_port: int) -> dict[str, str]:
@@ -111,6 +151,7 @@ button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:wait}
 <div class=step>① 공격 — 무대에서 누르세요</div>
 <button class=b1 onclick="go('sg',this)">① 탈취한 키로 보안그룹 22번 전 세계 개방</button>
 <button class=b2 onclick="go('gd',this)">② GuardDuty 경보 — 탈취 키가 AWS 밖에서 사용</button>
+<button class=b1 onclick="go('web',this)">③ 쇼핑몰 웹 공격 — SQLi·스캐너·웹셸 접근</button>
 <div class=step>초기화 — 리허설·다음 시연 전</div>
 <button class=reset onclick="go('reset',this)">현황판을 ‘정상’으로 되돌리기</button>
 <div class=hint>대시보드는 __POLL__초마다 새 경보를 확인합니다. 공격 뒤 ‘새 소식’ 띠가 뜨면 새로 고침하세요.</div>
@@ -200,7 +241,9 @@ def main(argv: list[str] | None = None) -> int:
                   {"accessKey": {"accessKeyId": "AKIANEWATTACKER1", "userName": "backup-svc", "status": "Active"}})]
         s3.put_object(Bucket="stage-log-archive", Key=f"AWSLogs/{ACCT}/CloudTrail/{REGION}/{now:%Y/%m/%d}/{ACCT}_pre.json",
                       Body=json.dumps({"Records": pre}).encode())
-        opt = al.Options(logs=[],
+        weblogs = out / "weblogs"  # ③ 쇼핑몰 웹 공격 때 실제 공격 로그가 들어가는 곳(그 전엔 비어 있음)
+        weblogs.mkdir(exist_ok=True)
+        opt = al.Options(logs=[str(weblogs)],
                          s3=[f"s3://stage-log-archive/AWSLogs/{{account}}/CloudTrail/{REGION}/{{date}}/"],
                          env=str(ROOT / "samples/demo/environment.json"), out=str(out / "alerts"), use_ai=False,
                          orgs=str(out / "orgs.json"), min_severity="medium")
@@ -257,6 +300,20 @@ def main(argv: list[str] | None = None) -> int:
             g["detail"]["id"] = f"stage-gd-{t:%H%M%S}"
             return scene("GuardDuty 높음: 탈취 키가 AWS 밖에서 사용", g)
 
+        def attack_web() -> dict:
+            """실제 쇼핑몰(바이트마트) 웹 공격: SQLi·스캐너·웹셸 접근 로그를 분석해 침해 사건으로."""
+            _write_web_logs(weblogs)
+            t = datetime.now(timezone.utc).replace(microsecond=0)
+            g = json.loads(json.dumps(gd_tmpl))
+            g["time"] = g["detail"]["createdAt"] = g["detail"]["updatedAt"] = iso(t)
+            g["account"] = g["detail"]["accountId"] = ACCT
+            g["detail"]["id"] = f"stage-web-{t:%H%M%S}"
+            g["detail"]["type"] = "UnauthorizedAccess:EC2/MaliciousIPCaller.Custom"
+            g["detail"]["severity"] = 8
+            g["detail"]["title"] = "쇼핑몰 웹서버에 악성 IP 다수 접근"
+            g["detail"]["service"] = {"eventFirstSeen": iso(t - timedelta(minutes=10)), "eventLastSeen": iso(t)}
+            return scene("쇼핑몰 웹 공격: SQLi·스캐너·웹셸 → 침해", g)
+
         def reset() -> dict:
             """공격 경보를 지워 현황판을 '정상'으로 되돌린다(어제 끝낸 경보는 남긴다)."""
             root = out / "alerts" / "hanbit-shop"
@@ -268,10 +325,12 @@ def main(argv: list[str] | None = None) -> int:
             seen = root / ".seen.json"
             if seen.exists():
                 seen.unlink()  # 같은 공격을 다시 쏠 수 있게(60분 중복 방지 해제)
+            for f in weblogs.glob("*.log"):
+                f.unlink()  # 웹 공격 로그도 비워 다음 시연이 깨끗하게
             print(f"  → 초기화: 공격 경보 {removed}개 삭제, 현황판 정상으로")
             return {"ok": True, "removed": removed}
 
-        actions = {"sg": attack_sg, "gd": attack_gd, "reset": reset}
+        actions = {"sg": attack_sg, "gd": attack_gd, "web": attack_web, "reset": reset}
         dash = f"http://127.0.0.1:{a.port}"
         kim = next(e for e, n, v, r in PEOPLE if r == "admin")
 
@@ -281,7 +340,9 @@ def main(argv: list[str] | None = None) -> int:
                 attack_sg()
                 input("엔터 ② GuardDuty 높음 ")
                 attack_gd()
-                input("엔터 ③ 끝 ")
+                input("엔터 ③ 쇼핑몰 웹 공격 ")
+                attack_web()
+                input("엔터 ④ 끝 ")
             except (EOFError, KeyboardInterrupt):
                 pass
             finally:
