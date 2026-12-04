@@ -22,4 +22,8 @@ dist/
 build/
 *.egg-info/
 reports/e2e_demo/
+reports/e2e_service/alerts/
+reports/e2e_service/fail_alerts/
+reports/e2e_service/config/
+reports/e2e_service/uvicorn.log
 logsight_audit.jsonl

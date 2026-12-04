@@ -130,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--profile")
         p.add_argument("--heartbeat", help="s3://보관 버킷/heartbeat/ : 서버 로그 전송이 끊기면 경보")
         p.add_argument("--heartbeat-max", type=float, default=5.0, help="생존 신호가 몇 분 없으면 끊김으로 볼지")
+        p.add_argument("--heartbeat-account", help="끊김 경보를 이 AWS 계정(=그 조직) 것으로 봄. --orgs와 함께 쓸 때 "
+                                                   "필요(조직 설정의 계정이 하나뿐이면 자동)")
         p.add_argument("--respond", help="자동 격리 설정 respond.json(없으면 격리 안 함)")
         p.add_argument("--respond-profile", help="격리 실행용 ~/.aws 프로필(쓰기 권한이 있는 별도 역할)")
     oa = sub.add_parser("on-alert", help="EventBridge 경보 이벤트(JSON 파일)로 분석 한 번 실행")
@@ -385,7 +387,13 @@ def _alert_cmd(args) -> int:
                      min_severity=args.min_severity, lookback_h=args.lookback_hours, cooldown_min=args.cooldown,
                      top=args.top, use_ai=not args.no_ai, model=args.model, notify_cmd=args.notify_cmd,
                      region=args.region, respond=args.respond, notify=args.notify, heartbeat=args.heartbeat,
-                     heartbeat_max_min=args.heartbeat_max, team=args.team, orgs=args.orgs)
+                     heartbeat_max_min=args.heartbeat_max, heartbeat_account=args.heartbeat_account,
+                     team=args.team, orgs=args.orgs)
+    shared = [u for u in [*args.logs, *args.s3] if "{account}" not in u]
+    if args.orgs and shared:  # 조직을 나눠 쓰는데 계정 구분 없는 로그 위치는 모든 조직 보고서에 함께 들어간다
+        print("[주의] --orgs와 함께 준 로그 위치 중 {account}가 없는 곳은 모든 조직의 보고서에 함께 들어갑니다: "
+              + ", ".join(shared) + "\n       조직마다 서버 로그가 따로면 조직마다 watch를 따로 돌리세요"
+              "(docs/종단_연결_점검.md).", file=sys.stderr)
     if args.notify:
         from .notify import load_config
         try:

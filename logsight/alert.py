@@ -124,7 +124,7 @@ def parse_event(ev: dict) -> Alert | None:
         return Alert(id=f"hb-{d.get('host', '')}", source="heartbeat",
                      title=f"서버 로그 전송 끊김: {d.get('host', '')} (마지막 신호 "
                            + (f"{age}분 전)" if age is not None else "하루 넘게 없음)"),
-                     severity="high", time=when, first_seen=last, detail=d)
+                     severity="high", time=when, first_seen=last, detail=d, account=base["account"])
     if dt.startswith("Security Hub Findings"):
         fs = d.get("findings") or [{}]
         f = fs[0]
@@ -265,6 +265,7 @@ class Options:
     respond: str | None = None                        # 자동 격리 설정 respond.json(없으면 끔)
     heartbeat: str | None = None                      # s3://보관 버킷/heartbeat/ (서버 로그 전송 끊김 감시)
     heartbeat_max_min: float = 5.0
+    heartbeat_account: str | None = None              # 끊김 경보를 어느 AWS 계정(=조직) 것으로 볼지(--orgs와 함께)
     team: str | None = None                           # 확인된 우리 팀 목록 team.json
     orgs: str | None = None                           # 조직 설정 orgs.json(있으면 경보 계정 번호로 조직 폴더를 고른다)
 
@@ -379,6 +380,22 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
     return {"status": "done", "out": str(out), **({"org": org_id} if opt.orgs else {}), **run_info}
 
 
+def heartbeat_account(opt: Options) -> str | None:
+    """서버 로그 끊김 경보에 붙일 AWS 계정 번호. 생존 신호(heartbeat/<서버>/)에는 계정이 없어서,
+    조직을 나눠 쓰면(--orgs) 정해 주지 않으면 _unassigned로 빠져 아무도 못 본다.
+    --heartbeat-account가 있으면 그것, 없고 조직 설정에 AWS 계정이 하나뿐이면 그 계정."""
+    if opt.heartbeat_account:
+        return opt.heartbeat_account
+    if not opt.orgs:
+        return None
+    from . import tenants
+    try:
+        accts = [a for o in tenants.load(opt.orgs).orgs.values() for a in o.aws_accounts]
+    except (OSError, ValueError):
+        return None
+    return accts[0] if len(accts) == 1 else None
+
+
 def summary_text(alert: Alert, result: dict, out: Path, link: str | None = None) -> str:
     """통지용 짧은 요약(문자 한 통·이메일 제목+본문에 들어갈 길이). 원본 로그·키는 넣지 않는다."""
     sev = {"high": "높음", "medium": "중간", "low": "낮음"}
@@ -423,6 +440,10 @@ def watch(queue_url: str, opt: Options, *, sqs=None, s3=None, session=None, once
     last_hb = 0.0
     while not stop():
         if opt.heartbeat and time.time() - last_hb >= 60:  # 1분마다 생존 신호 확인
+            hb_acct = heartbeat_account(opt)
+            if opt.orgs and not hb_acct and not last_hb:
+                log("[주의] --orgs와 --heartbeat를 함께 쓰는데 --heartbeat-account가 없습니다. 서버 로그 끊김 경보가 "
+                    "어느 조직에도 속하지 않아 알림·대시보드에 나오지 않습니다(_unassigned).")
             last_hb = time.time()
             from .heartbeat import check, to_event
             try:
@@ -432,7 +453,7 @@ def watch(queue_url: str, opt: Options, *, sqs=None, s3=None, session=None, once
                 rows = []
             for row in rows:
                 if not row["ok"]:
-                    r = process_message(json.dumps(to_event(row, opt.heartbeat)), opt, s3=s3, session=session, log=log)
+                    r = process_message(json.dumps(to_event(row, opt.heartbeat, account=hb_acct)), opt, s3=s3, session=session, log=log)
                     if r is not None:
                         done.append(r)
         resp = sqs.receive_message(QueueUrl=queue_url, MaxNumberOfMessages=10, WaitTimeSeconds=wait_s)
