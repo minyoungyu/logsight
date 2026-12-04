@@ -49,6 +49,75 @@ def _warn_ai_key(use_ai: bool) -> None:
         print(f"[알림] {w}", file=sys.stderr)
 
 
+def _account(args) -> int:
+    """서버 운영자가 명령줄에서 하는 계정 일. 첫 관리자는 화면이 없으니 여기서 만든다.
+    임시 비밀번호는 화면에 한 번만 찍고 어디에도 저장하지 않는다(첫 로그인 때 바꾸게 한다)."""
+    from . import accounts, tenants
+    if not args.db:
+        print("계정 DB 파일을 --db 또는 LOGSIGHT_DB로 주세요.", file=sys.stderr)
+        return 2
+    try:
+        t = tenants.load(args.orgs) if args.orgs else tenants.legacy(None)
+    except tenants.ConfigError as e:
+        print(f"문제: {e}", file=sys.stderr)
+        return 1
+    acc = accounts.Accounts(args.db, t.orgs)
+    try:
+        return _account_do(args, acc)
+    finally:
+        acc.close()  # 윈도우에서 DB 파일이 잠긴 채로 남지 않게
+
+
+def _account_do(args, acc) -> int:
+    from . import accounts, tenants
+    if args.action == "list":
+        for u in acc.users():
+            roles = ", ".join(f"{o}:{r}" for o, r in u.roles.items()) or "조직 없음"
+            print(f"{u.id}\t{u.email}\t{u.name}\t{u.status}\t{roles}")
+        return 0
+    if not args.email:
+        print("--email을 주세요.", file=sys.stderr)
+        return 2
+    try:
+        if args.action == "add":
+            pairs = [x.split(":", 1) for x in args.org] or [[tenants.DEFAULT_ID, "admin"]]
+            u = acc.by_email(args.email)
+            temp = None
+            if u is None:
+                u, temp = acc.create(args.email, args.name or args.email.split("@")[0], view=args.view, actor="cli")
+            for oid, role in pairs:
+                acc.set_role(u.id, oid, role)
+                acc.audit("member_add", "cli", u.email, oid, f"역할 {tenants.ROLES.get(role, role)}")
+            print(f"{u.email}: {', '.join(f'{o}:{r}' for o, r in pairs)}")
+            if temp:
+                print(f"임시 비밀번호(본인에게만 전하고 저장하지 마세요. 첫 로그인 때 바꿉니다): {temp}")
+            return 0
+        u = acc.by_email(args.email)
+        if not u:
+            print("없는 계정입니다.", file=sys.stderr)
+            return 1
+        if args.action == "disable":
+            n = acc.end_sessions(u.id)
+            acc.set_status(u.id, False)
+            acc.audit("account_disable", "cli", u.email, detail=f"세션 {n}개 끊음")
+            print(f"{u.email} 계정을 껐습니다. 세션 {n}개를 끊었습니다.")
+        elif args.action == "enable":
+            acc.set_status(u.id, True)
+            acc.clear_fails(u.email)
+            acc.audit("account_enable", "cli", u.email, detail="로그인 잠금 풂")
+            print(f"{u.email} 계정을 다시 켰습니다.")
+        else:
+            temp = accounts.temp_password()
+            acc.set_password(u.id, temp, must_change=True)
+            acc.clear_fails(u.email)
+            acc.audit("password_reset", "cli", u.email, detail="세션 모두 끊음·로그인 잠금 풂")
+            print(f"임시 비밀번호(본인에게만 전하세요): {temp}")
+    except accounts.AccountError as e:
+        print(f"문제: {e}", file=sys.stderr)
+        return 1
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")  # Windows 콘솔에서 한글 깨짐 방지
@@ -130,6 +199,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--profile")
         p.add_argument("--heartbeat", help="s3://보관 버킷/heartbeat/ : 서버 로그 전송이 끊기면 경보")
         p.add_argument("--heartbeat-max", type=float, default=5.0, help="생존 신호가 몇 분 없으면 끊김으로 볼지")
+        p.add_argument("--heartbeat-account", help="끊김 경보를 이 AWS 계정(=그 조직) 것으로 봄. --orgs와 함께 쓸 때 "
+                                                   "필요(조직 설정의 계정이 하나뿐이면 자동)")
         p.add_argument("--respond", help="자동 격리 설정 respond.json(없으면 격리 안 함)")
         p.add_argument("--respond-profile", help="격리 실행용 ~/.aws 프로필(쓰기 권한이 있는 별도 역할)")
     oa = sub.add_parser("on-alert", help="EventBridge 경보 이벤트(JSON 파일)로 분석 한 번 실행")
@@ -140,6 +211,18 @@ def main(argv: list[str] | None = None) -> int:
     w.add_argument("--once", action="store_true", help="한 번만 받고 끝내기")
     alert_opts(w)
     sub.add_parser("member-key", help="대시보드 구성원 접속 키 만들기(키는 본인에게, 해시는 orgs.json에)")
+    ac = sub.add_parser("account", help="로그인 웹서비스 계정(LOGSIGHT_DB): 첫 관리자 만들기·목록·끄기·켜기")
+    ac.add_argument("action", choices=["add", "list", "disable", "enable", "reset"])
+    ac.add_argument("--db", default=os.environ.get("LOGSIGHT_DB"), help="계정 DB 파일(기본: LOGSIGHT_DB)")
+    ac.add_argument("--orgs", default=os.environ.get("LOGSIGHT_ORGS"), help="조직 설정(없으면 조직 하나 default)")
+    ac.add_argument("--email")
+    ac.add_argument("--name")
+    ac.add_argument("--org", action="append", default=[], metavar="조직ID:역할",
+                    help="예: hanbit-shop:admin (여러 번 줄 수 있음)")
+    ac.add_argument("--view", default="simple", choices=["simple", "expert"])
+    bs = sub.add_parser("board-summary", help="팀 현황판 상황 요약을 AI로 미리 만들어 조직 경보 폴더에 남김(시연 전 1번)")
+    bs.add_argument("folder", help="조직 경보 폴더(예: reports/alerts/hanbit-shop)")
+    bs.add_argument("--model", default=None)
     oc = sub.add_parser("orgs-check", help="조직 설정 orgs.json 검사(계정 겹침·역할·키 형식)")
     oc.add_argument("path", nargs="?", default=os.environ.get("LOGSIGHT_ORGS"))
     nt = sub.add_parser("notify-test", help="통지 설정 확인: 시험 메시지를 모든 채널로 보냄")
@@ -196,6 +279,14 @@ def main(argv: list[str] | None = None) -> int:
         k, h = new_key()
         print(f"접속 키(본인에게만 전하고 저장하지 마세요): {k}")
         print(f'orgs.json의 구성원에 넣을 값: "key_sha256": "{h}"')
+        return 0
+    if args.cmd == "account":
+        return _account(args)
+    if args.cmd == "board-summary":
+        from .board import make_ai_summary
+        rec = make_ai_summary(args.folder, model=args.model)
+        print(("AI 요약 (" + rec["model"] + ")" if rec["by"] == "ai" else "규칙 요약 (" + rec.get("ai_error", "") + ")") + ":")
+        print(rec["text"])
         return 0
     if args.cmd == "orgs-check":
         from .tenants import ROLES, ConfigError, load
@@ -385,7 +476,13 @@ def _alert_cmd(args) -> int:
                      min_severity=args.min_severity, lookback_h=args.lookback_hours, cooldown_min=args.cooldown,
                      top=args.top, use_ai=not args.no_ai, model=args.model, notify_cmd=args.notify_cmd,
                      region=args.region, respond=args.respond, notify=args.notify, heartbeat=args.heartbeat,
-                     heartbeat_max_min=args.heartbeat_max, team=args.team, orgs=args.orgs)
+                     heartbeat_max_min=args.heartbeat_max, heartbeat_account=args.heartbeat_account,
+                     team=args.team, orgs=args.orgs)
+    shared = [u for u in [*args.logs, *args.s3] if "{account}" not in u]
+    if args.orgs and shared:  # 조직을 나눠 쓰는데 계정 구분 없는 로그 위치는 모든 조직 보고서에 함께 들어간다
+        print("[주의] --orgs와 함께 준 로그 위치 중 {account}가 없는 곳은 모든 조직의 보고서에 함께 들어갑니다: "
+              + ", ".join(shared) + "\n       조직마다 서버 로그가 따로면 조직마다 watch를 따로 돌리세요"
+              "(docs/종단_연결_점검.md).", file=sys.stderr)
     if args.notify:
         from .notify import load_config
         try:

@@ -118,6 +118,7 @@ Resources:
             - PutBucketPolicy
             - DeleteBucketPolicy
             - DeactivateMFADevice
+            - DisableKey
             - ScheduleKeyDeletion
             - CreateAccessKey
             - CreateUser
