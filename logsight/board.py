@@ -292,6 +292,16 @@ def risk(d: dict) -> dict:
     return {"level": level, "label": RISK[level], "reasons": reasons}
 
 
+def poll_seconds() -> int:
+    """현황판·관제 화면이 새 경보를 확인하는 간격(초). 평소 60초, 시연은 LOGSIGHT_BOARD_POLL_S=3처럼 줄인다(2~600)."""
+    import os
+    try:
+        v = int(os.environ.get("LOGSIGHT_BOARD_POLL_S") or 60)
+    except ValueError:
+        v = 60
+    return min(max(v, 2), 600)
+
+
 def fingerprint(d: dict) -> str:
     """상황이 바뀌었는지 알기 위한 짧은 값(AI 요약이 지금 상황 기준인지 확인용). 시각 칸은 넣지 않는다."""
     core = {"open": d["open_alerts"], "inc": [(i["alert"], i["id"], i["n_done"]) for i in d["incidents"]],

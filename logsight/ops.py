@@ -290,7 +290,7 @@ def page(ctx: dict, d: dict, now: datetime | None = None) -> str:
             f"<span class=sp></span><span class=meta>마지막 경보 <b class=num data-ts='{e(last or '')}'>{'기록 없음' if not last else ''}</b></span>"
             f"<span class='clock num' id=clock data-role=clock>{now.astimezone(board.KST).strftime('%Y-%m-%d %H:%M:%S')}</span>"
             f"<a class=back href='{e(base)}'>현황판으로</a></header>"
-            f"<main class=g><div class=c1>{risk(d)}{gauges(d)}{calendar(d)}</div>"
+            f"<div data-fp={e(d.get('fingerprint') or '')} data-poll={board.poll_seconds()} hidden></div><main class=g><div class=c1>{risk(d)}{gauges(d)}{calendar(d)}</div>"
             f"<div class=c2>{path_graph(d)}<div class=c2b>{timeline(d)}{fixes(d, base)}</div></div>"
             f"<div class=c3>{radar(d)}{incidents(d, base)}</div></main>")
     return ("<!doctype html><html lang=ko><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
@@ -303,7 +303,10 @@ const c=document.getElementById("clock"),f=new Intl.DateTimeFormat("sv-SE",{time
 function tick(){c.textContent=f.format(new Date()).replace(",","")}tick();setInterval(tick,1000);
 const l=document.querySelector("[data-ts]");function ago(){const t=l&&l.dataset.ts;if(!t)return;const s=(Date.now()-Date.parse(t))/1000;
  l.textContent=s<90?"방금":s<3600?Math.floor(s/60)+"분 전":s<86400?Math.floor(s/3600)+"시간 전":Math.floor(s/86400)+"일 전"}ago();setInterval(ago,30000);
-setTimeout(()=>location.reload(),60000);
+const fp=document.querySelector("[data-fp]"),ms=Math.max(2000,(+(fp&&fp.dataset.poll)||60)*1000);
+if(fp)setInterval(()=>fetch(location.href,{credentials:"same-origin"}).then(r=>r.ok?r.text():"").then(t=>{
+ const m=t.match(/data-fp=([0-9a-f]+)/);if(m&&m[1]!==fp.dataset.fp)location.reload()}).catch(()=>{}),ms);
+else setTimeout(()=>location.reload(),60000);
 })();</script>"""
 
 CSS = """

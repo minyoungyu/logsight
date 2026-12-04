@@ -365,3 +365,13 @@ class BlackTheme(unittest.TestCase):
         html = cs.home(ctx, [], None)
         self.assertIn('<meta name=color-scheme content="dark">', html)
         self.assertNotIn("prefers-color-scheme", html)
+
+
+def test_board_poll_interval_setting(monkeypatch):
+    """현황판·관제 화면이 새 경보를 확인하는 간격(시연은 LOGSIGHT_BOARD_POLL_S=3). 2~600초로 묶는다."""
+    from logsight import board
+    monkeypatch.delenv("LOGSIGHT_BOARD_POLL_S", raising=False)
+    assert board.poll_seconds() == 60
+    for v, want in (("3", 3), ("0", 2), ("99999", 600), ("x", 60)):
+        monkeypatch.setenv("LOGSIGHT_BOARD_POLL_S", v)
+        assert board.poll_seconds() == want

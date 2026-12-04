@@ -468,7 +468,7 @@ const fp=document.querySelector("[data-fp]"),nb=document.getElementById("newbar"
 ["pointerdown","keydown","scroll"].forEach(t=>addEventListener(t,()=>{idle=Date.now()},{passive:true}));
 if(fp&&nb)setInterval(()=>{if(document.visibilityState!=="visible")return;fetch(location.href,{credentials:"same-origin"}).then(r=>r.ok?r.text():"").then(t=>{
  const m=t.match(/data-fp=([0-9a-f]+)/);if(!m||m[1]===fp.dataset.fp)return;
- if(Date.now()-idle>300000&&p.hidden)location.reload();else nb.hidden=false}).catch(()=>{})},60000);
+ if(Date.now()-idle>300000&&p.hidden)location.reload();else nb.hidden=false}).catch(()=>{})},Math.max(2000,(+fp.dataset.poll||60)*1000));
 })();</script>"""
 
 
@@ -523,7 +523,7 @@ def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None
             + f"{health}</div>"
             + (f"<div class=hd><h2>최근 경보</h2><a class='link act' href='{e(base)}/alerts?show=all'>전체 보기{sv('chevR', 's')}</a></div>"
                f"<div class=list data-role=recent>{recent}</div>" if items else "") + "</div></details>")
-    body = (f"<div data-fp={e(bd.get('fingerprint') or '')} hidden></div>"
+    body = (f"<div data-fp={e(bd.get('fingerprint') or '')} data-poll={board.poll_seconds()} hidden></div>"
             "<div id=newbar class=newbar role=status hidden>새 경보나 변경이 있습니다."
             "<button type=button class=btn onclick='location.reload()'>새로 고침</button></div>" + body)
     return page("현황판", shell(ctx, "home", "<b>현황판</b>", body) + BOARD_JS)
