@@ -17,7 +17,7 @@ from fastapi import UploadFile as FUploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.datastructures import UploadFile
 
-from logsight import console, dashboard, normalize, tenants
+from logsight import accounts, board, console, console_auth, dashboard, normalize, ops, tenants
 from logsight.normalize import PARSERS, load_uploads, parse_tz, parse_when
 from logsight.pipeline import run, run_paths
 from logsight.report import render
@@ -205,7 +205,7 @@ def _upload_refusal(request: Request) -> tuple[int, str] | None:
     """업로드(POST)를 받지 않을 이유. 받아도 되면 None."""
     if not _same_origin(request):
         return 403, "다른 사이트에서 보낸 업로드는 받지 않습니다."
-    if request.url.path in ("/login", "/logout") or request.url.path.startswith("/o/"):
+    if request.url.path in ("/login", "/logout") or request.url.path.startswith(("/o/", "/account/")):
         # 로그인은 키를 처음 넣는 곳, 조직 화면의 처리 버튼은 경로 함수가 구성원·역할을 직접 확인한다(같은 사이트에서 온 것만)
         return None
     if TOKEN:
@@ -241,6 +241,10 @@ async def _guard(request: Request, call_next):
             resp.headers.setdefault(k, v)
     if request.method == "POST":
         resp.headers["Cache-Control"] = "no-store"  # 분석 결과를 브라우저·프록시 캐시에 남기지 않는다
+    if request.url.scheme == "https":
+        # HTTPS로 받았으면 1년 동안 HTTPS로만 오게 한다(OWASP ASVS 3.4.1). 프록시(ALB) 뒤에서는 uvicorn을
+        # --proxy-headers와 FORWARDED_ALLOW_IPS=<프록시 주소>로 띄워야 https로 보이고, 감사 기록·잠금에 실제 사용자 IP가 쓰인다.
+        resp.headers.setdefault("Strict-Transport-Security", "max-age=31536000")
     if TOKEN and token_q and hmac.compare_digest(token_q.encode(), TOKEN.encode()):
         resp.set_cookie("logsight_token", TOKEN, httponly=True, samesite="strict")
     return resp
@@ -477,6 +481,13 @@ ALERTS_DIR = Path(os.environ.get("LOGSIGHT_ALERTS_DIR") or Path(__file__).parent
 ORGS_FILE = os.environ.get("LOGSIGHT_ORGS") or None
 TENANTS = tenants.load(ORGS_FILE) if ORGS_FILE else tenants.legacy(TOKEN, os.environ.get("LOGSIGHT_ORG_NAME") or "내 조직")
 NOTIFY_FILE = os.environ.get("LOGSIGHT_NOTIFY") or None
+# 로그인 웹서비스(사양서 FR-37~40): LOGSIGHT_DB(SQLite 파일)를 주면 구성원은 이메일·비밀번호로 로그인하고,
+# 조직 관리자가 화면에서 구성원·역할을 관리하고 퇴사자의 계정을 끈다(logsight/accounts.py). 조직 목록과 AWS 계정 연결은
+# 지금처럼 orgs.json(없으면 조직 하나)이 정하고, orgs.json의 members(접속 키)는 이 모드에서 쓰지 않는다.
+# 주지 않으면 예전 방식(접속 키·토큰) 그대로다.
+DB_FILE = os.environ.get("LOGSIGHT_DB") or None
+ACCOUNTS = accounts.Accounts(DB_FILE, TENANTS.orgs) if DB_FILE and not DEMO else None
+SESSION_COOKIE = "logsight_session"
 SAMPLE_ALERT = ROOT / "alerts" / "guardduty_event.json"
 SAMPLE_ORG = tenants.Org(tenants.SAMPLE_ID, "샘플 조직")
 SAMPLE_NOTE = ("samples/alerts의 GuardDuty 경보를 samples/demo 로그로 지금 실제로 분석한 결과(AI 끔). "
@@ -509,13 +520,16 @@ def _member(request: Request) -> tenants.Member | None:
     """이 요청을 보낸 구성원. 예전 방식에서 토큰 없이 띄웠으면 이 컴퓨터에서 연 사람이 관리자다."""
     if DEMO:
         return None
+    if ACCOUNTS:
+        u = ACCOUNTS.session_user(request.cookies.get(SESSION_COOKIE))
+        return u.member() if u else None
     if TENANTS.legacy and not TOKEN:
         return TENANTS.members[0] if (request.client.host if request.client else "") in LOCAL_HOSTS else None
     return TENANTS.find_member(request.cookies.get(COOKIE) or "")
 
 
 def _can_login() -> bool:
-    return not DEMO and (not TENANTS.legacy or bool(TOKEN))
+    return not DEMO and (bool(ACCOUNTS) or not TENANTS.legacy or bool(TOKEN))
 
 
 def _need_login(request: Request):
@@ -542,7 +556,12 @@ def _ctx(request: Request, org_id: str):
     """조직 화면의 공통 값. 볼 수 없으면 응답(로그인으로 보내기·404)을 돌려준다."""
     ctx = _ctx0(request, org_id)
     if isinstance(ctx, dict):
-        ctx["view"] = _view(request, _member(request))
+        m = ctx.get("member")
+        if ACCOUNTS and m is not None and getattr(m, "must_change", False):
+            return RedirectResponse("/account/password", status_code=303)
+        ctx["service"] = bool(ACCOUNTS) and not ctx.get("sample")
+        ctx["csrf"] = _csrf(request) if ACCOUNTS and m is not None else ""
+        ctx["view"] = _view(request, m if m is not None else _member(request))
         ctx["path"] = request.url.path + (f"?{request.url.query}" if request.url.query else "")
     return ctx
 
@@ -562,7 +581,8 @@ def _ctx0(request: Request, org_id: str):
     role = m.role(org_id) if org else None
     if not role:
         return _not_found()
-    return {"org": org, "base": f"/o/{org_id}", "member": m if not (TENANTS.legacy and not TOKEN) else None, "role": role,
+    return {"org": org, "base": f"/o/{org_id}", "member": m if (ACCOUNTS or not (TENANTS.legacy and not TOKEN)) else None,
+            "role": role,
             "root": TENANTS.alerts_dir(ALERTS_DIR, org_id), "n_orgs": len(TENANTS.orgs_of(m)) + 1,
             "can_logout": _can_login(), "note": "", "sample": False}
 
@@ -608,6 +628,8 @@ def login_form(request: Request, next: str | None = None):  # noqa: A002 - 주�
         return RedirectResponse(_safe_next(next), status_code=303)
     if _member(request):
         return RedirectResponse(_safe_next(next), status_code=303)
+    if ACCOUNTS:
+        return HTMLResponse(console_auth.login(_safe_next(next)))
     return HTMLResponse(console.login(_safe_next(next), legacy=TENANTS.legacy))
 
 
@@ -621,6 +643,14 @@ async def login(request: Request):
     nxt = _safe_next(str(form.get("next") or ""))
     if not _can_login():
         return RedirectResponse(nxt, status_code=303)
+    if ACCOUNTS:
+        email = str(form.get("email") or "")[:254]
+        u, sid, why = ACCOUNTS.login(email, str(form.get("password") or "")[:256], _ip(request))
+        if not u:
+            return HTMLResponse(console_auth.login(nxt, why, email), status_code=429 if "잠겼" in why else 401)
+        resp = RedirectResponse("/account/password" if u.must_change else nxt, status_code=303)
+        _set_session(resp, request, sid)
+        return resp
     key = str(form.get("token") or "").strip()
     if not TENANTS.find_member(key):
         return HTMLResponse(console.login(nxt, "접속 키가 맞지 않습니다.", TENANTS.legacy), status_code=401)
@@ -631,9 +661,12 @@ async def login(request: Request):
 
 
 @app.post("/logout")
-def logout():
+def logout(request: Request):
     resp = RedirectResponse("/login" if _can_login() else "/", status_code=303)
     resp.delete_cookie(COOKIE)
+    if ACCOUNTS:
+        ACCOUNTS.logout(request.cookies.get(SESSION_COOKIE), _ip(request))  # 서버에서도 지운다(쿠키를 훔쳐도 못 씀)
+        resp.delete_cookie(SESSION_COOKIE)
     return resp
 
 
@@ -645,6 +678,8 @@ def app_home(request: Request):
     m = _member(request)
     if not m:
         return _need_login(request)
+    if getattr(m, "must_change", False):
+        return RedirectResponse("/account/password", status_code=303)
     mine = TENANTS.orgs_of(m)
     if len(mine) == 1:
         return RedirectResponse(f"/o/{mine[0][0].id}", status_code=303)
@@ -701,6 +736,15 @@ def org_home(org_id: str, request: Request):
     ctx["n_open"] = sum(1 for it in items if it.get("closed") not in dashboard.CLOSE)
     latest = dashboard.load(ctx["root"] / items[0]["id"]) if items else None
     return _dpage(ctx, console.home(ctx, items, latest))
+
+
+@app.get("/o/{org_id}/ops", response_class=HTMLResponse)
+def org_ops(org_id: str, request: Request):
+    """관제 화면(FR-43): 회의실·발표용 한 장. 현황판과 같은 값(board.collect)."""
+    ctx = _ctx(request, org_id)
+    if not isinstance(ctx, dict):
+        return ctx
+    return _dpage(ctx, ops.page(ctx, board.collect(ctx["root"])))
 
 
 @app.get("/o/{org_id}/alerts", response_class=HTMLResponse)
@@ -809,7 +853,9 @@ def org_settings(org_id: str, request: Request):
         return _not_found("설정은 조직 관리자만 볼 수 있습니다.")
     org = ctx["org"]
     members = [(m.name, m.email, m.role(org.id), m.view) for m in TENANTS.members if m.role(org.id)]
-    if TENANTS.legacy:
+    if ACCOUNTS:
+        members = [(u.name, u.email, u.roles[org.id], u.view) for u in ACCOUNTS.members_of(org.id) if u.status == "active"]
+    elif TENANTS.legacy:
         members = [("관리자", "", "admin", "expert")]
     npath = org.notify or NOTIFY_FILE
     try:
@@ -820,6 +866,156 @@ def org_settings(org_id: str, request: Request):
     ctx["n_open"] = sum(1 for it in items if it.get("closed") not in dashboard.CLOSE)
     folder = ("<경보 루트>/" if TENANTS.legacy else f"<경보 루트>/{org.id}/")
     info = {"members": members, "channels": [c for c in channels if isinstance(c, dict)], "accounts": org.aws_accounts,
-            "folder": folder, "n_alerts": len(items), "legacy": TENANTS.legacy,
+            "folder": folder, "n_alerts": len(items), "legacy": TENANTS.legacy, "service": bool(ACCOUNTS),
             "ai_key": bool(os.environ.get("ANTHROPIC_API_KEY"))}
     return _dpage(ctx, console.settings(ctx, info))
+
+
+# --------------------------------------------------------------- 로그인 웹서비스: 계정·구성원·감사 기록 (FR-37~40)
+def _ip(request: Request) -> str | None:
+    return request.client.host if request.client else None
+
+
+def _set_session(resp, request: Request, sid: str) -> None:
+    resp.set_cookie(SESSION_COOKIE, sid, httponly=True, samesite="lax", max_age=accounts.MAX_SECONDS,
+                    secure=request.url.scheme == "https")
+
+
+def _csrf(request: Request) -> str:
+    sid = request.cookies.get(SESSION_COOKIE)
+    return ACCOUNTS.csrf(sid) if ACCOUNTS and sid else ""
+
+
+def _csrf_ok(request: Request, form) -> bool:
+    want = _csrf(request)
+    return bool(want) and hmac.compare_digest(str(form.get("csrf") or "").encode(), want.encode())
+
+
+def _session_user(request: Request) -> accounts.User | None:
+    return ACCOUNTS.session_user(request.cookies.get(SESSION_COOKIE)) if ACCOUNTS else None
+
+
+@app.get("/account/password", response_class=HTMLResponse)
+def password_form(request: Request):
+    u = _session_user(request)
+    if not u:
+        return _not_found() if not ACCOUNTS else _need_login(request)
+    resp = HTMLResponse(console_auth.password(_csrf(request), u.must_change, name=u.name))
+    resp.headers["Cache-Control"] = "no-store"
+    return resp
+
+
+@app.post("/account/password", response_class=HTMLResponse)
+async def password_change(request: Request):
+    u = _session_user(request)
+    if not u:
+        return _not_found() if not ACCOUNTS else _need_login(request)
+    form = await request.form()
+    if not _csrf_ok(request, form):
+        return _error("요청을 확인하지 못했습니다. 화면을 새로 열고 다시 하세요.", 403)
+    new, new2 = str(form.get("new") or "")[:300], str(form.get("new2") or "")[:300]
+    if new != new2:
+        return HTMLResponse(console_auth.password(_csrf(request), u.must_change, "새 비밀번호 두 칸이 다릅니다.", u.name),
+                            status_code=400)
+    try:
+        sid = ACCOUNTS.change_password(u, str(form.get("old") or "")[:300], new, _ip(request))
+    except accounts.AccountError as ex:
+        return HTMLResponse(console_auth.password(_csrf(request), u.must_change, str(ex), u.name), status_code=400)
+    resp = RedirectResponse("/app", status_code=303)
+    _set_session(resp, request, sid)
+    return resp
+
+
+def _admin_ctx(request: Request, org_id: str):
+    """구성원 관리는 로그인 웹서비스 모드의 조직 관리자만. 아니면 다른 조직 주소와 똑같이 404."""
+    if not ACCOUNTS or org_id == tenants.SAMPLE_ID:
+        return _not_found(), None
+    ctx = _ctx(request, org_id)
+    if not isinstance(ctx, dict):
+        return ctx, None
+    if ctx["role"] != "admin":
+        return _not_found("구성원 관리는 조직 관리자만 할 수 있습니다."), None
+    me = _session_user(request)
+    if not me:
+        return _need_login(request), None
+    return ctx, me
+
+
+def _members_page(request: Request, ctx: dict, me: accounts.User, msg: str = "", err: str = "",
+                  temp: tuple[str, str] | None = None, code: int = 200) -> HTMLResponse:
+    org_id = ctx["org"].id
+    users = ACCOUNTS.members_of(org_id)
+    me = ACCOUNTS.get(me.id) or me
+    ctx["n_open"] = sum(1 for it in _items(ctx) if it.get("closed") not in dashboard.CLOSE)
+    html = console_auth.members(ctx, users, me, {u.id: ACCOUNTS.can_disable(me, u) for u in users},
+                                {u.id: ACCOUNTS.n_sessions(u.id) for u in users}, msg, err, temp)
+    resp = _dpage(ctx, html)
+    resp.status_code = code
+    return resp
+
+
+@app.get("/o/{org_id}/members", response_class=HTMLResponse)
+def org_members(org_id: str, request: Request):
+    ctx, me = _admin_ctx(request, org_id)
+    if me is None:
+        return ctx
+    return _members_page(request, ctx, me)
+
+
+MEMBER_DONE = {"role": "역할을 바꿨습니다.", "remove": "조직에서 뺐습니다.", "enable": "계정을 다시 켰습니다."}
+
+
+@app.post("/o/{org_id}/members/add", response_class=HTMLResponse)
+async def org_member_add(org_id: str, request: Request):
+    ctx, me = _admin_ctx(request, org_id)
+    if me is None:
+        return ctx
+    form = await request.form()
+    if not _csrf_ok(request, form):
+        return _error("요청을 확인하지 못했습니다. 화면을 새로 열고 다시 하세요.", 403)
+    try:
+        u, temp = ACCOUNTS.admin_add(me, org_id, str(form.get("email") or "")[:254], str(form.get("name") or "")[:60],
+                                     str(form.get("role") or ""), str(form.get("view") or "simple"), _ip(request))
+    except accounts.AccountError as ex:
+        return _members_page(request, ctx, me, err=str(ex), code=400)
+    return _members_page(request, ctx, me, msg=f"{u.name} 님을 추가했습니다.", temp=(u.email, temp) if temp else None)
+
+
+@app.post("/o/{org_id}/members/{uid}/{action}", response_class=HTMLResponse)
+async def org_member_action(org_id: str, uid: int, action: str, request: Request):
+    ctx, me = _admin_ctx(request, org_id)
+    if me is None:
+        return ctx
+    form = await request.form()
+    if not _csrf_ok(request, form):
+        return _error("요청을 확인하지 못했습니다. 화면을 새로 열고 다시 하세요.", 403)
+    ip = _ip(request)
+    try:
+        if action == "role":
+            ACCOUNTS.admin_role(me, org_id, uid, str(form.get("role") or ""), ip)
+        elif action == "remove":
+            ACCOUNTS.admin_remove(me, org_id, uid, ip)
+        elif action == "disable":
+            n = ACCOUNTS.admin_disable(me, org_id, uid, ip)
+            return _members_page(request, ctx, me, msg=f"계정을 껐습니다. 열려 있던 세션 {n}개를 끊었습니다.")
+        elif action == "enable":
+            ACCOUNTS.admin_enable(me, org_id, uid, ip)
+        elif action == "reset":
+            temp = ACCOUNTS.admin_reset(me, org_id, uid, ip)
+            t = ACCOUNTS.get(uid)
+            return _members_page(request, ctx, me, msg="임시 비밀번호를 다시 발급하고 세션을 모두 끊었습니다.",
+                                 temp=(t.email if t else "", temp))
+        else:
+            return _not_found()
+    except accounts.AccountError as ex:
+        return _members_page(request, ctx, me, err=str(ex), code=400)
+    return _members_page(request, ctx, me, msg=MEMBER_DONE[action])
+
+
+@app.get("/o/{org_id}/audit", response_class=HTMLResponse)
+def org_audit(org_id: str, request: Request):
+    ctx, me = _admin_ctx(request, org_id)
+    if me is None:
+        return ctx
+    ctx["n_open"] = sum(1 for it in _items(ctx) if it.get("closed") not in dashboard.CLOSE)
+    return _dpage(ctx, console_auth.audit(ctx, ACCOUNTS.audit_for_org(org_id)))
