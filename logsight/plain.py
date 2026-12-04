@@ -65,10 +65,7 @@ DO = {
     "WEB_FIX_LOG_RETENTION": "기록을 더 오래 남기기",
 }
 
-STAGE = {"initial-access": "들어옴", "credential-access": "열쇠·비밀번호를 얻음", "persistence": "다시 들어올 길을 만듦",
-         "discovery": "둘러봄", "execution": "명령을 실행함", "privilege-escalation": "권한을 높임",
-         "defense-evasion": "흔적을 숨김", "collection": "데이터를 모음", "exfiltration": "데이터를 가져감", "impact": "피해를 줌",
-         "lateral-movement": "다른 서버로 옮겨 감", "reconnaissance": "살펴봄"}
+STAGE = bf.STAGE_KO  # 단계 이름은 analyze.STAGE_KO 하나만 쓴다
 
 # 쉽게 보기에서 누르면 뜻이 뜨는 말(briefing.GLOSSARY에 일상어 몇 개를 더한다)
 TERMS = {
@@ -91,8 +88,7 @@ def headline(result: dict) -> str:
     if not real:
         s = hl["sentence"]
         return re.sub(r"\bINC-\d+\b의?\s*", "", s)
-    top = max(real, key=lambda r: bf._finding_weight(bf.worst_finding(r["incident"]) or {},
-                                                   {e["ref"]: e for e in r["incident"]["events"]}))
+    top = bf.top_attack(rs)
     inc = top["incident"]
     f = bf.worst_finding(inc) or {}
     ips = inc.get("src_ips") or []

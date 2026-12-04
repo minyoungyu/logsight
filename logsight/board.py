@@ -32,14 +32,12 @@ STAGES = [s for s in STAGE_ORDER if s != "other"]          # 현황판 공격 �
 HOT = {"credential-access", "privilege-escalation", "persistence", "exfiltration", "impact"}  # 여기까지 오면 '위험'
 FIREWALL = {"security_group": "보안 그룹", "nacl": "NACL", "waf": "WAF", "network": "네트워크"}
 RISK = {"danger": "위험", "warn": "주의", "ok": "정상"}
-# 그림에 쓰는 짧은 쉬운 단계 이름(비전공자용). 자세한 이름은 analyze.STAGE_KO
-STAGE_EASY = {"discovery": "둘러봄", "initial-access": "들어옴", "execution": "명령 실행", "credential-access": "비밀번호·키 탈취",
-              "persistence": "뒷문 설치", "privilege-escalation": "권한 높임", "defense-evasion": "흔적 숨김",
-              "collection": "자료 모음", "exfiltration": "자료 빼감", "impact": "피해 줌"}
+# 단계 이름은 analyze.STAGE_KO 하나만 쓴다(쉽게·자세히 보기 모두 같은 이름)
+STAGE_EASY = STAGE_KO
 
 
 def stage_name(s: str, simple: bool = True) -> str:
-    return STAGE_EASY.get(s, STAGE_KO.get(s, s)) if simple else STAGE_KO.get(s, s)
+    return STAGE_KO.get(s, s)
 SUMMARY_FILE = "board_summary.json"                        # 조직 경보 폴더 바로 아래(경보 폴더 이름 형식이 아니라 목록에 안 섞임)
 
 
@@ -99,6 +97,14 @@ def _ip_events(inc: dict) -> dict[str, int]:
         if ip not in per:
             per[ip] = (inc.get("n_events") or 0) if len(ips) == 1 else 1
     return dict(per)
+
+
+def _index_title(meta: dict) -> str:
+    """설명을 붙이지 않은 사건(사건 목록 한 줄)의 제목: 가장 멀리 간 단계와 출발지. 지어낸 말 없이 목록 값만 쓴다."""
+    st = max(meta.get("stages") or [], key=lambda s2: bf.STAGE_WEIGHT.get(s2, 0), default=None)
+    ips = meta.get("src_ips") or []
+    head = f"{STAGE_KO.get(st, st)} 단계 공격" if st else "공격 의심 활동"
+    return head + (f" · 출발지 {ips[0]}" + (f" 외 {len(ips) - 1}" if len(ips) > 1 else "") if ips else "")
 
 
 def _done_keys(d: dict) -> set[str]:
@@ -163,19 +169,29 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
             continue
         done = _done_keys(d)
         try:
-            first = bf.actions(r)[0]
+            first, rest = bf.actions(r)
         except (KeyError, TypeError):
-            first = []
-        for x in r.get("results") or []:
-            inc = x.get("incident") or {}
-            verdict = bf.verdict_of(x) if inc else None
+            first, rest = [], []
+        all_acts = first + rest
+        results = r.get("results") or []
+        by_id = {(x.get("incident") or {}).get("id"): x for x in results}
+        # 사건 전체(incident_index)를 센다. 설명을 붙인 상위 사건(results)만 세면 현황판 수가 보고서와 달라진다.
+        index = r.get("incident_index") or [x.get("incident") or {} for x in results]
+        for meta in index:
+            iid = meta.get("id", "")
+            x = by_id.get(iid)
+            inc = (x or {}).get("incident") or meta
+            verdict = bf.verdict_of(x) if x else bf.index_verdict(meta)
             if verdict not in ("attack", "unclear", "risky_not_attack"):
                 continue
-            checks = x.get("checks") or []
+            checks = (x or {}).get("checks") or []
             blocked = bf.blocked_single(inc) if inc.get("events") is not None else False
+            live = verdict == "attack" and not blocked
             reslist = _resources(inc, checks)
-            if verdict == "attack" and not blocked:
-                far = max((s2 for s2 in inc.get("stages") or [] if s2 in STAGES), key=STAGES.index, default=None)
+            far = max((s2 for s2 in inc.get("stages") or [] if s2 in STAGES), key=STAGES.index, default=None)
+            if live:
+                # 공격 출발지와 노린 자원은 같은 사건(막히지 않은 공격)에서만 센다. 예전에는 자원만 '확인 필요' 사건까지 세어
+                # "공격 출발지 없음"인데 "노린 자원 2개"가 함께 보였다.
                 for ip, n in _ip_events(inc).items():
                     ip_ev[ip] += n
                     ip_inc[ip] += 1
@@ -186,42 +202,43 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                 if far:
                     for kn in reslist:
                         res_stage[(kn[1], far)] += 1
-            for kind_name in reslist:
-                res_inc[kind_name] += 1
+                for kind_name in reslist:
+                    res_inc[kind_name] += 1
             if not is_open:
                 continue
-            iid = inc.get("id", "")
-            mine = [f"{t['incident']}:{t['id']}" for t in first if t.get("incident") == iid]
-            todo = next((t for t in first if t.get("incident") == iid and f"{t['incident']}:{t['id']}" not in done), None)
+            mine_acts = [t for t in all_acts if t.get("incident") == iid]
+            mine = [f"{t['incident']}:{t['id']}" for t in mine_acts]
+            todo = next((t for t in first if t.get("incident") == iid and f"{t['incident']}:{t['id']}" not in done), None) \
+                or next((t for t in mine_acts if f"{t['incident']}:{t['id']}" not in done), None)
             try:
-                ttl = bf.title(inc)
+                ttl = bf.title(inc) if inc.get("events") is not None else _index_title(meta)
             except (KeyError, TypeError, ValueError):
-                ttl = ""
+                ttl = _index_title(meta)
+            rules = sorted({f.get("rule") for f in inc.get("findings") or [] if f.get("rule")} | set(meta.get("rules") or []))
+            techs = sorted({f.get("technique") for f in inc.get("findings") or [] if f.get("technique")})
             # 같은 공격이 여러 경보에 다시 잡히면(같은 제목·출발지) 한 줄로: 가장 최근 경보를 두고 단계는 합친다
             key = (ttl, tuple(sorted(inc.get("src_ips") or [])))
             if key in seen_inc:
                 same = seen_inc[key]
                 same["stages"] = [s for s in STAGES if s in set(same["stages"]) | set(inc.get("stages") or [])]
                 same["n_alerts"] += 1
-                same["rules"] = sorted(set(same["rules"]) | {f.get("rule") for f in inc.get("findings") or [] if f.get("rule")})
-                same["techniques"] = sorted(set(same["techniques"]) | {f.get("technique") for f in inc.get("findings") or []
-                                                                       if f.get("technique")})
+                same["rules"] = sorted(set(same["rules"]) | set(rules))
+                same["techniques"] = sorted(set(same["techniques"]) | set(techs))
             else:
                 seen_inc[key] = {
                     "alert": p.name, "id": iid, "title": ttl or a.get("title") or "사건", "verdict": verdict,
-                    "blocked": blocked, "severity": inc.get("severity"), "stages": [s for s in inc.get("stages") or []],
+                    "blocked": blocked, "severity": inc.get("severity"), "score": inc.get("score") or meta.get("score"),
+                    "stages": [s for s in inc.get("stages") or []],
                     "ips": list(inc.get("src_ips") or [])[:3], "n_ips": len(inc.get("src_ips") or []),
                     "start": inc.get("start"), "end": inc.get("end"), "received": run.get("received"),
                     "n_first": len(mine), "n_done": len(set(mine) & done), "n_alerts": 1,
                     "next": ({"text": todo.get("text"), "target": todo.get("target")} if todo else None),
                     # 자세히 보기용: 탐지 규칙·공격 기법 번호(MITRE ATT&CK)·이벤트 수
-                    "rules": sorted({f.get("rule") for f in inc.get("findings") or [] if f.get("rule")}),
-                    "techniques": sorted({f.get("technique") for f in inc.get("findings") or [] if f.get("technique")}),
-                    "n_events": inc.get("n_events")}
+                    "rules": rules, "techniques": techs, "n_events": inc.get("n_events")}
                 incidents.append(seen_inc[key])
-            by_id = {c.get("id"): c for c in checks}
-            for fc in (x.get("report") or {}).get("firewall_changes") or []:
-                c = by_id.get(fc.get("check_id")) or {}
+            by_chk = {c.get("id"): c for c in checks}
+            for fc in ((x or {}).get("report") or {}).get("firewall_changes") or []:
+                c = by_chk.get(fc.get("check_id")) or {}
                 if c.get("target") not in FIREWALL:
                     continue
                 k2 = (fc.get("check_id"), fc.get("resource"))
@@ -233,10 +250,9 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                                  "severity": c.get("severity"), "alert": p.name, "incident": iid, "applied": applied}
     pri = {"now": 0, "soon": 1, "later": 2}
     fix_list = sorted(fixes.values(), key=lambda f: (f["applied"], pri.get(f["priority"] or "", 3), str(f["resource"])))
-    sev = {"high": 0, "medium": 1, "low": 2}
+    # 가장 급한 순서: 막히지 않은 공격 먼저, 그다음 briefing.rank_key(보고서 결론과 같은 기준)
     incidents.sort(key=lambda i: (0 if i["verdict"] == "attack" and not i["blocked"] else 1,
-                                  -max([STAGES.index(s) for s in i["stages"] if s in STAGES] or [-1]),
-                                  sev.get(i["severity"] or "", 3), str(i["received"] or "")))
+                                  tuple(-v for v in bf.rank_key(i)), str(i["received"] or "")))
     stage_heat = {s: sum(1 for i in incidents if s in i["stages"]) for s in STAGES}
     data = {"now": now.strftime("%Y-%m-%dT%H:%M:%SZ"), "open_alerts": open_alerts, "incidents": incidents,
             "stage_heat": stage_heat, "hours": hours, "hours_attack": hours_att, "n24": n24, "a24": a24,
@@ -310,6 +326,22 @@ def fingerprint(d: dict) -> str:
 
 
 # ------------------------------------------------------------------ 상황 요약
+def next_step_sentence(i: dict) -> str:
+    """사건 하나의 '지금 할 일' 문장. 종합 위험도와 어긋나지 않게: 위험 단계까지 간 사건에 '경보를 끝내면 된다'고 하지 않는다."""
+    if i["n_first"]:
+        if i["n_done"] >= i["n_first"]:
+            return f"할 일 {i['n_first']}개를 모두 마쳤습니다. 피해 범위를 확인한 뒤 경보를 끝내세요."
+        return f"할 일 {i['n_first']}개 중 {i['n_done']}개를 마쳤습니다. 남은 할 일부터 하세요."
+    if HOT & set(i["stages"]) or i.get("severity") == "high":
+        far = max((s2 for s2 in i["stages"] if s2 in HOT), key=lambda s2: bf.STAGE_WEIGHT.get(s2, 0), default=None)
+        what = {"exfiltration": "자료가 밖으로 나갔을", "credential-access": "계정·키를 빼앗겼을",
+                "persistence": "뒷문이 남아 있을", "privilege-escalation": "관리자 권한을 얻었을",
+                "impact": "피해가 생겼을"}.get(far or "", "피해가 있을")
+        return (f"이 사건에 맞춘 자동 조치는 아직 없습니다. {what} 수 있으므로 경보를 끝내기 전에 "
+                "경보 상세의 '피해 범위'와 원본 로그로 확인하세요.")
+    return "이 사건에 맞춘 자동 조치는 없습니다. 경보 상세에서 내용을 확인한 뒤 경보를 끝내세요."
+
+
 def rule_summary(d: dict) -> str:
     """AI 없이 같은 값으로 만든 상황 요약 몇 문장."""
     rk = d["risk"]
@@ -320,8 +352,7 @@ def rule_summary(d: dict) -> str:
         path = " → ".join(STAGE_KO.get(x, x) for x in STAGES if x in top["stages"])
         who = ", ".join(top["ips"]) or "출발지 기록 없음"
         s.append(f"가장 급한 사건은 '{top['title']}'({who})로, {path} 단계까지 이어졌습니다.")
-        s.append(f"먼저 할 일 {top['n_first']}개 중 {top['n_done']}개를 마쳤습니다." if top["n_first"]
-                 else "이 사건에는 바로 실행할 할 일이 없어 내용을 확인하고 경보를 끝내면 됩니다.")
+        s.append(next_step_sentence(top))
     elif d["incidents"]:
         s.append(f"끝나지 않은 경보에 확인이 필요한 사건이 {len(d['incidents'])}개 있지만 공격으로 판정된 것은 없습니다.")
     if d["top_ips"]:

@@ -18,12 +18,14 @@ from .guard import SYSTEM_RULE, fence
 
 DEFAULT_MODEL = os.environ.get("LOGSIGHT_MODEL", "claude-haiku-5-5")
 
+# 공격 단계 이름은 이 표 하나만 쓴다(보고서·현황판·관제 화면·쉽게/자세히 보기·알림 모두). 화면마다 이름이 달라
+# 시연 중 말과 화면이 어긋나던 것을 막으려고 2026-12-05에 하나로 합쳤다. 영어 키(ATT&CK 전술)는 그대로.
 STAGE_KO = {
-    "discovery": "정찰·탐색", "initial-access": "초기 침투", "execution": "명령 실행",
-    "credential-access": "자격증명 탈취",
-    "persistence": "지속성 확보", "privilege-escalation": "권한 상승",
-    "defense-evasion": "방어 회피", "collection": "데이터 수집", "exfiltration": "유출",
-    "impact": "피해", "other": "기타",
+    "discovery": "정찰", "initial-access": "침투", "execution": "명령 실행",
+    "credential-access": "계정·키 탈취",
+    "persistence": "뒷문 설치", "privilege-escalation": "권한 상승",
+    "defense-evasion": "흔적 숨김", "collection": "자료 수집", "exfiltration": "자료 유출",
+    "impact": "피해", "other": "기타", "lateral-movement": "다른 서버로 이동", "reconnaissance": "정찰",
 }
 
 _STR = {"type": "string"}

@@ -361,7 +361,7 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
     (out / "summary.txt").write_text(text, encoding="utf-8")
     run_info = {"alert": alert.summary(), "received": _iso(received), "report_at": _iso(done),
                 "alert_to_report_s": round((done - alert.time).total_seconds(), 1),
-                "received_to_report_s": round((done - received).total_seconds(), 1),
+                "received_to_report_s": round((done - received).total_seconds(), 3),
                 "analyze_s": round(time.time() - t0, 2), "window": [_iso(since), _iso(until)],
                 "inputs": paths, "s3": fetched, "env": env_path, "env_note": env_note,
                 "n_events": result["n_events"], "n_incidents": result["n_incidents"],

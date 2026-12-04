@@ -60,7 +60,7 @@ class BoardData(unittest.TestCase):
     def test_risk_danger_with_reasons(self):
         rk = self.d["risk"]
         self.assertEqual((rk["level"], rk["label"]), ("danger", "위험"))
-        self.assertIn("지속성 확보", rk["reasons"][0])
+        self.assertIn("뒷문 설치", rk["reasons"][0])
         self.assertTrue(any("방화벽 수정안이 5개" in r for r in rk["reasons"]))
         self.assertIn(f"지난 24시간 경보 {self.d['n24']}건", rk["reasons"][-1])
 
@@ -135,7 +135,7 @@ class BoardData(unittest.TestCase):
         self.assertIn("규칙 요약", text)  # AI 요약을 만들지 않았으면 그렇다고 적는다
         self.assertEqual(text.count("data-role=incident"), min(6, len(self.d["incidents"])))
         simple = cs.home({**ctx, "view": "simple"}, db.list_alerts(self.root), None, now=NOW)
-        self.assertIn("비밀번호·키 탈취", simple)  # 쉬운 보기는 단계 이름도 쉬운 말
+        self.assertIn("계정·키 탈취", simple)  # 단계 이름은 쉽게·자세히 보기 모두 같다
 
     def test_empty_org(self):
         ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin", "root": Path(self.tmp.name) / "none"}
@@ -325,8 +325,8 @@ class ExpertView(unittest.TestCase):
             self.assertIn("data-role=tech", expert)
             self.assertIn(inc["techniques"][0], expert)
             self.assertNotIn("data-role=tech", simple)
-            self.assertIn("자격증명 탈취", expert)      # 자세히: 원래 단계 이름
-            self.assertIn("비밀번호·키 탈취", simple)   # 쉽게: 쉬운 단계 이름
+            self.assertIn("계정·키 탈취", expert)       # 단계 이름은 하나(analyze.STAGE_KO)
+            self.assertIn("계정·키 탈취", simple)
 
 
 class CalmBoard(unittest.TestCase):

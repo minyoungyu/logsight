@@ -57,6 +57,20 @@ def kst(iso: str | None, short: bool = False) -> str:
     return d.astimezone(KST).strftime("%m-%d %H:%M" if short else "%Y-%m-%d %H:%M")
 
 
+def took_text(t) -> str:
+    """받은 뒤 보고서까지 걸린 시간. 1초 안에 끝나면 '0.0초'처럼 반올림해 보이지 않게 '1초 미만'으로 적는다."""
+    if not isinstance(t, (int, float)):
+        return "기록 없음"
+    if t < 1:
+        return "1초 미만" + (f"({t:.2f}초)" if t >= 0.01 else "")
+    return f"{t:,.1f}초" if t < 60 else f"{int(t // 60)}분 {int(t % 60)}초"
+
+
+def ai_stage_text(ai: bool) -> str:
+    """판정 단계 표시: 1차는 늘 규칙, 2차는 AI(켰을 때만). 비용·속도·키 없이도 동작하려고 나눈 설계를 화면에 그대로 보인다."""
+    return "1차 규칙 판정 · 2차 AI 판정(Claude) 완료" if ai else "1차 규칙 판정 · 2차 AI 판정 꺼짐(API 키 없음 또는 끈 설정)"
+
+
 def ago(iso: str | None, now: datetime | None = None) -> str:
     if not iso:
         return ""
@@ -288,7 +302,7 @@ def _tip(text: str) -> str:
     return f" data-tip='{e(text)}' tabindex=0"
 
 
-def _risk(bd: dict, base: str, pick: dict | None, simple: bool) -> str:
+def _risk(bd: dict, base: str, pick: dict | None, simple: bool, by_ai: bool = False) -> str:
     rk = bd["risk"]
     lv = rk["level"]
     seg = "".join(f"<i class='{k}{' on' if k == lv else ''}'><b>{RISK_LABEL[k]}</b></i>" for k in ("ok", "warn", "danger"))
@@ -307,7 +321,7 @@ def _risk(bd: dict, base: str, pick: dict | None, simple: bool) -> str:
             f"<div class=rk-meter aria-hidden=true>{seg}</div>"
             f"<ul class=rk-why data-role=why>{why}</ul>"
             f"<div class=rk-act>{go}<button class='btn lg' type=button data-ai aria-expanded=false aria-controls=aisum>{sv('zap', 's')}"
-            f"{'AI 상황 요약' if not simple else '한눈에 요약 듣기'}</button></div></section>")
+            f"{'한눈에 요약 보기' if simple else 'AI 상황 요약' if by_ai else '상황 요약'}</button></div></section>")
 
 
 RISK_LABEL = {"danger": "위험", "warn": "주의", "ok": "정상"}
@@ -317,7 +331,8 @@ def _summary(sm: dict) -> str:
     if sm["by"] == "ai":
         meta = f"AI 요약 · {e(sm.get('model') or '')} · {kst(sm.get('at')) or '시각 기록 없음'} 생성"
     else:
-        meta = "규칙 요약 · AI 요약을 미리 만들지 않아 현황판 숫자로 만든 문장입니다"
+        meta = ("1차 규칙 요약 · 현황판 숫자로 만든 문장입니다. 2차 AI 요약은 API 키가 있을 때 "
+                "`logsight board-summary`로 만듭니다(지금은 없음)")
     stale = ("<div class='callout warn'>" + sv('help', 's') + "<span>요약을 만든 뒤 경보나 처리 상태가 바뀌었습니다. "
              "아래 숫자가 최신입니다.</span></div>") if sm.get("stale") else ""
     return (f"<section class='card pad aisum' id=aisum data-role=aisum hidden><div class=rk-h><span class='ico brand'>{sv('zap')}</span>"
@@ -509,7 +524,7 @@ def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None
     recent = "".join(_row(base, it) for it in items[:5])
     body = (f"<div class=bhead><div><h1>{hi}</h1><p class=sub>{e(ctx['org'].name)} 보안 현황 · {kst(bd['now'])} 기준</p></div>"
             f"<a class='btn deskonly-f' href='{e(base)}/ops' data-role=ops>{sv('eye', 's')}관제 화면</a></div>"
-            f"<div class=btop>{_risk(bd, base, pick, simple)}{kpis}</div>{_summary(summary)}"
+            f"<div class=btop>{_risk(bd, base, pick, simple, summary.get('by') == 'ai')}{kpis}</div>{_summary(summary)}"
             f"{_flow(bd, base, simple)}"
             f"<div class='grid cols' style='margin-top:14px' id=fixes>{_trend(bd)}{_fixes(bd, base)}</div>"
             # 둘째 층: 매일 볼 필요는 없는 그림·목록. 쉽게 보기에서는 접어 두고, 펼침 여부는 브라우저가 기억한다.
@@ -896,7 +911,7 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
     if run.get("received"):
         took = run.get("received_to_report_s")
         feed.append((run["received"], "zap", "경보를 받아 보고서를 만들었습니다"
-                     + (f" ({took:,}초)" if isinstance(took, (int, float)) else "") + (" · 설명: Claude" if x["ai"] else " · 설명: 규칙")))
+                     + (f" ({took_text(took)})" if isinstance(took, (int, float)) else "") + (" · 2차 AI 판정 완료" if x["ai"] else " · 1차 규칙 판정")))
     chans = run.get("notify_channels") or []
     ok = [str(c.get("channel")) for c in chans if c.get("ok")]
     bad = [str(c.get("channel")) for c in chans if not c.get("ok") and not c.get("skipped")]
@@ -926,6 +941,8 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
             ("ok", "근거가 없습니다", "로그에서 개인정보가 새어 나간 흔적을 찾지 못했습니다."))
     todo_ans = (("ok", "끝냈습니다", f"{db.CLOSE[cur]}로 끝낸 경보입니다.") if cur in db.CLOSE else
                 ("warn", f"할 일 {len(x['first'])}개", f"{n_done_t}개 완료. 명령은 개발자에게 보내 맡기세요.") if x["first"] else
+                ("warn", "확인 필요", "이 경보에 맞춘 자동 조치는 없습니다. 아래 '피해 범위'를 확인한 뒤 경보를 끝내세요.")
+                if (hl or {}).get("tone") == "attack" else
                 ("ok", "급한 일 없음", "내용을 확인하고 경보를 끝내면 됩니다."))
     src0 = ", ".join(((r.get("incident_index") or [{}])[0].get("src_ips") or [])[:2])
     att_ans = ((t, word, (f"공격한 곳의 인터넷 주소(IP): {src0}" if n_att and src0 else "로그에서 공격 흔적이 확인됐습니다." if n_att else
@@ -966,12 +983,12 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
                 f"<div><span>경보 시각</span><b>{e(utc(a.get('time')))}</b></div>"
                 f"<div><span>활동이 처음 보인 시각</span><b>{e(utc(a.get('first_seen')))}</b></div>"
                 f"<div><span>받은 시각</span><b>{e(utc(run.get('received')))}</b></div>"
-                f"<div><span>받은 뒤 보고서까지</span><b>{f'{took:,}초' if isinstance(took, (int, float)) else '기록 없음'}</b></div>"
+                f"<div><span>받은 뒤 보고서까지</span><b>{took_text(took)}</b></div>"
                 f"<div><span>분석한 로그 기간</span><b>{e(kst(win[0]) + ' ~ ' + kst(win[1])) if len(win) == 2 else '기록 없음'}</b></div>"
                 f"<div><span>읽은 이벤트 · 규칙에 걸린 이벤트</span><b>{db._num(r.get('n_events'))} · {db._num(r.get('n_flagged'))}</b></div>"
                 f"<div><span>사건(높음 · 중간 · 낮음)</span><b>{db._num(r.get('n_incidents'))} ({' · '.join(str(sc.get(k, 0)) for k in ('high', 'medium', 'low'))})</b></div>"
-                f"<div><span>공격 의심 사건</span><b>{sum(1 for i in idx if i.get('verdict') == 'attack')}</b></div>"
-                f"<div><span>설명 방식</span><b>{'Claude' if x['ai'] else '규칙(AI 안 씀)'}</b></div>"
+                f"<div><span>공격 의심 사건</span><b>{sum(1 for i in idx if bf.index_verdict(i) == 'attack')}</b></div>"
+                f"<div><span>판정 단계</span><b>{ai_stage_text(x['ai'])}</b></div>"
                 f"<div><span>계정 · 리전</span><b class=mono>{acct or '기록 없음'}</b></div>"
                 f"{chan_rows}</div>")
         by_ko = {"rules": "규칙 판정", "claude": "Claude 판정"}

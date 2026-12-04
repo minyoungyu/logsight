@@ -117,7 +117,7 @@ def cal(d: dict) -> str:
 # ------------------------------------------------------------------ 가운데
 GRAPH_EMPTY = "지난 24시간·열린 경보에 공격으로 판정된 사건이 없어 그릴 경로가 없습니다."
 GRAPH_LEGEND = ("<div class=vlg><span><i class=ln></i>선이 굵을수록 여러 번</span>"
-                "<span><i class='ln hot'></i>빨간 선 = 비밀번호·키 탈취, 뒷문 설치, 자료 빼감처럼 위험한 단계까지 감</span></div>")
+                "<span><i class='ln hot'></i>빨간 선 = 계정·키 탈취, 뒷문 설치, 자료 유출처럼 위험한 단계까지 감</span></div>")
 GRAPH_HOW = "읽는 법: 왼쪽 IP에서 온 공격이 가운데 자원(서버·계정·웹 주소)을 노려 오른쪽 단계까지 갔습니다."
 
 
@@ -275,7 +275,7 @@ def incidents(d: dict, base: str) -> str:
                     f"<small><span class=mono>{e(', '.join(i['ips'][:2]) or '출발지 기록 없음')}</span><span class=s>{e(stt)}</span></small></a>")
     if not rows:
         rows = ["<p class=empty>끝나지 않은 경보에 사건이 없습니다.</p>"]
-    return _panel("처리 중인 사건", "".join(rows) + "<p class=how>막대는 왼쪽(둘러봄)에서 오른쪽(피해 줌)으로 공격이 간 단계. 빨간 칸이 오른쪽일수록 심각.</p>",
+    return _panel("처리 중인 사건", "".join(rows) + "<p class=how>막대는 왼쪽(정찰)에서 오른쪽(피해)으로 공격이 간 단계. 빨간 칸이 오른쪽일수록 심각.</p>",
                   "incs", "incidents", f"<em class=num>{len(d['incidents'])}개</em>")
 
 

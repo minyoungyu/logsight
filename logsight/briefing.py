@@ -48,6 +48,11 @@ def verdict_of(r: dict) -> str:
     return inc.get("verdict") or rep.get("attack_verdict") or inc.get("ai_verdict") or rep.get("verdict") or "unclear"
 
 
+def index_verdict(i: dict) -> str:
+    """사건 목록(incident_index) 한 줄의 판정. 사후 분석은 verdict, 웹서버 점검은 attack_verdict에 있다."""
+    return i.get("verdict") or i.get("attack_verdict") or i.get("ai_verdict") or "unclear"
+
+
 def blocked_single(inc: dict) -> bool:
     """막힌 단발 시도: 이벤트 1~2건이 모두 실패·차단(FR-23)."""
     evs = [e for e in inc["events"] if not e.get("known")]
@@ -58,6 +63,27 @@ def _finding_weight(f: dict, by_ref: dict) -> tuple:
     kinds = [oc.kind(by_ref[r]) for r in f.get("evidence", []) if r in by_ref]
     best = max((KIND_WEIGHT[k] for k in kinds), default=0)
     return (best, STAGE_WEIGHT.get(f.get("stage"), 0), SEV_WEIGHT.get(f.get("severity"), 0))
+
+
+def rank_key(inc: dict, breach: int = 0) -> tuple:
+    """'가장 심각한 사건'을 고르는 하나뿐인 기준(보고서 결론·쉽게 보기·현황판·관제 화면이 모두 이것을 쓴다).
+
+    1) 웹서버 점검의 침해 판정(침해 확인 > 침해 가능성 높음 > 의심) 2) 가장 멀리 간 단계(STAGE_WEIGHT, 피해에 가까울수록 큼)
+    3) 심각도 4) 점수. 사건 번호·점수만으로 정하지 않는다(점수 1위와 결론이 달라 보이던 문제).
+    """
+    deep = max((STAGE_WEIGHT.get(s, 0) for s in inc.get("stages") or []), default=0)
+    return (breach, deep, SEV_WEIGHT.get(inc.get("severity") or "", 0), inc.get("score") or 0)
+
+
+BREACH = {"breached": 3, "likely_breached": 2, "suspicious": 1}
+
+
+def top_attack(results: list[dict]) -> dict | None:
+    """막히지 않은 공격 사건 중 rank_key가 가장 큰 결과(없으면 None)."""
+    real = [r for r in results if verdict_of(r) == "attack" and not blocked_single(r["incident"])]
+    if not real:
+        return None
+    return max(real, key=lambda r: rank_key(r["incident"], BREACH.get(r.get("report", {}).get("verdict"), 0)))
 
 
 def worst_finding(inc: dict) -> dict | None:
@@ -186,10 +212,7 @@ def headline(result: dict) -> dict:
     risky = [r for r in rs if verdict_of(r) == "risky_not_attack"]
     unclear = [r for r in rs if verdict_of(r) == "unclear"]
     if real:
-        breach = {"breached": 3, "likely_breached": 2, "suspicious": 1}  # 웹서버 점검의 침해 판정이 있으면 먼저
-        top = max(real, key=lambda r: (breach.get(r.get("report", {}).get("verdict"), 0),
-                                       _finding_weight(worst_finding(r["incident"]) or {},
-                                                       {e["ref"]: e for e in r["incident"]["events"]})))
+        top = top_attack(rs)
         imp = impact(top["incident"])
         s = f"공격이 있었습니다. 가장 심각한 일은 {top['incident']['id']}의 '{title(top['incident'])}'입니다"
         ip = impact_phrase(imp)
@@ -216,7 +239,16 @@ def headline(result: dict) -> dict:
     else:
         s = "올린 로그 범위에서 공격으로 보이는 사건이 없습니다."
         tone = "low"
-    return {"sentence": s, "tone": tone, "n_check": len(real) + len(risky) + len(unclear),
+    # 확인할 사건 수는 설명을 붙인 상위 사건(results)이 아니라 사건 전체(incident_index)에서 센다.
+    # 현황판·경보 상세·보고서가 같은 수를 보이게 하려는 것(상위 5개만 세어 '확인할 사건 5'와 '공격 의심 18'이 함께 보이던 문제).
+    blocked_ids = {r["incident"]["id"] for r in blocked}
+    idx = result.get("incident_index") or []
+    if idx:
+        n_check = sum(1 for i in idx if index_verdict(i) in ("attack", "risky_not_attack", "unclear")
+                      and i.get("id") not in blocked_ids)
+    else:
+        n_check = len(real) + len(risky) + len(unclear)
+    return {"sentence": s, "tone": tone, "n_check": n_check,
             "n_blocked": len(blocked), "blocked_ids": [r["incident"]["id"] for r in blocked],
             "pii": list(dict.fromkeys(pii_risk(real) + [i["id"] for i in result.get("incident_index", []) if i.get("pii")]))}
 
