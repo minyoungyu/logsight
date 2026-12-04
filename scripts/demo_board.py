@@ -106,19 +106,19 @@ def _act(p: Path, act: dict, t: datetime) -> None:
               if c.get("target") in ("security_group", "nacl", "waf")}
         for a in first:
             if a["id"] in fw and done < act["fw_applied"]:
-                db.save_task(p, f"{a['incident']}:{a['id']}", True, now=when, by="김개발")
+                db.save_task(p, f"{a['incident']}:{a['id']}", True, now=when, by="censerd001")
                 done += 1
     for a in first[done:done + act.get("tasks", 0)]:
-        db.save_task(p, f"{a['incident']}:{a['id']}", True, now=when, by="김개발")
+        db.save_task(p, f"{a['incident']}:{a['id']}", True, now=when, by="censerd001")
     c = act.get("close")
     if c:
         if c == "unsure_closed":
-            db.save_triage(p, "unsure", now=when, by="최퇴사")
-            db.save_triage(p, "resolved", now=when + timedelta(hours=1), by="김개발")
+            db.save_triage(p, "unsure", now=when, by="censerd003")
+            db.save_triage(p, "resolved", now=when + timedelta(hours=1), by="censerd001")
         else:
             for a in first:
-                db.save_task(p, f"{a['incident']}:{a['id']}", True, now=when, by="김개발")
-            db.save_triage(p, c, now=when + timedelta(minutes=8), by="김개발")
+                db.save_task(p, f"{a['incident']}:{a['id']}", True, now=when, by="censerd001")
+            db.save_triage(p, c, now=when + timedelta(minutes=8), by="censerd001")
 
 
 def main(argv: list[str] | None = None) -> int:

@@ -1,8 +1,8 @@
 """쉽게·자세히 화면 구성도(피그마식 캔버스) 만들기.
 
-    python scripts/demo_service.py --out <폴더>  # 시연 서버 데이터, 찍힌 김개발 비밀번호
+    python scripts/demo_service.py --out <폴더>  # 시연 서버 데이터, 찍힌 censerd001 비밀번호
     LOGSIGHT_DB=… LOGSIGHT_ORGS=… LOGSIGHT_ALERTS_DIR=… uvicorn app:app --port 8000
-    ADIR=<폴더>/alerts/hanbit-shop node scripts/screen_map/capture.js http://127.0.0.1:8000 kim@hanbit.example '<비밀번호>' <작업>/raw
+    ADIR=<폴더>/alerts/hanbit-shop node scripts/screen_map/capture.js http://127.0.0.1:8000 censerd001@hanbit.example '<비밀번호>' <작업>/raw
     python scripts/screen_map/build.py <작업>      # → <작업>/site/index.html + img/
 
 화면 캡처와 화면마다 누를 수 있는 링크 위치(capture.js가 frames.json에 남김)만 쓴다. 선은 실제 링크(href)를 찾아

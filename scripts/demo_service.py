@@ -8,12 +8,12 @@
 - 조직: 한빛쇼핑몰(hanbit-shop, AWS 111122223333) · 보안동아리 실습팀(security-club, 444455556666). 계정 번호는 문서용 예시 값이다.
 - 경보: samples/alerts의 GuardDuty 경보를 샘플 로그로 실제 분석한 것(AI 끔). 한빛쇼핑몰은 팀 현황판 시연용으로 지난 24시간
   경보 18개(scripts/demo_board.py, 받은 시각은 만드는 순간 기준), 동아리는 하나.
-- 구성원: 김개발(한빛 관리자·동아리 보기), 이대표(한빛 보기 전용), 박보안(동아리 관리자), 최퇴사(한빛 처리 가능, 퇴사 시연용).
+- 구성원: censerd001(한빛 관리자·동아리 보기), censerd002(한빛 보기 전용), censerd004(동아리 관리자), censerd003(한빛 처리 가능, 퇴사 시연용).
   비밀번호는 실행할 때마다 무작위로 만들어 화면에만 찍는다(파일·저장소에 남기지 않음). 시연 편의를 위해 첫 로그인 때 바꾸지 않게 만든다.
 - 이미 폴더가 있으면 멈춘다(--force로 지우고 다시 만듦).
 
-시연 흐름(5분 발표용): ① 김개발로 로그인 → 경보 확인 ② 구성원 화면에서 최퇴사 '계정 끄기'
-③ 다른 브라우저(시크릿 창)에 미리 로그인해 둔 최퇴사 화면을 새로 고치면 바로 로그인 화면 ④ 감사 기록에 남은 것 보이기.
+시연 흐름(5분 발표용): ① censerd001로 로그인 → 경보 확인 ② 구성원 화면에서 censerd003 '계정 끄기'
+③ 다른 브라우저(시크릿 창)에 미리 로그인해 둔 censerd003 화면을 새로 고치면 바로 로그인 화면 ④ 감사 기록에 남은 것 보이기.
 """
 from __future__ import annotations
 
@@ -36,10 +36,10 @@ import demo_board  # noqa: E402
 ORGS = {"orgs": [{"id": "hanbit-shop", "name": "한빛쇼핑몰", "aws_accounts": ["111122223333"]},
                  {"id": "security-club", "name": "보안동아리 실습팀", "aws_accounts": ["444455556666"]}],
         "members": []}
-PEOPLE = [("kim@hanbit.example", "김개발", "expert", {"hanbit-shop": "admin", "security-club": "viewer"}),
-          ("ceo@hanbit.example", "이대표", "simple", {"hanbit-shop": "viewer"}),
-          ("park@club.example", "박보안", "expert", {"security-club": "admin"}),
-          ("choi@hanbit.example", "최퇴사", "simple", {"hanbit-shop": "triage"})]
+PEOPLE = [("censerd001@hanbit.example", "censerd001", "expert", {"hanbit-shop": "admin", "security-club": "viewer"}),
+          ("censerd002@hanbit.example", "censerd002", "simple", {"hanbit-shop": "viewer"}),
+          ("censerd004@club.example", "censerd004", "expert", {"security-club": "admin"}),
+          ("censerd003@hanbit.example", "censerd003", "simple", {"hanbit-shop": "triage"})]
 
 
 def main(argv: list[str] | None = None) -> int:

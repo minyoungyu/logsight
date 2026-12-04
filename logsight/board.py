@@ -18,6 +18,7 @@ import hashlib
 import json
 import os
 import tempfile
+import re
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -97,6 +98,9 @@ def _ip_events(inc: dict) -> dict[str, int]:
         if ip not in per:
             per[ip] = (inc.get("n_events") or 0) if len(ips) == 1 else 1
     return dict(per)
+
+
+ARN = re.compile(r"arn:aws:[a-z0-9-]+:[a-z0-9-]*:\d{0,12}:([A-Za-z0-9+=,.@_/:-]+)")
 
 
 def _index_title(meta: dict) -> str:
@@ -214,6 +218,7 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                 ttl = bf.title(inc) if inc.get("events") is not None else _index_title(meta)
             except (KeyError, TypeError, ValueError):
                 ttl = _index_title(meta)
+            ttl = ARN.sub(lambda m: m.group(1), ttl or "")  # 현황판 한 줄 제목: ARN은 끝 이름만(전체는 경보 상세에)
             rules = sorted({f.get("rule") for f in inc.get("findings") or [] if f.get("rule")} | set(meta.get("rules") or []))
             techs = sorted({f.get("technique") for f in inc.get("findings") or [] if f.get("technique")})
             # 같은 공격이 여러 경보에 다시 잡히면(같은 제목·출발지) 한 줄로: 가장 최근 경보를 두고 단계는 합친다

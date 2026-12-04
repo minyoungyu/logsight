@@ -4,7 +4,7 @@
     DEMO_DISCORD_WEBHOOK=https://discord.com/api/webhooks/... python scripts/stage_demo.py   # 휴대폰 디스코드로 실제 알림
 
 하는 일
-1. 새 폴더(stage_demo/)에 조직 '한빛쇼핑몰' 하나, 계정 3개(김개발 관리자·이대표 보기 전용·최퇴사 처리 가능, 비밀번호는 실행 때
+1. 새 폴더(stage_demo/)에 조직 '한빛쇼핑몰' 하나, 계정 3개(censerd001 관리자·censerd002 보기 전용·censerd003 처리 가능, 비밀번호는 실행 때
    무작위로 화면에만), 어제 끝낸 경보 2개를 만든다. 그래서 현황판은 '정상'에서 시작한다.
 2. 웹서비스를 띄운다(LOGSIGHT_BOARD_POLL_S=3: 현황판·관제 화면이 3초마다 새 경보를 확인).
 3. 가짜 AWS(moto) 안에 대기열과 로그 보관 버킷을 만들고, 공격 앞 단계(정찰·키 만들기) CloudTrail 로그를 12분 전 것으로 미리 넣는다.
@@ -40,8 +40,8 @@ sys.path.insert(0, str(ROOT))
 
 ACCT, REGION = "111122223333", "ap-northeast-2"
 ATTACKER = "203.0.113.66"
-PEOPLE = [("kim@hanbit.example", "김개발", "expert", "admin"), ("ceo@hanbit.example", "이대표", "simple", "viewer"),
-          ("choi@hanbit.example", "최퇴사", "simple", "triage")]
+PEOPLE = [("censerd001@hanbit.example", "censerd001", "expert", "admin"), ("censerd002@hanbit.example", "censerd002", "simple", "viewer"),
+          ("censerd003@hanbit.example", "censerd003", "simple", "triage")]
 
 
 def iso(t: datetime) -> str:
@@ -119,7 +119,7 @@ def prepare(out: Path, port: int, webhook: str | None, hook_port: int) -> dict[s
                            title="보호되지 않은 포트를 누가 두드림", createdAt=iso(t), updatedAt=iso(t))
         e["detail"].setdefault("service", {}).update(eventFirstSeen=iso(t), eventLastSeen=iso(t))
         r = al.handle(al.parse_event(e), al.Options(out=str(out / "alerts"), use_ai=False, orgs=str(orgs)), now=lambda t=t: t)
-        db.save_triage(Path(r["out"]), verdict, now=t + timedelta(minutes=20), by="김개발")
+        db.save_triage(Path(r["out"]), verdict, now=t + timedelta(minutes=20), by="censerd001")
     acc = accounts.Accounts(out / "accounts.db", tenants.load(orgs).orgs)
     pws = {}
     for email, name, view, role in PEOPLE:
@@ -148,7 +148,7 @@ button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:wait}
 </style></head><body>
 <h1>LogFinder 시연 조종판</h1>
 <div class=sub>버튼을 누르면 가짜 AWS에 공격이 들어가고, 옆 화면 대시보드가 바뀝니다.</div>
-<a class=dash href="__DASH__/login?next=/o/hanbit-shop" target=_blank>대시보드 열기 (김개발 / __PW__)</a>
+<a class=dash href="__DASH__/login?next=/o/hanbit-shop" target=_blank>대시보드 열기 (censerd001 / __PW__)</a>
 <div class=step>① 공격 — 무대에서 누르세요</div>
 <button class=b1 onclick="go('sg',this)">① 탈취한 키로 보안그룹 22번 전 세계 개방</button>
 <button class=b2 onclick="go('gd',this)">② GuardDuty 경보 — 탈취 키가 AWS 밖에서 사용</button>
@@ -389,7 +389,7 @@ def main(argv: list[str] | None = None) -> int:
         threading.Thread(target=control.serve_forever, daemon=True).start()
         panel_url = f"http://127.0.0.1:{a.control_port}"
         print("\n" + "=" * 60)
-        print(f"  대시보드 : {dash}/login  (김개발 / {pws[kim]})")
+        print(f"  대시보드 : {dash}/login  (censerd001 / {pws[kim]})")
         print(f"  시연 조종판: {panel_url}   ← 여기서 버튼을 누르세요")
         print("=" * 60)
         if not a.no_browser:
