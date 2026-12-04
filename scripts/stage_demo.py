@@ -30,7 +30,7 @@ import sys
 import threading
 import time
 from datetime import datetime, timedelta, timezone
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -90,11 +90,56 @@ def prepare(out: Path, port: int, webhook: str | None, hook_port: int) -> dict[s
     return pws
 
 
+CONTROL_HTML = """<!doctype html><html lang=ko><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>LogFinder 시연 조종판</title>
+<style>
+:root{--bg:#0A1320;--pn:#15202F;--ln:#263750;--cy:#38BDF8;--red:#FF5A4E;--green:#34D399;--amber:#FBBF24;--tx:#E7ECF2;--t2:#9FB0C3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;padding:32px;max-width:720px;margin:0 auto}
+h1{font-size:26px;margin-bottom:4px}.sub{color:var(--t2);font-size:15px;margin-bottom:22px}
+.step{font-size:13px;color:var(--cy);letter-spacing:.06em;margin:18px 0 8px}
+button{width:100%;border:0;border-radius:14px;padding:22px;font-size:21px;font-weight:700;color:#06121f;cursor:pointer;margin-bottom:12px;font-family:inherit}
+button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:wait}
+.b1{background:var(--red);color:#fff}.b2{background:var(--amber)}.reset{background:var(--pn);color:var(--tx);border:1px solid var(--ln);font-size:17px;padding:16px}
+.dash{display:block;background:var(--cy);color:#06121f;text-align:center;text-decoration:none;border-radius:14px;padding:16px;font-weight:700;margin-bottom:20px}
+.log{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-top:18px;font-size:15px;line-height:1.7;min-height:90px;white-space:pre-wrap}
+.ok{color:var(--green)}.warn{color:var(--amber)}.hint{color:var(--t2);font-size:13px;margin-top:4px}
+</style></head><body>
+<h1>LogFinder 시연 조종판</h1>
+<div class=sub>버튼을 누르면 가짜 AWS에 공격이 들어가고, 옆 화면 대시보드가 바뀝니다.</div>
+<a class=dash href="__DASH__/login?next=/o/hanbit-shop" target=_blank>대시보드 열기 (김개발 / __PW__)</a>
+<div class=step>① 공격 — 무대에서 누르세요</div>
+<button class=b1 onclick="go('sg',this)">① 탈취한 키로 보안그룹 22번 전 세계 개방</button>
+<button class=b2 onclick="go('gd',this)">② GuardDuty 경보 — 탈취 키가 AWS 밖에서 사용</button>
+<div class=step>초기화 — 리허설·다음 시연 전</div>
+<button class=reset onclick="go('reset',this)">현황판을 ‘정상’으로 되돌리기</button>
+<div class=hint>대시보드는 __POLL__초마다 새 경보를 확인합니다. 공격 뒤 ‘새 소식’ 띠가 뜨면 새로 고침하세요.</div>
+<div class=log id=log>준비됐습니다. ① 버튼을 누르면 시작합니다.</div>
+<script>
+const log=document.getElementById('log');
+async function go(a,btn){
+ const all=[...document.querySelectorAll('button')];all.forEach(b=>b.disabled=true);
+ const t0=performance.now();
+ log.innerHTML=(a==='reset'?'초기화 중…':'공격 전송 중…');
+ try{
+  const r=await fetch('/'+a,{method:'POST'});const j=await r.json();
+  if(a==='reset'){log.innerHTML='<span class=ok>✔ 초기화 완료</span> — 공격 경보 '+j.removed+'개 삭제. 대시보드를 새로 고치면 ‘정상’입니다.';}
+  else if(j.ok){log.innerHTML='<span class=ok>✔ '+j.title+'</span>\\n보고서 생성 '+j.report_s+'초'+(j.discord_s?' · 디스코드 '+j.discord_s+'초':'')+'\\n→ '+j.poll_s+'초 안에 대시보드가 ‘위험’으로 바뀝니다. 새 소식 띠가 뜨면 새로 고침하세요.';}
+  else{log.innerHTML='<span class=warn>⚠ 실패</span> '+(j.error||'');}
+ }catch(e){log.innerHTML='<span class=warn>⚠ 통신 오류</span> '+e;}
+ all.forEach(b=>b.disabled=false);
+}
+</script></body></html>"""
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default="stage_demo", help="시연 폴더(실행할 때마다 지우고 새로 만듦)")
-    ap.add_argument("--port", type=int, default=8000)
+    ap.add_argument("--port", type=int, default=8000, help="대시보드(웹서비스) 포트")
+    ap.add_argument("--control-port", type=int, default=8010, help="시연 조종판 포트")
     ap.add_argument("--poll", type=int, default=3, help="현황판이 새 경보를 확인하는 간격(초)")
+    ap.add_argument("--no-browser", action="store_true", help="브라우저를 자동으로 열지 않음(시험용)")
+    ap.add_argument("--cli", action="store_true", help="조종판 대신 터미널 엔터로 진행")
     a = ap.parse_args(argv)
     for k in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):
         os.environ.pop(k, None)
@@ -173,7 +218,10 @@ def main(argv: list[str] | None = None) -> int:
         th = threading.Thread(target=lambda: al.watch(q, opt, sqs=sqs, s3=s3, wait_s=1, log=log, stop=stop.is_set), daemon=True)
         th.start()
 
-        def scene(title: str, body: dict) -> None:
+        baseline = {p.name for p in (out / "alerts" / "hanbit-shop").glob("*") if p.is_dir()}
+
+        def scene(title: str, body: dict) -> dict:
+            """공격 하나를 큐에 넣고 보고서·디스코드가 날 때까지 기다린다. 걸린 시간을 돌려준다."""
             n0, g0 = len(done_at), len(got)
             t0 = time.time()
             sqs.send_message(QueueUrl=q, MessageBody=json.dumps(body))
@@ -182,34 +230,119 @@ def main(argv: list[str] | None = None) -> int:
             if not webhook:
                 while len(got) == g0 and time.time() - t0 < 60:
                     time.sleep(0.05)
-            rep = f"{done_at[-1] - t0:.2f}초" if len(done_at) > n0 else "실패(60초 안에 보고서 없음)"
-            dc = (f", 디스코드 {got[-1] - t0:.2f}초" if len(got) > g0 else "") if not webhook else ", 디스코드로 보냄"
-            print(f"  → {title}: 보고서 {rep}{dc}. 현황판은 {a.poll}초 안에 '새 소식' 띠")
+            ok = len(done_at) > n0
+            r = {"ok": ok, "title": title, "report_s": round(done_at[-1] - t0, 2) if ok else None,
+                 "discord_s": round(got[-1] - t0, 2) if (not webhook and len(got) > g0) else None,
+                 "discord": "webhook" if webhook else ("received" if len(got) > g0 else "none"), "poll_s": a.poll}
+            print(f"  → {title}: 보고서 {r['report_s']}초" + (f", 디스코드 {r['discord_s']}초" if r["discord_s"] else "")
+                  + f". 현황판은 {a.poll}초 안에 '위험'으로 바뀝니다")
+            return r
 
         sg = {"groupId": "sg-0shop0000000001", "ipPermissions": {"items": [{"ipProtocol": "tcp", "fromPort": 22, "toPort": 22,
               "ipRanges": {"items": [{"cidrIp": "0.0.0.0/0"}]}}]}}
-        gd = json.loads((ROOT / "samples/alerts/guardduty_event.json").read_text(encoding="utf-8"))
-        try:
-            input("\n엔터 ① 공격 마지막 단계: 탈취한 키로 보안그룹 22번을 전 세계에 열기 ")
+        gd_tmpl = json.loads((ROOT / "samples/alerts/guardduty_event.json").read_text(encoding="utf-8"))
+
+        def attack_sg() -> dict:
             t = datetime.now(timezone.utc).replace(microsecond=0)
             d = ct("AuthorizeSecurityGroupIngress", t, sg)
-            scene("보안그룹 22번 개방", {"version": "0", "id": "stage-sg", "detail-type": "AWS API Call via CloudTrail",
-                                    "source": "aws.ec2", "account": ACCT, "time": iso(t), "region": REGION, "detail": d})
-            input("엔터 ② GuardDuty: 서버 역할 키가 AWS 밖에서 쓰임 ")
+            return scene("보안그룹 22번 전 세계 개방", {"version": "0", "id": f"stage-sg-{t:%H%M%S}",
+                         "detail-type": "AWS API Call via CloudTrail", "source": "aws.ec2", "account": ACCT,
+                         "time": iso(t), "region": REGION, "detail": d})
+
+        def attack_gd() -> dict:
             t = datetime.now(timezone.utc).replace(microsecond=0)
-            gd["time"] = gd["detail"]["createdAt"] = gd["detail"]["updatedAt"] = iso(t)
-            gd["account"] = gd["detail"]["accountId"] = ACCT
-            gd["detail"]["id"] = "stage-gd"
-            scene("GuardDuty 높음", gd)
-            input("엔터 ③ 끝(서버 끄기) ")
-        except (EOFError, KeyboardInterrupt):
+            g = json.loads(json.dumps(gd_tmpl))
+            g["time"] = g["detail"]["createdAt"] = g["detail"]["updatedAt"] = iso(t)
+            g["account"] = g["detail"]["accountId"] = ACCT
+            g["detail"]["id"] = f"stage-gd-{t:%H%M%S}"
+            return scene("GuardDuty 높음: 탈취 키가 AWS 밖에서 사용", g)
+
+        def reset() -> dict:
+            """공격 경보를 지워 현황판을 '정상'으로 되돌린다(어제 끝낸 경보는 남긴다)."""
+            root = out / "alerts" / "hanbit-shop"
+            removed = 0
+            for p in list(root.glob("*")):
+                if p.is_dir() and p.name not in baseline:
+                    shutil.rmtree(p, ignore_errors=True)
+                    removed += 1
+            seen = root / ".seen.json"
+            if seen.exists():
+                seen.unlink()  # 같은 공격을 다시 쏠 수 있게(60분 중복 방지 해제)
+            print(f"  → 초기화: 공격 경보 {removed}개 삭제, 현황판 정상으로")
+            return {"ok": True, "removed": removed}
+
+        actions = {"sg": attack_sg, "gd": attack_gd, "reset": reset}
+        dash = f"http://127.0.0.1:{a.port}"
+        kim = next(e for e, n, v, r in PEOPLE if r == "admin")
+
+        if a.cli:  # 터미널 엔터로(조종판 없이)
+            try:
+                input("\n엔터 ① 보안그룹 22번 개방 ")
+                attack_sg()
+                input("엔터 ② GuardDuty 높음 ")
+                attack_gd()
+                input("엔터 ③ 끝 ")
+            except (EOFError, KeyboardInterrupt):
+                pass
+            finally:
+                stop.set(); th.join(5); srv.terminate(); srv.wait(10); hook.shutdown()
+            return 0
+
+        # ---- 시연 조종판(브라우저 버튼으로 공격 실행) ----
+        shutdown = threading.Event()
+        panel = CONTROL_HTML.replace("__DASH__", dash).replace("__POLL__", str(a.poll)).replace("__PW__", pws[kim]).replace("__KIM__", kim)
+
+        class Control(BaseHTTPRequestHandler):
+            def _send(self, code, body, ctype="application/json"):
+                b = body.encode() if isinstance(body, str) else body
+                self.send_response(code)
+                self.send_header("Content-Type", ctype + "; charset=utf-8")
+                self.send_header("Content-Length", str(len(b)))
+                self.end_headers()
+                self.wfile.write(b)
+
+            def do_GET(self):
+                if self.path in ("/", "/index.html"):
+                    self._send(200, panel, "text/html")
+                else:
+                    self._send(404, "{}")
+
+            def do_POST(self):
+                name = self.path.strip("/").split("/")[-1]
+                if name in actions:
+                    try:
+                        self._send(200, json.dumps(actions[name](), ensure_ascii=False))
+                    except Exception as exc:  # noqa: BLE001
+                        self._send(500, json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False))
+                elif name == "shutdown":
+                    self._send(200, json.dumps({"ok": True}))
+                    shutdown.set()
+                else:
+                    self._send(404, "{}")
+
+            def log_message(self, *x):
+                pass
+
+        control = ThreadingHTTPServer(("127.0.0.1", a.control_port), Control)
+        threading.Thread(target=control.serve_forever, daemon=True).start()
+        panel_url = f"http://127.0.0.1:{a.control_port}"
+        print("\n" + "=" * 60)
+        print(f"  대시보드 : {dash}/login  (김개발 / {pws[kim]})")
+        print(f"  시연 조종판: {panel_url}   ← 여기서 버튼을 누르세요")
+        print("=" * 60)
+        if not a.no_browser:
+            import webbrowser
+            webbrowser.open(f"{dash}/login?next=/o/hanbit-shop")
+            time.sleep(1)
+            webbrowser.open(panel_url)
+        try:
+            while not shutdown.wait(0.5):
+                pass
+        except KeyboardInterrupt:
             pass
         finally:
-            stop.set()
-            th.join(5)
-            srv.terminate()
-            srv.wait(10)
-            hook.shutdown()
+            stop.set(); th.join(5); srv.terminate(); srv.wait(10)
+            hook.shutdown(); control.shutdown()
     return 0
 
 

@@ -31,3 +31,4 @@ logsight_audit.jsonl
 demo_service/
 *.db-wal
 *.db-shm
+stage_demo/
