@@ -13,7 +13,8 @@
 5. 엔터를 누를 때마다 다음 장면:
    ① 공격 마지막 단계: 탈취한 키로 보안그룹 22번을 전 세계에 연다(EventBridge가 대기열로 보내는 모양 그대로)
    ② GuardDuty: 서버 역할 키가 AWS 밖에서 쓰임(높음)
-   ③ 끝(서버를 끈다)
+   ③ 쇼핑몰 공격: GuardDuty 경보를 받아 웹서버·SSH·CloudTrail 로그를 함께(종합) 분석
+   마지막: 서버를 끈다
    장면마다 '공격 → 보고서 → 알림'에 걸린 시간을 찍는다.
 
 실제 AWS·디스코드에는 DEMO_DISCORD_WEBHOOK을 줄 때만 디스코드로 보낸다. AWS에는 아무것도 보내지 않는다.
@@ -151,7 +152,7 @@ button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:wait}
 <div class=step>① 공격 — 무대에서 누르세요</div>
 <button class=b1 onclick="go('sg',this)">① 탈취한 키로 보안그룹 22번 전 세계 개방</button>
 <button class=b2 onclick="go('gd',this)">② GuardDuty 경보 — 탈취 키가 AWS 밖에서 사용</button>
-<button class=b1 onclick="go('web',this)">③ 쇼핑몰 웹 공격 — SQLi·스캐너·웹셸 접근</button>
+<button class=b1 onclick="go('web',this)">③ 쇼핑몰 공격 — GuardDuty 경보를 받아 웹·서버·AWS 로그 종합 분석</button>
 <div class=step>초기화 — 리허설·다음 시연 전</div>
 <button class=reset onclick="go('reset',this)">현황판을 ‘정상’으로 되돌리기</button>
 <div class=hint>대시보드는 __POLL__초마다 새 경보를 확인합니다. 공격 뒤 ‘새 소식’ 띠가 뜨면 새로 고침하세요.</div>
@@ -301,7 +302,7 @@ def main(argv: list[str] | None = None) -> int:
             return scene("GuardDuty 높음: 탈취 키가 AWS 밖에서 사용", g)
 
         def attack_web() -> dict:
-            """실제 쇼핑몰(바이트마트) 웹 공격: SQLi·스캐너·웹셸 접근 로그를 분석해 침해 사건으로."""
+            """실제 쇼핑몰(바이트마트) 공격: GuardDuty 경보를 계기로 웹서버·SSH·CloudTrail 로그를 함께 분석해 침해 사건으로."""
             _write_web_logs(weblogs)
             t = datetime.now(timezone.utc).replace(microsecond=0)
             g = json.loads(json.dumps(gd_tmpl))
@@ -312,7 +313,7 @@ def main(argv: list[str] | None = None) -> int:
             g["detail"]["severity"] = 8
             g["detail"]["title"] = "쇼핑몰 웹서버에 악성 IP 다수 접근"
             g["detail"]["service"] = {"eventFirstSeen": iso(t - timedelta(minutes=10)), "eventLastSeen": iso(t)}
-            return scene("쇼핑몰 웹 공격: SQLi·스캐너·웹셸 → 침해", g)
+            return scene("쇼핑몰 공격: GuardDuty 경보 → 웹·서버·AWS 로그 종합 분석으로 침해 확인", g)
 
         def reset() -> dict:
             """공격 경보를 지워 현황판을 '정상'으로 되돌린다(어제 끝낸 경보는 남긴다)."""
@@ -340,7 +341,7 @@ def main(argv: list[str] | None = None) -> int:
                 attack_sg()
                 input("엔터 ② GuardDuty 높음 ")
                 attack_gd()
-                input("엔터 ③ 쇼핑몰 웹 공격 ")
+                input("엔터 ③ 쇼핑몰 공격(종합 분석) ")
                 attack_web()
                 input("엔터 ④ 끝 ")
             except (EOFError, KeyboardInterrupt):

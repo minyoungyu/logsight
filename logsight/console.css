@@ -439,3 +439,7 @@ a.fx:hover .tx b{color:var(--brand)}
 .newbar{position:sticky;top:8px;z-index:20;display:flex;align-items:center;gap:12px;justify-content:center;margin:0 auto 12px;width:max-content;max-width:100%;
  padding:8px 10px 8px 16px;border-radius:999px;background:var(--surface,#fff);border:1px solid var(--line,#ddd);box-shadow:0 4px 16px rgba(0,0,0,.12);font-size:14px}
 .newbar[hidden]{display:none}
+/* 12/5: 긴 표·전체 분석은 접어 둔다 */
+details.evmore>summary,details.fullwrap>summary{list-style:none}
+details.fullwrap>summary h2{display:inline}
+details.evmore[open]>summary{display:none}

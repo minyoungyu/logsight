@@ -27,6 +27,61 @@ WHAT = {
     "VPC_REMOTE_ADMIN_EXPOSED": "서버 관리용 문이 인터넷에 열려 있어 밖에서 접속했습니다",
 }
 
+# 쉽게 보기 '어떤 문제': 규칙이 본 사실만, 겁주는 말 없이 짧게(뜻은 WHAT과 같다)
+CALM = {
+    "CT_INSTANCE_CRED_OUTSIDE": "서버가 쓰는 AWS 열쇠가 회사 밖에서 쓰였습니다",
+    "GD_FINDING": "AWS 감시 서비스가 수상한 접속을 알려 왔습니다",
+    "SSH_SUCCESS_AFTER_FAIL": "비밀번호를 여러 번 틀린 뒤 서버 로그인에 성공한 기록이 있습니다",
+    "WEBLOG_AUTH_SUCCESS_AFTER_FAIL": "비밀번호를 여러 번 틀린 뒤 웹사이트 로그인에 성공한 기록이 있습니다",
+    "WEBLOG_UPLOAD_EXEC": "웹사이트에 올라온 파일로 명령을 실행한 기록이 있습니다",
+    "WEBLOG_WEBSHELL_ACCESS": "웹서버에 숨겨진 파일로 명령을 실행한 기록이 있습니다",
+    "FILE_WEBSHELL": "웹서버에 공격용 파일이 있습니다",
+    "CT_IAM_PERSISTENCE": "AWS에 새 사용자나 열쇠가 만들어졌습니다",
+    "WEBLOG_SQLI": "웹사이트 입력칸으로 데이터베이스를 건드리려는 요청이 있었습니다",
+    "WEBLOG_IDOR_ENUM": "주소의 번호를 바꿔 가며 다른 사람 정보를 연 기록이 있습니다",
+    "WEBLOG_LARGE_EXFIL": "공격 요청에 평소보다 큰 응답이 나갔습니다",
+    "WEBLOG_BACKUP_LEAK": "웹사이트 백업 파일이 밖에서 내려받아졌습니다",
+    "VPC_REMOTE_ADMIN_EXPOSED": "서버 관리용 문이 인터넷에 열려 있었습니다",
+}
+
+# 같은 화면에서 문제를 보여 줄 순서: 실제로 들어와 무언가를 한 일 → 열쇠·계정 → 시도·노출
+PRIORITY = ["CT_INSTANCE_CRED_OUTSIDE", "CT_IAM_PERSISTENCE", "WEBLOG_UPLOAD_EXEC", "WEBLOG_WEBSHELL_ACCESS", "FILE_WEBSHELL",
+            "SSH_SUCCESS_AFTER_FAIL", "WEBLOG_AUTH_SUCCESS_AFTER_FAIL", "WEBLOG_BACKUP_LEAK", "WEBLOG_IDOR_ENUM",
+            "WEBLOG_LARGE_EXFIL", "WEBLOG_SQLI", "VPC_REMOTE_ADMIN_EXPOSED", "GD_FINDING"]
+
+# 규칙 이름 앞부분 → 어디에서(쉽게 보기 '어디에서'). 모르는 앞부분은 넣지 않는다.
+PLACE = {"WEBLOG": "웹사이트", "WAF": "웹사이트", "SSH": "서버", "HOST": "서버", "FILE": "서버",
+         "CT": "AWS 계정", "GD": "AWS 계정", "VPC": "서버 접속 통로(네트워크)"}
+
+# 공격 단계 → 비전공자용 한 줄(사실을 바꾸지 않는 일반 설명. 구체적인 주소·경로는 자세히 보기에)
+STAGE_PLAIN = {
+    "reconnaissance": "밖에서 우리 시스템을 훑어봤습니다",
+    "discovery": "안에서 무엇이 있는지 둘러봤습니다",
+    "initial-access": "밖에서 들어오려 했거나 들어왔습니다",
+    "execution": "명령을 실행했습니다",
+    "credential-access": "비밀번호나 열쇠를 얻으려 했습니다",
+    "persistence": "다시 들어올 길(뒷문)을 만들었습니다",
+    "privilege-escalation": "더 높은 권한을 얻었습니다",
+    "defense-evasion": "흔적을 숨기려 했습니다",
+    "collection": "자료를 모았습니다",
+    "exfiltration": "자료를 밖으로 보냈을 수 있습니다",
+    "impact": "서비스나 자료에 피해를 줬을 수 있습니다",
+    "lateral-movement": "다른 서버로 옮겨 가려 했습니다",
+}
+
+# 피해 범위(쉽게 보기): 대상 이름 없이 종류만
+DONE_KIND = {
+    "웹셸로 명령 실행": "웹서버에서 명령이 실행됐습니다",
+    "공격 요청에 큰 응답(데이터가 나갔을 수 있음)": "공격 요청에 큰 응답이 나갔습니다(자료가 나갔을 수 있음)",
+    "남의 데이터 열람": "다른 사람 정보가 열렸습니다",
+    "백업·소스 파일 내려받기": "백업·소스 파일이 내려받아졌습니다",
+    "관리자 화면 접근": "관리자 화면에 들어왔습니다",
+    "웹 로그인": "웹사이트에 로그인했습니다",
+    "요청 성공": "공격 요청이 성공했습니다",
+    "sudo로 관리자 권한 사용": "서버 관리자 권한을 썼습니다",
+    "su로 관리자 권한 사용": "서버 관리자 권한을 썼습니다",
+}
+
 # AWS·서버에서 성공한 행동 → 쉬운 말
 DONE = {
     "s3:ListBuckets": "저장소(S3) 목록을 봤습니다",
@@ -111,6 +166,51 @@ def _join(items: list[str]) -> str:
     heads = [re.sub(r"(았|었|했|렸|웠|췄|봤|켰|웠|겼)습니다$", r"\1고", x) for x in items[:-1]]
     heads = [h if h.endswith("고") else re.sub(r"습니다$", "고", h) for h in heads]
     return "이 과정에서 " + ", ".join(heads) + ", " + items[-1] + "."
+
+
+def live(index: list[dict]) -> list[dict]:
+    """쉽게 보기에서 다룰 사건: 공격 판정이고 이미 막힌 한 번짜리가 아닌 것(없으면 확인 필요 사건)."""
+    att = [i for i in index if bf.index_verdict(i) == "attack"]
+    return att or [i for i in index if bf.index_verdict(i) in ("risky", "unclear", "suspicious")]
+
+
+def _ordered(index: list[dict], top_id: str | None = None) -> list[dict]:
+    """가장 심각한 순서(briefing.rank_key). top_id를 주면 그 사건(요약 문장의 사건)을 맨 앞에."""
+    return sorted(live(index), key=lambda i: (i.get("id") != top_id, tuple(-v for v in bf.rank_key(i))))
+
+
+def where(index: list[dict], top_id: str | None = None) -> list[str]:
+    """어디에서: 사건 규칙 이름 앞부분으로 고른 장소(중복 없이, 처음 나온 순서)."""
+    out: list[str] = []
+    for i in _ordered(index, top_id):
+        for rule in i.get("rules") or []:
+            p = PLACE.get(str(rule).split("_")[0])
+            if p and p not in out:
+                out.append(p)
+    return out
+
+
+def problems(index: list[dict], limit: int = 3, top_id: str | None = None) -> list[str]:
+    """어떤 문제: 가장 심각한 사건(요약·공격 흐름과 같은 사건)부터 규칙별 짧은 문장(같은 문장은 한 번)."""
+    rules: list[str] = []
+    for i in _ordered(index, top_id):
+        mine = [r for r in i.get("rules") or [] if r in CALM and r not in rules]
+        rules += sorted(mine, key=lambda r: PRIORITY.index(r) if r in PRIORITY else len(PRIORITY))  # 사건 안에서 더 깊이 들어온 일부터
+    return list(dict.fromkeys(CALM[r] for r in rules))[:limit]
+
+
+def stage_line(s: str) -> str:
+    return STAGE_PLAIN.get(s, "")
+
+
+def done_kind(d: dict) -> str:
+    """피해 범위 한 줄(쉽게 보기): 대상 이름 없이 종류만."""
+    w = d.get("what", "")
+    if w in DONE_KIND:
+        return DONE_KIND[w]
+    if w == "서버 로그인":
+        return "서버에 로그인했습니다"
+    return DONE.get(w) or w
 
 
 def done_line(d: dict) -> str:

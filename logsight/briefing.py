@@ -68,11 +68,12 @@ def _finding_weight(f: dict, by_ref: dict) -> tuple:
 def rank_key(inc: dict, breach: int = 0) -> tuple:
     """'가장 심각한 사건'을 고르는 하나뿐인 기준(보고서 결론·쉽게 보기·현황판·관제 화면이 모두 이것을 쓴다).
 
-    1) 웹서버 점검의 침해 판정(침해 확인 > 침해 가능성 높음 > 의심) 2) 가장 멀리 간 단계(STAGE_WEIGHT, 피해에 가까울수록 큼)
-    3) 심각도 4) 점수. 사건 번호·점수만으로 정하지 않는다(점수 1위와 결론이 달라 보이던 문제).
+    1) 웹서버 점검의 침해 판정(침해 확인 > 침해 가능성 높음 > 의심) 2) 심각도 3) 탐지 엔진 점수(사건 목록 정렬과 같은 값)
+    4) 같으면 가장 멀리 간 단계(STAGE_WEIGHT). 단계 이름만으로 먼저 고르면 '큰 응답(유출 의심)' 같은 추정 단계가
+    실제로 웹셸·관리자 로그인까지 성공한 사건보다 앞서고, 사건 목록 1위와 결론이 달라 보였다(12/5 수정).
     """
     deep = max((STAGE_WEIGHT.get(s, 0) for s in inc.get("stages") or []), default=0)
-    return (breach, deep, SEV_WEIGHT.get(inc.get("severity") or "", 0), inc.get("score") or 0)
+    return (breach, SEV_WEIGHT.get(inc.get("severity") or "", 0), inc.get("score") or 0, deep)
 
 
 BREACH = {"breached": 3, "likely_breached": 2, "suspicious": 1}
