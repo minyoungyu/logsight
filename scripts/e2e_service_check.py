@@ -48,12 +48,13 @@ from moto import mock_aws  # noqa: E402
 from logsight import alert as al  # noqa: E402
 from logsight import tenants  # noqa: E402
 
-try:  # 로그인 웹서비스(PR #77)와 경보 묶음(PR #78)이 들어간 코드에서만 끝까지 돈다
+try:  # 로그인 웹서비스(PR #77)와 끊김 경보 조직 연결이 들어간 코드에서 돈다. 경보 묶음(PR #78)은 있으면 함께 본다
     from logsight import accounts as acc  # noqa: E402
 except ImportError:
     acc = None
-if acc is None or not hasattr(al.Options, "group_s") or not hasattr(al.Options, "heartbeat_account"):
-    sys.exit("이 점검은 로그인 웹서비스(#77)·경보 묶음(#78)·끊김 경보 조직 연결이 모두 들어간 코드에서 돌립니다.")
+if acc is None or not hasattr(al.Options, "heartbeat_account"):
+    sys.exit("이 점검은 로그인 웹서비스(#77)·끊김 경보 조직 연결이 들어간 코드에서 돌립니다.")
+HAS_GROUP = hasattr(al.Options, "group_s")  # 경보 묶음(#78, FR-41). 없으면 경보마다 보고서 하나
 
 REGION = "ap-northeast-2"
 SHOP, CLUB, STRANGER = "111122223333", "444455556666", "999988887777"
@@ -195,8 +196,8 @@ with mock_aws():
 
     opt = al.Options(logs=[], s3=[f"s3://e2e-log-archive/AWSLogs/{{account}}/CloudTrail/{REGION}/{{date}}/",
                                   "s3://e2e-log-archive/hosts/"],
-                     out=str(ALERTS), use_ai=False, min_severity="medium", group_s=120, orgs=str(cfg / "orgs.json"),
-                     heartbeat="s3://e2e-log-archive/heartbeat/")
+                     out=str(ALERTS), use_ai=False, min_severity="medium", orgs=str(cfg / "orgs.json"),
+                     heartbeat="s3://e2e-log-archive/heartbeat/", **({"group_s": 120} if HAS_GROUP else {}))
     opt.heartbeat_account = SHOP  # 서버 로그 끊김 경보를 한빛 경보로(서버가 한빛 것)
     t0 = time.time()
     done = al.watch(q, opt, sqs=sqs, s3=s3, once=True, wait_s=0, log=lambda s: print("   ", s))
@@ -224,8 +225,12 @@ club_dirs = sorted(p for k, p in reports.items() if k.startswith("security-club/
 un_dirs = sorted(p for k, p in reports.items() if k.startswith("_unassigned/"))
 ct_dirs = [p for p in shop_dirs if "_cloudtrail_" in p.name]
 grp = json.loads((ct_dirs[0] / "alert.json").read_text(encoding="utf-8")) if ct_dirs else {}
-check("C3", "같은 위험 API 3번 → 보고서 1개로 묶임(FR-41)", len(ct_dirs) == 1 and grp.get("group_count") == 3,
-      f"CloudTrail 보고서 {len(ct_dirs)}개, 묶인 수 {grp.get('group_count')}")
+if HAS_GROUP:
+    check("C3", "같은 위험 API 3번 → 보고서 1개로 묶임(FR-41)", len(ct_dirs) == 1 and grp.get("group_count") == 3,
+          f"CloudTrail 보고서 {len(ct_dirs)}개, 묶인 수 {grp.get('group_count')}")
+else:
+    check("C3", "같은 위험 API 3번 → 경보마다 보고서(묶음 #78 없음)", len(ct_dirs) == 3,
+          f"CloudTrail 보고서 {len(ct_dirs)}개")
 run = json.loads((ct_dirs[0] / "run.json").read_text(encoding="utf-8")) if ct_dirs else {}
 rep = json.loads((ct_dirs[0] / "report.json").read_text(encoding="utf-8")) if ct_dirs else {}
 s3_n = sum(x.get("objects", 0) for x in run.get("s3", []))
@@ -240,7 +245,7 @@ check("C10", "서버 로그 전송이 끊기면(web02) 경보·보고서가 생�
       any(p.parent.name == "hanbit-shop" for p in hb_dirs),
       "끊김 경보 폴더: " + (", ".join(f"{p.parent.name}/{p.name}" for p in hb_dirs) or "없음"))
 check("C5", "계정 번호로 조직 폴더가 나뉨(모르는 계정은 _unassigned)",
-      len([p for p in shop_dirs if "_heartbeat_" not in p.name]) == 2 and len(club_dirs) == 1
+      len([p for p in shop_dirs if "_heartbeat_" not in p.name]) == (2 if HAS_GROUP else 4) and len(club_dirs) == 1
       and len([p for p in un_dirs if "_heartbeat_" not in p.name]) == 1,
       f"한빛 {len(shop_dirs)} · 동아리 {len(club_dirs)} · 미지정 {len(un_dirs)}")
 low_skipped = any(d.get("status") == "skipped" and "등급" in d.get("reason", "") for d in done)

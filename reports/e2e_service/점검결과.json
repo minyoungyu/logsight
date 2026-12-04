@@ -1,8 +1,8 @@
 {
- "at": "2026-12-04T01:17:06Z",
+ "at": "2026-12-04T14:47:01Z",
  "ok": 19,
  "total": 19,
- "watch_s": 2.29,
+ "watch_s": 1.96,
  "checks": [
   {
    "id": "C1",
@@ -14,7 +14,7 @@
    "id": "C2",
    "what": "처리·건너뜀 메시지는 모두 지워짐",
    "ok": true,
-   "detail": "남음 0, 처리 중 0, 결과 ['done', 'skipped', 'done', 'done', 'done', 'done', 'skipped']"
+   "detail": "남음 0, 처리 중 0, 결과 ['done', 'done', 'done', 'done', 'done', 'done', 'done', 'skipped', 'skipped']"
   },
   {
    "id": "C2b",
@@ -24,15 +24,15 @@
   },
   {
    "id": "C3",
-   "what": "같은 위험 API 3번 → 보고서 1개로 묶임(FR-41)",
+   "what": "같은 위험 API 3번 → 경보마다 보고서(묶음 #78 없음)",
    "ok": true,
-   "detail": "CloudTrail 보고서 1개, 묶인 수 3"
+   "detail": "CloudTrail 보고서 3개"
   },
   {
    "id": "C4",
    "what": "경보 시각 기준으로 S3 CloudTrail 로그를 읽고 사건을 만듦",
    "ok": true,
-   "detail": "S3 파일 2개, 이벤트 37건, 사건 2건, 수신→보고서 0.0초"
+   "detail": "S3 파일 2개, 이벤트 35건, 사건 2건, 수신→보고서 0.0초"
   },
   {
    "id": "C4b",
@@ -44,13 +44,13 @@
    "id": "C10",
    "what": "서버 로그 전송이 끊기면(web02) 경보·보고서가 생기고 조직 화면에 보일 자리에 들어감",
    "ok": true,
-   "detail": "끊김 경보 폴더: hanbit-shop/20261204_011706_heartbeat_836cc3da"
+   "detail": "끊김 경보 폴더: hanbit-shop/20261204_144701_heartbeat_836cc3da"
   },
   {
    "id": "C5",
    "what": "계정 번호로 조직 폴더가 나뉨(모르는 계정은 _unassigned)",
    "ok": true,
-   "detail": "한빛 3 · 동아리 1 · 미지정 1"
+   "detail": "한빛 5 · 동아리 1 · 미지정 1"
   },
   {
    "id": "C5b",
@@ -62,25 +62,25 @@
    "id": "C6",
    "what": "조직별 디스코드로 경보마다 알림 1개, 대시보드 짧은 주소 포함",
    "ok": true,
-   "detail": "한빛 카드 3 · 동아리 카드 1 · 주소 3개 · 미지정 경보 알림 0"
+   "detail": "한빛 카드 5 · 동아리 카드 1 · 주소 5개 · 미지정 경보 알림 0"
   },
   {
    "id": "C7",
    "what": "로그인 뒤 현황판·경보 목록에 방금 경보가 보임",
    "ok": true,
-   "detail": "현황판 200, 목록 200, 보인 경보 2/2"
+   "detail": "현황판 200, 목록 200, 보인 경보 4/4"
   },
   {
    "id": "C7b",
    "what": "알림의 짧은 주소 → 조직 경보 화면 → 보고서가 열림",
    "ok": true,
-   "detail": "[(303, '/o/hanbit-shop/alerts/20261204_011706_cloudtrail_6c994ec7'), (303, '/o/hanbit-shop/alerts/20261204_011706_heartbeat_836cc3da'), (303, '/o/hanbit-shop/alerts/20261204_011707_guardduty_06c0308c')]"
+   "detail": "[(303, '/o/hanbit-shop/alerts/20261204_144701_cloudtrail_41c5abe6'), (303, '/o/hanbit-shop/alerts/20261204_144701_cloudtrail_77928367'), (303, '/o/hanbit-shop/alerts/20261204_144701_cloudtrail_9d10c0dd'), (303, '/o/hanbit-shop/alerts/20261204_144701_guardduty_06c0308c'), (303, '/o/hanbit-shop/alerts/20261204_144701_heartbeat_836cc3da')]"
   },
   {
    "id": "C7c",
    "what": "로그인 없이 경보 주소를 열면 로그인으로 보냄",
    "ok": true,
-   "detail": "303 /login?next=/o/hanbit-shop/alerts/20261204_011706_cloudtrail_6c994ec7"
+   "detail": "303 /login?next=/o/hanbit-shop/alerts/20261204_144701_cloudtrail_41c5abe6"
   },
   {
    "id": "C8",
