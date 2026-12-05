@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import os
+import random
 import secrets
 import shutil
 import threading
@@ -29,6 +30,7 @@ from .trial_scenarios import ORDER
 
 ENV = "LOGSIGHT_TRIAL"
 MAX_ORGS = 300
+MAX_PRESSES = 40  # 체험 조직 하나에서 '테스트 실행'을 누를 수 있는 횟수(디스크 보호, 8가지를 다섯 바퀴)
 PER_IP_HOUR = 10
 EMAIL_DOMAIN = "trial.logfinder.invalid"  # 실제로 메일이 갈 수 없는 예약 도메인(RFC 2606)
 BUTTON_NOTE = ("서버에 미리 넣어 둔 로그(CloudTrail·VPC Flow·ALB·SSH)와 합성 GuardDuty 경보를 실제 분석 엔진이 지금 돌립니다. "
@@ -56,6 +58,7 @@ class Trials:
         self.acc.orgs = ten.orgs  # 조직을 실행 중에 더하므로 계정 쪽도 같은 목록을 본다
         self._made: deque[tuple[float, str]] = deque()  # (만든 시각, 조직 id) 오래된 순
         self._by_ip: dict[str, deque[float]] = {}
+        self._order: dict[str, list[int]] = {}  # 체험 조직마다 무작위로 섞은 테스트 순서
         self._lock = threading.Lock()
 
     def _rate_ok(self, ip: str) -> bool:
@@ -72,6 +75,7 @@ class Trials:
         while len(self._made) >= self.max_orgs:
             _, old = self._made.popleft()
             self.ten.orgs.pop(old, None)
+            self._order.pop(old, None)
             shutil.rmtree(self.ten.alerts_dir(self.root, old), ignore_errors=True)
 
     def start(self, ip: str | None = None) -> tuple[str, str, str]:
@@ -98,11 +102,19 @@ class Trials:
         return sum(1 for p in dest.iterdir() if p.is_dir()) if dest.is_dir() else 0
 
     def next_scenario(self, org_id: str) -> tuple[str, str, int] | None:
-        """다음 '테스트 실행'이 들여올 공격 (키, 이름, 몇 번째). 다 봤으면 None."""
+        """다음 '테스트 실행'이 들여올 상황 (키, 이름, 이번 바퀴에서 몇 번째). 상한에 닿았으면 None.
+        한 바퀴(8가지)는 겹치지 않고, 다 돌면 새로 섞어 다시 돈다(바퀴가 바뀔 때 직전 것과 같은 게 바로 오지 않게)."""
         n = self._n(org_id)
-        if n >= len(ORDER):
+        if n >= MAX_PRESSES:
             return None
-        return (ORDER[n][0], ORDER[n][1], n + 1)
+        order = self._order.setdefault(org_id, [])
+        while len(order) <= n:
+            nxt = random.sample(range(len(ORDER)), len(ORDER))
+            if order and nxt[0] == order[-1]:
+                nxt.append(nxt.pop(0))
+            order += nxt
+        k = order[n]
+        return (ORDER[k][0], ORDER[k][1], n % len(ORDER) + 1)
 
     def attack(self, org_id: str) -> str:
         """누를 때마다 다른 공격 경보 하나를 이 조직에 만든다(실제 분석 코드로 지금 분석). 들어온 공격 이름."""
@@ -110,7 +122,7 @@ class Trials:
             raise TrialError("체험 조직이 아닙니다.")
         nxt = self.next_scenario(org_id)
         if not nxt:
-            raise TrialError(f"준비된 공격 {len(ORDER)}가지를 모두 받았습니다. 새 체험 계정을 만들면 처음부터 다시 볼 수 있습니다.")
+            raise TrialError(f"이 체험 조직에서는 테스트를 {MAX_PRESSES}번까지 할 수 있습니다. 새 체험 계정을 만들어 주세요.")
         dest = self.ten.alerts_dir(self.root, org_id)
         dest.mkdir(parents=True, exist_ok=True)
         self._close_previous(dest)

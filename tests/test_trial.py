@@ -105,22 +105,53 @@ class AttackButtonTests(unittest.TestCase):
         from logsight import trial
         lvl = re.compile(r"data-role=level>([^<]+)<")
         levels = []
-        for key, name, want in trial.ORDER:  # 누를 때마다 다른 상황, 현황판은 이번 상황의 위험도(위험·주의 둘 다 나옴)
+        want_of = {name: want for _, name, want in trial.ORDER}
+        nxt = re.compile(r"다음 테스트\(\d+/\d+\): <b>([^<]+)</b>")
+        seen = []
+        for _ in trial.ORDER:  # 누를 때마다 다른 상황(순서는 조직마다 무작위), 현황판은 이번 상황의 위험도
+            name = nxt.search(c.get(f"/o/{org}").text).group(1)
             r = c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN, follow_redirects=False)
-            self.assertEqual(r.status_code, 303, key)
+            self.assertEqual(r.status_code, 303, name)
             got = lvl.search(c.get(f"/o/{org}").text).group(1)
-            self.assertEqual(got, want, key)
+            self.assertEqual(got, want_of[name], name)
             levels.append(got)
+            seen.append(name)
+        self.assertEqual(sorted(seen), sorted(want_of))  # 8가지가 겹치지 않고 모두
         self.assertEqual(set(levels), {"위험", "주의"})
         page = c.get(f"/o/{org}/alerts?show=all").text
         for t in ("InstanceCredentialExfiltration", "쇼핑몰", "AuthorizeSecurityGroupIngress", "SSHBruteForce", "포트 스캔",
                   "스캐너", "ConsoleLogin"):
             self.assertTrue(t in page, t)
-        self.assertTrue("모두 받았습니다" in c.get(f"/o/{org}").text)
-        self.assertEqual(c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN).status_code, 429)
+        self.assertTrue(re.search(r"다음 테스트\(1/8\)", c.get(f"/o/{org}").text))  # 다 돌면 새로 섞어 다시
         normal = _load_app(False, {"LOGSIGHT_TRIAL": "0"})
         self.assertEqual(normal.post("/o/default/trial/attack", headers=ORIGIN).status_code, 404)
         self.assertNotIn("trial-attack", normal.get("/o/default").text)
+
+
+class RandomTests(unittest.TestCase):
+    def test_order_and_details_vary(self):
+        """TC-TRIAL-06: 체험 조직마다 테스트 순서가 다르고, 같은 장면도 공격자 IP가 매번 바뀐다."""
+        import tempfile
+
+        from logsight import accounts, tenants, trial, trial_scenarios
+        ten = tenants.Tenants({}, [], legacy=False)
+        t = trial.Trials(ten, accounts.Accounts(":memory:"), Path(tempfile.mkdtemp()), lambda r, k: None, per_ip_hour=99)
+        orders = set()
+        for _ in range(6):
+            org = t.start("1.2.3.4")[2]
+            t.next_scenario(org)
+            orders.add(tuple(t._order[org]))
+        self.assertGreater(len(orders), 1)  # 조직마다 순서가 다름(6개가 모두 같을 확률 (1/8!)^5)
+        for n in range(3 * len(trial.ORDER)):  # 한 바퀴 안에서는 겹치지 않고, 바퀴가 바뀌어도 바로 같은 게 오지 않음
+            (t.root / org / f"a{n}").mkdir(parents=True)
+            t.next_scenario(org)
+        o = t._order[org]
+        for b in range(3):
+            self.assertEqual(sorted(o[b * 8:(b + 1) * 8]), list(range(8)))
+        self.assertTrue(all(o[i] != o[i + 1] for i in range(len(o) - 1)))
+        ips = {trial_scenarios.rand_ip() for _ in range(20)}
+        self.assertGreater(len(ips), 5)
+        self.assertTrue(all(ip.startswith(("203.0.113.", "198.51.100.")) for ip in ips))
 
 
 class EvictTests(unittest.TestCase):

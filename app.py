@@ -647,7 +647,7 @@ def _dpage(ctx: dict, html: str) -> HTMLResponse:
                    f"<input type=hidden name=csrf value='{escape(ctx['csrf'])}'>"
                    f"<button class='btn {'' if 'data-role=go' in html else 'pri '}lg' data-role=trial-attack title='{escape(trial.BUTTON_NOTE)}'>{sv_zap()} 테스트 실행</button></form>")
             tag = (f"다음 테스트({nxt[2]}/{len(trial.ORDER)}): <b>{escape(nxt[1])}</b> · " if nxt
-                   else f"준비된 공격 {len(trial.ORDER)}가지를 모두 받았습니다 · ")
+                   else f"테스트를 {trial.MAX_PRESSES}번 모두 했습니다. 새 체험 계정을 만들어 주세요 · ")
             if not nxt:
                 btn = ""
             html = html.replace("<div class=rk-act>", f"<p class='t3 xs' data-role=trial-only style='margin:10px 0 0'>"
