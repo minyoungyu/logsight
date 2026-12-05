@@ -528,16 +528,10 @@ def _sample_root() -> Path:
     return _sample_dir[0]
 
 
-def _analyze_sample(root: Path, fresh: bool = False) -> None:
-    """합성 GuardDuty 경보를 샘플 로그로 지금 실제로 분석해 root 아래 경보 폴더 하나를 만든다(AI 끔).
-    fresh: 체험 버튼처럼 여러 번 만들 때 경보 id를 새로 붙여 '같은 경보 다시 옴(묶음)'으로 걸러지지 않게 한다."""
-    import dataclasses
-    import secrets
-
+def _analyze_sample(root: Path) -> None:
+    """합성 GuardDuty 경보를 샘플 로그로 지금 실제로 분석해 root 아래 경보 폴더 하나를 만든다(AI 끔)."""
     from logsight import alert as al
     ev = al.parse_event(json.loads(SAMPLE_ALERT.read_text(encoding="utf-8")))
-    if fresh:
-        ev = dataclasses.replace(ev, id=f"{ev.id}-trial-{secrets.token_hex(4)}")
     with _Syslog(year=2026):
         al.handle(ev, al.Options(logs=[str(ROOT / "demo")], out=str(root), use_ai=False))
 
@@ -545,10 +539,7 @@ def _analyze_sample(root: Path, fresh: bool = False) -> None:
 def _trial_alert(root: Path, key: str) -> None:
     """체험 '테스트 실행': 공격 종류마다 저장소에 든 로그로 실제 분석(logsight/trial_scenarios.py)."""
     from logsight import trial_scenarios
-    if key == "key":
-        _analyze_sample(root, fresh=True)
-    else:
-        trial_scenarios.RUN[key](root)
+    trial_scenarios.RUN[key](root)
 
 
 TRIALS = trial.Trials(TENANTS, ACCOUNTS, ALERTS_DIR, _trial_alert) if TRIAL and ACCOUNTS else None

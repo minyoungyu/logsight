@@ -154,6 +154,31 @@ class RandomTests(unittest.TestCase):
         self.assertTrue(all(ip.startswith(("203.0.113.", "198.51.100.")) for ip in ips))
 
 
+class PathVaryTests(unittest.TestCase):
+    def test_graph_differs_each_press(self):
+        """TC-TRIAL-07: 같은 장면을 다시 눌러도 공격 경로(출발지·노린 자원·어디까지 갔나)가 달라지고, 위험도는 그대로다."""
+        import random
+        import tempfile
+
+        from logsight import board, trial_scenarios as ts
+        random.seed(7)
+
+        def graph(key):
+            with tempfile.TemporaryDirectory() as d:
+                ts.RUN[key](Path(d))
+                b = board.collect(d)
+                return (board.risk(b)["label"], frozenset(x["ip"] for x in b["links_ip_res"]),
+                        frozenset(x["res"] for x in b["links_ip_res"]), frozenset(x["stage"] for x in b["links_res_stage"]))
+        for key in ("key", "ssh", "scan", "sg"):
+            runs = [graph(key) for _ in range(4)]
+            self.assertEqual({r[0] for r in runs}, {"위험"}, key)
+            self.assertEqual(len({r[1] for r in runs}), 4, key)   # 출발지가 매번 다름
+            self.assertGreaterEqual(len({r[2] for r in runs}), 3, key)  # 노린 자원(서버·역할·경로·사용자)도 거의 매번 다름
+        stages = {graph(k)[3] for k in ("key", "sg") for _ in range(6)}
+        self.assertGreater(len(stages), 2)  # '어디까지 갔나'도 회차마다 다름(계정·키 탈취 / 뒷문 / 유출 / 피해 …)
+        self.assertNotIn("i-0abc123def456", str(graph("key")))  # 샘플 서버 id가 그대로 보이지 않음
+
+
 class EvictTests(unittest.TestCase):
     def test_oldest_org_removed_at_cap(self):
         """TC-TRIAL-05: 체험 조직 수 상한에 닿으면 가장 오래된 조직과 그 경보 폴더를 지운다."""
