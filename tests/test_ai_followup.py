@@ -85,5 +85,15 @@ class AiFollowup(unittest.TestCase):
         self.assertIn("꺼짐", cs.ai_stage_text(False, None))
 
 
+class DataNote(unittest.TestCase):
+    def test_note_only_when_set(self):
+        with mock.patch.dict(os.environ, {"LOGSIGHT_DATA_NOTE": "문서용 예약 대역 <b>"}):
+            html = cs.page("t", "<main></main>")
+        self.assertIn("data-role=srcnote", html)
+        self.assertIn("&lt;b&gt;", html)  # 글자는 이스케이프
+        with mock.patch.dict(os.environ, {"LOGSIGHT_DATA_NOTE": ""}):
+            self.assertNotIn("data-role=srcnote", cs.page("t", "<main></main>"))
+
+
 if __name__ == "__main__":
     unittest.main()

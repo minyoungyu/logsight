@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import os
 from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
@@ -152,10 +153,16 @@ document.addEventListener("click",()=>tip.classList.remove("on"));addEventListen
 })();</script>"""
 
 
+def data_note() -> str:
+    """데이터 출처 한 줄(LOGSIGHT_DATA_NOTE). 시연처럼 재현 데이터를 쓸 때 주소·계정 번호가 왜 예시 대역인지 화면에 밝힌다."""
+    t = os.environ.get("LOGSIGHT_DATA_NOTE", "").strip()
+    return f"<footer class=srcnote data-role=srcnote><b>데이터 출처</b> · {e(t)}</footer>" if t else ""
+
+
 def page(title: str, body: str, banner: str = "", script: bool = True) -> str:
     bn = (f"<div class=demo data-role=demo><b>합성 샘플</b><span>· {e(banner)}</span></div>" if banner else "")
     return (HEAD.replace("{title}", e(title)).replace("{css}", CSS)
-            + f"<body class='{'has-bn' if banner else ''}'>{bn}{body}"
+            + f"<body class='{'has-bn' if banner else ''}'>{bn}{body}{data_note()}"
             + f"<div class=toast id=toast role=status aria-live=polite>{sv('check')}<span id=toastmsg></span></div>"
             + (JS if script else "") + "</body></html>")
 

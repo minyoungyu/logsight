@@ -40,6 +40,11 @@ sys.path.insert(0, str(ROOT))
 
 ACCT, REGION = "111122223333", "ap-northeast-2"
 ATTACKER = "203.0.113.66"
+# 화면 아래 '데이터 출처' 한 줄(합성 데이터로 오해받지 않게, 무엇이 실제고 무엇이 예시인지 그대로 밝힌다)
+DATA_NOTE = ("시연용 재현 데이터입니다. 웹 로그는 실습 쇼핑몰(nginx·PHP)에 실제 요청을 보내 남은 접속 로그를 지금 시각으로 옮긴 것입니다. "
+             "공격 주소는 실제 남의 주소를 쓰지 않도록 문서용 예약 대역(RFC 5737: 192.0.2.0/24·198.51.100.0/24·203.0.113.0/24)을, "
+             "AWS 계정 번호는 AWS 문서 예시 번호(111122223333)를 썼고, AWS 쪽 경보·대기열·로그 보관은 가짜 AWS(moto)입니다. "
+             "탐지·판정 코드는 실제 운영과 같습니다.")
 PEOPLE = [("censerd001@hanbit.example", "censerd001", "expert", "admin"), ("censerd002@hanbit.example", "censerd002", "simple", "viewer"),
           ("censerd003@hanbit.example", "censerd003", "simple", "triage")]
 
@@ -209,7 +214,7 @@ def main(argv: list[str] | None = None) -> int:
     webhook = os.environ.get("DEMO_DISCORD_WEBHOOK")
     pws = prepare(out, a.port, webhook, hook.server_port)
 
-    env = {**os.environ, "LOGSIGHT_DEMO": "0", "LOGSIGHT_DB": str(out / "accounts.db"), "LOGSIGHT_ORGS": str(out / "orgs.json"),
+    env = {**os.environ, "LOGSIGHT_DATA_NOTE": DATA_NOTE, "LOGSIGHT_DEMO": "0", "LOGSIGHT_DB": str(out / "accounts.db"), "LOGSIGHT_ORGS": str(out / "orgs.json"),
            "LOGSIGHT_ALERTS_DIR": str(out / "alerts"), "LOGSIGHT_BOARD_POLL_S": str(a.poll)}
     env.pop("LOGSIGHT_TOKEN", None)
     srv = subprocess.Popen([sys.executable, "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", str(a.port)],

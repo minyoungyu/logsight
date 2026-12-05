@@ -445,3 +445,7 @@ details.fullwrap>summary h2{display:inline}
 details.evmore[open]>summary{display:none}
 /* 구성원 추가 폼: 고르기 칸을 입력칸과 같은 폭·높이로(화살표만 오른쪽 끝에 떨어져 보이던 문제) */
 .fld .sel{display:block;width:100%}.fld .sel select{width:100%;height:50px;border-radius:12px;background:var(--surface);box-shadow:var(--shadow)}
+/* 데이터 출처 한 줄(시연 데이터일 때) */
+.srcnote{max-width:1160px;margin:0 auto;padding:14px 20px calc(20px + var(--sb));font-size:13px;line-height:1.6;color:var(--text3)}
+@media (min-width:960px){.srcnote{padding-left:288px}}
+.has-dock .srcnote{padding-bottom:calc(180px + var(--sb))}
