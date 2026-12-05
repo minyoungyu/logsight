@@ -69,9 +69,9 @@ _AP = re.compile(r"\[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})
 _SL = re.compile(r"^(\w{3})\s+(\d+)\s+(\d{2}):(\d{2}):(\d{2})")
 
 
-def _write_web_logs(weblogs: Path) -> None:
-    """실제 쇼핑몰 공격 로그(samples/web)를 '지금' 시각으로 당겨 weblogs 폴더에 넣는다."""
-    now = datetime.now(timezone.utc).replace(microsecond=0)
+def _write_web_logs(weblogs: Path, now: datetime | None = None) -> None:
+    """실제 쇼핑몰 공격 로그(samples/web)를 '지금'(또는 now) 시각으로 당겨 weblogs 폴더에 넣는다."""
+    now = (now or datetime.now(timezone.utc)).replace(microsecond=0)
     src = ROOT / "samples/web/logs"
     acc = (src / "shopmall_access.log").read_text(encoding="utf-8").splitlines()
 
@@ -162,8 +162,15 @@ button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:wait}
 <button class=reset onclick="go('reset',this)">현황판을 ‘정상’으로 되돌리기</button>
 <div class=hint>대시보드는 __POLL__초마다 새 경보를 확인합니다. 공격 뒤 ‘새 소식’ 띠가 뜨면 새로 고침하세요.</div>
 <div class=log id=log>준비됐습니다. ① 버튼을 누르면 시작합니다.</div>
+<div class=hint id=ai></div>
 <script>
-const log=document.getElementById('log');
+const log=document.getElementById('log'),aiEl=document.getElementById('ai');
+async function ai(){try{const j=(await (await fetch('/status')).json()).ai;
+ aiEl.textContent=j.state==='off'?'2차 AI 판정: 꺼짐(API 키 없음) — 1차 규칙 판정만 보입니다':
+ j.state==='warming'?'AI 준비 중 '+j.done+'/'+j.total+' — 끝나면 2차 AI 판정이 버튼 뒤 바로 뜹니다':
+ j.state==='ready'?'AI 준비 끝 — ③·①·② 모두 2차 AI 판정이 바로 뜹니다':'AI 준비 일부 실패('+j.error+') — 실패한 공격은 2~3분 걸립니다';
+ if(j.state==='warming')setTimeout(ai,5000);}catch(e){}}
+ai();
 async function go(a,btn){
  const all=[...document.querySelectorAll('button')];all.forEach(b=>b.disabled=true);
  const t0=performance.now();
@@ -187,6 +194,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--poll", type=int, default=3, help="현황판이 새 경보를 확인하는 간격(초)")
     ap.add_argument("--no-browser", action="store_true", help="브라우저를 자동으로 열지 않음(시험용)")
     ap.add_argument("--cli", action="store_true", help="조종판 대신 터미널 엔터로 진행")
+    ap.add_argument("--no-ai-ready", action="store_true", help="키가 있어도 시작할 때 AI를 미리 돌려 두지 않음")
     a = ap.parse_args(argv)
     for k in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):
         os.environ.pop(k, None)
@@ -254,6 +262,8 @@ def main(argv: list[str] | None = None) -> int:
                          s3=[f"s3://stage-log-archive/AWSLogs/{{account}}/CloudTrail/{REGION}/{{date}}/"],
                          env=str(ROOT / "samples/demo/environment.json"), out=str(out / "alerts"), use_ai=False,
                          orgs=str(out / "orgs.json"), min_severity="medium")
+        if os.environ.get("ANTHROPIC_API_KEY") and not a.no_ai_ready:
+            os.environ["LOGSIGHT_AI_CACHE"] = str(out / "ai_cache")  # 같은 입력이면 미리 받은 AI 답을 다시 씀(logsight/aicache.py)
         if hasattr(opt, "ai_followup"):  # 키가 있으면 1차 규칙 보고서를 바로 보이고 2차 AI 판정이 1~2분 뒤 같은 화면을 갱신
             opt.ai_followup = bool(os.environ.get("ANTHROPIC_API_KEY"))
         if hasattr(opt, "group_s"):
@@ -294,25 +304,23 @@ def main(argv: list[str] | None = None) -> int:
               "ipRanges": {"items": [{"cidrIp": "0.0.0.0/0"}]}}]}}
         gd_tmpl = json.loads((ROOT / "samples/alerts/guardduty_event.json").read_text(encoding="utf-8"))
 
-        def attack_sg() -> dict:
-            t = datetime.now(timezone.utc).replace(microsecond=0)
+        # 공격 시각을 시연 시작 시각(now)에 고정한다. 같은 입력이면 시작할 때 미리 돌려 둔 AI 답을 그대로 다시 쓸 수 있다(AI 준비).
+        def sg_body() -> dict:
+            t = now
             d = ct("AuthorizeSecurityGroupIngress", t, sg)
-            return scene("보안그룹 22번 전 세계 개방", {"version": "0", "id": f"stage-sg-{t:%H%M%S}",
-                         "detail-type": "AWS API Call via CloudTrail", "source": "aws.ec2", "account": ACCT,
-                         "time": iso(t), "region": REGION, "detail": d})
+            return {"version": "0", "id": f"stage-sg-{t:%H%M%S}", "detail-type": "AWS API Call via CloudTrail",
+                    "source": "aws.ec2", "account": ACCT, "time": iso(t), "region": REGION, "detail": d}
 
-        def attack_gd() -> dict:
-            t = datetime.now(timezone.utc).replace(microsecond=0)
+        def gd_body() -> dict:
+            t = now
             g = json.loads(json.dumps(gd_tmpl))
             g["time"] = g["detail"]["createdAt"] = g["detail"]["updatedAt"] = iso(t)
             g["account"] = g["detail"]["accountId"] = ACCT
             g["detail"]["id"] = f"stage-gd-{t:%H%M%S}"
-            return scene("GuardDuty 높음: 탈취 키가 AWS 밖에서 사용", g)
+            return g
 
-        def attack_web() -> dict:
-            """실제 쇼핑몰(바이트마트) 공격: GuardDuty 경보를 계기로 웹서버·SSH·CloudTrail 로그를 함께 분석해 침해 사건으로."""
-            _write_web_logs(weblogs)
-            t = datetime.now(timezone.utc).replace(microsecond=0)
+        def web_body() -> dict:
+            t = now
             g = json.loads(json.dumps(gd_tmpl))
             g["time"] = g["detail"]["createdAt"] = g["detail"]["updatedAt"] = iso(t)
             g["account"] = g["detail"]["accountId"] = ACCT
@@ -321,7 +329,44 @@ def main(argv: list[str] | None = None) -> int:
             g["detail"]["severity"] = 8
             g["detail"]["title"] = "쇼핑몰 웹서버에 악성 IP 다수 접근"
             g["detail"]["service"] = {"eventFirstSeen": iso(t - timedelta(minutes=10)), "eventLastSeen": iso(t)}
-            return scene("쇼핑몰 공격: GuardDuty 경보 → 웹·서버·AWS 로그 종합 분석으로 침해 확인", g)
+            return g
+
+        def attack_sg() -> dict:
+            return scene("보안그룹 22번 전 세계 개방", sg_body())
+
+        def attack_gd() -> dict:
+            return scene("GuardDuty 높음: 탈취 키가 AWS 밖에서 사용", gd_body())
+
+        def attack_web() -> dict:
+            """실제 쇼핑몰(바이트마트) 공격: GuardDuty 경보를 계기로 웹서버·SSH·CloudTrail 로그를 함께 분석해 침해 사건으로."""
+            _write_web_logs(weblogs, now)
+            return scene("쇼핑몰 공격: GuardDuty 경보 → 웹·서버·AWS 로그 종합 분석으로 침해 확인", web_body())
+
+        ai_state = {"state": "off", "done": 0, "total": 0, "error": ""}
+
+        def warm_ai() -> None:
+            """AI 준비: 무대에서 누를 공격과 글자 하나까지 같은 입력으로 AI를 미리 한 번 돌려 답을 저장해 둔다.
+            ③을 먼저(가장 중요), 그다음 ①·②. ③ 웹 로그는 따로 둔 폴더에 같은 이름으로 쓴다(무대 쪽 폴더를 건드리지 않게)."""
+            from dataclasses import replace
+            warm_web = out / "warm_web"
+            _write_web_logs(warm_web, now)
+            plan = [(web_body(), [str(warm_web)]), (sg_body(), [str(weblogs)]), (gd_body(), [str(weblogs)])]
+            ai_state.update(state="warming", total=len(plan))
+            for body, logs in plan:
+                try:
+                    wopt = replace(opt, out=str(out / "warm"), orgs=None, use_ai=True, logs=logs,
+                                   **({"ai_followup": False} if hasattr(opt, "ai_followup") else {}))
+                    al.handle(al.parse_event(body), wopt, s3=s3)
+                except Exception as exc:  # noqa: BLE001 — 준비가 실패해도 시연은 1차 규칙 판정으로 그대로
+                    ai_state["error"] = f"{type(exc).__name__}"
+                ai_state["done"] += 1
+            ai_state["state"] = "ready" if not ai_state["error"] else "partial"
+            print(f"  AI 준비 {'끝' if not ai_state['error'] else '일부 실패(' + ai_state['error'] + ')'}: "
+                  "이제 ①②③을 누르면 2차 AI 판정이 바로 뜹니다(③ 다음 ①을 누르면 ①은 다시 AI를 부릅니다)")
+
+        if os.environ.get("ANTHROPIC_API_KEY") and not a.no_ai_ready:
+            threading.Thread(target=warm_ai, daemon=True, name="ai-warm").start()
+            print("  AI 준비 시작: 같은 공격으로 AI를 미리 돌려 둡니다(몇 분). 끝나기 전에 누르면 평소처럼 2~3분 걸립니다")
 
         def reset() -> dict:
             """공격 경보를 지워 현황판을 '정상'으로 되돌린다(어제 끝낸 경보는 남긴다)."""
@@ -374,6 +419,8 @@ def main(argv: list[str] | None = None) -> int:
             def do_GET(self):
                 if self.path in ("/", "/index.html"):
                     self._send(200, panel, "text/html")
+                elif self.path == "/status":
+                    self._send(200, json.dumps({"ai": ai_state}, ensure_ascii=False))
                 else:
                     self._send(404, "{}")
 

@@ -435,6 +435,11 @@ def make_ai_summary(root: str | Path, model: str | None = None, now: datetime | 
 
 
 def _call_claude(payload: dict, model: str) -> str:
+    from .aicache import cached
+    return cached("board", model, payload, lambda: _call_claude_live(payload, model))  # 시연 준비용 기록·재생(기본 꺼짐)
+
+
+def _call_claude_live(payload: dict, model: str) -> str:
     import anthropic
 
     from .aisend import announce
