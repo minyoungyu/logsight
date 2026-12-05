@@ -220,7 +220,7 @@ def send_webhook(c: dict, msg: dict) -> dict:
 EMAIL_FOOTER = (
     "\n\n─────────────\n"
     f"이 메일은 귀사가 이용 중인 {PRODUCT_NAME} 보안 분석이 AWS 보안 경보를 받아 자동으로 보낸 정보성 알림입니다. "
-    f"광고가 아니며, 수신 담당자 변경은 {PRODUCT_NAME} 설정(notify.json)에서 합니다.\n"
+    f"광고가 아니며, 수신 담당자 변경은 {PRODUCT_NAME} 대시보드 '설정 > 알림' 또는 notify.json에서 합니다.\n"
     "첨부한 보고서는 IP·키를 일부 가린(마스킹) 분석 결과이며, 원본 로그는 들어 있지 않습니다."
 )
 

@@ -367,13 +367,18 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
                 "inputs": paths, "s3": fetched, "env": env_path, "env_note": env_note,
                 "n_events": result["n_events"], "n_incidents": result["n_incidents"],
                 "response": resp and {k: resp[k] for k in ("status", "mode", "deadline")}}
-    if opt.notify:
+    from .notify_ui import channels as ui_channels
+    ui = ui_channels(Path(opt.out))  # 대시보드 '설정 > 알림'에서 켠 디스코드·Gmail(다음 경보부터 바로 적용)
+    if opt.notify or ui:
         from . import notify as nt
-        try:
-            channels = nt.load_config(opt.notify)
-            run_info["notify_channels"] = nt.send_all(channels, nt.build(alert.summary(), result, out, resp, link))
-        except (OSError, ValueError) as exc:
-            run_info["notify_channels"] = [{"ok": False, "error": f"설정 오류: {exc}"}]
+        channels, errs = [], []
+        if opt.notify:
+            try:
+                channels = nt.load_config(opt.notify)
+            except (OSError, ValueError) as exc:
+                errs = [{"ok": False, "error": f"설정 오류: {exc}"}]
+        sent = nt.send_all(channels + ui, nt.build(alert.summary(), result, out, resp, link)) if channels or ui else []
+        run_info["notify_channels"] = errs + sent
     if opt.notify_cmd:
         run_info["notify"] = notify(opt.notify_cmd, out, alert)
     follow = opt.ai_followup and not opt.use_ai and bool(os.environ.get("ANTHROPIC_API_KEY"))
