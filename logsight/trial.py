@@ -1,0 +1,85 @@
+"""공개 체험 서버(LOGSIGHT_TRIAL=1): 심사위원·처음 보는 사람이 가입부터 직접 눌러 보게 한다.
+
+보기 전용 데모(LOGSIGHT_DEMO=1)와 달리 로그인·조직·경보 처리·구성원 관리·설정·로그 올려 분석까지 실제 코드가 돈다.
+대신 아래를 막는다.
+- AI: 서버 시작 때 ANTHROPIC_API_KEY를 지운다(누가 와도 우리 키로 비용이 나가지 않음). 분석은 규칙 기반만.
+- 외부 발송: 알림 '시험 보내기'를 받지 않는다(이 서버가 남의 웹훅·메일로 스팸을 보내는 통로가 되지 않게).
+- 남용: IP당 1시간 체험 계정 수, 전체 체험 조직 수에 상한. 넘치면 가장 오래된 체험 조직부터 지운다.
+- 데이터: 계정 DB와 경보 폴더는 임시 폴더. 무료 서버가 쉬거나 다시 뜨면 모두 사라진다.
+
+체험 시작 = 새 조직 하나 + 그 조직의 관리자 계정 하나. 조직에는 합성 샘플 경보를 복사해 넣어
+처음부터 '경보 처리·조치 기록·경보 끝내기'를 해 볼 수 있게 한다. 다른 체험자의 조직은 보이지 않는다(조직 분리 그대로).
+"""
+from __future__ import annotations
+
+import os
+import secrets
+import shutil
+import threading
+import time
+from collections import deque
+from pathlib import Path
+from typing import Callable
+
+from . import tenants
+
+ENV = "LOGSIGHT_TRIAL"
+MAX_ORGS = 300
+PER_IP_HOUR = 10
+EMAIL_DOMAIN = "trial.logfinder.invalid"  # 실제로 메일이 갈 수 없는 예약 도메인(RFC 2606)
+NOTE = "체험 서버 · AI 꺼짐 · 외부 알림 발송 안 함 · 서버가 쉬면 데이터가 지워집니다"
+
+
+class TrialError(Exception):
+    pass
+
+
+def enabled(env=os.environ) -> bool:
+    return env.get(ENV) == "1"
+
+
+class Trials:
+    def __init__(self, ten: tenants.Tenants, accounts, alerts_root: str | Path, sample_root: Callable[[], Path],
+                 now: Callable[[], float] = time.time, max_orgs: int = MAX_ORGS, per_ip_hour: int = PER_IP_HOUR):
+        self.ten, self.acc, self.root, self.sample_root = ten, accounts, Path(alerts_root), sample_root
+        self.now, self.max_orgs, self.per_ip_hour = now, max_orgs, per_ip_hour
+        self.acc.orgs = ten.orgs  # 조직을 실행 중에 더하므로 계정 쪽도 같은 목록을 본다
+        self._made: deque[tuple[float, str]] = deque()  # (만든 시각, 조직 id) 오래된 순
+        self._by_ip: dict[str, deque[float]] = {}
+        self._lock = threading.Lock()
+
+    def _rate_ok(self, ip: str) -> bool:
+        q = self._by_ip.setdefault(ip, deque())
+        cut = self.now() - 3600
+        while q and q[0] < cut:
+            q.popleft()
+        if len(q) >= self.per_ip_hour:
+            return False
+        q.append(self.now())
+        return True
+
+    def _evict(self) -> None:
+        while len(self._made) >= self.max_orgs:
+            _, old = self._made.popleft()
+            self.ten.orgs.pop(old, None)
+            shutil.rmtree(self.ten.alerts_dir(self.root, old), ignore_errors=True)
+
+    def start(self, ip: str | None = None) -> tuple[str, str, str]:
+        """체험 조직과 관리자 계정을 만든다. (이메일, 비밀번호, 조직 id)."""
+        with self._lock:
+            if not self._rate_ok(ip or "-"):
+                raise TrialError("체험 계정을 너무 자주 만들었습니다. 1시간 뒤에 다시 해 주세요.")
+            self._evict()
+            tag = secrets.token_hex(4)
+            org_id = f"t-{tag}"
+            org = tenants.Org(org_id, f"체험 조직 {tag[:4].upper()}")
+            dest = self.ten.alerts_dir(self.root, org_id)
+            shutil.copytree(self.sample_root(), dest)
+            self.ten.orgs[org_id] = org
+            self._made.append((self.now(), org_id))
+        email = f"trial-{tag}@{EMAIL_DOMAIN}"
+        pw = secrets.token_urlsafe(15)  # 20자, 사양의 15자 이상
+        u, _ = self.acc.create(email, "체험 사용자", pw, view="simple", must_change=False, actor="trial", ip=ip)
+        self.acc.set_role(u.id, org_id, "admin")
+        self.acc.audit("trial_start", "trial", email, org_id, ip=ip)
+        return email, pw, org_id

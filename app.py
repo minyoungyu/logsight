@@ -17,7 +17,7 @@ from fastapi import UploadFile as FUploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.datastructures import UploadFile
 
-from logsight import accounts, board, console, console_auth, dashboard, normalize, ops, tenants
+from logsight import accounts, board, console, console_auth, dashboard, normalize, ops, tenants, trial
 from logsight.normalize import PARSERS, load_uploads, parse_tz, parse_when
 from logsight.pipeline import run, run_paths
 from logsight.report import render
@@ -29,11 +29,16 @@ from logsight.web.webreport import render as render_web
 # 공개 배포본은 이 모드로만 띄운다(외부 사용자가 올린 로그를 서버에 받지 않기 위함).
 # 데모에서는 API 문서(/docs, /openapi.json)도 끈다(내부 경로·매개변수 구조를 주지 않기 위함).
 DEMO = os.environ.get("LOGSIGHT_DEMO") == "1"
+# 공개 체험 서버(LOGSIGHT_TRIAL=1, logsight/trial.py): 누구나 체험 계정을 만들어 로그인부터 눌러 본다.
+# AI 키를 지우고(비용 0), 외부 알림 발송을 막고, 계정 DB·경보는 임시 폴더에 둔다. 데모 모드가 켜져 있으면 데모가 이긴다.
+TRIAL = trial.enabled() and not DEMO
+if TRIAL:
+    os.environ.pop("ANTHROPIC_API_KEY", None)
 DEMO_MSG = "데모 모드에서는 파일 업로드를 받지 않습니다. 샘플 보고서를 확인하세요."
 app = FastAPI(title="LogFinder",
-              docs_url=None if DEMO else "/docs",
-              redoc_url=None if DEMO else "/redoc",
-              openapi_url=None if DEMO else "/openapi.json")
+              docs_url=None if DEMO or TRIAL else "/docs",
+              redoc_url=None if DEMO or TRIAL else "/redoc",
+              openapi_url=None if DEMO or TRIAL else "/openapi.json")
 ROOT = Path(__file__).parent / "samples"
 WEB_SAMPLE = ROOT / "web" / "profile.json"
 SAMPLES = {
@@ -42,6 +47,8 @@ SAMPLES = {
     "combined": ("8종을 한곳에(GuardDuty, WAF 포함)", ROOT / "combined"),
 }
 MAX_UPLOAD_MB = int(os.environ.get("LOGSIGHT_MAX_UPLOAD_MB", "200"))
+if TRIAL:
+    MAX_UPLOAD_MB = min(MAX_UPLOAD_MB, 20)
 
 # 업로드 보호(사양서 NFR-19). 로그에는 내부 IP·계정 이름·요청 경로가 들어 있고, 분석은 AI 비용을 쓴다.
 # - LOGSIGHT_TOKEN이 없으면: 이 컴퓨터(127.0.0.1·::1)에서 온 업로드만 받는다.
@@ -149,7 +156,7 @@ def _page() -> str:
 
 
 def _bar() -> str:
-    return CONSOLE_BAR.replace("{docs}", "" if DEMO else "<a href='/docs'>API 문서</a>")
+    return CONSOLE_BAR.replace("{docs}", "" if DEMO or TRIAL else "<a href='/docs'>API 문서</a>")
 
 
 def _page_with_back(html: str, back: tuple[str, str] = ("/", "← 다른 로그 분석하기")) -> str:
@@ -205,10 +212,15 @@ def _upload_refusal(request: Request) -> tuple[int, str] | None:
     """업로드(POST)를 받지 않을 이유. 받아도 되면 None."""
     if not _same_origin(request):
         return 403, "다른 사이트에서 보낸 업로드는 받지 않습니다."
-    if request.url.path in ("/login", "/logout") or request.url.path.startswith(("/o/", "/account/")):
+    if request.url.path in ("/login", "/logout", "/trial/start") or request.url.path.startswith(("/o/", "/account/")):
+        if TRIAL and request.url.path.endswith("/settings/notify/test"):
+            return 403, "체험 서버에서는 실제 알림을 보내지 않습니다. 저장·켜고 끄기는 해 볼 수 있습니다."
         # 로그인은 키를 처음 넣는 곳, 조직 화면의 처리 버튼은 경로 함수가 구성원·역할을 직접 확인한다(같은 사이트에서 온 것만)
         return None
-    if TOKEN:
+    if TRIAL:
+        if not _member(request):
+            return 401, "체험 서버에서는 로그인한 뒤에 로그를 올릴 수 있습니다. 로그인 화면에서 체험 계정을 만드세요."
+    elif TOKEN:
         given = request.headers.get("x-logsight-token") or request.cookies.get("logsight_token") or ""
         if not hmac.compare_digest(given.encode(), TOKEN.encode()):
             return 401, "토큰이 필요합니다. 주소 뒤에 ?token=값 을 붙여 한 번 여세요."
@@ -253,7 +265,7 @@ async def _guard(request: Request, call_next):
 @app.get("/healthz")
 def healthz():
     """배포 플랫폼(Lightsail·App Runner 등)의 상태 확인용. 외부 의존성 없이 200만 돌려준다."""
-    return {"status": "ok", "demo": DEMO}
+    return {"status": "ok", "demo": DEMO, "trial": TRIAL}
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -261,6 +273,11 @@ def home():
     if DEMO:  # 업로드 칸을 숨기고 샘플만
         p = _page()
         return p[:p.index("<form")] + f"<div class=demo>{DEMO_MSG}</div>" + p[p.index("</form>") + 7:]
+    if TRIAL:  # 체험 서버: 업로드는 로그인한 체험 계정만
+        p = _page()
+        i = p.index("<form")
+        return p[:i] + ("<div class=demo data-role=trial>체험 서버입니다. <a href='/login'>로그인 화면</a>에서 체험 계정을 만든 뒤 "
+                        "로그를 올리면 규칙 기반으로 분석합니다(AI 꺼짐, 20MB까지).</div>") + p[i:]
     return _page()
 
 
@@ -480,12 +497,17 @@ async def api_web_scan(
 ALERTS_DIR = Path(os.environ.get("LOGSIGHT_ALERTS_DIR") or Path(__file__).parent / "reports" / "alerts")
 ORGS_FILE = os.environ.get("LOGSIGHT_ORGS") or None
 TENANTS = tenants.load(ORGS_FILE) if ORGS_FILE else tenants.legacy(TOKEN, os.environ.get("LOGSIGHT_ORG_NAME") or "내 조직")
+if TRIAL:  # 조직은 체험자가 만들 때마다 실행 중에 더한다. 경보·계정은 임시 폴더(서버가 다시 뜨면 사라짐)
+    import tempfile as _tf
+    _TRIAL_DIR = Path(_tf.mkdtemp(prefix="logsight_trial_"))
+    TENANTS = tenants.Tenants({}, [], legacy=False)
+    ALERTS_DIR = _TRIAL_DIR / "alerts"
 NOTIFY_FILE = os.environ.get("LOGSIGHT_NOTIFY") or None
 # 로그인 웹서비스(사양서 FR-37~40): LOGSIGHT_DB(SQLite 파일)를 주면 구성원은 이메일·비밀번호로 로그인하고,
 # 조직 관리자가 화면에서 구성원·역할을 관리하고 퇴사자의 계정을 끈다(logsight/accounts.py). 조직 목록과 AWS 계정 연결은
 # 지금처럼 orgs.json(없으면 조직 하나)이 정하고, orgs.json의 members(접속 키)는 이 모드에서 쓰지 않는다.
 # 주지 않으면 예전 방식(접속 키·토큰) 그대로다.
-DB_FILE = os.environ.get("LOGSIGHT_DB") or None
+DB_FILE = os.environ.get("LOGSIGHT_DB") or (str(_TRIAL_DIR / "accounts.sqlite") if TRIAL else None)
 ACCOUNTS = accounts.Accounts(DB_FILE, TENANTS.orgs) if DB_FILE and not DEMO else None
 SESSION_COOKIE = "logsight_session"
 SAMPLE_ALERT = ROOT / "alerts" / "guardduty_event.json"
@@ -510,6 +532,9 @@ def _sample_root() -> Path:
             al.handle(ev, al.Options(logs=[str(ROOT / "demo")], out=str(root), use_ai=False))
         _sample_dir.append(root)
     return _sample_dir[0]
+
+
+TRIALS = trial.Trials(TENANTS, ACCOUNTS, ALERTS_DIR, _sample_root) if TRIAL and ACCOUNTS else None
 
 
 def _is_private_dashboard(path: str) -> bool:
@@ -592,6 +617,9 @@ def _items(ctx: dict) -> list[dict]:
 
 
 def _dpage(ctx: dict, html: str) -> HTMLResponse:
+    if TRIAL and not ctx.get("sample"):
+        html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=trial><b>체험</b>"
+                            f"<span>· {escape(trial.NOTE)} · <a href='/'>로그 올려 분석해 보기</a></span></div>", 1)
     if ctx.get("sample"):
         html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=demo><b>합성 샘플</b>"
                             "<span>· 공개 예시 조직, 경보 내용은 실제 분석 결과</span></div>", 1)
@@ -629,7 +657,7 @@ def login_form(request: Request, next: str | None = None):  # noqa: A002 - 주�
     if _member(request):
         return RedirectResponse(_safe_next(next), status_code=303)
     if ACCOUNTS:
-        return HTMLResponse(console_auth.login(_safe_next(next)))
+        return HTMLResponse(console_auth.login(_safe_next(next), trial=bool(TRIALS)))
     return HTMLResponse(console.login(_safe_next(next), legacy=TENANTS.legacy))
 
 
@@ -647,7 +675,7 @@ async def login(request: Request):
         email = str(form.get("email") or "")[:254]
         u, sid, why = ACCOUNTS.login(email, str(form.get("password") or "")[:256], _ip(request))
         if not u:
-            return HTMLResponse(console_auth.login(nxt, why, email), status_code=429 if "잠겼" in why else 401)
+            return HTMLResponse(console_auth.login(nxt, why, email, trial=bool(TRIALS)), status_code=429 if "잠겼" in why else 401)
         resp = RedirectResponse("/account/password" if u.must_change else nxt, status_code=303)
         _set_session(resp, request, sid)
         return resp
@@ -658,6 +686,18 @@ async def login(request: Request):
     resp.set_cookie(COOKIE, key, httponly=True, samesite="lax", max_age=30 * 24 * 3600,
                     secure=request.url.scheme == "https")
     return resp
+
+
+@app.post("/trial/start", response_class=HTMLResponse)
+def trial_start(request: Request):
+    """체험 조직과 관리자 계정을 만들고, 그 계정으로 로그인하는 화면을 보여 준다(로그인도 직접 해 보게)."""
+    if not TRIALS:
+        return _not_found()
+    try:
+        email, pw, _ = TRIALS.start(_ip(request))
+    except trial.TrialError as ex:
+        return HTMLResponse(console_auth.login("/app", str(ex), trial=True), status_code=429)
+    return HTMLResponse(console_auth.trial_made(email, pw))
 
 
 @app.post("/logout")

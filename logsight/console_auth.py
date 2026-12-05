@@ -26,7 +26,7 @@ def _ok(msg: str) -> str:
             if msg else "")
 
 
-def login(nxt: str, msg: str = "", email: str = "") -> str:
+def login(nxt: str, msg: str = "", email: str = "", trial: bool = False) -> str:
     body = (f"<div class=auth><div class=form>{_brand()}"
             "<h1>로그인</h1><p class=sub style='margin-bottom:28px'>회사·팀 계정으로 로그인합니다. 알림 링크로 들어왔다면 로그인 뒤 그 경보로 바로 이동합니다.</p>"
             f"{_err(msg)}<form method=post action=/login data-role=form><input type=hidden name=next value='{e(nxt)}'>"
@@ -36,13 +36,34 @@ def login(nxt: str, msg: str = "", email: str = "") -> str:
             f"required {'autofocus' if email else ''}></div>"
             "<button class='btn pri lg w' style='margin-top:4px'>로그인</button></form>"
             "<p class='t3 sm' style='margin-top:16px' data-role=invite>계정은 조직 관리자가 만듭니다. 처음 받은 임시 비밀번호로 "
-            "로그인하면 새 비밀번호를 정합니다. 퇴사·이동으로 계정이 꺼지면 바로 로그인할 수 없습니다.</p></div>"
+            "로그인하면 새 비밀번호를 정합니다. 퇴사·이동으로 계정이 꺼지면 바로 로그인할 수 없습니다.</p>"
+            + (_trial_box() if trial else "") + "</div>"
             f"<div class=art><div class=brand style='padding:0;color:#fff'>{MARK}LogFinder</div>"
             "<div><div class=q>알림을 누르면<br><span>“공격인가, 지금 뭘 하나”</span>부터 보여 줍니다.</div>"
             f"<div class=mini><div class=r>{sv('users', 's')}<span>회사·팀마다 구성원과 권한을 화면에서 관리</span></div>"
             f"<div class=r>{sv('shield', 's')}<span>조직마다 완전히 나뉜 경보와 기록</span></div></div></div>"
             "<div class=foot>AWS 로그 분석 · 소규모 팀을 위한 보안 웹서비스</div></div></div>")
     return page("로그인", body)
+
+
+def _trial_box() -> str:
+    return ("<div style='margin-top:24px;padding:16px;border:1px solid var(--line,#2a2f3a);border-radius:12px;display:block' data-role=trial-box><div><b>처음 써 보시나요?</b></div>"
+            "<p class='t3 sm' style='margin:6px 0 12px'>버튼을 누르면 나만 보는 체험 조직과 관리자 계정이 바로 만들어집니다. "
+            "합성 경보가 하나 들어 있어 경보 처리·구성원 관리·알림 설정·로그 올려 분석까지 해 볼 수 있습니다. "
+            "AI는 꺼져 있고(규칙 분석만), 서버가 쉬면 데이터가 지워집니다.</p>"
+            "<form method=post action=/trial/start><button class='btn lg w'>체험 계정 만들기</button></form></div>")
+
+
+def trial_made(email: str, pw: str) -> str:
+    """체험 계정을 만든 뒤: 이메일·비밀번호를 한 번 보여 주고, 그 값으로 실제 로그인 폼을 보낸다."""
+    body = (f"<div class=auth style='grid-template-columns:1fr'><div class=form style='max-width:520px'>{_brand()}"
+            "<h1>체험 계정이 만들어졌습니다</h1><p class=sub style='margin-bottom:20px'>이 값은 다시 보여 주지 않습니다. "
+            "로그아웃 뒤 다시 들어오려면 적어 두세요. 아래 버튼은 실제 로그인 화면과 같은 방식으로 로그인합니다.</p>"
+            "<form method=post action=/login data-role=trial-login><input type=hidden name=next value='/app'>"
+            f"<div class=fld><label for=email>이메일</label><input id=email name=email type=email readonly value='{e(email)}'></div>"
+            f"<div class=fld><label for=pw>비밀번호</label><input id=pw name=password type=text readonly value='{e(pw)}'></div>"
+            "<button class='btn pri lg w'>이 계정으로 로그인</button></form></div></div>")
+    return page("체험 계정", body)
 
 
 def password(csrf: str, forced: bool, msg: str = "", name: str = "") -> str:

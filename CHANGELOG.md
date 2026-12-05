@@ -6,6 +6,7 @@
 ## [Unreleased]
 
 ### Added
+- 공개 체험 서버(`LOGSIGHT_TRIAL=1`, `logsight/trial.py`)와 Render 설정(`render.yaml`): 로그인 화면의 '체험 계정 만들기'로 나만 보는 조직·관리자 계정을 받아 실제 로그인부터 경보 처리·구성원·설정·로그 올려 분석까지 해 본다. AI 키를 지우고, 알림 시험 발송을 막고, IP당 1시간 10개·조직 300개 상한, 업로드 20MB, 데이터는 임시 폴더. 주소: https://logfinder-demo.onrender.com
 - 2차 AI 판정 뒤따라 갱신(`--ai-followup`, `Options.ai_followup`): 1차 규칙 보고서를 바로 내고(알림도 바로), 같은 입력으로 AI 판정·설명을 뒤에서 돌려 같은 경보 폴더의 보고서를 바꾼다. `run.json`에 `ai_stage`(running·done·failed·off)와 걸린 시간. 실패하면 1차 보고서를 그대로 둔다. 경보 화면 머리에 판정 단계 배지, 진행 중 안내와 15초 새로 읽기. 시연 실행판은 `ANTHROPIC_API_KEY`가 있으면 자동으로 켬. 12/5 실측: 1차 0.075초, 2차 192초.
 
 ### Fixed
