@@ -13,7 +13,7 @@
 > GuardDuty는 "공격이 왔다"를 알린다. LogFinder는 GuardDuty가 읽지 않는 웹·서버 로그로 **"그래서 실제로 뚫렸나"**를 판정하고,
 > AI가 쓴 판단은 **로그 줄 번호로 코드가 다시 확인**한다. 주장과 증거, 아직 증명 못 한 것: [docs/핵심_차별점.md](docs/핵심_차별점.md)
 
-![보고서 첫 화면](docs/img/demo2_summary.png)
+![현황판: 공격이 진행 중인 쇼핑몰(시연용 재현 데이터)](docs/img/screen_board.png)
 
 ## 왜 필요한가
 
@@ -47,6 +47,18 @@ GuardDuty 활성 유형 211종 모두에 한국어 풀이와 먼저 할 일이 �
 보고서는 문서번호, 분석 대상, 검토자·승인란이 있는 사고 보고서 형식이라 그대로 인쇄하거나 PDF로 낼 수 있다.
 
 ![공격 흐름 그림](docs/img/demo8_attack_flow.png)
+
+### 화면
+
+| 경보 상세(1차 규칙 판정 뒤 2차 AI 판정 완료) | 쉽게 보기(어디에서 · 어떤 문제 · 어떻게) |
+| --- | --- |
+| ![경보 상세](docs/img/screen_alert_ai.png) | ![쉽게 보기](docs/img/screen_alert_plain.png) |
+
+| 관제 화면(1366×768 한 화면) | 사건 보고서 첫 장 |
+| --- | --- |
+| ![관제 화면](docs/img/screen_ops.png) | ![보고서 첫 화면](docs/img/demo2_summary.png) |
+
+화면의 IP는 문서용 예약 대역(RFC 5737), 계정 번호는 AWS 문서 예시 번호(111122223333)다. 시연 데이터 출처: [docs/시연_도구.md](docs/시연_도구.md)
 
 ## 빠른 실행
 
