@@ -151,7 +151,7 @@ AWS 없이 이 흐름 전체(경보 → 대기열 → 로그 주입 → 보고�
 
 ## 라이선스
 
-코드는 MIT 라이선스([LICENSE](LICENSE)). 성능 측정에 쓴 외부 데이터셋은 저장소에 들어 있지 않고 각 데이터셋의 라이선스를 따른다.
+코드는 MIT 라이선스([LICENSE](LICENSE)). 성능 측정에 쓴 외부 데이터셋은 저장소에 들어 있지 않고 각 데이터셋의 라이선스를 따른다. 전체 목록(원본 주소·라이선스): [docs/데이터_출처.md](docs/데이터_출처.md)
 
 - This project utilizes the AIT Log Data Set V2.0 (AIT-LDSv2) provided by M. Landauer et al. (AIT Austrian Institute of Technology), licensed under CC BY-NC-SA 4.0 (https://doi.org/10.5281/zenodo.5789064), for non-commercial evaluation only.
 - Splunk BOTSv3(https://github.com/splunk/botsv3, CC0), Splunk attack_data·Security Content(Apache-2.0).
