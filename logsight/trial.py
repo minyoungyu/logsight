@@ -25,17 +25,17 @@ from pathlib import Path
 from typing import Callable
 
 from . import tenants
+from .trial_scenarios import ORDER
 
 ENV = "LOGSIGHT_TRIAL"
 MAX_ORGS = 300
-MAX_ALERTS = 5  # 체험 조직 하나에 버튼으로 만들 수 있는 경보 수
 PER_IP_HOUR = 10
 EMAIL_DOMAIN = "trial.logfinder.invalid"  # 실제로 메일이 갈 수 없는 예약 도메인(RFC 2606)
 BUTTON_NOTE = ("서버에 미리 넣어 둔 로그(CloudTrail·VPC Flow·ALB·SSH)와 합성 GuardDuty 경보를 실제 분석 엔진이 지금 돌립니다. "
                "체험 서버 전용 버튼입니다. 실제 서비스에는 없습니다(실제 경보는 AWS에서 옵니다).")
 NO_UPLOAD = ("체험 서버는 로그를 받지 않습니다. 체험 조직 현황판의 '테스트 실행'을 누르면 "
              "서버에 들어 있는 로그로 실제 분석해 지금 상황을 보여 줍니다.")
-BUTTON_TAG = "테스트 실행: 서버에 들어 있는 로그를 실제 분석 엔진이 지금 분석합니다 · 체험 서버 전용, 실제 서비스에는 없음"
+BUTTON_TAG = "누를 때마다 다른 공격을 서버에 들어 있는 로그로 실제 분석합니다 · 체험 서버 전용, 실제 서비스에는 없음"
 NOTE = "체험 서버 · AI 꺼짐 · 외부 알림 발송 안 함 · 서버가 쉬면 데이터가 지워집니다"
 
 
@@ -48,7 +48,7 @@ def enabled(env=os.environ) -> bool:
 
 
 class Trials:
-    def __init__(self, ten: tenants.Tenants, accounts, alerts_root: str | Path, make_alert: Callable[[Path], None],
+    def __init__(self, ten: tenants.Tenants, accounts, alerts_root: str | Path, make_alert: Callable[[Path, str], None],
                  now: Callable[[], float] = time.time, max_orgs: int = MAX_ORGS, per_ip_hour: int = PER_IP_HOUR):
         self.ten, self.acc, self.root, self.make_alert = ten, accounts, Path(alerts_root), make_alert
         self.now, self.max_orgs, self.per_ip_hour = now, max_orgs, per_ip_hour
@@ -92,13 +92,25 @@ class Trials:
         self.acc.audit("trial_start", "trial", email, org_id, ip=ip)
         return email, pw, org_id
 
-    def attack(self, org_id: str) -> None:
-        """체험용 공격 경보 하나를 이 조직에 만든다(실제 분석 코드로 지금 분석)."""
+    def _n(self, org_id: str) -> int:
+        dest = self.ten.alerts_dir(self.root, org_id)
+        return sum(1 for p in dest.iterdir() if p.is_dir()) if dest.is_dir() else 0
+
+    def next_scenario(self, org_id: str) -> tuple[str, str, int] | None:
+        """다음 '테스트 실행'이 들여올 공격 (키, 이름, 몇 번째). 다 봤으면 None."""
+        n = self._n(org_id)
+        if n >= len(ORDER):
+            return None
+        return (*ORDER[n], n + 1)
+
+    def attack(self, org_id: str) -> str:
+        """누를 때마다 다른 공격 경보 하나를 이 조직에 만든다(실제 분석 코드로 지금 분석). 들어온 공격 이름."""
         if org_id not in self.ten.orgs or not org_id.startswith("t-"):
             raise TrialError("체험 조직이 아닙니다.")
+        nxt = self.next_scenario(org_id)
+        if not nxt:
+            raise TrialError(f"준비된 공격 {len(ORDER)}가지를 모두 받았습니다. 새 체험 계정을 만들면 처음부터 다시 볼 수 있습니다.")
         dest = self.ten.alerts_dir(self.root, org_id)
-        n = sum(1 for p in dest.iterdir() if p.is_dir()) if dest.is_dir() else 0
-        if n >= MAX_ALERTS:
-            raise TrialError(f"체험 조직 하나에 경보는 {MAX_ALERTS}개까지 만들 수 있습니다. 새 체험 계정을 만들어 보세요.")
         dest.mkdir(parents=True, exist_ok=True)
-        self.make_alert(dest)
+        self.make_alert(dest, nxt[0])
+        return nxt[1]

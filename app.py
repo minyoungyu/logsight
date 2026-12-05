@@ -542,7 +542,16 @@ def _analyze_sample(root: Path, fresh: bool = False) -> None:
         al.handle(ev, al.Options(logs=[str(ROOT / "demo")], out=str(root), use_ai=False))
 
 
-TRIALS = trial.Trials(TENANTS, ACCOUNTS, ALERTS_DIR, lambda root: _analyze_sample(root, fresh=True)) if TRIAL and ACCOUNTS else None
+def _trial_alert(root: Path, key: str) -> None:
+    """체험 '테스트 실행': 공격 종류마다 저장소에 든 로그로 실제 분석(logsight/trial_scenarios.py)."""
+    from logsight import trial_scenarios
+    if key == "key":
+        _analyze_sample(root, fresh=True)
+    else:
+        trial_scenarios.RUN[key](root)
+
+
+TRIALS = trial.Trials(TENANTS, ACCOUNTS, ALERTS_DIR, _trial_alert) if TRIAL and ACCOUNTS else None
 
 
 def _is_private_dashboard(path: str) -> bool:
@@ -631,13 +640,18 @@ def sv_zap() -> str:
 
 def _dpage(ctx: dict, html: str) -> HTMLResponse:
     if TRIAL and not ctx.get("sample"):
+        nxt = TRIALS.next_scenario(ctx["org"].id) if TRIALS and ctx.get("org") else None
         if ctx.get("base") and ctx.get("csrf") and tenants.can(ctx.get("role"), "triage"):
             # 현황판의 위험도 카드 안에만 테스트 버튼 하나(새 화면 없음). 누르면 내장 로그를 분석해 같은 현황판에 결과가 나온다
             btn = (f"<form method=post action='{escape(ctx['base'])}/trial/attack' style='display:contents'>"
                    f"<input type=hidden name=csrf value='{escape(ctx['csrf'])}'>"
                    f"<button class='btn {'' if 'data-role=go' in html else 'pri '}lg' data-role=trial-attack title='{escape(trial.BUTTON_NOTE)}'>{sv_zap()} 테스트 실행</button></form>")
+            tag = (f"다음 테스트({nxt[2]}/{len(trial.ORDER)}): <b>{escape(nxt[1])}</b> · " if nxt
+                   else f"준비된 공격 {len(trial.ORDER)}가지를 모두 받았습니다 · ")
+            if not nxt:
+                btn = ""
             html = html.replace("<div class=rk-act>", f"<p class='t3 xs' data-role=trial-only style='margin:10px 0 0'>"
-                                f"{escape(trial.BUTTON_TAG)}</p><div class=rk-act>{btn}", 1)
+                                f"{tag}{escape(trial.BUTTON_TAG)}</p><div class=rk-act>{btn}", 1)
         html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=trial><b>체험</b>"
                             "<span>· AI 꺼짐 · 데이터는 서버가 쉬면 지워짐</span></div>", 1)
     if ctx.get("sample"):

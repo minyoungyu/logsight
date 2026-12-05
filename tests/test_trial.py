@@ -104,9 +104,15 @@ class AttackButtonTests(unittest.TestCase):
         self.assertEqual(c.post(f"/o/{org}/trial/attack", data={"csrf": "x"}, headers=ORIGIN).status_code, 404)
         r = c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN, follow_redirects=False)
         self.assertEqual(r.status_code, 303)
-        self.assertIn("위험", c.get(f"/o/{org}").text)
-        for _ in range(4):
+        self.assertTrue("위험" in c.get(f"/o/{org}").text)
+        from logsight import trial
+        for _ in range(len(trial.ORDER) - 1):
             c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN)
+        page = c.get(f"/o/{org}/alerts").text
+        titles = ["InstanceCredentialExfiltration", "쇼핑몰", "AuthorizeSecurityGroupIngress", "SSHBruteForce", "포트 스캔"]
+        for t in titles:  # 누를 때마다 다른 공격 5가지가 모두 들어옴
+            self.assertTrue(t in page, t)
+        self.assertTrue("모두 받았습니다" in c.get(f"/o/{org}").text)
         self.assertEqual(c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN).status_code, 429)
         normal = _load_app(False, {"LOGSIGHT_TRIAL": "0"})
         self.assertEqual(normal.post("/o/default/trial/attack", headers=ORIGIN).status_code, 404)
@@ -126,7 +132,7 @@ class EvictTests(unittest.TestCase):
         (sample / "a1" / "report.json").write_text("{}")
         ten = tenants.Tenants({}, [], legacy=False)
         acc = accounts.Accounts(":memory:")
-        def make(root):
+        def make(root, key):
             shutil.copytree(sample / "a1", root / f"a{len(list(root.iterdir()))}")
         t = trial.Trials(ten, acc, d / "alerts", make, max_orgs=2, per_ip_hour=99)
         ids = [t.start("1.2.3.4")[2] for _ in range(3)]

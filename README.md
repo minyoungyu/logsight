@@ -15,7 +15,7 @@
 
 ![현황판: 공격이 진행 중인 쇼핑몰(시연용 재현 데이터)](docs/img/screen_board.png)
 
-**설치 없이 써 보기:** <https://logfinder-demo.onrender.com/login> → '체험 계정 만들기'(바로 로그인) → 현황판의 '테스트 실행'(체험 서버 전용 버튼, 실제 서비스에는 없음)을 누르면 결과가 같은 화면에 → 경보 처리·구성원·설정까지. 버튼은 서버에 내장된 로그를 실제 분석 엔진으로 돌린다(로그 업로드 없음, AI 꺼짐). 로그인 없이 보기만: [/o/sample](https://logfinder-demo.onrender.com/o/sample). 무료 서버라 첫 접속은 30초쯤 걸릴 수 있다. 설명: [docs/공개_데모.md](docs/공개_데모.md)
+**설치 없이 써 보기:** <https://logfinder-demo.onrender.com/login> → '체험 계정 만들기'(바로 로그인) → 현황판의 '테스트 실행'(체험 서버 전용 버튼, 실제 서비스에는 없음)을 누를 때마다 다른 공격 5가지가 차례로 분석돼 같은 화면에 → 경보 처리·구성원·설정까지. 버튼은 서버에 내장된 로그를 실제 분석 엔진으로 돌린다(로그 업로드 없음, AI 꺼짐). 로그인 없이 보기만: [/o/sample](https://logfinder-demo.onrender.com/o/sample). 무료 서버라 첫 접속은 30초쯤 걸릴 수 있다. 설명: [docs/공개_데모.md](docs/공개_데모.md)
 
 ## 처음 보는 분을 위한 길잡이
 
