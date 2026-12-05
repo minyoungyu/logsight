@@ -15,6 +15,18 @@
 
 ![현황판: 공격이 진행 중인 쇼핑몰(시연용 재현 데이터)](docs/img/screen_board.png)
 
+## 처음 보는 분을 위한 길잡이
+
+| 보고 싶은 것 | 어디를 보면 되나 |
+| --- | --- |
+| 무엇을 만들었나 | 아래 [무엇을 주나](#무엇을-주나)와 화면 4장 |
+| AWS 계정·API 키 없이 직접 돌려 보기 | 아래 [빠른 실행](#빠른-실행) 명령 2줄, 또는 [릴리스](https://github.com/minyoungyu/logsight/releases)의 `sample-report.zip`(만들어진 보고서 HTML) |
+| 무대 시연을 그대로 재현 | [docs/시연_도구.md](docs/시연_도구.md) (윈도우는 `시연_시작.bat` 더블클릭) |
+| 측정 숫자와 그 근거 파일 | 아래 [측정 결과](#측정-결과), [docs/정량_결과표.md](docs/정량_결과표.md)(CI가 저장소 파일로 다시 계산) |
+| 요구사항·테스트와 지금 상태 | [docs/사양서.md](docs/사양서.md)(성공 기준 S1~S7, 기능 FR, 성능 NFR), [docs/테스트_체크리스트.md](docs/테스트_체크리스트.md) |
+| AI를 어디에 어떻게 쓰나 | 아래 [AI를 어떻게 쓰나](#ai를-어떻게-쓰나), [docs/핵심_차별점.md](docs/핵심_차별점.md) |
+| 개발하며 내린 판단 | [docs/코드프리즈_판단.md](docs/코드프리즈_판단.md), [CHANGELOG.md](CHANGELOG.md) |
+
 ## 왜 필요한가
 
 작은 팀은 경보가 울려도 그날 안에 답을 내기 어렵다. 로그가 여러 형식으로 흩어져 있고, 자기 팀의 작업과 공격을 구분하지 못한다.
@@ -80,6 +92,8 @@ Python 3.10 이상. AWS 계정이나 API 키 없이 저장소 샘플로 바로 �
 | Splunk attack_data AWS 표본 52개 | 예 | 행동 16개 맞게 탐지(31%) | [처음보는데이터_측정](docs/처음보는데이터_측정.md) |
 | Panther CloudTrail 시험 이벤트 B 반(규칙 56개, 11/26) | 예(측정 엔진을 미리 고정) | 24/56 맞게 탐지(43%, 95% 31~56%) | [처음보는데이터_Panther](docs/기록/처음보는데이터_Panther_2026-11-26.md) |
 | EClog 실제 상점 접속 로그 하루치(35만 줄, 11/26) | 예 | 정상 요청 오탐 0.496%(목표 0.1% 미달, 전부 한 규칙) | [실제로그_측정_EClog](docs/기록/실제로그_측정_EClog_2026-11-26.md) |
+| AIT-LDS v1.1 웹서버 4대(11/29) | 예 | 정상 줄 오탐 69/476,856줄(목표 0.1% 이하) | [S8_표본확대_측정](docs/기록/S8_표본확대_측정_2026-11-29.md) |
+| 새 공개 웹 로그(S9, 12/2 라벨 검수 뒤, 운영 규칙만) | 예 | 정상 줄 오탐: 온라인 상점 실제 로그 0.263%(470/178,599), OpenCitations API 0.502%(501/99,876)로 목표 미달, 도서관 검색 0%(0/42,545) | [S9_새공개데이터_측정](docs/기록/S9_새공개데이터_측정_2026-11-29.md), `reports/public/s9/consensus_reviewed_2026-12-02.json` |
 | AIT-LDS 웹서버(공개 데이터셋) | 예 | 공격 단계 3/7 | [공개데이터셋_독립측정](docs/공개데이터셋_독립측정.md) |
 | 클라우드 공방전 로그(실제 대회) | 아니오 | 데이터에 있는 공격 단계 5/6, 사건 판정 4/7 → 우리 팀 확인 후 6/7 | [공방전_로그_측정](docs/공방전_로그_측정.md), [우리팀_알아보기_측정](docs/우리팀_알아보기_측정.md) |
 | Splunk BOTSv3(실제 AWS 계정) | 아니오 | 큰 사건 3개 중 2개(규칙 측정 결과 파일은 저장소에 없음, 문서 표 기준) | [BOTSv3_측정](docs/BOTSv3_측정.md) |
@@ -141,3 +155,4 @@ AWS 없이 이 흐름 전체(경보 → 대기열 → 로그 주입 → 보고�
 
 - This project utilizes the AIT Log Data Set V2.0 (AIT-LDSv2) provided by M. Landauer et al. (AIT Austrian Institute of Technology), licensed under CC BY-NC-SA 4.0 (https://doi.org/10.5281/zenodo.5789064), for non-commercial evaluation only.
 - Splunk BOTSv3(https://github.com/splunk/botsv3, CC0), Splunk attack_data·Security Content(Apache-2.0).
+- Panther 규칙 시험 이벤트(panther-labs/panther-analysis, Apache-2.0). S9 새 공개 데이터 20종의 이름과 라벨 방식은 [S9 측정 문서](docs/기록/S9_새공개데이터_측정_2026-11-29.md)에 있다. 비상업(NC)·GPL·Elastic 라이선스 데이터는 저장소에 복사하지 않고 결과 숫자만 둔다(`tests/test_dataset_license.py`).
