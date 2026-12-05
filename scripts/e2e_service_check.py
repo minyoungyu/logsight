@@ -304,7 +304,8 @@ try:
     verdict = next(iter(dsh.CLOSE))
     r_v = vie.post(f"/o/hanbit-shop/alerts/{target}/close", data={"verdict": verdict})
     r_t = tri.post(f"/o/hanbit-shop/alerts/{target}/close", data={"verdict": verdict})
-    tri_saved = (shop_dirs[0] / "triage.json").is_file()
+    # 끝낸 경보(target) 폴더에서 확인한다. shop_dirs[0]은 이름순이라 초가 바뀌면 끊김 경보 폴더가 될 수 있다
+    tri_saved = (next(p for p in shop_dirs if p.name == target) / "triage.json").is_file()
     check("C8", "보기 전용은 경보 끝내기 403, 처리 가능은 저장됨",
           r_v.status_code == 403 and r_t.status_code == 303 and tri_saved, f"viewer {r_v.status_code}, triage {r_t.status_code}")
     r_c = club.get(f"/o/hanbit-shop/alerts/{target}")
