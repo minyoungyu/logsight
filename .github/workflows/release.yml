@@ -19,13 +19,18 @@ jobs:
           python-version: "3.13"
       - name: 태그와 코드 버전이 같은지 확인
         run: |
+          # 태그는 v0.6.0-rc1, 코드는 PEP 440 표기 0.6.0rc1처럼 쓸 수 있다. 둘을 같은 표기로 바꿔 비교한다
+          # (12/5 v0.6.0-rc1 태그가 글자 비교에서 걸려 릴리스 파일이 안 만들어졌다).
           v=$(python -c "import logsight; print(logsight.__version__)")
+          norm() { echo "${1#v}" | tr 'A-Z' 'a-z' | sed -E 's/[-_.]?(a|b|rc)[-_.]?([0-9]+)$/\1\2/'; }
           if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
             echo "TAG=v$v" >> "$GITHUB_ENV"
           else
-            test "v$v" = "${GITHUB_REF_NAME}" || { echo "태그 ${GITHUB_REF_NAME} ≠ 코드 v$v"; exit 1; }
+            test "$(norm "v$v")" = "$(norm "${GITHUB_REF_NAME}")" || { echo "태그 ${GITHUB_REF_NAME} ≠ 코드 v$v"; exit 1; }
             echo "TAG=${GITHUB_REF_NAME}" >> "$GITHUB_ENV"
           fi
+          # a·b·rc가 붙은 버전만 시험판으로 낸다(정식 v0.6.0은 Latest로 보임)
+          case "$(norm "$v")" in *a[0-9]*|*b[0-9]*|*rc[0-9]*) echo "PRE=1" >> "$GITHUB_ENV";; *) echo "PRE=0" >> "$GITHUB_ENV";; esac
       - run: pip install build -r requirements.txt
       - run: python -m build
       - name: 샘플 보고서
@@ -34,8 +39,15 @@ jobs:
           (cd sample-report && zip -r ../sample-report.zip .)
       - name: 변경 기록에서 이 버전 부분만 꺼내기
         run: |
-          v=${TAG#v}
-          awk -v v="## $v" '$0 ~ "^## " {p = index($0, v) == 1} p' CHANGELOG.md > notes.md
+          # CHANGELOG 제목은 '## [0.6.0-rc1] - 날짜' 꼴이다. 대괄호 안 버전을 태그와 같은 표기로 바꿔 찾는다
+          norm() { echo "${1#v}" | tr 'A-Z' 'a-z' | sed -E 's/[-_.]?(a|b|rc)[-_.]?([0-9]+)$/\1\2/'; }
+          want=$(norm "$TAG")
+          while IFS= read -r line; do
+            case "$line" in
+              "## ["*) h=${line#"## ["}; h=${h%%]*}; [ "$(norm "$h")" = "$want" ] && p=1 || p=0;;
+            esac
+            if [ "${p:-0}" = 1 ]; then printf '%s\n' "$line"; fi
+          done < CHANGELOG.md > notes.md
           test -s notes.md || echo "변경 기록: CHANGELOG.md" > notes.md
       - name: GitHub 릴리스
         env:
@@ -45,8 +57,13 @@ jobs:
           if gh release view "$TAG" >/dev/null 2>&1; then
             gh release upload "$TAG" dist/* sample-report.zip --clobber
           else
-            gh release create "$TAG" dist/* sample-report.zip --target "$GITHUB_SHA" \
-              --title "LogFinder $TAG (시험판)" --notes-file notes.md --prerelease
+            if [ "$PRE" = 1 ]; then
+              gh release create "$TAG" dist/* sample-report.zip --target "$GITHUB_SHA" \
+                --title "LogFinder $TAG (시험판)" --notes-file notes.md --prerelease
+            else
+              gh release create "$TAG" dist/* sample-report.zip --target "$GITHUB_SHA" \
+                --title "LogFinder $TAG" --notes-file notes.md --latest
+            fi
           fi
       - uses: docker/login-action@v3
         with:
