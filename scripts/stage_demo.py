@@ -225,6 +225,7 @@ def main(argv: list[str] | None = None) -> int:
     for email, name, _view, role in PEOPLE:
         print(f"  {name} ({role}) {email}  {pws[email]}")
     print("  디스코드: " + ("실제 웹훅으로 보냄" if webhook else "이 PC가 받음(DEMO_DISCORD_WEBHOOK을 주면 휴대폰으로)"))
+    print("  2차 AI 판정: " + ("켬(ANTHROPIC_API_KEY 있음, 1차 규칙 보고서 뒤 1~2분에 갱신)" if os.environ.get("ANTHROPIC_API_KEY") else "꺼짐(ANTHROPIC_API_KEY 없음, 1차 규칙 판정만)"))
 
     import boto3
     from moto import mock_aws
@@ -248,6 +249,8 @@ def main(argv: list[str] | None = None) -> int:
                          s3=[f"s3://stage-log-archive/AWSLogs/{{account}}/CloudTrail/{REGION}/{{date}}/"],
                          env=str(ROOT / "samples/demo/environment.json"), out=str(out / "alerts"), use_ai=False,
                          orgs=str(out / "orgs.json"), min_severity="medium")
+        if hasattr(opt, "ai_followup"):  # 키가 있으면 1차 규칙 보고서를 바로 보이고 2차 AI 판정이 1~2분 뒤 같은 화면을 갱신
+            opt.ai_followup = bool(os.environ.get("ANTHROPIC_API_KEY"))
         if hasattr(opt, "group_s"):
             opt.group_s = 0  # 시연은 묶지 않는다(묶음 기본 120초면 그만큼 늦게 뜬다)
         stop = threading.Event()

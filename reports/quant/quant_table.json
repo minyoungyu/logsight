@@ -94,8 +94,8 @@
    },
    "auto_linked_to_pytest": 147
   },
-  "total": 627,
-  "files": 59,
+  "total": 631,
+  "files": 60,
   "top_files": [
    {
     "file": "tests/test_web.py",
