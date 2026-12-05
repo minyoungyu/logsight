@@ -155,6 +155,11 @@ def analyze(incident: dict, checks: list[dict], model: str | None = None,
 
 
 def _call_claude(payload: dict, model: str) -> tuple[dict, dict]:
+    from .aicache import cached
+    return cached("explain", model, payload, lambda: _call_claude_live(payload, model))  # 시연 준비용 기록·재생(기본 꺼짐)
+
+
+def _call_claude_live(payload: dict, model: str) -> tuple[dict, dict]:
     import anthropic
     from .aisend import announce
 
