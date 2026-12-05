@@ -189,6 +189,8 @@ def main(argv: list[str] | None = None) -> int:
         p.add_argument("--cooldown", type=int, default=60, help="같은 경보를 다시 분석하지 않는 시간(분)")
         p.add_argument("--top", type=int, default=5)
         p.add_argument("--no-ai", action="store_true")
+        p.add_argument("--ai-followup", action="store_true",
+                       help="1차 규칙 보고서를 바로 내고, 2차 AI 판정은 뒤에서 돌려 같은 보고서를 갱신(watch용, ANTHROPIC_API_KEY 필요)")
         p.add_argument("--model")
         p.add_argument("--team", help="확인된 우리 팀 목록 team.json")
         p.add_argument("--orgs", default=os.environ.get("LOGSIGHT_ORGS"),
@@ -474,8 +476,8 @@ def _alert_cmd(args) -> int:
     from . import alert as al
     opt = al.Options(logs=args.logs, s3=args.s3, env=args.env, collect_env=args.collect_env, out=args.out,
                      min_severity=args.min_severity, lookback_h=args.lookback_hours, cooldown_min=args.cooldown,
-                     top=args.top, use_ai=not args.no_ai, model=args.model, notify_cmd=args.notify_cmd,
-                     region=args.region, respond=args.respond, notify=args.notify, heartbeat=args.heartbeat,
+                     top=args.top, use_ai=not (args.no_ai or args.ai_followup), model=args.model, notify_cmd=args.notify_cmd,
+                     region=args.region, ai_followup=args.ai_followup and not args.no_ai, respond=args.respond, notify=args.notify, heartbeat=args.heartbeat,
                      heartbeat_max_min=args.heartbeat_max, heartbeat_account=args.heartbeat_account,
                      team=args.team, orgs=args.orgs)
     shared = [u for u in [*args.logs, *args.s3] if "{account}" not in u]

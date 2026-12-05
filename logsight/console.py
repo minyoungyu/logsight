@@ -8,6 +8,7 @@
 """
 from __future__ import annotations
 
+import os
 from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
@@ -65,9 +66,26 @@ def took_text(t) -> str:
     return f"{t:,.1f}초" if t < 60 else f"{int(t // 60)}분 {int(t % 60)}초"
 
 
-def ai_stage_text(ai: bool) -> str:
-    """판정 단계 표시: 1차는 늘 규칙, 2차는 AI(켰을 때만). 비용·속도·키 없이도 동작하려고 나눈 설계를 화면에 그대로 보인다."""
-    return "1차 규칙 판정 · 2차 AI 판정(Claude) 완료" if ai else "1차 규칙 판정 · 2차 AI 판정 꺼짐(API 키 없음 또는 끈 설정)"
+def ai_stage_text(ai: bool, stage: str | None = None, secs=None) -> str:
+    """판정 단계 표시: 1차는 늘 규칙, 2차는 AI(켰을 때만). 비용·속도·키 없이도 동작하려고 나눈 설계를 화면에 그대로 보인다.
+    stage는 run.json의 ai_stage(2차 AI 판정을 뒤따라 돌릴 때만 있음): running·done·failed·off."""
+    took = f", {secs:,.0f}초" if isinstance(secs, (int, float)) else ""
+    if stage == "running":
+        return "1차 규칙 판정 완료 · 2차 AI 판정 진행 중(보통 1~2분, 끝나면 이 화면이 바뀝니다)"
+    if stage == "failed":
+        return "1차 규칙 판정 · 2차 AI 판정 실패(규칙 판정 결과를 그대로 보여 줍니다)"
+    if ai:
+        return f"1차 규칙 판정 · 2차 AI 판정(Claude) 완료{took}"
+    return "1차 규칙 판정 · 2차 AI 판정 꺼짐(API 키 없음 또는 끈 설정)"
+
+
+def ai_badge(ai: bool, stage: str | None = None) -> str:
+    """경보 머리의 판정 단계 배지: 심사·사용자가 AI가 실제로 돌았는지 바로 보게."""
+    if stage == "running":
+        return "<span class='badge warn' data-role=aibadge>2차 AI 판정 중</span>"
+    if ai:
+        return "<span class='badge brand' data-role=aibadge>2차 AI 판정 완료</span>"
+    return "<span class='badge' data-role=aibadge>1차 규칙 판정</span>"
 
 
 def ago(iso: str | None, now: datetime | None = None) -> str:
@@ -135,10 +153,16 @@ document.addEventListener("click",()=>tip.classList.remove("on"));addEventListen
 })();</script>"""
 
 
+def data_note() -> str:
+    """데이터 출처 한 줄(LOGSIGHT_DATA_NOTE). 시연처럼 재현 데이터를 쓸 때 주소·계정 번호가 왜 예시 대역인지 화면에 밝힌다."""
+    t = os.environ.get("LOGSIGHT_DATA_NOTE", "").strip()
+    return f"<footer class=srcnote data-role=srcnote><b>데이터 출처</b> · {e(t)}</footer>" if t else ""
+
+
 def page(title: str, body: str, banner: str = "", script: bool = True) -> str:
     bn = (f"<div class=demo data-role=demo><b>합성 샘플</b><span>· {e(banner)}</span></div>" if banner else "")
     return (HEAD.replace("{title}", e(title)).replace("{css}", CSS)
-            + f"<body class='{'has-bn' if banner else ''}'>{bn}{body}"
+            + f"<body class='{'has-bn' if banner else ''}'>{bn}{body}{data_note()}"
             + f"<div class=toast id=toast role=status aria-live=polite>{sv('check')}<span id=toastmsg></span></div>"
             + (JS if script else "") + "</body></html>")
 
@@ -933,7 +957,7 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
     if run.get("received"):
         took = run.get("received_to_report_s")
         feed.append((run["received"], "zap", "경보를 받아 보고서를 만들었습니다"
-                     + (f" ({took_text(took)})" if isinstance(took, (int, float)) else "") + (" · 2차 AI 판정 완료" if x["ai"] else " · 1차 규칙 판정")))
+                     + (f" ({took_text(took)})" if isinstance(took, (int, float)) else "") + " · " + ai_stage_text(x["ai"], run.get("ai_stage"), run.get("ai_s"))))
     chans = run.get("notify_channels") or []
     ok = [str(c.get("channel")) for c in chans if c.get("ok")]
     bad = [str(c.get("channel")) for c in chans if not c.get("ok") and not c.get("skipped")]
@@ -1024,7 +1048,7 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
                 f"<div><span>읽은 이벤트 · 규칙에 걸린 이벤트</span><b>{db._num(r.get('n_events'))} · {db._num(r.get('n_flagged'))}</b></div>"
                 f"<div><span>사건(높음 · 중간 · 낮음)</span><b>{db._num(r.get('n_incidents'))} ({' · '.join(str(sc.get(k, 0)) for k in ('high', 'medium', 'low'))})</b></div>"
                 f"<div><span>공격 의심 사건</span><b>{sum(1 for i in idx if bf.index_verdict(i) == 'attack')}</b></div>"
-                f"<div><span>판정 단계</span><b>{ai_stage_text(x['ai'])}</b></div>"
+                f"<div><span>판정 단계</span><b>{ai_stage_text(x['ai'], run.get('ai_stage'), run.get('ai_s'))}</b></div>"
                 f"<div><span>계정 · 리전</span><b class=mono>{acct or '기록 없음'}</b></div>"
                 f"{chan_rows}</div>")
         by_ko = {"rules": "규칙 판정", "claude": "Claude 판정"}
@@ -1057,11 +1081,16 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
                f"<div class=vtop><div class=vhead data-role=verdict><div class=eyebrow style='color:var(--{ {'n': 'text2'}.get(t, t)})'>{sv(ic, 's')}{word}</div>"
                f"<h1>{e(a.get('title') or '경보')}</h1></div>{dact}</div>")
             + f"<div data-role=meta><div class=vmeta><span class='badge {sb}'>{sl}</span><span class='badge {st}'>{stl}</span>"
+            + ai_badge(x["ai"], run.get("ai_stage")) +
             f"<span class=it>{sv('cloud', 's')}{e(db.SOURCE_KO.get(a.get('source') or '', a.get('source') or '-'))}</span>"
             f"<span class='it num'>{sv('clock', 's')}{kst(run.get('received')) or '받은 시각 기록 없음'}</span>"
             + (f"<span class='it mono xs'>{acct}</span>" if acct and not simple else "") + "</div>"
             f"<div class='summary{sum_cls}' title='눌러서 전체 보기' onclick=\"this.classList.toggle('open')\"><span class=cl>{plain.terms(e(sentence)) if simple else e(sentence)}</span></div></div>"
             + combined_line(a, x, simple)
+            + ("<meta http-equiv=refresh content=15>"
+               f"<div class='callout info' data-role=aiwait style='margin-top:12px'>{sv('clock', 's')}<span>지금 보이는 것은 1차 규칙 판정입니다. "
+               "2차 AI 판정을 돌리는 중이며(보통 1~2분), 끝나면 이 화면이 AI 판정과 설명으로 바뀝니다.</span></div>"
+               if run.get("ai_stage") == "running" else "")
             + (f"<div class='callout info' style='margin-top:12px'>{sv('help', 's')}<span>{e(note)}</span></div>" if note else "")
             + qa
             + "<nav class=segtabs data-role=atabs role=tablist>"

@@ -220,7 +220,7 @@ def gt_section() -> list[dict]:
         "extra": ("테스트베드별 라벨 줄: " + " · ".join(f"{tb} {n:,}" for tb, n in per_tb.items())
                   + ". 빈틈: " + " · ".join(f"{h} {n}" for h, n in sorted(gaps.items()))
                   + ". 정상 줄 수는 감사 파일에 없음"),
-        "note": doc_note("docs/데이터_전수_라벨검증_2026-11-26.md", "라벨 빠진 공격 줄 92줄",
+        "note": doc_note("docs/기록/데이터_전수_라벨검증_2026-11-26.md", "라벨 빠진 공격 줄 92줄",
                          "빈틈은 데이터셋 라벨에 없는 공격 줄이다. 예전 계산은 이 줄을 오탐으로 셌다"),
         "files": [f"reports/relabel/ait_audit_<{len(AIT_TESTBEDS)}곳>.json (summary.*.labeled, gap_candidates)"],
     })
@@ -277,7 +277,7 @@ def gt_section() -> list[dict]:
                   + ". 로그에 흔적 있는 단계(호스트별): "
                   + " · ".join(f"{sc.split('_')[1]}/{v} {vis}" for sc, v, _, vis in cam)),
         "files": ["reports/public/camlds_*.json (summary.steps, summary.visible)"],
-        "note": doc_note("docs/데이터_전수_라벨검증_2026-11-26.md", "흔적 있는 단계 중 탐지 7/13 → 5/11",
+        "note": doc_note("docs/기록/데이터_전수_라벨검증_2026-11-26.md", "흔적 있는 단계 중 탐지 7/13 → 5/11",
                          "시나리오 1의 흔적 있는 단계 13은 결과 파일 값이다. 채점 시간 창이 옆 단계 줄을 끌어온 것이라 "
                          "문서에서 11로 정정했다(결과 파일은 다시 만들지 않음)"),
     })
@@ -293,7 +293,7 @@ def excluded_section() -> list[dict]:
                  f"CloudTrail 공격 세션 {ct['attack_sessions']}건"),
          "files": ["reports/public/ctf_main_precheck.json", "reports/public/ctf_cloudtrail.json"]},
         {"what": "CTF 리허설(11/23) 정답표 F1~F6",
-         "why": "줄 단위 정답지·결과 파일이 저장소에 없음(원본 대조는 docs/데이터_전수_라벨검증_2026-11-26.md 4절)",
+         "why": "줄 단위 정답지·결과 파일이 저장소에 없음(원본 대조는 docs/기록/데이터_전수_라벨검증_2026-11-26.md 4절)",
          "files": []},
         {"what": "Zenodo 20001206 웹 로그",
          "why": "기준 목록을 표시된 줄을 본 뒤 늘려서 판정에 쓰지 않기로 한 데이터",

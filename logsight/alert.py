@@ -268,6 +268,7 @@ class Options:
     heartbeat_account: str | None = None              # 끊김 경보를 어느 AWS 계정(=조직) 것으로 볼지(--orgs와 함께)
     team: str | None = None                           # 확인된 우리 팀 목록 team.json
     orgs: str | None = None                           # 조직 설정 orgs.json(있으면 경보 계정 번호로 조직 폴더를 고른다)
+    ai_followup: bool = False                         # 1차 규칙 보고서를 먼저 내고, 2차 AI 판정을 뒤에서 돌려 같은 보고서를 갱신
 
 
 def handle(alert: Alert, opt: Options, *, s3=None, session=None,
@@ -375,9 +376,53 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
             run_info["notify_channels"] = [{"ok": False, "error": f"설정 오류: {exc}"}]
     if opt.notify_cmd:
         run_info["notify"] = notify(opt.notify_cmd, out, alert)
-    (out / "run.json").write_text(json.dumps(run_info, ensure_ascii=False, indent=1), encoding="utf-8")
+    follow = opt.ai_followup and not opt.use_ai and bool(os.environ.get("ANTHROPIC_API_KEY"))
+    if opt.ai_followup and not follow and not opt.use_ai:
+        run_info["ai_stage"] = "off"  # 키가 없어 2차 AI 판정을 돌리지 않음(화면에 그대로 보인다)
+    if follow:
+        run_info["ai_stage"] = "running"
+        run_info["ai_started"] = _iso(now())
+    _write_atomic(out / "run.json", json.dumps(run_info, ensure_ascii=False, indent=1))
     seen.mark(alert.id, received)
+    if follow:
+        import threading
+        env_obj = with_team(load_env(env_path), opt.team)
+        threading.Thread(target=ai_followup, args=(out, events, env_obj, stats, opt, alert.summary(), now),
+                         daemon=True, name=f"ai-{out.name}").start()
     return {"status": "done", "out": str(out), **({"org": org_id} if opt.orgs else {}), **run_info}
+
+
+def _write_atomic(path: Path, text: str) -> None:
+    """화면이 읽는 도중 반쯤 쓴 파일을 보지 않게: 임시 파일에 쓰고 한 번에 바꾼다."""
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(text, encoding="utf-8")
+    os.replace(tmp, path)
+
+
+def ai_followup(out: Path, events: list, env: dict, stats, opt: Options, alert_summary: dict,
+                now: Callable[[], datetime] = lambda: datetime.now(timezone.utc)) -> dict:
+    """2차 AI 판정: 1차 규칙 보고서를 낸 뒤 같은 입력으로 AI 판정·설명을 돌려 같은 경보 폴더의 보고서를 갱신한다.
+    탐지 규칙·사건 묶기는 같은 코드라 사건은 그대로고, 판정·설명만 AI 결과가 더해진다.
+    실패하면 1차 규칙 보고서를 그대로 두고 run.json에 실패만 적는다(보고서를 잃지 않게)."""
+    from .pipeline import run
+    from .report import render
+    run_path = out / "run.json"
+    t0 = time.time()
+    try:
+        result = run(events, env, file_stats=stats, top=opt.top, use_ai=True, model=opt.model)
+        result["alert"] = alert_summary
+        _write_atomic(out / "report.json", json.dumps(result, ensure_ascii=False, indent=1))
+        _write_atomic(out / "report.html", render(result))
+        upd = {"ai_stage": "done", "ai_s": round(time.time() - t0, 1), "ai_at": _iso(now())}
+    except Exception as exc:  # noqa: BLE001 — AI가 실패해도 1차 보고서는 남는다
+        upd = {"ai_stage": "failed", "ai_s": round(time.time() - t0, 1), "ai_error": type(exc).__name__}
+    try:
+        info = json.loads(run_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        info = {}
+    info.update(upd)
+    _write_atomic(run_path, json.dumps(info, ensure_ascii=False, indent=1))
+    return upd
 
 
 def heartbeat_account(opt: Options) -> str | None:
