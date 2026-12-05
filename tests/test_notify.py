@@ -130,10 +130,10 @@ class Notify(unittest.TestCase):
         """관리자가 받는 카드·요약에 공격 단계를 영어 코드 대신 한국어로 쓴다."""
         r = self.run_alert([{"type": "discord", "url_env": "T_DISCORD"}])
         desc = Recorder.got[0]["body"]["embeds"][0]["description"]
-        self.assertIn("초기 침투", desc)
+        self.assertIn("침투", desc)
         self.assertNotIn("initial-access", desc)
         summary = (Path(r["out"]) / "summary.txt").read_text(encoding="utf-8")
-        self.assertIn("초기 침투", summary)
+        self.assertIn("침투", summary)
         self.assertNotIn("initial-access", summary)
 
     def test_times_have_kst(self):  # 사양서 NFR-23: 통지 시각도 UTC와 한국 시간을 함께

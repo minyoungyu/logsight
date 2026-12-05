@@ -185,6 +185,35 @@ class WithAws(unittest.TestCase):
         self.assertEqual([(d["status"], d["alert"]["source"]) for d in done], [("done", "heartbeat")])
         self.assertIn("web2", (Path(done[0]["out"]) / "summary.txt").read_text(encoding="utf-8"))
 
+    def test_heartbeat_alert_goes_to_org_when_orgs_used(self):
+        """조직을 나눠 쓰면(--orgs) 끊김 경보도 그 조직 폴더로 가야 대시보드·알림에 나온다(_unassigned면 아무도 못 봄)."""
+        s3 = boto3.client("s3", region_name=REGION)
+        s3.create_bucket(Bucket="logsight-test-archive", CreateBucketConfiguration={"LocationConstraint": REGION})
+        s3.put_object(Bucket="logsight-test-archive", Key="heartbeat/web2/2020/01/01/a.txt", Body=b"hb")
+        uri = "s3://logsight-test-archive/heartbeat/"
+        sqs = boto3.client("sqs", region_name=REGION)
+        q = sqs.create_queue(QueueName="logsight-alerts")["QueueUrl"]
+        self.out.mkdir(parents=True, exist_ok=True)
+        orgs = self.out / "orgs.json"
+        two = {"orgs": [{"id": "shop", "name": "가게", "aws_accounts": ["111122223333"]},
+                        {"id": "club", "name": "동아리", "aws_accounts": ["444455556666"]}], "members": []}
+        orgs.write_text(json.dumps(two, ensure_ascii=False), encoding="utf-8")
+        logs: list[str] = []
+        base = dict(logs=[str(ROOT / "samples/demo")], use_ai=False, heartbeat=uri, orgs=str(orgs))
+        # 계정을 안 정하면 경고하고 _unassigned로(예전 동작)
+        done = al.watch(q, al.Options(out=str(self.out / "a"), **base), sqs=sqs, s3=s3, once=True, wait_s=0, log=logs.append)
+        self.assertEqual(Path(done[0]["out"]).parent.name, "_unassigned")
+        self.assertTrue(any("--heartbeat-account" in x for x in logs))
+        # --heartbeat-account를 주면 그 조직으로
+        done = al.watch(q, al.Options(out=str(self.out / "b"), heartbeat_account="444455556666", **base),
+                        sqs=sqs, s3=s3, once=True, wait_s=0, log=lambda s: None)
+        self.assertEqual((done[0]["org"], done[0]["alert"]["source"]), ("club", "heartbeat"))
+        # 조직 설정에 계정이 하나뿐이면 저절로 그 조직
+        two["orgs"] = two["orgs"][:1]
+        orgs.write_text(json.dumps(two, ensure_ascii=False), encoding="utf-8")
+        done = al.watch(q, al.Options(out=str(self.out / "c"), **base), sqs=sqs, s3=s3, once=True, wait_s=0, log=lambda s: None)
+        self.assertEqual(done[0]["org"], "shop")
+
 
 if __name__ == "__main__":
     unittest.main()

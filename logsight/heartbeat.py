@@ -46,9 +46,10 @@ def check(uri: str, s3=None, max_age_min: float = 5.0, now: datetime | None = No
     return out
 
 
-def to_event(row: dict, uri: str, now: datetime | None = None) -> dict:
-    """끊긴 서버 하나를 EventBridge 모양 이벤트로(경보 처리 흐름을 그대로 쓰려고)."""
+def to_event(row: dict, uri: str, now: datetime | None = None, account: str | None = None) -> dict:
+    """끊긴 서버 하나를 EventBridge 모양 이벤트로(경보 처리 흐름을 그대로 쓰려고).
+    account를 주면 그 계정의 경보로 본다(조직을 나눠 쓸 때 어느 조직 화면·알림으로 갈지 정함)."""
     now = now or datetime.now(timezone.utc)
-    return {"source": "logsight.heartbeat", "detail-type": "LogSight Host Log Shipping Stopped",
+    return {"source": "logsight.heartbeat", **({"account": account} if account else {}), "detail-type": "LogSight Host Log Shipping Stopped",
             "id": f"{row['host']}", "time": now.strftime("%Y-%m-%dT%H:%M:%SZ"),
             "detail": {**row, "uri": uri}}

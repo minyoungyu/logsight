@@ -8,11 +8,12 @@
 """
 from __future__ import annotations
 
-from collections import Counter
 from datetime import datetime, timedelta, timezone
 from html import escape
 from pathlib import Path
 
+from . import board
+from . import ops
 from . import briefing as bf
 from . import dashboard as db
 from . import plain
@@ -55,6 +56,20 @@ def kst(iso: str | None, short: bool = False) -> str:
     return d.astimezone(KST).strftime("%m-%d %H:%M" if short else "%Y-%m-%d %H:%M")
 
 
+def took_text(t) -> str:
+    """받은 뒤 보고서까지 걸린 시간. 1초 안에 끝나면 '0.0초'처럼 반올림해 보이지 않게 '1초 미만'으로 적는다."""
+    if not isinstance(t, (int, float)):
+        return "기록 없음"
+    if t < 1:
+        return "1초 미만" + (f"({t:.2f}초)" if t >= 0.01 else "")
+    return f"{t:,.1f}초" if t < 60 else f"{int(t // 60)}분 {int(t % 60)}초"
+
+
+def ai_stage_text(ai: bool) -> str:
+    """판정 단계 표시: 1차는 늘 규칙, 2차는 AI(켰을 때만). 비용·속도·키 없이도 동작하려고 나눈 설계를 화면에 그대로 보인다."""
+    return "1차 규칙 판정 · 2차 AI 판정(Claude) 완료" if ai else "1차 규칙 판정 · 2차 AI 판정 꺼짐(API 키 없음 또는 끈 설정)"
+
+
 def ago(iso: str | None, now: datetime | None = None) -> str:
     if not iso:
         return ""
@@ -77,10 +92,10 @@ def ago(iso: str | None, now: datetime | None = None) -> str:
 # ------------------------------------------------------------------ 문서 틀
 HEAD = """<!doctype html><html lang=ko><head><meta charset=utf-8>
 <meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name=color-scheme content="light dark"><meta name=format-detection content="telephone=no">
-<meta name=theme-color content="#0b0d12" media="(prefers-color-scheme: dark)"><meta name=theme-color content="#f5f6f8" media="(prefers-color-scheme: light)">
+<meta name=color-scheme content="dark"><meta name=format-detection content="telephone=no">
+<meta name=theme-color content="#050608">
 <meta name=apple-mobile-web-app-capable content=yes><meta name=mobile-web-app-capable content=yes>
-<meta name=apple-mobile-web-app-title content=LogFinder><meta name=apple-mobile-web-app-status-bar-style content=default>
+<meta name=apple-mobile-web-app-title content=LogFinder><meta name=apple-mobile-web-app-status-bar-style content=black>
 <meta name=referrer content=no-referrer>
 <link rel=manifest href="/manifest.webmanifest">
 <link rel=icon type="image/svg+xml" href="/brand/favicon.svg"><link rel=icon type="image/png" sizes=32x32 href="/brand/favicon-32.png">
@@ -90,7 +105,7 @@ HEAD = """<!doctype html><html lang=ko><head><meta charset=utf-8>
 JS = """<script>(function(){
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 let tt;function toast(m){const t=$("#toast");if(!t)return;$("#toastmsg").textContent=m;t.classList.add("on");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("on"),1800)}
-function tabs(sel,attr,pane){$$(sel).forEach(b=>b.onclick=()=>{$$(sel).forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});$$(pane).forEach(p=>p.classList.toggle("on",p.id.split("-")[0]===b.dataset[attr]))})}
+function tabs(sel,attr,pane){$$(sel).forEach(b=>b.onclick=()=>{$$(sel).forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-selected",x===b)});$$(pane).forEach(p=>{p.classList.toggle("on",p.id.split("-")[0]===b.dataset[attr]);const f=p.classList.contains("on")&&p.querySelector("details.fullwrap");if(f)f.open=true})})}
 tabs(".segtabs button","p",".pane");tabs(".stabs button","s",".spane");
 $$("[data-copy]").forEach(b=>b.onclick=async()=>{const t=b.parentElement.querySelector("pre").innerText;
  try{await navigator.clipboard.writeText(t)}catch(_){const a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();document.execCommand("copy");a.remove()}
@@ -135,8 +150,11 @@ def _brand(color: str = "") -> str:
 def shell(ctx: dict, cur: str, crumb: str, body: str, dock: str = "") -> str:
     """왼쪽 메뉴(PC)·위 막대와 아래 탭(휴대폰)을 두른 앱 틀. ctx: org, base, member, role, n_open, n_orgs."""
     base, org = ctx["base"], ctx["org"]
-    items = [("home", "개요", base, 0, "home"), ("alerts", "경보", f"{base}/alerts", ctx.get("n_open", 0), "bell")]
+    items = [("home", "현황판", base, 0, "home"), ("alerts", "경보", f"{base}/alerts", ctx.get("n_open", 0), "bell")]
     if ctx.get("role") == "admin":
+        if ctx.get("service"):  # 로그인 웹서비스(LOGSIGHT_DB): 화면에서 구성원을 관리하고 감사 기록을 본다
+            items.append(("mem", "구성원", f"{base}/members", 0, "users"))
+            items.append(("aud", "감사 기록", f"{base}/audit", 0, "file"))
         items.append(("set", "설정", f"{base}/settings", 0, "gear"))
 
     def link(k, l, h, b, ic, cls=""):
@@ -150,13 +168,16 @@ def shell(ctx: dict, cur: str, crumb: str, body: str, dock: str = "") -> str:
     me = ctx.get("member")
     who = e(me.name if me else "이 컴퓨터")
     role = e(ROLES.get(ctx.get("role") or "", ""))
-    out = (f"<form method=post action=/logout style='margin:0'><button class=iconbtn aria-label='로그아웃' title='로그아웃'>{sv('out', 's')}</button></form>"
+    csrf = f"<input type=hidden name=csrf value='{e(ctx['csrf'])}'>" if ctx.get("csrf") else ""
+    out = (f"<form method=post action=/logout style='margin:0'>{csrf}<button class=iconbtn aria-label='로그아웃' title='로그아웃'>{sv('out', 's')}</button></form>"
            if ctx.get("can_logout") else "")
     bell = f"<a class=iconbtn href='{e(base)}/alerts' aria-label='경보'>{sv('bell')}" + ("<span class=dot></span>" if ctx.get("n_open") else "") + "</a>"
     return (f"<div class='app {'has-dock' if dock else ''}'><aside class=side>"
             f"<div class=brand>{MARK}LogFinder</div>{org_html}"
             f"<div class=navlbl>메뉴</div><nav class=nav data-role=nav>{nav}</nav>"
-            f"<div class=me><span class=av>{who[:1]}</span><span class=tx>{who}<span>{role}</span></span>{out}</div></aside>"
+            f"<div class=me><span class=av>{who[:1]}</span><span class=tx>{who}<span>{role}</span>"
+            + ("<a class='t3 xs' style='display:block' href='/account/password' data-role=pw>비밀번호 바꾸기</a>" if ctx.get("service") else "")
+            + f"</span>{out}</div></aside>"
             f"<div><header class=mtop>{org_html}<span style='flex:1'></span>{view_switch(ctx, 'mini')}{bell}{out}</header>"
             f"<main class=main><div class=dtop><nav class=crumb aria-label='위치'>{crumb}</nav><span style='flex:1'></span>{view_switch(ctx)}{bell}</div>{body}</main></div>"
             f"{dock}<nav class=tabbar data-role=tabs>{''.join(link(*it) for it in items)}</nav></div>")
@@ -271,69 +292,255 @@ def _day(it: dict) -> str | None:
     return d.astimezone(KST).strftime("%Y-%m-%d")
 
 
-# ------------------------------------------------------------------ 개요
-def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None = None) -> str:
-    """items: dashboard.list_alerts 결과(최근 먼저). latest: 가장 최근 경보의 load() 결과(로그 종류 표시용)."""
+# ------------------------------------------------------------------ 개요(팀 현황판, FR-42)
+RISK_ICON = {"danger": "alert", "warn": "help", "ok": "shield"}
+PRI_KO = {"now": "지금", "soon": "곧", "later": "나중"}
+
+
+def _tip(text: str) -> str:
+    return f" data-tip='{e(text)}' tabindex=0"
+
+
+def _risk(bd: dict, base: str, pick: dict | None, simple: bool, by_ai: bool = False) -> str:
+    rk = bd["risk"]
+    lv = rk["level"]
+    seg = "".join(f"<i class='{k}{' on' if k == lv else ''}'><b>{RISK_LABEL[k]}</b></i>" for k in ("ok", "warn", "danger"))
+    why = "".join(f"<li>{e(x)}</li>" for x in rk["reasons"])
+    nx = ops.next_action(bd)
+    if nx:
+        why += (f"<li class=nx data-role=next><b>지금 할 일:</b> {e(nx['text'])}"
+                + (f" <span class='t3 mono xs'>{e(nx['target'][:60])}</span>" if nx.get("target") and nx["target"] not in nx["text"] else "")
+                + "</li>")
+    go = (f"<a class='btn pri lg' href='{e(base)}/alerts/{e(pick['alert'])}' data-role=go>{'이어서 처리하기' if pick['n_done'] else '가장 급한 경보 처리'} {sv('chevR', 's')}</a>"
+          if pick else f"<a class='btn lg' href='{e(base)}/alerts?show=all'>경보 기록 보기 {sv('chevR', 's')}</a>")
+    return (f"<section class='risk r-{lv}' data-role=risk aria-label='종합 위험도 {RISK_LABEL[lv]}'>"
+            f"<div class=rk-h><span class='ico {lv}'>{sv(RISK_ICON[lv])}</span><span class=t2>종합 위험도</span>"
+            f"<span class='t3 xs' style='margin-left:auto'>{'마지막 경보 ' + ago(bd['last_received']) if bd['last_received'] else '받은 경보 없음'}</span></div>"
+            f"<div class=rk-lvl data-role=level>{RISK_LABEL[lv]}</div>"
+            f"<div class=rk-meter aria-hidden=true>{seg}</div>"
+            f"<ul class=rk-why data-role=why>{why}</ul>"
+            f"<div class=rk-act>{go}<button class='btn lg' type=button data-ai aria-expanded=false aria-controls=aisum>{sv('zap', 's')}"
+            f"{'한눈에 요약 보기' if simple else 'AI 상황 요약' if by_ai else '상황 요약'}</button></div></section>")
+
+
+RISK_LABEL = {"danger": "위험", "warn": "주의", "ok": "정상"}
+
+
+def _summary(sm: dict) -> str:
+    if sm["by"] == "ai":
+        meta = f"AI 요약 · {e(sm.get('model') or '')} · {kst(sm.get('at')) or '시각 기록 없음'} 생성"
+    else:
+        meta = ("1차 규칙 요약 · 현황판 숫자로 만든 문장입니다. 2차 AI 요약은 API 키가 있을 때 "
+                "`logsight board-summary`로 만듭니다(지금은 없음)")
+    stale = ("<div class='callout warn'>" + sv('help', 's') + "<span>요약을 만든 뒤 경보나 처리 상태가 바뀌었습니다. "
+             "아래 숫자가 최신입니다.</span></div>") if sm.get("stale") else ""
+    return (f"<section class='card pad aisum' id=aisum data-role=aisum hidden><div class=rk-h><span class='ico brand'>{sv('zap')}</span>"
+            f"<b>상황 요약</b><button class='iconbtn' type=button data-ai aria-label='요약 닫기' style='margin-left:auto'>{sv('chevD', 's')}</button></div>"
+            f"<p class=aitext>{e(sm['text'])}</p><div class='t3 xs'>{meta}</div>{stale}</section>")
+
+
+def _flow(bd: dict, base: str, simple: bool) -> str:
+    stages = board.STAGES
+    def name(s2):
+        return board.stage_name(s2, simple)
+    heat = bd["stage_heat"]
+    mx = max(list(heat.values()) + [1])
+    head = "".join(
+        f"<span class='hc{' hot' if s2 in HOT else ''}' style='--h:{heat[s2] / mx * 100:.0f}%'{_tip(f'{name(s2)}: 열린 사건 {heat[s2]}개가 이 단계까지 옴')}>"
+        f"<em>{e(name(s2))}</em><b class=num>{heat[s2] or ''}</b></span>" for s2 in stages)
+    rows = []
+    for i in bd["incidents"][:6]:
+        idx = [stages.index(s2) for s2 in i["stages"] if s2 in stages]
+        att = i["verdict"] == "attack" and not i["blocked"]
+        tone = "danger" if att else "n" if i["blocked"] else "warn"
+        if i["blocked"]:
+            st = ("n", "막힘")
+        elif i["n_first"] and i["n_done"] >= i["n_first"]:
+            st = ("ok", "할 일 완료")
+        elif i["n_done"]:
+            st = ("warn", "대응 중")
+        elif i["n_first"]:
+            st = ("danger", "대응 전")
+        else:
+            st = ("n", "확인 필요")
+        line = (f"<span class=ln style='left:{(min(idx) + .5) * 10:.1f}%;width:{(max(idx) - min(idx)) * 10:.1f}%'></span>" if idx else "")
+        nodes = "".join(
+            (f"<span class='nd on {tone}{' hot' if s2 in HOT else ''}'{_tip(name(s2))}></span>" if s2 in i["stages"]
+             else "<span class=nd></span>") for s2 in stages)
+        chain_txt = " → ".join(name(s2) for s2 in stages if s2 in i["stages"]) or "단계 기록 없음"
+        prog = (f"<span class=prog aria-hidden=true><u style='width:{i['n_done'] / i['n_first'] * 100:.0f}%'></u></span>"
+                f"<span class='t3 xs num'>할 일 {i['n_done']}/{i['n_first']}</span>" if i["n_first"] else "")
+        who = ", ".join(i["ips"]) + (f" 외 {i['n_ips'] - len(i['ips'])}" if i["n_ips"] > len(i["ips"]) else "")
+        rows.append(
+            f"<a class='fr anim' href='{e(base)}/alerts/{e(i['alert'])}' data-role=incident>"
+            f"<span class=fl><span class='sd {tone}'></span><span><b>{e(i['title'])}</b>"
+            f"<small>{e(who) or '출발지 기록 없음'}" + (f" · 경보 {i['n_alerts']}건에 걸침" if i["n_alerts"] > 1 else "")
+            + "</small>"
+            + ("" if simple or not (i["rules"] or i["techniques"]) else
+               f"<small class=tech data-role=tech>{e(' '.join(i['techniques'][:4]))}"
+               + (f" · {e(', '.join(i['rules'][:3]))}" + (f" 외 {len(i['rules']) - 3}" if len(i['rules']) > 3 else "") if i["rules"] else "")
+               + (f" · 이벤트 {i['n_events']:,}" if isinstance(i.get("n_events"), int) else "") + "</small>")
+            + f"</span></span>"
+            f"<span class=tr role=img aria-label='{e(chain_txt)}'>{line}{nodes}</span>"
+            f"<span class=fs><span class='badge {st[0]}'>{st[1]}</span>{prog}</span>"
+            f"<span class='fc t2 xs'>{e(chain_txt)}</span></a>")
+    more = len(bd["incidents"]) - 6
+    if not rows:
+        rows = [f"<div class='fr empty'><span class='ico ok'>{sv('check')}</span><span>끝나지 않은 경보에 공격·확인 필요 사건이 없습니다.</span></div>"]
+    return (f"<section class='card flow' data-role=flow><div class=fh><div><b>공격 흐름</b>"
+            f"<span class='t3 xs'> · 처리 중인 사건 {len(bd['incidents'])}개. 점이 오른쪽에 있을수록 공격이 깊이 들어온 것(큰 빨간 점 = 위험 단계)</span></div>"
+            f"<div class=legend><span><i class=d></i>공격</span><span><i class=w></i>확인 필요</span><span><i></i>막힘</span></div></div>"
+            f"<div class='fr fhd' aria-hidden=true><span></span><span class=tr>{head}</span><span class='t3 xs'>대응 상태</span></div>"
+            + "".join(rows)
+            + (f"<a class='fmore link' href='{e(base)}/alerts'>사건 {more}개 더 보기{sv('chevR', 's')}</a>" if more > 0 else "")
+            + "</section>")
+
+
+def _trend(bd: dict) -> str:
+    hrs, att = bd["hours"], bd["hours_attack"]
+    labels = board.kst_hour_labels(bd["since"])
+    mx = max(hrs + [1])
+    top = mx if mx <= 4 else (mx + 1) // 2 * 2
+    cols = []
+    for k in range(24):
+        n, a = hrs[k], att[k]
+        o = n - a
+        tip = f"{labels[k]}~{labels[(k + 1) % 24]} · 경보 {n}건" + (f" (공격 판정 {a}건)" if n else "")
+        seg = ((f"<u class=o style='height:{o / top * 100:.1f}%'></u>" if o else "")
+               + (f"<u class=a style='height:{a / top * 100:.1f}%'></u>" if a else ""))
+        cols.append(f"<span class=col{_tip(tip)}>{seg}</span>")
+    return (f"<section class='card pad tch' data-role=trend24><div class=ch><b>지난 24시간 경보</b>"
+            f"<span class='t3 xs num'>{bd['n24']}건 · 공격 판정 {bd['a24']}건</span></div>"
+            f"<div class=legend style='margin-top:8px'><span><i class=d></i>공격으로 판정</span><span><i></i>공격 아님·확인 필요</span></div>"
+            f"<div class=hplot role=img aria-label='지난 24시간 경보 {bd['n24']}건, 그중 공격 판정 {bd['a24']}건'>"
+            f"<span class='yt num' style='bottom:100%'>{top}</span><span class='yt num' style='bottom:0'>0</span>"
+            f"<div class=hcols>{''.join(cols)}</div></div>"
+            f"<div class=axis><span>{labels[0]}</span><span>{labels[6]}</span><span>{labels[12]}</span><span>{labels[18]}</span><span>지금</span></div></section>")
+
+
+def _hbars(title: str, rows: list[tuple[str, str, int, str]], empty: str, role: str, note: str) -> str:
+    """rows: (이름, 작은 설명, 값, 값 글자)."""
+    if not rows:
+        body = f"<p class='t2 sm' style='margin:10px 0 0'>{e(empty)}</p>"
+    else:
+        mx = max(r[2] for r in rows) or 1
+        body = "<div class=hb>" + "".join(
+            f"<div class=hr{_tip(f'{n} · {vt}')}><span class=hn><b class=mono>{e(n)}</b><small>{e(sub)}</small></span>"
+            f"<span class=hk><u style='width:{max(2, v / mx * 100):.0f}%'></u></span><span class='hv num'>{e(vt)}</span></div>"
+            for n, sub, v, vt in rows) + "</div>"
+    return (f"<section class='card pad' data-role={role}><div class=ch><b>{e(title)}</b></div>"
+            f"<div class='t3 xs'>{e(note)}</div>{body}</section>")
+
+
+def _fixes(bd: dict, base: str) -> str:
+    fx = bd["fixes"]
+    n_p, n_a = bd["n_fix_pending"], bd["n_fix_applied"]
+    tot = max(1, n_p + n_a)
+    bar = (f"<div class=sbar role=img aria-label='방화벽 수정안 {n_p + n_a}개 중 적용 표시 {n_a}개, 남음 {n_p}개'>"
+           + (f"<i class=ok style='width:{n_a / tot * 100:.1f}%'></i>" if n_a else "")
+           + (f"<i class=warn style='width:{n_p / tot * 100:.1f}%'></i>" if n_p else "") + "</div>"
+           f"<div class=legend style='margin-top:8px'><span><i class=k></i>적용 표시 {n_a}</span><span><i class=w></i>남음 {n_p}</span></div>")
+    rows = "".join(
+        f"<a class='fx anim' href='{e(base)}/alerts/{e(f['alert'])}' data-role=fix><span class='badge {'ok' if f['applied'] else 'n'}'>{e(f['kind'])}</span>"
+        f"<span class=tx><b class=mono>{e(f['resource'])}</b><small>{e(f['change'])}</small></span>"
+        + (f"<span class='badge ok'>{sv('check', 's')}적용 표시</span>" if f["applied"] else
+           f"<span class='badge {'danger' if f['priority'] == 'now' else 'warn'}'>{PRI_KO.get(f['priority'] or '', '곧')}</span>")
+        + "</a>" for f in fx[:5])
+    if not fx:
+        rows = "<p class='t2 sm' style='margin:10px 0 0'>끝나지 않은 경보에 보안 그룹·NACL·WAF 수정안이 없습니다.</p>"
+    return (f"<section class='card pad' data-role=fixes><div class=ch><b>방화벽 수정안</b><span class='t3 xs'>보안 그룹·NACL·WAF</span></div>"
+            f"{bar if fx else ''}<div class=fxl>{rows}</div>"
+            + (f"<a class='link' href='{e(base)}/alerts'>모두 보기 {len(fx)}개{sv('chevR', 's')}</a>" if len(fx) > 5 else "")
+            + "</section>")
+
+
+def _visuals(bd: dict, simple: bool = True) -> str:
+    """그림 칸: 공격 경로(출발지 → 자원 → 단계)와 대응 고리·14일 달력. 관제 화면(ops.py)과 같은 그림을 같은 값으로."""
+    svg = ops.path_svg(bd, simple=simple)
+    graph = ("<section class='card pad vz' data-role=graph><div class=ch><b>공격 경로</b>"
+             "<span class='t3 xs'>지난 24시간·처리 중인 경보의 공격</span></div>"
+             f"<p class='t2 xs' style='margin:4px 0 0'>{ops.GRAPH_HOW}</p>"
+             + (svg + ops.GRAPH_LEGEND if svg else f"<p class='t2 sm'>{ops.GRAPH_EMPTY}</p>") + "</section>")
+    n14 = sum(x["n"] for x in bd["days"])
+    side = (f"<div class='grid' style='gap:14px'><section class='card pad vz' data-role=gauges><div class=ch><b>대응을 얼마나 했나</b></div>{ops.rings(bd)}"
+            f"<p class='t3 xs' style='margin:8px 0 0'>{ops.RINGS_HOW}</p></section>"
+            f"<section class='card pad vz' data-role=calendar><div class=ch><b>최근 2주 경보</b><span class='t3 xs num'>{n14}건</span></div>"
+            f"{ops.cal(bd)}</section></div>")
+    return f"<div class=b2>{graph}{side}</div>"
+
+
+BOARD_JS = """<script>(function(){
+const $$=s=>[...document.querySelectorAll(s)],p=document.getElementById("aisum"),tip=document.getElementById("termtip");
+$$("[data-ai]").forEach(b=>b.addEventListener("click",()=>{const on=p.hidden;p.hidden=!on;$$("[data-ai]").forEach(x=>x.setAttribute("aria-expanded",on));if(on)p.scrollIntoView({behavior:"smooth",block:"nearest"})}));
+function show(el){if(!tip)return;tip.textContent=el.dataset.tip;tip.classList.add("on");const r=el.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight;
+ tip.style.left=Math.min(Math.max(12,r.left+r.width/2-w/2),innerWidth-w-12)+"px";tip.style.top=(r.top-h-8<8?r.bottom+8:r.top-h-8)+"px"}
+$$("[data-tip]").forEach(el=>{el.addEventListener("mouseenter",()=>show(el));el.addEventListener("focus",()=>show(el));
+ el.addEventListener("mouseleave",()=>tip&&tip.classList.remove("on"));el.addEventListener("blur",()=>tip&&tip.classList.remove("on"))});
+const mo=document.getElementById("bmore");if(mo){const k="ls.more."+mo.dataset.view,v=localStorage.getItem(k);if(v!==null)mo.open=v==="1";
+ mo.addEventListener("toggle",()=>localStorage.setItem(k,mo.open?"1":"0"))}
+const fp=document.querySelector("[data-fp]"),nb=document.getElementById("newbar");let idle=Date.now();
+["pointerdown","keydown","scroll"].forEach(t=>addEventListener(t,()=>{idle=Date.now()},{passive:true}));
+if(fp&&nb)setInterval(()=>{if(document.visibilityState!=="visible")return;fetch(location.href,{credentials:"same-origin"}).then(r=>r.ok?r.text():"").then(t=>{
+ const m=t.match(/data-fp=([0-9a-f]+)/);if(!m||m[1]===fp.dataset.fp)return;
+ if(Date.now()-idle>300000&&p.hidden)location.reload();else nb.hidden=false}).catch(()=>{})},Math.max(2000,(+fp.dataset.poll||60)*1000));
+})();</script>"""
+
+
+def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None = None,
+         bd: dict | None = None, summary: dict | None = None) -> str:
+    """팀 현황판(FR-42). items: dashboard.list_alerts 결과(최근 먼저). latest: 가장 최근 경보의 load() 결과(로그 종류 표시용).
+    bd: board.collect() 결과(없으면 ctx['root']로 만든다). summary: board.summary_for() 결과."""
     base = ctx["base"]
     now = now or datetime.now(timezone.utc)
+    simple = ctx.get("view") == "simple"
     open_ = [it for it in items if it.get("closed") not in db.CLOSE]
-    today = now.astimezone(KST).date()
-    days = [(today - timedelta(days=13 - i)).strftime("%Y-%m-%d") for i in range(14)]
-    per = Counter(_day(it) for it in items)
-    att = Counter(_day(it) for it in items if it.get("tone") == "attack")
-    n14 = sum(per[d] for d in days)
-    a14 = sum(att[d] for d in days)
-    mx = max([per[d] for d in days] + [1])
-    bars = "".join(
-        (f"<div class=b style='height:{per[d] / mx * 100:.0f}%' title='{d[5:]} · {per[d]}건'><u style='height:{att[d] / per[d] * 100:.0f}%'></u></div>"
-         if per[d] else f"<div class='b z' title='{d[5:]} · 0건'></div>") for d in days)
+    if bd is None:
+        bd = board.collect(ctx["root"], now) if ctx.get("root") else board.empty(now, len(open_))
+    if summary is None:
+        summary = board.summary_for(ctx["root"], bd) if ctx.get("root") else {
+            "text": board.rule_summary(bd), "by": "rules", "stale": False}
+    live = [i for i in bd["incidents"] if i["verdict"] == "attack" and not i["blocked"]]
+    pick = (live or bd["incidents"] or [None])[0]
     name = e(ctx["member"].name if ctx.get("member") else "")
-    hi = f"안녕하세요, {name} 님" if name else "개요"
-
-    # 지금 처리할 경보: 안 끝난 것 중 공격 > 확인 필요 > 그 밖, 같으면 최근 것
-    pick = sorted(open_, key=lambda it: {"attack": 0, "medium": 1}.get(it.get("tone") or "", 2))[:1]
-    if pick:
-        it = pick[0]
-        t, word, ic = tone_of(it)
-        sb, sl = SEV_BADGE.get(it.get("severity") or "", ("n", "등급 없음"))
-        n_first, n_done = it.get("n_first") or 0, it.get("n_done") or 0
-        steps = "".join(f"<i class='{'on' if i < n_done else ''}'></i>" for i in range(n_first))
-        focus = (f"<a class=focus href='{e(base)}/alerts/{e(it['id'])}' style='display:block;margin-top:22px' data-role=now>"
-                 f"<div class=eyebrow>{sv(ic, 's')}{word}<span class='badge {sb}' style='margin-left:auto'>{sl}</span></div>"
-                 f"<div class=ttl>{e(it.get('title') or '경보')}</div><div class=vmeta style='margin-top:0'>"
-                 f"<span class=it>{sv('cloud', 's')}{e(db.SOURCE_KO.get(it.get('source') or '', it.get('source') or '-'))}</span>"
-                 f"<span class=it>{sv('clock', 's')}{kst(it.get('received')) or '기록 없음'}</span></div>"
-                 + (f"<div class=steps>{steps}</div><div class='t2 sm'>먼저 할 일 {n_first}개 중 {n_done}개 완료</div>" if n_first else
-                    "<div class='t2 sm' style='margin-top:14px'>지금 바로 할 일은 없습니다. 내용을 확인하고 경보를 끝내세요.</div>")
-                 + f"<div class=foot><span class='btn pri lg'>{'이어서 처리하기' if n_done else '처리 시작하기'} {sv('chevR', 's')}</span></div></a>")
-    else:
-        focus = (f"<div class='card pad' style='margin-top:22px;display:flex;gap:14px;align-items:center' data-role=now>"
-                 f"<span class='ico ok'>{sv('check')}</span><span><b>처리할 경보가 없습니다</b><br>"
-                 f"<span class='t2 sm'>{'받은 경보를 모두 끝냈습니다.' if items else '아직 받은 경보가 없습니다. 경보가 오면 알림과 함께 여기에 보입니다.'}</span></span></div>")
-    kpis = (f"<div class=kpis style='margin-top:14px' data-role=kpis>"
+    hi = f"안녕하세요, {name} 님" if name else "팀 현황판"
+    kpis = (f"<div class='kpis k4' data-role=kpis>"
             f"<a class='kpi {'danger' if open_ else ''} anim' href='{e(base)}/alerts'><div class=l>{sv('bell', 's')}안 끝난 경보</div><div class=v>{len(open_)}</div></a>"
-            f"<a class='kpi anim' href='{e(base)}/alerts?show=all'><div class=l>{sv('clock', 's')}지난 14일</div><div class=v>{n14}<small> 건</small></div></a>"
-            f"<a class='kpi anim' href='{e(base)}/alerts?show=all'><div class=l>{sv('alert', 's')}공격 의심</div><div class=v>{a14}<small> 건</small></div></a></div>")
-    chart = (f"<div class='card pad' data-role=trend><div style='display:flex;align-items:center;gap:12px;flex-wrap:wrap'><b>날짜별 경보</b>"
-             "<div class=legend style='margin-left:auto'><span><i class=d></i>공격 의심</span><span><i></i>그 밖</span></div></div>"
-             f"<div class=chart role=img aria-label='지난 14일 경보 {n14}건, 그중 공격 의심 {a14}건'>{bars}</div>"
-             f"<div class=axis><span>{days[0][5:].replace('-', '월 ', 1)}일</span><span>{days[7][5:].replace('-', '월 ', 1)}일</span><span>오늘</span></div></div>")
+            f"<a class='kpi {'danger' if live else ''} anim' href='{e(base)}/alerts'><div class=l>{sv('alert', 's')}공격 사건</div><div class=v>{len(live)}</div></a>"
+            f"<a class='kpi anim' href='{e(base)}/alerts?show=all'><div class=l>{sv('clock', 's')}24시간 경보</div><div class=v>{bd['n24']}</div></a>"
+            f"<a class='kpi {'warn' if bd['n_fix_pending'] else ''} anim' href='#fixes'><div class=l>{sv('shield', 's')}남은 방화벽 수정</div><div class=v>{bd['n_fix_pending']}</div></a></div>")
+    ips = [(x["ip"], f"사건 {x['incidents']}개", x["events"], f"{x['events']:,}건") for x in bd["top_ips"]]
+    res = [(x["name"], x["kind"], x["incidents"], f"사건 {x['incidents']}") for x in bd["top_resources"]]
     src = ((latest or {}).get("report") or {}).get("events_by_source") or {}
     if src:
-        rows = "".join(f"<div class=srow><span class='sd ok'></span>{e(k)}<span class='w num'>{v:,}건</span></div>"
-                       for k, v in sorted(src.items(), key=lambda kv: -kv[1] if isinstance(kv[1], int) else 0) if isinstance(v, int))
+        srows = "".join(f"<div class=srow><span class='sd ok'></span>{e(k)}<span class='w num'>{v:,}건</span></div>"
+                        for k, v in sorted(src.items(), key=lambda kv: -kv[1] if isinstance(kv[1], int) else 0) if isinstance(v, int))
         health = (f"<details class='card src-h' data-role=health><summary><span class='ico n'>{sv('db')}</span>"
                   f"<span style='flex:1;line-height:1.45'><b>최근 분석에 쓴 로그 {len(src)}종</b><br><span class='t2 sm'>"
-                  f"{kst((latest or {}).get('run', {}).get('received')) or '가장 최근 경보'} 분석 기준</span></span><span class=chev>{sv('chevR')}</span></summary>{rows}</details>")
+                  f"{kst((latest or {}).get('run', {}).get('received')) or '가장 최근 경보'} 분석 기준</span></span><span class=chev>{sv('chevR')}</span></summary>{srows}</details>")
     else:
         health = ("<div class='card pad' data-role=health><b>쓴 로그</b><p class='t2 sm' style='margin:6px 0 0'>"
                   "아직 분석한 경보가 없어 어떤 로그를 읽는지 보여 줄 수 없습니다.</p></div>")
     recent = "".join(_row(base, it) for it in items[:5])
-    body = (f"<h1>{hi}</h1><p class=sub>{e(ctx['org'].name)}에 처리할 경보가 {len(open_)}건 있습니다.</p>"
-            f"{focus}{kpis}<div class='grid cols' style='margin-top:14px'>{chart}{health}</div>"
+    body = (f"<div class=bhead><div><h1>{hi}</h1><p class=sub>{e(ctx['org'].name)} 보안 현황 · {kst(bd['now'])} 기준</p></div>"
+            f"<a class='btn deskonly-f' href='{e(base)}/ops' data-role=ops>{sv('eye', 's')}관제 화면</a></div>"
+            f"<div class=btop>{_risk(bd, base, pick, simple, summary.get('by') == 'ai')}{kpis}</div>{_summary(summary)}"
+            f"{_flow(bd, base, simple)}"
+            f"<div class='grid cols' style='margin-top:14px' id=fixes>{_trend(bd)}{_fixes(bd, base)}</div>"
+            # 둘째 층: 매일 볼 필요는 없는 그림·목록. 쉽게 보기에서는 접어 두고, 펼침 여부는 브라우저가 기억한다.
+            f"<details class='card more' id=bmore data-role=more data-view={'simple' if simple else 'expert'}{'' if simple else ' open'}>"
+            f"<summary><span class='ico n'>{sv('eye')}</span><span style='flex:1;line-height:1.45'><b>그림으로 더 보기</b><br>"
+            "<span class='t2 sm'>공격 경로 · 대응 고리 · 2주 달력 · 출발지 · 노린 자원 · 쓴 로그 · 최근 경보</span></span>"
+            f"<span class=chev>{sv('chevR')}</span></summary><div class=more-in>{_visuals(bd, simple)}"
+            "<div class=b3>"
+            + _hbars("공격 출발지", ips, "지난 24시간·열린 경보에 공격 출발지가 없습니다.", "topips", "탐지 이벤트 수 · 지난 24시간과 열린 경보")
+            + _hbars("노린 자원", res, "공격이 닿은 자원 기록이 없습니다.", "targets", "관련 사건 수 · 서버·IAM·웹 경로·계정")
+            + f"{health}</div>"
             + (f"<div class=hd><h2>최근 경보</h2><a class='link act' href='{e(base)}/alerts?show=all'>전체 보기{sv('chevR', 's')}</a></div>"
-               f"<div class=list data-role=recent>{recent}</div>" if items else ""))
-    return page("개요", shell(ctx, "home", "<b>개요</b>", body))
+               f"<div class=list data-role=recent>{recent}</div>" if items else "") + "</div></details>")
+    body = (f"<div data-fp={e(bd.get('fingerprint') or '')} data-poll={board.poll_seconds()} hidden></div>"
+            "<div id=newbar class=newbar role=status hidden>새 경보나 변경이 있습니다."
+            "<button type=button class=btn onclick='location.reload()'>새로 고침</button></div>" + body)
+    return page("현황판", shell(ctx, "home", "<b>현황판</b>", body) + BOARD_JS)
 
 
 # ------------------------------------------------------------------ 경보 목록
@@ -463,7 +670,7 @@ def plain_extras(r: dict, x: dict) -> tuple[str, str]:
     돌려주는 것: (무슨 일 칸 위에 붙일 '이 판정에 대해', 피해 범위 칸 아래 '더 확인할 것')."""
     T = lambda t: plain.terms(e(plain.soften(t)))  # noqa: E731
     results = r.get("results") or []
-    main = next((y for y in results if bf.verdict_of(y) == "attack"), results[0] if results else None)
+    main = bf.top_attack(results) or next((y for y in results if bf.verdict_of(y) == "attack"), results[0] if results else None)
     about = []
     if main:
         inc, rep_ = main["incident"], main.get("report") or {}
@@ -483,10 +690,6 @@ def plain_extras(r: dict, x: dict) -> tuple[str, str]:
             except (TypeError, ValueError):
                 pass
             about.append(f"언제: {kst(t0)}부터 {kst(t1) if t1 else '-'}까지{span}, 한국 시각")
-        if inc.get("instances"):
-            about.append(f"건드린 서버: {len(inc['instances'])}대")
-        if (inc.get("repeats") or 1) > 1:
-            about.append(f"같은 종류의 공격이 {inc['repeats']}번 되풀이됐습니다.")
         if inc.get("injection"):
             about.append("<b>기록 안에 분석 도구(AI)를 속이려는 글이 들어 있었습니다.</b> 누군가 일부러 분석을 헷갈리게 하려 한 것일 수 있으니 개발자에게 알려 주세요.")
         if inc.get("contested"):
@@ -494,21 +697,8 @@ def plain_extras(r: dict, x: dict) -> tuple[str, str]:
         if inc.get("ai_said"):
             about.append(f"AI는 '{rp.VERDICT_KO.get(inc['ai_said'], inc['ai_said'])}'로 봤지만 근거가 충분하지 않아 따르지 않았습니다.")
     mode = _explain_mode(r) if r else {}
-    about.append("이 설명은 AI가 썼습니다." if _uses_ai(mode) else
-                 "이 설명은 AI 없이 정해진 규칙으로 만들었습니다. 기록은 분석하는 컴퓨터 밖으로 나가지 않았고, 같은 기록을 넣으면 항상 같은 결과가 나옵니다.")
-    tri = r.get("triage") or {}
-    vc = Counter(i.get("verdict") for i in tri.get("incidents") or [])
-    if sum(vc.values()) > 1:
-        about.append("사건 " + f"{sum(vc.values())}개 중 " + ", ".join(f"{rp.VERDICT_KO.get(k, k)} {n}개" for k, n in vc.items() if k))
-    try:
-        hl = bf.headline(r)
-    except (KeyError, TypeError):
-        hl = {}
-    if hl.get("n_blocked"):
-        about.append(f"이미 막혀서 급하지 않은 한두 번짜리 시도: {hl['n_blocked']}개")
-    camps = [c for c in tri.get("campaigns") or [] if len(c.get("incident_ids") or []) > 1]
-    if camps:
-        about.append(f"같은 공격자로 보이는 사건 묶음: {len(camps)}개 (사건 {', '.join(str(len(c['incident_ids'])) + '개' for c in camps[:3])})")
+    about.append("이 설명은 1차 규칙 판정 뒤 2차 AI 판정(Claude)을 거쳐 썼습니다." if _uses_ai(mode) else
+                 "이 설명은 1차 규칙 판정으로 만들었습니다(2차 AI 판정은 꺼져 있음). 같은 기록을 넣으면 항상 같은 결과가 나옵니다.")
 
     more = []
     cov = (r.get("rule_triage") or {}).get("coverage") or {}
@@ -561,7 +751,7 @@ def detail_data(d: dict) -> dict:
         acts.append({**a, "cli": c.get("cli") or [], "rollback": c.get("rollback") or [], "impact": c.get("impact") or [],
                      "caution": c.get("caution"), "key": f"{a['incident']}:{a['id']}"})
     results = r.get("results") or []
-    main = next((x for x in results if bf.verdict_of(x) == "attack"), results[0] if results else None)
+    main = bf.top_attack(results) or next((x for x in results if bf.verdict_of(x) == "attack"), results[0] if results else None)  # 요약 문장과 같은 사건
     flow = (main or {}).get("report", {}).get("attack_flow") or []
     stages = (main or {}).get("incident", {}).get("stages") or list(dict.fromkeys(f.get("stage") for f in flow if f.get("stage")))
     done, unknown, more_imp = [], [], 0
@@ -581,6 +771,28 @@ def detail_data(d: dict) -> dict:
             "unknown": list(dict.fromkeys(unknown)), "pii": (hl or {}).get("pii") or [],
             "by_source": {k: v for k, v in (r.get("events_by_source") or {}).items() if isinstance(v, int)},
             "ai": _uses_ai(mode)}
+
+
+PLACE_OF_SRC = {"weblog": "웹사이트", "alb": "웹사이트", "waf": "웹사이트", "sshauth": "서버", "hostfw": "서버",
+                "cloudtrail": "AWS 계정", "guardduty": "AWS 계정", "vpcflow": "네트워크"}
+
+
+def combined_line(a: dict, x: dict, simple: bool) -> str:
+    """경보 하나를 계기로 여러 기록을 함께 분석했다는 한 줄(경보 종류만 보고 '웹 로그로 찾았다'고 오해하지 않게).
+    값은 모두 report.json의 events_by_source(실제로 읽은 기록 수)."""
+    by = {k: v for k, v in (x.get("by_source") or {}).items() if v}
+    if not by:
+        return ""
+    trig = db.SOURCE_KO.get(a.get("source") or "", a.get("source") or "경보")
+    total = sum(by.values())
+    order = sorted(by, key=lambda k: -by[k])
+    if simple:
+        places = list(dict.fromkeys(PLACE_OF_SRC.get(k, "기타") for k in order))
+        what = f"{'·'.join(places)} 기록 {total:,}건을 함께 살펴봤습니다"
+    else:
+        what = " · ".join(f"{rp.SRC_KO.get(k, k)} {by[k]:,}" for k in order) + f"건(모두 {total:,}건)을 함께 분석했습니다"
+    return (f"<p class='t2 sm' data-role=combined style='margin:10px 2px 0'><b>종합 분석</b> · {e(trig)} 경보를 받고 "
+            f"{e(what)}.</p>")
 
 
 def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | None = None) -> str:
@@ -631,7 +843,11 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
                   f"<div class=tg>{tags}</div></div></div>{cmd}</div>")
     todo = "".join(tl) or "<div class='card pad'>지금 바로 할 일은 없습니다.</div>"
     rest_items = list({plain.action(a3): a3 for a3 in x["rest"]}.values()) if simple else x["rest"]
-    later = ((f"<div class=hd><h2>그다음 할 일 {len(rest_items)}개</h2><span class='t3 xs act'>급하지 않은 순서</span></div>"
+    later = ((f"<details class='card pad' data-role=rest style='margin-top:20px'><summary><b>그다음 할 일 {len(rest_items)}개</b>"
+              f"<span class='t3 sm'> · 급하지 않은 일, 개발자가 처리</span><span class=chev>{sv('chevR', 's')}</span></summary><ol class=bul style='margin:12px 0 0'>"
+              + "".join(f"<li><b>{e(rp.PRI_KO.get(a2.get('priority'), a2.get('priority') or ''))}</b> · {plain.terms(e(plain.action(a2)))}</li>" for a2 in rest_items)
+              + "</ol></details>") if x["rest"] and simple else
+             (f"<div class=hd><h2>그다음 할 일 {len(rest_items)}개</h2><span class='t3 xs act'>급하지 않은 순서</span></div>"
               "<div class='card pad' data-role=rest><ol class=bul style='margin:0'>"
               + "".join((f"<li><b>{e(rp.PRI_KO.get(a2.get('priority'), a2.get('priority') or ''))}</b> · {plain.terms(e(plain.action(a2)))}</li>" if simple else
                          f"<li><b>{e(rp.PRI_KO.get(a2.get('priority'), a2.get('priority') or ''))}</b> · {e(a2['text'])} "
@@ -673,21 +889,35 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
 
     # 무슨 일이 있었나
     flow = x["flow"]
+    if simple:  # 쉽게 보기: 단계마다 한 줄, 문장은 단계 설명(주소·경로는 자세히 보기에)
+        merged: list[dict] = []
+        for f in flow:
+            if any(m.get("stage") == f.get("stage") for m in merged):  # 단계마다 처음 한 번만
+                continue
+            merged.append({**f, "what": plain.stage_line(f.get("stage", "")) or plain.soften(f.get("what", ""))})
+        flow = merged
     ev = "".join(
         f"<div class='ev {'hot' if f.get('stage') == 'credential-access' else ''}'><span class=nd>{sv('key' if f.get('stage') == 'credential-access' else 'zap')}</span>"
         f"<div><div class=eh><b>{e(plain.stage(f.get('stage', '')) if simple else STAGE_KO.get(f.get('stage', ''), f.get('stage', '')))}</b><span class=num>{kst(f.get('time'), True)}</span></div>"
-        f"<div class=ew>{plain.terms(e(plain.soften(f.get('what', '')))) if simple else e(f.get('what', ''))}</div></div></div>" for f in flow)
-    flow_html = (f"<div class='card pad' data-role=flow>{chain(x['stages'], simple)}<div class='tl {'clip' if len(flow) > 3 else ''}' id=tl>{ev}</div>"
-                 + (f"<button class='btn w' style='margin-top:16px' id=tlmore>나머지 {len(flow) - 3}단계 보기</button>" if len(flow) > 3 else "")
+        f"<div class=ew>{plain.terms(e(f.get('what', ''))) if simple else e(f.get('what', ''))}</div></div></div>" for f in flow)
+    flow_html = (f"<div class='card pad' data-role=flow>{chain(x['stages'], simple)}<div class='tl {'clip' if len(flow) > 3 and not simple else ''}' id=tl>{ev}</div>"
+                 + (f"<button class='btn w' style='margin-top:16px' id=tlmore>나머지 {len(flow) - 3}단계 보기</button>" if len(flow) > 3 and not simple else "")
                  + "</div>") if flow else "<div class='card pad' data-role=flow>이 경보에서 묶인 공격 흐름이 없습니다.</div>"
 
     # 피해 범위
-    kv = "".join((f"<div><span>{plain.terms(e(plain.done_line(i)))}</span><b class=num>{i['n']}번</b></div>" if simple else
-                  f"<div><span>{e(i['what'])} → {e(i['target'])}</span><b class=num>{i['n']}건</b></div>") for i in x["done"][:8])
-    if x["more_imp"]:
+    if simple:  # 종류별로 묶어 횟수만(경로·계정 이름은 자세히 보기에)
+        kinds: dict[str, int] = {}
+        for i in x["done"]:
+            kinds[plain.done_kind(i)] = kinds.get(plain.done_kind(i), 0) + i["n"]
+        kv = "".join(f"<div><span>{plain.terms(e(k))}</span><b class=num>{n}번</b></div>" for k, n in list(kinds.items())[:6])
+    else:
+        kv = "".join(f"<div><span>{e(i['what'])} → {e(i['target'])}</span><b class=num>{i['n']}건</b></div>" for i in x["done"][:8])
+    if x["more_imp"] and not simple:
         kv += f"<div><span>그 밖에</span><b class=num>{x['more_imp']}가지</b></div>"
     impact = ((f"<div class=kv>{kv}</div>" if kv else "<p style='margin:0'>로그에서 성공한 공격 행동은 보이지 않았습니다.</p>")
-              + (f"<div class='callout danger' style='margin-top:14px'>{sv('users', 's')}<span>개인정보 유출 의심: {e(', '.join(x['pii']))}. {e(bf.PII_NOTE)}</span></div>"
+              + ((f"<div class='callout warn' style='margin-top:14px'>{sv('users', 's')}<span>고객 정보가 담긴 응답이 밖으로 나갔을 수 있습니다. "
+                  "개발자가 사실인지 확인하고, 사실이면 개인정보 담당자에게 알려 주세요(신고 대상인지는 담당자가 판단합니다).</span></div>") if x["pii"] and simple else
+                 f"<div class='callout danger' style='margin-top:14px'>{sv('users', 's')}<span>개인정보 유출 의심: {e(', '.join(x['pii']))}. {e(bf.PII_NOTE)}</span></div>"
                  if x["pii"] else f"<div class='callout info' style='margin-top:14px'>{sv('users', 's')}<span>개인정보가 새어 나간 근거는 찾지 못했습니다.</span></div>"))
     unknown = (("<p style='margin:0'>무엇을 가져갔는지는 기록에 이름이 남지 않았습니다. 확인 방법은 개발자에게 맡기세요"
                 "(자세히 보기에 방법이 있습니다).</p>" if x["unknown"] else
@@ -703,7 +933,7 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
     if run.get("received"):
         took = run.get("received_to_report_s")
         feed.append((run["received"], "zap", "경보를 받아 보고서를 만들었습니다"
-                     + (f" ({took:,}초)" if isinstance(took, (int, float)) else "") + (" · 설명: Claude" if x["ai"] else " · 설명: 규칙")))
+                     + (f" ({took_text(took)})" if isinstance(took, (int, float)) else "") + (" · 2차 AI 판정 완료" if x["ai"] else " · 1차 규칙 판정")))
     chans = run.get("notify_channels") or []
     ok = [str(c.get("channel")) for c in chans if c.get("ok")]
     bad = [str(c.get("channel")) for c in chans if not c.get("ok") and not c.get("skipped")]
@@ -726,22 +956,33 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
     acct = " · ".join(e(v) for v in (a.get("account"), a.get("region")) if v)
     sum_cls = " open" if simple else ""
     note = ctx.get("note")
-    n_att = sum(1 for i in r.get("incident_index") or [] if i.get("verdict") == "attack")
+    n_att = sum(1 for i in r.get("incident_index") or [] if bf.index_verdict(i) == "attack")
     n_done_t = sum(1 for ac in x["first"] if ac["key"] in tasks)
-    leak = (("danger", "의심됩니다", f"{', '.join(x['pii'])}. 피해 범위를 보세요.") if x["pii"] else
-            ("warn", "확인이 필요합니다", "개인정보가 새어 나간 근거는 없지만, 무엇을 가져갔는지 로그에 이름이 없습니다.") if x["done"] and x["unknown"] else
-            ("ok", "근거가 없습니다", "로그에서 개인정보가 새어 나간 흔적을 찾지 못했습니다."))
     todo_ans = (("ok", "끝냈습니다", f"{db.CLOSE[cur]}로 끝낸 경보입니다.") if cur in db.CLOSE else
                 ("warn", f"할 일 {len(x['first'])}개", f"{n_done_t}개 완료. 명령은 개발자에게 보내 맡기세요.") if x["first"] else
+                ("warn", "확인 필요", "이 경보에 맞춘 자동 조치는 없습니다. 아래 '피해 범위'를 확인한 뒤 경보를 끝내세요.")
+                if (hl or {}).get("tone") == "attack" else
                 ("ok", "급한 일 없음", "내용을 확인하고 경보를 끝내면 됩니다."))
     src0 = ", ".join(((r.get("incident_index") or [{}])[0].get("src_ips") or [])[:2])
     att_ans = ((t, word, (f"공격한 곳의 인터넷 주소(IP): {src0}" if n_att and src0 else "로그에서 공격 흔적이 확인됐습니다." if n_att else
                           "공격으로 보이는 흔적은 없습니다."))
                if hl else ("n", "알 수 없음", "분석 결과 형식이 오래됐습니다."))
+    idx_all = r.get("incident_index") or []
+    top_id = ((bf.top_attack(r.get("results") or []) or {}).get("incident") or {}).get("id")
+    places, probs = plain.where(idx_all, top_id), plain.problems(idx_all, top_id=top_id)
+    n_src = len({ip for i in plain.live(idx_all) for ip in i.get("src_ips") or []})
+    where_ans = (t, " · ".join(places) if places else ("문제 없음" if t == "ok" else "확인 필요"),
+                 (f"회사 밖 인터넷 주소 {n_src}곳에서 온 활동입니다." if n_src else "어디서 왔는지는 기록에 없습니다.") if places else
+                 "공격으로 보이는 곳이 없습니다." if t == "ok" else "자세히 보기의 사건 목록을 확인하세요.")
+    prob_ans = ("danger" if x["pii"] else t, word,
+                (probs[0] + "." + (f" 그 밖에 {len(probs) - 1}가지." if len(probs) > 1 else "") if probs else att_ans[2] if n_att else "공격으로 보이는 흔적은 없습니다.")
+                + (" 고객 정보가 나갔을 수 있어 확인이 필요합니다." if x["pii"] else ""))
     qa = ("<div class=qa data-role=qa>" + "".join(
         f"<div class='q {c}'><div class=ql>{qq}</div><div class=qv>{e(v)}</div><div class=qs>{e(sub)}</div></div>"
-        for qq, (c, v, sub) in (("공격이었나요?", att_ans), ("고객 정보가 새어 나갔나요?", leak), ("지금 무엇을 하나요?", todo_ans)))
+        for qq, (c, v, sub) in (("어디에서 생겼나요?", where_ans), ("어떤 문제인가요?", prob_ans), ("어떻게 하나요?", todo_ans)))
         + "</div>") if simple else ""
+    if simple and probs:
+        sentence = " ".join(p.rstrip(".") + "." for p in probs)
 
     expert = ""
     if not simple:
@@ -749,15 +990,20 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
         inc_rows = "".join(
             f"<tr><td class=mono>{e(i.get('id'))}</td><td><span class='badge {SEV_BADGE.get(i.get('severity') or '', ('n', ''))[0]}'>{e(SEV_BADGE.get(i.get('severity') or '', ('n', i.get('severity')))[1])}</span></td>"
             f"<td class=num>{e(i.get('score'))}</td><td>{e({'attack': '공격', 'benign': '정상', 'suspicious': '의심'}.get(i.get('verdict'), i.get('verdict') or '-'))}</td>"
-            f"<td>{e(' → '.join(STAGE_KO.get(s2, s2) for s2 in i.get('stages') or []))}</td><td class=mono>{e(', '.join(i.get('src_ips') or []))}</td>"
+            f"<td>{e(' → '.join(STAGE_KO.get(s2, s2) for s2 in i.get('stages') or []))}</td><td class='mono nowrap'>{e(', '.join(i.get('src_ips') or []))}</td>"
             f"<td class=num>{e(i.get('n_events'))}</td></tr>" for i in idx[:20])
-        main = next((y for y in r.get("results") or [] if bf.verdict_of(y) == "attack"), (r.get("results") or [None])[0]) or {}
+        main = bf.top_attack(r.get("results") or []) or next((y for y in r.get("results") or [] if bf.verdict_of(y) == "attack"), (r.get("results") or [None])[0]) or {}
         inc = main.get("incident") or {}
         fnd = "".join(f"<tr><td class=mono>{e(f2.get('rule'))}</td><td>{e(f2.get('title'))}</td><td class=mono>{e(f2.get('technique'))}</td>"
                       f"<td class=num>{e(f2.get('n_events'))}</td></tr>" for f2 in inc.get("findings") or [])
-        evs = "".join(f"<tr><td class='num nowrap'>{kst(v.get('ts'), True)}</td><td>{e(v.get('source'))}</td><td class=mono>{e(v.get('action'))}</td>"
-                      f"<td class=mono>{e(v.get('src_ip') or '')}</td><td class=mono>{e(', '.join(v.get('rules') or []))}</td><td class='mono t3'>{e(v.get('ref'))}</td></tr>"
-                      for v in (inc.get("events") or [])[:60])
+        ev_rows = [f"<tr><td class='num nowrap'>{kst(v.get('ts'), True)}</td><td class=nowrap>{e(v.get('source'))}</td><td class=mono>{e(v.get('action'))}</td>"
+                   f"<td class='mono nowrap'>{e(v.get('src_ip') or '')}</td><td class=mono>{e(', '.join(v.get('rules') or []))}</td><td class='mono t3 nowrap'>{e(v.get('ref'))}</td></tr>"
+                   for v in (inc.get("events") or [])[:60]]
+        ev_head = "<thead><tr><th>시각</th><th>로그</th><th>동작</th><th>출발지</th><th>규칙</th><th>위치</th></tr></thead>"
+        evs = "".join(ev_rows[:12])
+        ev_more = (f"<details class=evmore><summary class='btn w' style='margin-top:10px'>원본 이벤트 {len(ev_rows) - 12}건 더 보기</summary>"
+                   f"<div class='card rawwrap' style='margin-top:10px'><table class=raw>{ev_head}<tbody>{''.join(ev_rows[12:])}</tbody></table></div></details>"
+                   if len(ev_rows) > 12 else "")
         more = (inc.get("omitted_events") or 0)
         who = ", ".join((inc.get("actors") or [])[:4])
         sc = r.get("severity_counts") or {}
@@ -773,12 +1019,12 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
                 f"<div><span>경보 시각</span><b>{e(utc(a.get('time')))}</b></div>"
                 f"<div><span>활동이 처음 보인 시각</span><b>{e(utc(a.get('first_seen')))}</b></div>"
                 f"<div><span>받은 시각</span><b>{e(utc(run.get('received')))}</b></div>"
-                f"<div><span>받은 뒤 보고서까지</span><b>{f'{took:,}초' if isinstance(took, (int, float)) else '기록 없음'}</b></div>"
+                f"<div><span>받은 뒤 보고서까지</span><b>{took_text(took)}</b></div>"
                 f"<div><span>분석한 로그 기간</span><b>{e(kst(win[0]) + ' ~ ' + kst(win[1])) if len(win) == 2 else '기록 없음'}</b></div>"
                 f"<div><span>읽은 이벤트 · 규칙에 걸린 이벤트</span><b>{db._num(r.get('n_events'))} · {db._num(r.get('n_flagged'))}</b></div>"
                 f"<div><span>사건(높음 · 중간 · 낮음)</span><b>{db._num(r.get('n_incidents'))} ({' · '.join(str(sc.get(k, 0)) for k in ('high', 'medium', 'low'))})</b></div>"
-                f"<div><span>공격 의심 사건</span><b>{sum(1 for i in idx if i.get('verdict') == 'attack')}</b></div>"
-                f"<div><span>설명 방식</span><b>{'Claude' if x['ai'] else '규칙(AI 안 씀)'}</b></div>"
+                f"<div><span>공격 의심 사건</span><b>{sum(1 for i in idx if bf.index_verdict(i) == 'attack')}</b></div>"
+                f"<div><span>판정 단계</span><b>{ai_stage_text(x['ai'])}</b></div>"
                 f"<div><span>계정 · 리전</span><b class=mono>{acct or '기록 없음'}</b></div>"
                 f"{chan_rows}</div>")
         by_ko = {"rules": "규칙 판정", "claude": "Claude 판정"}
@@ -803,7 +1049,7 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
                   + (f"<div class=hd><h2>{e(inc.get('id'))}에 걸린 규칙</h2></div><div class='card rawwrap' data-role=rules><table class=raw><thead><tr><th>규칙</th><th>내용</th><th>ATT&amp;CK</th><th>건수</th></tr></thead><tbody>{fnd}</tbody></table></div>" if fnd else "")
                   + (f"<div class=hd><h2>원본 이벤트</h2><span class='t3 xs act'>{e(inc.get('id'))} · 파일:줄</span></div>"
                      + (f"<p class='t2 sm' style='margin:-4px 2px 10px'>관련 계정: <span class=mono>{e(who)}</span></p>" if who else "")
-                     + f"<div class='card rawwrap' data-role=raw><table class=raw><thead><tr><th>시각</th><th>로그</th><th>동작</th><th>출발지</th><th>규칙</th><th>위치</th></tr></thead><tbody>{evs}</tbody></table></div>"
+                     + f"<div class='card rawwrap' data-role=raw><table class=raw>{ev_head}<tbody>{evs}</tbody></table></div>{ev_more}"
                      + (f"<p class='t3 sm' style='margin-top:8px'>나머지 {more}건은 report.json에 있습니다.</p>" if more else "") if evs else ""))
     body = (f"<a class=back href='{e(base)}/alerts'>{sv('chevL', 's')}경보</a>"
             + (f"<div class=vtop><div class=vhead data-role=verdict><h1 class='big {t}'>{sv(ic)}{word}</h1>"
@@ -815,6 +1061,7 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
             f"<span class='it num'>{sv('clock', 's')}{kst(run.get('received')) or '받은 시각 기록 없음'}</span>"
             + (f"<span class='it mono xs'>{acct}</span>" if acct and not simple else "") + "</div>"
             f"<div class='summary{sum_cls}' title='눌러서 전체 보기' onclick=\"this.classList.toggle('open')\"><span class=cl>{plain.terms(e(sentence)) if simple else e(sentence)}</span></div></div>"
+            + combined_line(a, x, simple)
             + (f"<div class='callout info' style='margin-top:12px'>{sv('help', 's')}<span>{e(note)}</span></div>" if note else "")
             + qa
             + "<nav class=segtabs data-role=atabs role=tablist>"
@@ -831,8 +1078,10 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
             f"<section class=pane id=p2><div class=hd style='margin-top:0'><h2>무슨 일이 있었나</h2><span class='t3 xs act'>{len(flow)}단계</span></div>{about_html}{flow_html}</section>"
             f"<section class=pane id=p3><div class=hd><h2>피해 범위</h2><button class='btn ghost act' style='height:36px;font-size:13.5px' data-print>{sv('dl', 's')}PDF</button></div>"
             f"<div class='card pad' data-role=impact>{impact}</div>"
-            f"<div class=hd><h2>이 분석이 보지 못한 것</h2></div><div class='card pad' data-role=unknown>{unknown}</div>{more_html}</section>"
-            "<section class=pane id=p4>"
+            + (f"<details class='card pad' data-role=unknown style='margin-top:20px'><summary><b>개발자가 더 확인할 것</b><span class=chev>{sv('chevR', 's')}</span></summary>"
+               f"<div style='margin-top:12px'>{unknown}</div>{more_html}</details></section>" if simple else
+               f"<div class=hd><h2>이 분석이 보지 못한 것</h2></div><div class='card pad' data-role=unknown>{unknown}</div>{more_html}</section>")
+            + "<section class=pane id=p4>"
             + ("" if simple else
                f"<div class=hd><h2>근거 로그</h2><span class='t3 xs act num'>이벤트 {db._num(r.get('n_events'))} · "
                f"걸린 것 {db._num(r.get('n_flagged'))} · 사건 {db._num(r.get('n_incidents'))}</span></div>"
@@ -841,7 +1090,7 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
             f"<div class=hd{' style=margin-top:0' if simple else ''}><h2>활동</h2></div><div class='card pad' data-role=activity><ul class=feed>{feed_html or '<li>기록이 없습니다.</li>'}</ul></div></section>"
             "</div></div>"
             + (f"<section class='pane wide' id=p4-raw>{expert}</section>" if expert else "")
-            + (f"<section class='pane wide' id=p5-full><div class=hd><h2>전체 분석</h2><span class='t3 xs act'>상세 보고서와 같은 내용</span></div>{full}</section>"
+            + (f"<section class='pane wide' id=p5-full><details class=fullwrap><summary class=hd style='cursor:pointer'><h2>전체 분석</h2><span class='t3 xs act'>상세 보고서와 같은 내용 · 눌러서 펼치기</span></summary>{full}</details></section>"
                if full else ""))
     return page(a.get("title") or "경보", shell(ctx, "alerts", crumb(ctx, ("경보", f"{base}/alerts"), ("상세", None)), body, dock) + sheet)
 
@@ -873,6 +1122,12 @@ def settings(ctx: dict, info: dict) -> str:
                  + ("조직이 하나뿐이라 받은 경보를 모두 이 조직에 넣습니다" if info.get("legacy") else
                     "계정 번호를 넣기 전에는 이 조직에 경보가 들어오지 않습니다") + "</small></span></div>")
     how = ("서버 설정 파일(orgs.json)" if not info.get("legacy") else "서버 환경변수와 알림 설정 파일")
+    keynote = (f"<div class=secnote>{sv('key')}<span>구성원마다 접속 키가 다릅니다. 새 키는 <code>python -m logsight member-key</code>로 만들고, "
+               "서버에는 키의 해시만 저장합니다.</span></div>")
+    if info.get("service"):
+        how = "알림·AWS 연결은 서버 설정 파일"
+        keynote = (f"<div class=secnote>{sv('users')}<span>구성원 추가·역할 변경·퇴사 처리(계정 끄기)는 "
+                   f"<a href='{e(ctx['base'])}/members'><b>구성원</b></a> 화면에서 합니다. 비밀번호는 해시로만 저장합니다.</span></div>")
     body = (f"<h1>조직 설정</h1><p class=sub>지금은 {how}에서 바꾸고, 여기서는 확인만 합니다.</p>"
             "<nav class=stabs data-role=stabs role=tablist><button class=on data-s=s1 role=tab>구성원</button><button data-s=s2 role=tab>알림</button>"
             "<button data-s=s3 role=tab>AWS 연결</button><button data-s=s4 role=tab>데이터</button></nav>"
@@ -880,8 +1135,7 @@ def settings(ctx: dict, info: dict) -> str:
             f"<div class='card divide' data-role=members>{members}</div>"
             "<p class='t3 sm' style='margin-top:12px'>관리자: 설정 보기 · 처리 가능: 경보 끝내기와 완료 표시 · 보기 전용: 읽기만. "
             "‘처음 보기’는 쉽게(결론과 할 일만) 또는 자세히(명령·원본 로그까지)이며, 각자 화면 위 스위치로 바꿀 수 있습니다.</p>"
-            f"<div class=secnote>{sv('key')}<span>구성원마다 접속 키가 다릅니다. 새 키는 <code>python -m logsight member-key</code>로 만들고, "
-            "서버에는 키의 해시만 저장합니다.</span></div></section>"
+            f"{keynote}</section>"
             f"<section class=spane id=s2><div class='card divide' data-role=notify>{chans}</div>"
             f"<div class=secnote>{sv('lock')}<span>웹훅 주소와 비밀번호는 설정 파일에 환경변수 이름으로만 적고, 화면에는 보이지 않습니다.</span></div></section>"
             f"<section class=spane id=s3><div class='card divide' data-role=aws>{accts}</div>"

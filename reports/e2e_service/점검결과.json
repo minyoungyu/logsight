@@ -1,0 +1,122 @@
+{
+ "at": "2026-12-04T15:48:02Z",
+ "ok": 19,
+ "total": 19,
+ "watch_s": 1.79,
+ "checks": [
+  {
+   "id": "C1",
+   "what": "고객 계정 이벤트가 대기열에 들어감",
+   "ok": true,
+   "detail": "8/8개"
+  },
+  {
+   "id": "C2",
+   "what": "처리·건너뜀 메시지는 모두 지워짐",
+   "ok": true,
+   "detail": "남음 0, 처리 중 0, 결과 ['done', 'done', 'done', 'done', 'done', 'done', 'done', 'skipped', 'skipped']"
+  },
+  {
+   "id": "C2b",
+   "what": "분석이 실패한 메시지는 지우지 않고 대기열에 남김(재시도·DLQ)",
+   "ok": true,
+   "detail": "처리 결과 0개, 대기열에 숨겨진 채 남은 메시지 1개"
+  },
+  {
+   "id": "C3",
+   "what": "같은 위험 API 3번 → 경보마다 보고서(묶음 #78 없음)",
+   "ok": true,
+   "detail": "CloudTrail 보고서 3개"
+  },
+  {
+   "id": "C4",
+   "what": "경보 시각 기준으로 S3 CloudTrail 로그를 읽고 사건을 만듦",
+   "ok": true,
+   "detail": "S3 파일 2개, 이벤트 35건, 사건 2건, 수신→보고서 0.02초"
+  },
+  {
+   "id": "C4b",
+   "what": "서버 로그(Fluent Bit가 S3 hosts/에 올린 auth.log)도 분석에 들어감",
+   "ok": true,
+   "detail": "보고서에 SSH 공격 IP 198.51.100.7 있음"
+  },
+  {
+   "id": "C10",
+   "what": "서버 로그 전송이 끊기면(web02) 경보·보고서가 생기고 조직 화면에 보일 자리에 들어감",
+   "ok": true,
+   "detail": "끊김 경보 폴더: hanbit-shop/20261204_154802_heartbeat_836cc3da"
+  },
+  {
+   "id": "C5",
+   "what": "계정 번호로 조직 폴더가 나뉨(모르는 계정은 _unassigned)",
+   "ok": true,
+   "detail": "한빛 5 · 동아리 1 · 미지정 1"
+  },
+  {
+   "id": "C5b",
+   "what": "낮은 등급·경보 아닌 메시지는 보고서 없이 건너뜀",
+   "ok": true,
+   "detail": ""
+  },
+  {
+   "id": "C6",
+   "what": "조직별 디스코드로 경보마다 알림 1개, 대시보드 짧은 주소 포함",
+   "ok": true,
+   "detail": "한빛 카드 5 · 동아리 카드 1 · 주소 5개 · 미지정 경보 알림 0"
+  },
+  {
+   "id": "C7",
+   "what": "로그인 뒤 현황판·경보 목록에 방금 경보가 보임",
+   "ok": true,
+   "detail": "현황판 200, 목록 200, 보인 경보 4/4"
+  },
+  {
+   "id": "C7b",
+   "what": "알림의 짧은 주소 → 조직 경보 화면 → 보고서가 열림",
+   "ok": true,
+   "detail": "[(303, '/o/hanbit-shop/alerts/20261204_154802_cloudtrail_41c5abe6'), (303, '/o/hanbit-shop/alerts/20261204_154802_cloudtrail_77928367'), (303, '/o/hanbit-shop/alerts/20261204_154802_cloudtrail_9d10c0dd'), (303, '/o/hanbit-shop/alerts/20261204_154802_heartbeat_836cc3da'), (303, '/o/hanbit-shop/alerts/20261204_154803_guardduty_06c0308c')]"
+  },
+  {
+   "id": "C7c",
+   "what": "로그인 없이 경보 주소를 열면 로그인으로 보냄",
+   "ok": true,
+   "detail": "303 /login?next=/o/hanbit-shop/alerts/20261204_154802_cloudtrail_41c5abe6"
+  },
+  {
+   "id": "C8",
+   "what": "보기 전용은 경보 끝내기 403, 처리 가능은 저장됨",
+   "ok": true,
+   "detail": "viewer 403, triage 303"
+  },
+  {
+   "id": "C8b",
+   "what": "다른 조직 사람은 한빛 경보를 못 봄(404), 자기 조직 경보는 보임",
+   "ok": true,
+   "detail": "조직 주소 404, 짧은 주소 404, 자기 조직 200"
+  },
+  {
+   "id": "C8c",
+   "what": "등록 안 된 계정 경보는 아무 조직 화면에도 안 보임",
+   "ok": true,
+   "detail": "[404, 404, 404]"
+  },
+  {
+   "id": "C9",
+   "what": "관리자가 계정을 끄면 열린 세션이 바로 막히고 다시 로그인도 안 됨",
+   "ok": true,
+   "detail": "끄기 전 200, 끄기 200, 끈 뒤 303, 다시 로그인 401"
+  },
+  {
+   "id": "C10b",
+   "what": "서버 로그 끊김 경보가 한빛 경보 목록에 보이고 알림도 감",
+   "ok": true,
+   "detail": "목록에 1/1"
+  },
+  {
+   "id": "C7d",
+   "what": "관제 화면도 같은 경보로 열림",
+   "ok": true,
+   "detail": "200"
+  }
+ ]
+}

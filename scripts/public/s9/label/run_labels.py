@@ -7,6 +7,7 @@ from __future__ import annotations
 import collections
 import csv
 import json
+import os
 import re
 import sqlite3
 import sys
@@ -158,9 +159,9 @@ def ssh_dataset(name, files, honeypot=False, line_labels=None, year=2020):
             if len(samples[ip]) < 3:
                 samples[ip].append(f"{Path(f).name}:{i} {ln[:160]}")
             if x and evs:
-                fails.append((evs[0].ts, f"{Path(f).name}:{i}", {"ip": x[0], "user": x[1]}))
+                fails.append((evs[0].ts, f"{f}:{i}", {"ip": x[0], "user": x[1]}))  # 전체 경로: 이름이 같은 auth.log 20개가 섞이지 않게
             elif x:
-                fails.append((None, f"{Path(f).name}:{i}", {"ip": x[0], "user": x[1]}))
+                fails.append((None, f"{f}:{i}", {"ip": x[0], "user": x[1]}))
     fails = [e for e in fails if e[0] is not None]
     fails.sort(key=lambda e: e[0])
     cs_ip = collections.defaultdict(set)
@@ -225,7 +226,8 @@ def secgym_ssh_label():
 
 
 summaries, all_review = [], []
-for name, path, labf, hold in WEB:
+ONLY_SSH = os.environ.get("S9_ONLY_SSH") == "1"  # SSH 판정만 다시 돌릴 때(웹 결과는 그대로 둠)
+for name, path, labf, hold in ([] if ONLY_SSH else WEB):
     print("웹:", name, flush=True)
     rows, review, summ = web_dataset(name, path, labf, hold)
     summaries.append(summ); all_review += review
@@ -243,12 +245,15 @@ for name, files, kw in ssh_sets:
     print("SSH:", name, flush=True)
     rows, review, summ = ssh_dataset(name, files, **kw)
     summaries.append(summ); ssh_review += review
+    with open(OUT / f"전체라벨_SSH_{name.split()[0]}.csv", "w", newline="", encoding="utf-8-sig") as g:
+        wr = csv.DictWriter(g, fieldnames=list(rows[0].keys())); wr.writeheader(); wr.writerows(rows)
 
-json.dump(summaries, open(OUT / "요약.json", "w"), ensure_ascii=False, indent=1)
+json.dump(summaries, open(OUT / ("요약_SSH.json" if ONLY_SSH else "요약.json"), "w"), ensure_ascii=False, indent=1)
 cols = ["데이터", "파일", "줄", "검토이유", "같은패턴줄수", "요청", "상태", "UA", "ip", "CRS점수", "CRS규칙", "Sigma", "CrowdSec",
         "데이터라벨", "LogFinder", "다른줄번호", "사람판정(공격/정상/모름)", "메모"]
-with open(OUT / "검토_웹.csv", "w", newline="", encoding="utf-8-sig") as g:
-    wr = csv.DictWriter(g, fieldnames=cols, extrasaction="ignore"); wr.writeheader(); wr.writerows(all_review)
+if not ONLY_SSH:
+    with open(OUT / "검토_웹.csv", "w", newline="", encoding="utf-8-sig") as g:
+        wr = csv.DictWriter(g, fieldnames=cols, extrasaction="ignore"); wr.writeheader(); wr.writerows(all_review)
 scols = ["데이터", "ip", "검토이유", "CrowdSec", "데이터라벨", "LogFinder", "예시줄", "사람판정(공격/정상/모름)", "메모"]
 with open(OUT / "검토_SSH.csv", "w", newline="", encoding="utf-8-sig") as g:
     wr = csv.DictWriter(g, fieldnames=scols, extrasaction="ignore"); wr.writeheader(); wr.writerows(ssh_review)

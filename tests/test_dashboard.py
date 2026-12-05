@@ -146,7 +146,12 @@ class DashboardData(unittest.TestCase):
         inc = self.report["results"][0]["incident"]
         first_cmd = next(c["cli"][0] for x in self.report["results"] for c in x.get("checks", []) if c.get("cli"))
         self.assertIn("data-role=qa", simple)
-        self.assertIn("고객 정보가 새어 나갔나요?", simple)
+        for q in ("어디에서 생겼나요?", "어떤 문제인가요?", "어떻게 하나요?"):
+            self.assertIn(q, simple)
+        qa = simple.split("data-role=qa", 1)[1].split("</div></div></div>", 1)[0]
+        self.assertNotIn("INC-", qa)  # 쉽게 보기 세 질문에는 사건 번호를 쓰지 않는다
+        for ip in inc.get("src_ips") or []:
+            self.assertNotIn(ip, qa)
         self.assertIn("개발자에게 보내기", simple)
         self.assertNotIn("<div class=code>", simple)
         self.assertNotIn("data-role=raw", simple)

@@ -1,0 +1,412 @@
+"""본선 시연 전용 실행판: 노트북 한 대로 '정상 → 공격 → 위험'을 몇 초 안에 보여 준다.
+
+    python scripts/stage_demo.py                       # 인터넷·AWS 없이(가짜 AWS), 디스코드는 이 PC가 받음
+    DEMO_DISCORD_WEBHOOK=https://discord.com/api/webhooks/... python scripts/stage_demo.py   # 휴대폰 디스코드로 실제 알림
+
+하는 일
+1. 새 폴더(stage_demo/)에 조직 '한빛쇼핑몰' 하나, 계정 3개(censerd001 관리자·censerd002 보기 전용·censerd003 처리 가능, 비밀번호는 실행 때
+   무작위로 화면에만), 어제 끝낸 경보 2개를 만든다. 그래서 현황판은 '정상'에서 시작한다.
+2. 웹서비스를 띄운다(LOGSIGHT_BOARD_POLL_S=3: 현황판·관제 화면이 3초마다 새 경보를 확인).
+3. 가짜 AWS(moto) 안에 대기열과 로그 보관 버킷을 만들고, 공격 앞 단계(정찰·키 만들기) CloudTrail 로그를 12분 전 것으로 미리 넣는다.
+   실제 AWS에서는 이 앞 단계를 발표 10~15분 전에 해 두면 S3 전달 지연(약 5분)이 문제 되지 않는다.
+4. 경보 받기(watch)를 묶음 없이(--group-seconds 0), AI 끔으로 돌린다(AI는 2분 가까이 걸려 무대에서는 미리 돌린 결과를 쓴다).
+5. 엔터를 누를 때마다 다음 장면:
+   ① 공격 마지막 단계: 탈취한 키로 보안그룹 22번을 전 세계에 연다(EventBridge가 대기열로 보내는 모양 그대로)
+   ② GuardDuty: 서버 역할 키가 AWS 밖에서 쓰임(높음)
+   ③ 쇼핑몰 공격: GuardDuty 경보를 받아 웹서버·SSH·CloudTrail 로그를 함께(종합) 분석
+   마지막: 서버를 끈다
+   장면마다 '공격 → 보고서 → 알림'에 걸린 시간을 찍는다.
+
+실제 AWS·디스코드에는 DEMO_DISCORD_WEBHOOK을 줄 때만 디스코드로 보낸다. AWS에는 아무것도 보내지 않는다.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import secrets
+import shutil
+import subprocess
+import sys
+import threading
+import time
+from datetime import datetime, timedelta, timezone
+from http.server import BaseHTTPRequestHandler, HTTPServer, ThreadingHTTPServer
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+ACCT, REGION = "111122223333", "ap-northeast-2"
+ATTACKER = "203.0.113.66"
+PEOPLE = [("censerd001@hanbit.example", "censerd001", "expert", "admin"), ("censerd002@hanbit.example", "censerd002", "simple", "viewer"),
+          ("censerd003@hanbit.example", "censerd003", "simple", "triage")]
+
+
+def iso(t: datetime) -> str:
+    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def ct(name: str, t: datetime, req: dict, resp: dict | None = None) -> dict:
+    src = "ec2.amazonaws.com" if name in ("AuthorizeSecurityGroupIngress", "DescribeInstances", "DescribeSecurityGroups") \
+        else "sts.amazonaws.com" if name == "GetCallerIdentity" else "iam.amazonaws.com"
+    return {"eventVersion": "1.08", "eventTime": iso(t), "eventSource": src, "eventName": name, "awsRegion": REGION,
+            "sourceIPAddress": ATTACKER, "userAgent": "aws-cli/2.15",
+            "userIdentity": {"type": "IAMUser", "arn": f"arn:aws:iam::{ACCT}:user/app", "accountId": ACCT, "userName": "app",
+                             "accessKeyId": "AKIABASEKEY", "sessionContext": {"attributes": {"mfaAuthenticated": "false"}}},
+            "requestParameters": req, "responseElements": resp, "eventID": f"stage-{name}-{t:%H%M%S}", "recipientAccountId": ACCT}
+
+
+_MON = {m: i for i, m in enumerate(
+    ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+_AP = re.compile(r"\[(\d{2})/(\w{3})/(\d{4}):(\d{2}):(\d{2}):(\d{2}) ([+-]\d{4})\]")
+_SL = re.compile(r"^(\w{3})\s+(\d+)\s+(\d{2}):(\d{2}):(\d{2})")
+
+
+def _write_web_logs(weblogs: Path) -> None:
+    """실제 쇼핑몰 공격 로그(samples/web)를 '지금' 시각으로 당겨 weblogs 폴더에 넣는다."""
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    src = ROOT / "samples/web/logs"
+    acc = (src / "shopmall_access.log").read_text(encoding="utf-8").splitlines()
+
+    def ap_dt(line: str):
+        m = _AP.search(line)
+        if not m:
+            return None
+        d, mon, y, H, M, S, _tz = m.groups()
+        return datetime(int(y), _MON[mon], int(d), int(H), int(M), int(S), tzinfo=timezone.utc)
+
+    maxt = max(t for t in (ap_dt(x) for x in acc) if t)
+    delta = (now - timedelta(seconds=60)) - maxt
+    weblogs.mkdir(parents=True, exist_ok=True)
+    (weblogs / "shopmall_access.log").write_text(
+        "\n".join(_AP.sub("[" + (ap_dt(x) + delta).strftime("%d/%b/%Y:%H:%M:%S") + " +0000]", x) if ap_dt(x) else x
+                  for x in acc) + "\n", encoding="utf-8")
+    auth = (src / "shopmall_auth.log").read_text(encoding="utf-8").splitlines()
+
+    def shift_syslog(line: str) -> str:
+        m = _SL.match(line)
+        if not m:
+            return line
+        mon, d, H, M, S = m.groups()
+        dt = datetime(now.year, _MON[mon], int(d), int(H), int(M), int(S), tzinfo=timezone.utc) + delta
+        return dt.strftime("%b %d %H:%M:%S") + line[m.end():]
+
+    (weblogs / "shopmall_auth.log").write_text(
+        "\n".join(shift_syslog(x) for x in auth) + "\n", encoding="utf-8")
+
+
+def prepare(out: Path, port: int, webhook: str | None, hook_port: int) -> dict[str, str]:
+    """조직·계정·지난 경보. 반환: 이메일 → 비밀번호."""
+    from logsight import accounts, tenants
+    from logsight import alert as al
+    from logsight import dashboard as db
+    orgs = out / "orgs.json"
+    notify = out / "notify.json"
+    os.environ["STAGE_DISCORD"] = webhook or f"http://127.0.0.1:{hook_port}/discord"
+    notify.write_text(json.dumps({"dashboard_url": f"http://127.0.0.1:{port}",
+                                  "channels": [{"type": "discord", "url_env": "STAGE_DISCORD"}]}), encoding="utf-8")
+    orgs.write_text(json.dumps({"orgs": [{"id": "hanbit-shop", "name": "한빛쇼핑몰", "aws_accounts": [ACCT],
+                                          "notify": str(notify)}], "members": []}, ensure_ascii=False), encoding="utf-8")
+    # 어제 받아 끝낸 경보 2개(현황판 달력·추세가 비어 보이지 않게, 위험도는 '정상')
+    gd = json.loads((ROOT / "samples/alerts/guardduty_event.json").read_text(encoding="utf-8"))
+    now = datetime.now(timezone.utc).replace(microsecond=0)
+    for i, (hours, verdict) in enumerate(((20, "resolved"), (27, "ours"))):
+        t = now - timedelta(hours=hours)
+        e = json.loads(json.dumps(gd))
+        e["detail"].update(id=f"stage-old-{i}", type="Recon:EC2/PortProbeUnprotectedPort", severity=5,
+                           title="보호되지 않은 포트를 누가 두드림", createdAt=iso(t), updatedAt=iso(t))
+        e["detail"].setdefault("service", {}).update(eventFirstSeen=iso(t), eventLastSeen=iso(t))
+        r = al.handle(al.parse_event(e), al.Options(out=str(out / "alerts"), use_ai=False, orgs=str(orgs)), now=lambda t=t: t)
+        db.save_triage(Path(r["out"]), verdict, now=t + timedelta(minutes=20), by="censerd001")
+    acc = accounts.Accounts(out / "accounts.db", tenants.load(orgs).orgs)
+    pws = {}
+    for email, name, view, role in PEOPLE:
+        pw = "stage-" + secrets.token_urlsafe(9)
+        u, _ = acc.create(email, name, pw, view=view, must_change=False, actor="stage_demo")
+        acc.set_role(u.id, "hanbit-shop", role)
+        pws[email] = pw
+    acc.close()
+    return pws
+
+
+CONTROL_HTML = """<!doctype html><html lang=ko><head><meta charset=utf-8>
+<meta name=viewport content="width=device-width,initial-scale=1"><title>LogFinder 시연 조종판</title>
+<style>
+:root{--bg:#0A1320;--pn:#15202F;--ln:#263750;--cy:#38BDF8;--red:#FF5A4E;--green:#34D399;--amber:#FBBF24;--tx:#E7ECF2;--t2:#9FB0C3}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:'Malgun Gothic','Apple SD Gothic Neo',sans-serif;padding:32px;max-width:720px;margin:0 auto}
+h1{font-size:26px;margin-bottom:4px}.sub{color:var(--t2);font-size:15px;margin-bottom:22px}
+.step{font-size:13px;color:var(--cy);letter-spacing:.06em;margin:18px 0 8px}
+button{width:100%;border:0;border-radius:14px;padding:22px;font-size:21px;font-weight:700;color:#06121f;cursor:pointer;margin-bottom:12px;font-family:inherit}
+button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:wait}
+.b1{background:var(--red);color:#fff}.b2{background:var(--amber)}.reset{background:var(--pn);color:var(--tx);border:1px solid var(--ln);font-size:17px;padding:16px}
+.dash{display:block;background:var(--cy);color:#06121f;text-align:center;text-decoration:none;border-radius:14px;padding:16px;font-weight:700;margin-bottom:20px}
+.log{background:var(--pn);border:1px solid var(--ln);border-radius:12px;padding:16px;margin-top:18px;font-size:15px;line-height:1.7;min-height:90px;white-space:pre-wrap}
+.ok{color:var(--green)}.warn{color:var(--amber)}.hint{color:var(--t2);font-size:13px;margin-top:4px}
+</style></head><body>
+<h1>LogFinder 시연 조종판</h1>
+<div class=sub>버튼을 누르면 가짜 AWS에 공격이 들어가고, 옆 화면 대시보드가 바뀝니다.</div>
+<a class=dash href="__DASH__/login?next=/o/hanbit-shop" target=_blank>대시보드 열기 (censerd001 / __PW__)</a>
+<div class=step>① 공격 — 무대에서 누르세요</div>
+<button class=b1 onclick="go('sg',this)">① 탈취한 키로 보안그룹 22번 전 세계 개방</button>
+<button class=b2 onclick="go('gd',this)">② GuardDuty 경보 — 탈취 키가 AWS 밖에서 사용</button>
+<button class=b1 onclick="go('web',this)">③ 쇼핑몰 공격 — GuardDuty 경보를 받아 웹·서버·AWS 로그 종합 분석</button>
+<div class=step>초기화 — 리허설·다음 시연 전</div>
+<button class=reset onclick="go('reset',this)">현황판을 ‘정상’으로 되돌리기</button>
+<div class=hint>대시보드는 __POLL__초마다 새 경보를 확인합니다. 공격 뒤 ‘새 소식’ 띠가 뜨면 새로 고침하세요.</div>
+<div class=log id=log>준비됐습니다. ① 버튼을 누르면 시작합니다.</div>
+<script>
+const log=document.getElementById('log');
+async function go(a,btn){
+ const all=[...document.querySelectorAll('button')];all.forEach(b=>b.disabled=true);
+ const t0=performance.now();
+ log.innerHTML=(a==='reset'?'초기화 중…':'공격 전송 중…');
+ try{
+  const r=await fetch('/'+a,{method:'POST'});const j=await r.json();
+  if(a==='reset'){log.innerHTML='<span class=ok>✔ 초기화 완료</span> — 공격 경보 '+j.removed+'개 삭제. 대시보드를 새로 고치면 ‘정상’입니다.';}
+  else if(j.ok){log.innerHTML='<span class=ok>✔ '+j.title+'</span>\\n보고서 생성 '+j.report_s+'초'+(j.discord_s?' · 디스코드 '+j.discord_s+'초':'')+'\\n→ '+j.poll_s+'초 안에 대시보드가 ‘위험’으로 바뀝니다. 새 소식 띠가 뜨면 새로 고침하세요.';}
+  else{log.innerHTML='<span class=warn>⚠ 실패</span> '+(j.error||'');}
+ }catch(e){log.innerHTML='<span class=warn>⚠ 통신 오류</span> '+e;}
+ all.forEach(b=>b.disabled=false);
+}
+</script></body></html>"""
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--out", default="stage_demo", help="시연 폴더(실행할 때마다 지우고 새로 만듦)")
+    ap.add_argument("--port", type=int, default=8000, help="대시보드(웹서비스) 포트")
+    ap.add_argument("--control-port", type=int, default=8010, help="시연 조종판 포트")
+    ap.add_argument("--poll", type=int, default=3, help="현황판이 새 경보를 확인하는 간격(초)")
+    ap.add_argument("--no-browser", action="store_true", help="브라우저를 자동으로 열지 않음(시험용)")
+    ap.add_argument("--cli", action="store_true", help="조종판 대신 터미널 엔터로 진행")
+    a = ap.parse_args(argv)
+    for k in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):
+        os.environ.pop(k, None)
+    os.environ.update(AWS_ACCESS_KEY_ID="stage", AWS_SECRET_ACCESS_KEY="stage", AWS_DEFAULT_REGION=REGION,
+                      NO_PROXY="127.0.0.1,localhost", no_proxy="127.0.0.1,localhost")
+    out = Path(a.out).resolve()
+    shutil.rmtree(out, ignore_errors=True)
+    out.mkdir(parents=True)
+    t_start = time.time()
+
+    got: list[float] = []
+
+    class Hook(BaseHTTPRequestHandler):  # 디스코드 대신 이 PC가 받는다(DEMO_DISCORD_WEBHOOK이 없을 때)
+        def do_POST(self):
+            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            got.append(time.time())
+            self.send_response(204)
+            self.end_headers()
+
+        def log_message(self, *x):
+            pass
+
+    hook = HTTPServer(("127.0.0.1", 0), Hook)
+    threading.Thread(target=hook.serve_forever, daemon=True).start()
+    webhook = os.environ.get("DEMO_DISCORD_WEBHOOK")
+    pws = prepare(out, a.port, webhook, hook.server_port)
+
+    env = {**os.environ, "LOGSIGHT_DEMO": "0", "LOGSIGHT_DB": str(out / "accounts.db"), "LOGSIGHT_ORGS": str(out / "orgs.json"),
+           "LOGSIGHT_ALERTS_DIR": str(out / "alerts"), "LOGSIGHT_BOARD_POLL_S": str(a.poll)}
+    env.pop("LOGSIGHT_TOKEN", None)
+    srv = subprocess.Popen([sys.executable, "-m", "uvicorn", "app:app", "--host", "127.0.0.1", "--port", str(a.port)],
+                           cwd=ROOT, env=env, stdout=subprocess.DEVNULL, stderr=open(out / "server.log", "w"))
+    import urllib.request
+    for _ in range(150):
+        try:
+            urllib.request.urlopen(f"http://127.0.0.1:{a.port}/healthz", timeout=1)
+            break
+        except OSError:
+            time.sleep(0.1)
+    print(f"[준비 끝 {time.time() - t_start:.1f}초] 브라우저: http://127.0.0.1:{a.port}/login")
+    for email, name, _view, role in PEOPLE:
+        print(f"  {name} ({role}) {email}  {pws[email]}")
+    print("  디스코드: " + ("실제 웹훅으로 보냄" if webhook else "이 PC가 받음(DEMO_DISCORD_WEBHOOK을 주면 휴대폰으로)"))
+
+    import boto3
+    from moto import mock_aws
+
+    from logsight import alert as al
+    with mock_aws():
+        sqs, s3 = boto3.client("sqs", region_name=REGION), boto3.client("s3", region_name=REGION)
+        q = sqs.create_queue(QueueName="logsight-alerts", Attributes={"VisibilityTimeout": "900"})["QueueUrl"]
+        s3.create_bucket(Bucket="stage-log-archive", CreateBucketConfiguration={"LocationConstraint": REGION})
+        now = datetime.now(timezone.utc).replace(microsecond=0)
+        pre = [ct("GetCallerIdentity", now - timedelta(minutes=14), {}),
+               ct("DescribeInstances", now - timedelta(minutes=13), {}),
+               ct("DescribeSecurityGroups", now - timedelta(minutes=13), {}),
+               ct("CreateAccessKey", now - timedelta(minutes=12), {"userName": "backup-svc"},
+                  {"accessKey": {"accessKeyId": "AKIANEWATTACKER1", "userName": "backup-svc", "status": "Active"}})]
+        s3.put_object(Bucket="stage-log-archive", Key=f"AWSLogs/{ACCT}/CloudTrail/{REGION}/{now:%Y/%m/%d}/{ACCT}_pre.json",
+                      Body=json.dumps({"Records": pre}).encode())
+        weblogs = out / "weblogs"  # ③ 쇼핑몰 웹 공격 때 실제 공격 로그가 들어가는 곳(그 전엔 비어 있음)
+        weblogs.mkdir(exist_ok=True)
+        opt = al.Options(logs=[str(weblogs)],
+                         s3=[f"s3://stage-log-archive/AWSLogs/{{account}}/CloudTrail/{REGION}/{{date}}/"],
+                         env=str(ROOT / "samples/demo/environment.json"), out=str(out / "alerts"), use_ai=False,
+                         orgs=str(out / "orgs.json"), min_severity="medium")
+        if hasattr(opt, "group_s"):
+            opt.group_s = 0  # 시연은 묶지 않는다(묶음 기본 120초면 그만큼 늦게 뜬다)
+        stop = threading.Event()
+        done_at: list[float] = []
+
+        def log(s: str) -> None:
+            if s.startswith("[분석]"):
+                done_at.append(time.time())
+            elif s.startswith("[실패]"):
+                print("   " + s)
+
+        th = threading.Thread(target=lambda: al.watch(q, opt, sqs=sqs, s3=s3, wait_s=1, log=log, stop=stop.is_set), daemon=True)
+        th.start()
+
+        baseline = {p.name for p in (out / "alerts" / "hanbit-shop").glob("*") if p.is_dir()}
+
+        def scene(title: str, body: dict) -> dict:
+            """공격 하나를 큐에 넣고 보고서·디스코드가 날 때까지 기다린다. 걸린 시간을 돌려준다."""
+            n0, g0 = len(done_at), len(got)
+            t0 = time.time()
+            sqs.send_message(QueueUrl=q, MessageBody=json.dumps(body))
+            while len(done_at) == n0 and time.time() - t0 < 60:
+                time.sleep(0.05)
+            if not webhook:
+                while len(got) == g0 and time.time() - t0 < 60:
+                    time.sleep(0.05)
+            ok = len(done_at) > n0
+            r = {"ok": ok, "title": title, "report_s": round(done_at[-1] - t0, 2) if ok else None,
+                 "discord_s": round(got[-1] - t0, 2) if (not webhook and len(got) > g0) else None,
+                 "discord": "webhook" if webhook else ("received" if len(got) > g0 else "none"), "poll_s": a.poll}
+            print(f"  → {title}: 보고서 {r['report_s']}초" + (f", 디스코드 {r['discord_s']}초" if r["discord_s"] else "")
+                  + f". 현황판은 {a.poll}초 안에 '위험'으로 바뀝니다")
+            return r
+
+        sg = {"groupId": "sg-0shop0000000001", "ipPermissions": {"items": [{"ipProtocol": "tcp", "fromPort": 22, "toPort": 22,
+              "ipRanges": {"items": [{"cidrIp": "0.0.0.0/0"}]}}]}}
+        gd_tmpl = json.loads((ROOT / "samples/alerts/guardduty_event.json").read_text(encoding="utf-8"))
+
+        def attack_sg() -> dict:
+            t = datetime.now(timezone.utc).replace(microsecond=0)
+            d = ct("AuthorizeSecurityGroupIngress", t, sg)
+            return scene("보안그룹 22번 전 세계 개방", {"version": "0", "id": f"stage-sg-{t:%H%M%S}",
+                         "detail-type": "AWS API Call via CloudTrail", "source": "aws.ec2", "account": ACCT,
+                         "time": iso(t), "region": REGION, "detail": d})
+
+        def attack_gd() -> dict:
+            t = datetime.now(timezone.utc).replace(microsecond=0)
+            g = json.loads(json.dumps(gd_tmpl))
+            g["time"] = g["detail"]["createdAt"] = g["detail"]["updatedAt"] = iso(t)
+            g["account"] = g["detail"]["accountId"] = ACCT
+            g["detail"]["id"] = f"stage-gd-{t:%H%M%S}"
+            return scene("GuardDuty 높음: 탈취 키가 AWS 밖에서 사용", g)
+
+        def attack_web() -> dict:
+            """실제 쇼핑몰(바이트마트) 공격: GuardDuty 경보를 계기로 웹서버·SSH·CloudTrail 로그를 함께 분석해 침해 사건으로."""
+            _write_web_logs(weblogs)
+            t = datetime.now(timezone.utc).replace(microsecond=0)
+            g = json.loads(json.dumps(gd_tmpl))
+            g["time"] = g["detail"]["createdAt"] = g["detail"]["updatedAt"] = iso(t)
+            g["account"] = g["detail"]["accountId"] = ACCT
+            g["detail"]["id"] = f"stage-web-{t:%H%M%S}"
+            g["detail"]["type"] = "UnauthorizedAccess:EC2/MaliciousIPCaller.Custom"
+            g["detail"]["severity"] = 8
+            g["detail"]["title"] = "쇼핑몰 웹서버에 악성 IP 다수 접근"
+            g["detail"]["service"] = {"eventFirstSeen": iso(t - timedelta(minutes=10)), "eventLastSeen": iso(t)}
+            return scene("쇼핑몰 공격: GuardDuty 경보 → 웹·서버·AWS 로그 종합 분석으로 침해 확인", g)
+
+        def reset() -> dict:
+            """공격 경보를 지워 현황판을 '정상'으로 되돌린다(어제 끝낸 경보는 남긴다)."""
+            root = out / "alerts" / "hanbit-shop"
+            removed = 0
+            for p in list(root.glob("*")):
+                if p.is_dir() and p.name not in baseline:
+                    shutil.rmtree(p, ignore_errors=True)
+                    removed += 1
+            seen = root / ".seen.json"
+            if seen.exists():
+                seen.unlink()  # 같은 공격을 다시 쏠 수 있게(60분 중복 방지 해제)
+            for f in weblogs.glob("*.log"):
+                f.unlink()  # 웹 공격 로그도 비워 다음 시연이 깨끗하게
+            print(f"  → 초기화: 공격 경보 {removed}개 삭제, 현황판 정상으로")
+            return {"ok": True, "removed": removed}
+
+        actions = {"sg": attack_sg, "gd": attack_gd, "web": attack_web, "reset": reset}
+        dash = f"http://127.0.0.1:{a.port}"
+        kim = next(e for e, n, v, r in PEOPLE if r == "admin")
+
+        if a.cli:  # 터미널 엔터로(조종판 없이)
+            try:
+                input("\n엔터 ① 보안그룹 22번 개방 ")
+                attack_sg()
+                input("엔터 ② GuardDuty 높음 ")
+                attack_gd()
+                input("엔터 ③ 쇼핑몰 공격(종합 분석) ")
+                attack_web()
+                input("엔터 ④ 끝 ")
+            except (EOFError, KeyboardInterrupt):
+                pass
+            finally:
+                stop.set(); th.join(5); srv.terminate(); srv.wait(10); hook.shutdown()
+            return 0
+
+        # ---- 시연 조종판(브라우저 버튼으로 공격 실행) ----
+        shutdown = threading.Event()
+        panel = CONTROL_HTML.replace("__DASH__", dash).replace("__POLL__", str(a.poll)).replace("__PW__", pws[kim]).replace("__KIM__", kim)
+
+        class Control(BaseHTTPRequestHandler):
+            def _send(self, code, body, ctype="application/json"):
+                b = body.encode() if isinstance(body, str) else body
+                self.send_response(code)
+                self.send_header("Content-Type", ctype + "; charset=utf-8")
+                self.send_header("Content-Length", str(len(b)))
+                self.end_headers()
+                self.wfile.write(b)
+
+            def do_GET(self):
+                if self.path in ("/", "/index.html"):
+                    self._send(200, panel, "text/html")
+                else:
+                    self._send(404, "{}")
+
+            def do_POST(self):
+                name = self.path.strip("/").split("/")[-1]
+                if name in actions:
+                    try:
+                        self._send(200, json.dumps(actions[name](), ensure_ascii=False))
+                    except Exception as exc:  # noqa: BLE001
+                        self._send(500, json.dumps({"ok": False, "error": f"{type(exc).__name__}: {exc}"}, ensure_ascii=False))
+                elif name == "shutdown":
+                    self._send(200, json.dumps({"ok": True}))
+                    shutdown.set()
+                else:
+                    self._send(404, "{}")
+
+            def log_message(self, *x):
+                pass
+
+        control = ThreadingHTTPServer(("127.0.0.1", a.control_port), Control)
+        threading.Thread(target=control.serve_forever, daemon=True).start()
+        panel_url = f"http://127.0.0.1:{a.control_port}"
+        print("\n" + "=" * 60)
+        print(f"  대시보드 : {dash}/login  (censerd001 / {pws[kim]})")
+        print(f"  시연 조종판: {panel_url}   ← 여기서 버튼을 누르세요")
+        print("=" * 60)
+        if not a.no_browser:
+            import webbrowser
+            webbrowser.open(f"{dash}/login?next=/o/hanbit-shop")
+            time.sleep(1)
+            webbrowser.open(panel_url)
+        try:
+            while not shutdown.wait(0.5):
+                pass
+        except KeyboardInterrupt:
+            pass
+        finally:
+            stop.set(); th.join(5); srv.terminate(); srv.wait(10)
+            hook.shutdown(); control.shutdown()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
