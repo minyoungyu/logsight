@@ -9,8 +9,8 @@
 - 데이터: 계정 DB와 경보 폴더는 임시 폴더. 무료 서버가 쉬거나 다시 뜨면 모두 사라진다.
 
 체험 시작 = 새 조직 하나 + 그 조직의 관리자 계정 하나. 조직은 경보 없이 '정상'으로 시작한다.
-현황판의 '테스트 실행' 버튼(이 모드에만 있음)을 누르면 합성 GuardDuty 경보를 샘플 로그로 지금 실제로
-분석해 경보 하나를 넣는다. 그래서 '정상 → 경보 도착 → 위험 → 처리 → 정상'을 처음부터 끝까지 볼 수 있다.
+현황판의 '테스트 실행' 버튼(이 모드에만 있음)을 누를 때마다 다른 상황 하나(위험 5·주의 3, logsight/trial_scenarios.py)를
+저장소 로그로 지금 실제로 분석해 넣고, 앞 테스트의 안 끝난 경보는 '해결함'으로 정리한다. 그래서 '정상 → 경보 도착 → 위험 → 처리 → 정상'을 처음부터 끝까지 볼 수 있다.
 다른 체험자의 조직은 보이지 않는다(조직 분리 그대로).
 """
 from __future__ import annotations
@@ -35,7 +35,8 @@ BUTTON_NOTE = ("서버에 미리 넣어 둔 로그(CloudTrail·VPC Flow·ALB·SS
                "체험 서버 전용 버튼입니다. 실제 서비스에는 없습니다(실제 경보는 AWS에서 옵니다).")
 NO_UPLOAD = ("체험 서버는 로그를 받지 않습니다. 체험 조직 현황판의 '테스트 실행'을 누르면 "
              "서버에 들어 있는 로그로 실제 분석해 지금 상황을 보여 줍니다.")
-BUTTON_TAG = "누를 때마다 다른 공격을 서버에 들어 있는 로그로 실제 분석합니다 · 체험 서버 전용, 실제 서비스에는 없음"
+BUTTON_TAG = ("누를 때마다 다른 상황(위험·주의)을 서버에 들어 있는 로그로 실제 분석합니다. 앞 테스트 경보는 해결함으로 정리돼 "
+              "경보 기록에 남습니다 · 체험 서버 전용, 실제 서비스에는 없음")
 NOTE = "체험 서버 · AI 꺼짐 · 외부 알림 발송 안 함 · 서버가 쉬면 데이터가 지워집니다"
 
 
@@ -101,7 +102,7 @@ class Trials:
         n = self._n(org_id)
         if n >= len(ORDER):
             return None
-        return (*ORDER[n], n + 1)
+        return (ORDER[n][0], ORDER[n][1], n + 1)
 
     def attack(self, org_id: str) -> str:
         """누를 때마다 다른 공격 경보 하나를 이 조직에 만든다(실제 분석 코드로 지금 분석). 들어온 공격 이름."""
@@ -112,5 +113,17 @@ class Trials:
             raise TrialError(f"준비된 공격 {len(ORDER)}가지를 모두 받았습니다. 새 체험 계정을 만들면 처음부터 다시 볼 수 있습니다.")
         dest = self.ten.alerts_dir(self.root, org_id)
         dest.mkdir(parents=True, exist_ok=True)
+        self._close_previous(dest)
         self.make_alert(dest, nxt[0])
         return nxt[1]
+
+    @staticmethod
+    def _close_previous(dest: Path) -> None:
+        """앞 테스트에서 안 끝낸 경보는 '해결함'으로 정리한다(경보 기록에는 남음). 그래야 현황판이 이번 상황만 보여 준다
+        ('주의'만 들어온 테스트는 '주의'로 보임). 누가 정리했는지는 triage 기록에 '체험: 다음 테스트로 정리'로 남는다."""
+        from . import dashboard
+        for p in dest.iterdir():
+            if p.is_dir() and dashboard.folder(dest, p.name):
+                t = dashboard.load(p)["triage"]
+                if t.get("verdict") not in dashboard.CLOSE:
+                    dashboard.save_triage(p, "resolved", by="체험: 다음 테스트로 정리")

@@ -102,15 +102,19 @@ class AttackButtonTests(unittest.TestCase):
         self.assertEqual(c.get(f"/o/{org}/alerts").text.count(f"/o/{org}/alerts/2"), 0)
         csrf = re.search(r"name=csrf value='([^']+)'", r.text).group(1)
         self.assertEqual(c.post(f"/o/{org}/trial/attack", data={"csrf": "x"}, headers=ORIGIN).status_code, 404)
-        r = c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN, follow_redirects=False)
-        self.assertEqual(r.status_code, 303)
-        self.assertTrue("위험" in c.get(f"/o/{org}").text)
         from logsight import trial
-        for _ in range(len(trial.ORDER) - 1):
-            c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN)
-        page = c.get(f"/o/{org}/alerts").text
-        titles = ["InstanceCredentialExfiltration", "쇼핑몰", "AuthorizeSecurityGroupIngress", "SSHBruteForce", "포트 스캔"]
-        for t in titles:  # 누를 때마다 다른 공격 5가지가 모두 들어옴
+        lvl = re.compile(r"data-role=level>([^<]+)<")
+        levels = []
+        for key, name, want in trial.ORDER:  # 누를 때마다 다른 상황, 현황판은 이번 상황의 위험도(위험·주의 둘 다 나옴)
+            r = c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN, follow_redirects=False)
+            self.assertEqual(r.status_code, 303, key)
+            got = lvl.search(c.get(f"/o/{org}").text).group(1)
+            self.assertEqual(got, want, key)
+            levels.append(got)
+        self.assertEqual(set(levels), {"위험", "주의"})
+        page = c.get(f"/o/{org}/alerts?show=all").text
+        for t in ("InstanceCredentialExfiltration", "쇼핑몰", "AuthorizeSecurityGroupIngress", "SSHBruteForce", "포트 스캔",
+                  "스캐너", "ConsoleLogin"):
             self.assertTrue(t in page, t)
         self.assertTrue("모두 받았습니다" in c.get(f"/o/{org}").text)
         self.assertEqual(c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN).status_code, 429)

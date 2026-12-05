@@ -149,8 +149,81 @@ def scan_free(dest: Path) -> None:
                    title="포트 스캔 뒤 웹 취약점 탐색(서버 방화벽·nginx 로그만으로 분석)")
 
 
-# 버튼을 누를 때마다 차례로 하나씩(같은 조직에서는 겹치지 않게 돈다). 이름은 화면 알림에 쓴다.
+# 버튼을 누를 때마다 차례로 하나씩(같은 조직에서는 겹치지 않게 돈다). (키, 화면 이름, 예상 위험도)
 # 'key'는 app.py의 _analyze_sample(역할 키 외부 사용, samples/demo)이 맡는다.
-ORDER = [("key", "역할 키 탈취·외부 사용"), ("web", "쇼핑몰 웹 공격(SQL 삽입·웹셸)"), ("sg", "탈취 키로 방화벽 22번 개방"),
-         ("ssh", "SSH 무차별 대입"), ("scan", "포트 스캔·웹 취약점 탐색")]
-RUN = {"web": web_attack, "sg": sg_open, "ssh": ssh_bruteforce, "scan": scan_free}
+ORDER = [("scanner", "인터넷 스캐너가 웹서버를 훑음(모두 막힘)", "주의"),
+         ("key", "역할 키 탈취·외부 사용", "위험"),
+         ("team_sg", "관리자가 사무실에서 22번을 전 세계에 엶(우리 팀 작업)", "주의"),
+         ("web", "쇼핑몰 웹 공격(SQL 삽입·웹셸)", "위험"),
+         ("root", "루트 계정 MFA 없이 로그인(사무실 IP)", "주의"),
+         ("sg", "탈취 키로 방화벽 22번 개방", "위험"),
+         ("ssh", "SSH 무차별 대입", "위험"),
+         ("scan", "포트 스캔 뒤 웹 취약점 탐색", "위험")]
+
+
+# ---- '주의' 장면: 공격으로 판정되지 않지만 확인·수정이 필요한 경보(현황판이 '위험'이 아니라 '주의') ----
+OFFICE = "192.0.2.10"  # samples/demo/environment.json의 '관리자 사무실'
+SCANNER = "198.51.100.77"
+
+
+def _ct_as(name: str, t: datetime, ip: str, ident: dict, req: dict, src: str = "ec2.amazonaws.com", **kw) -> dict:
+    r = {"eventVersion": "1.08", "eventTime": _iso(t), "eventSource": src, "eventName": name, "awsRegion": REGION,
+         "sourceIPAddress": ip, "userAgent": "console.amazonaws.com", "userIdentity": ident, "requestParameters": req,
+         "responseElements": None, "eventID": f"trial-{name}-{secrets.token_hex(4)}", "recipientAccountId": ACCT}
+    r.update(kw)
+    return r
+
+
+def _run_ct(dest: Path, records: list[dict], hit: dict, src: str) -> None:
+    from . import alert as al
+    with tempfile.TemporaryDirectory(prefix="logsight_trial_ct_") as d:
+        (Path(d) / "cloudtrail.json").write_text(json.dumps({"Records": records}), encoding="utf-8")
+        ev = {"version": "0", "id": f"trial-{secrets.token_hex(4)}", "detail-type": "AWS API Call via CloudTrail",
+              "source": src, "account": ACCT, "time": hit["eventTime"], "region": REGION, "detail": hit}
+        al.handle(al.parse_event(ev), al.Options(logs=[d], env=str(SAMPLES / "demo" / "environment.json"), out=str(dest),
+                                                 use_ai=False, min_severity="low"))
+
+
+def team_sg_change(dest: Path) -> None:
+    """관리자가 사무실에서(MFA) 보안그룹 22번을 전 세계에 엶: 우리 팀 작업이지만 위험한 설정 → 수정안."""
+    now = _now()
+    admin = {"type": "IAMUser", "arn": f"arn:aws:iam::{ACCT}:user/admin-kim", "accountId": ACCT, "userName": "admin-kim",
+             "accessKeyId": "ASIAEXAMPLECONSOLE", "sessionContext": {"attributes": {"mfaAuthenticated": "true"}}}
+    sg = {"groupId": "sg-0shop0000000001", "ipPermissions": {"items": [{"ipProtocol": "tcp", "fromPort": 22, "toPort": 22,
+          "ipRanges": {"items": [{"cidrIp": "0.0.0.0/0", "description": "temp debug"}]}}]}}
+    hit = _ct_as("AuthorizeSecurityGroupIngress", now, OFFICE, admin, sg)
+    _run_ct(dest, [_ct_as("DescribeSecurityGroups", now - timedelta(minutes=2), OFFICE, admin, {}), hit], hit, "aws.ec2")
+
+
+def scanner_blocked(dest: Path) -> None:
+    """인터넷 스캐너가 웹 경로를 두드렸지만 모두 404·403(뚫린 흔적 없음)."""
+    from . import alert as al
+    now = _now()
+    paths = ["/.env", "/wp-login.php", "/phpmyadmin/", "/.git/config", "/admin/config.php", "/server-status",
+             "/cgi-bin/luci", "/vendor/phpunit/phpunit/src/Util/PHP/eval-stdin.php", "/actuator/env", "/backup.zip"]
+    lines = []
+    for i, p in enumerate(paths * 3):
+        t = now - timedelta(minutes=6) + timedelta(seconds=i * 7)
+        lines.append(f'{SCANNER} - - [{t.strftime("%d/%b/%Y:%H:%M:%S")} +0000] "GET {p} HTTP/1.1" '
+                     f'{403 if i % 4 == 0 else 404} 153 "-" "Mozilla/5.0 zgrab/0.x"')
+    with tempfile.TemporaryDirectory(prefix="logsight_trial_scan_") as d:
+        (Path(d) / "nginx_access.log").write_text("\n".join(lines) + "\n", encoding="utf-8")
+        g = _gd(now, type="Recon:EC2/PortProbeUnprotectedPort", severity=2,
+                title="인터넷 스캐너가 웹서버를 훑음",
+                service={"eventFirstSeen": _iso(now - timedelta(minutes=6)), "eventLastSeen": _iso(now)})
+        al.handle(al.parse_event(g), al.Options(logs=[d], env=str(SAMPLES / "demo" / "environment.json"), out=str(dest),
+                                                use_ai=False, min_severity="low"))
+
+
+def root_login(dest: Path) -> None:
+    """루트 계정이 사무실 IP에서 MFA 없이 콘솔 로그인: 공격 흔적은 없지만 확인이 필요."""
+    now = _now()
+    root = {"type": "Root", "arn": f"arn:aws:iam::{ACCT}:root", "accountId": ACCT, "principalId": ACCT}
+    hit = _ct_as("ConsoleLogin", now, OFFICE, root, None, src="signin.amazonaws.com",
+                 eventType="AwsConsoleSignIn", responseElements={"ConsoleLogin": "Success"},
+                 additionalEventData={"MFAUsed": "No", "LoginTo": "https://console.aws.amazon.com/"})
+    _run_ct(dest, [hit], hit, "aws.signin")
+
+
+RUN = {"web": web_attack, "sg": sg_open, "ssh": ssh_bruteforce, "scan": scan_free,
+       "team_sg": team_sg_change, "scanner": scanner_blocked, "root": root_login}
