@@ -134,7 +134,12 @@ def channel(data: dict, kind: str) -> dict | None:
 
 
 def channels(root: str | Path) -> list[dict]:
-    """켜진 채널만. 경보 감시가 보고서를 만든 뒤 부른다."""
+    """켜진 채널만. 경보 감시가 보고서를 만든 뒤 부른다.
+    공개 체험 서버(LOGSIGHT_TRIAL=1)에서는 아무 채널도 돌려주지 않는다: 누구나 만든 체험 조직이 '테스트 실행'으로
+    남의 디스코드·메일에 실제 메시지를 보내지 못하게(저장·켜고 끄기 화면은 그대로 해 볼 수 있다)."""
+    from . import trial
+    if trial.enabled():
+        return []
     data = load(root)
     return [c for k in ("discord", "email") if data[k]["enabled"] for c in [channel(data, k)] if c]
 

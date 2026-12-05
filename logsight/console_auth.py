@@ -26,7 +26,7 @@ def _ok(msg: str) -> str:
             if msg else "")
 
 
-def login(nxt: str, msg: str = "", email: str = "") -> str:
+def login(nxt: str, msg: str = "", email: str = "", trial: bool = False) -> str:
     body = (f"<div class=auth><div class=form>{_brand()}"
             "<h1>로그인</h1><p class=sub style='margin-bottom:28px'>회사·팀 계정으로 로그인합니다. 알림 링크로 들어왔다면 로그인 뒤 그 경보로 바로 이동합니다.</p>"
             f"{_err(msg)}<form method=post action=/login data-role=form><input type=hidden name=next value='{e(nxt)}'>"
@@ -36,13 +36,22 @@ def login(nxt: str, msg: str = "", email: str = "") -> str:
             f"required {'autofocus' if email else ''}></div>"
             "<button class='btn pri lg w' style='margin-top:4px'>로그인</button></form>"
             "<p class='t3 sm' style='margin-top:16px' data-role=invite>계정은 조직 관리자가 만듭니다. 처음 받은 임시 비밀번호로 "
-            "로그인하면 새 비밀번호를 정합니다. 퇴사·이동으로 계정이 꺼지면 바로 로그인할 수 없습니다.</p></div>"
+            "로그인하면 새 비밀번호를 정합니다. 퇴사·이동으로 계정이 꺼지면 바로 로그인할 수 없습니다.</p>"
+            + (_trial_box() if trial else "") + "</div>"
             f"<div class=art><div class=brand style='padding:0;color:#fff'>{MARK}LogFinder</div>"
             "<div><div class=q>알림을 누르면<br><span>“공격인가, 지금 뭘 하나”</span>부터 보여 줍니다.</div>"
             f"<div class=mini><div class=r>{sv('users', 's')}<span>회사·팀마다 구성원과 권한을 화면에서 관리</span></div>"
             f"<div class=r>{sv('shield', 's')}<span>조직마다 완전히 나뉜 경보와 기록</span></div></div></div>"
             "<div class=foot>AWS 로그 분석 · 소규모 팀을 위한 보안 웹서비스</div></div></div>")
     return page("로그인", body)
+
+
+def _trial_box() -> str:
+    return ("<div style='margin-top:24px;padding:16px;border:1px solid var(--line,#2a2f3a);border-radius:12px;display:block' data-role=trial-box><div><b>처음 써 보시나요?</b></div>"
+            "<p class='t3 sm' style='margin:6px 0 12px'>버튼을 누르면 나만 보는 체험 조직과 관리자 계정이 만들어지고 바로 로그인됩니다. "
+            "처음엔 경보가 없는 '정상'이고, 현황판의 '테스트 실행' 버튼(체험 서버 전용, 실제 서비스에는 없음)을 누르면 서버에 들어 있는 로그를 실제로 분석해 결과가 나옵니다. 그 뒤 경보 처리·구성원 관리·알림 설정까지 해 볼 수 있습니다. "
+            "AI는 꺼져 있고(규칙 분석만), 서버가 쉬면 데이터가 지워집니다.</p>"
+            "<form method=post action=/trial/start><button class='btn lg w'>체험 계정 만들기</button></form></div>")
 
 
 def password(csrf: str, forced: bool, msg: str = "", name: str = "") -> str:
