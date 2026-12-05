@@ -15,6 +15,8 @@
 
 ![현황판: 공격이 진행 중인 쇼핑몰(시연용 재현 데이터)](docs/img/screen_board.png)
 
+**설치 없이 눌러 보기:** <https://logfinder-demo.onrender.com/o/sample> (보기 전용 합성 샘플. 무료 서버라 첫 접속은 30초쯤 걸릴 수 있다. 설명: [docs/공개_데모.md](docs/공개_데모.md))
+
 ## 처음 보는 분을 위한 길잡이
 
 | 보고 싶은 것 | 어디를 보면 되나 |
