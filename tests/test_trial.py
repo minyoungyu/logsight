@@ -19,14 +19,13 @@ ORIGIN = {"origin": "http://testserver"}
 
 
 def _start(c):
-    r = c.post("/trial/start", headers=ORIGIN)
-    email = re.search(r"name=email type=email readonly value='([^']+)'", r.text)
-    pw = re.search(r"name=password type=text readonly value='([^']+)'", r.text)
-    return r, (email.group(1) if email else None), (pw.group(1) if pw else None)
-
-
-def _login(c, email, pw):
-    return c.post("/login", data={"email": email, "password": pw, "next": "/app"}, headers=ORIGIN, follow_redirects=False)
+    """체험 계정 만들기: 바로 로그인돼 현황판으로 간다. (응답, 조직 id 또는 None)."""
+    r = c.post("/trial/start", headers=ORIGIN, follow_redirects=False)
+    if r.status_code != 303:
+        return r, None
+    page = c.get("/app")
+    m = re.search(r"/o/(t-[0-9a-f]{8})", str(page.url))
+    return r, (m.group(1) if m else None)
 
 
 class TrialTests(unittest.TestCase):
@@ -46,27 +45,21 @@ class TrialTests(unittest.TestCase):
         self.assertEqual(self.c.get("/healthz").json()["trial"], True)
         self.assertEqual(self.c.get("/docs").status_code, 404)
         self.assertIn("체험 계정 만들기", self.c.get("/login").text)
-        r, email, pw = _start(self.c)
-        self.assertEqual(r.status_code, 200)
-        self.assertTrue(email and email.endswith("@trial.logfinder.invalid"))
-        self.assertGreaterEqual(len(pw), 15)
-        r = _login(self.c, email, pw)
-        self.assertEqual(r.status_code, 303)
+        r, org = _start(self.c)
+        self.assertEqual(r.status_code, 303)  # 새 화면 없이 바로 로그인돼 현황판으로
+        self.assertTrue(org)
         r = self.c.get("/app")
         self.assertEqual(r.status_code, 200)
         self.assertIn("data-role=trial", r.text)
-        org = re.search(r"/o/(t-[0-9a-f]{8})", str(r.url)).group(1)
         self.assertEqual(self.c.get(f"/o/{org}/alerts").status_code, 200)
         self.assertEqual(self.c.get(f"/o/{org}/members").status_code, 200)
 
     def test_02_orgs_are_separate(self):
         """TC-TRIAL-02: 다른 체험자의 조직은 404."""
-        _, e1, p1 = _start(self.c)
-        _login(self.c, e1, p1)
-        org1 = re.search(r"/o/(t-[0-9a-f]{8})", str(self.c.get("/app").url)).group(1)
+        _, org1 = _start(self.c)
         self.c.post("/logout", headers=ORIGIN)
-        _, e2, p2 = _start(self.c)
-        _login(self.c, e2, p2)
+        _, org2 = _start(self.c)
+        self.assertNotEqual(org1, org2)
         self.assertEqual(self.c.get(f"/o/{org1}").status_code, 404)
 
     def test_03_ai_key_removed(self):
@@ -74,19 +67,20 @@ class TrialTests(unittest.TestCase):
         self.assertIsNone(os.environ.get("ANTHROPIC_API_KEY"))
 
     def test_04_upload_needs_login_and_notify_test_blocked(self):
-        """TC-TRIAL-04: 로그인 전 업로드 거부, 알림 시험 보내기는 로그인해도 거부."""
+        """TC-TRIAL-04: 로그 업로드는 로그인해도 거부(내장 로그만 분석), 첫 화면에 업로드 칸 없음, 알림 시험 보내기 거부."""
+        self.assertNotIn("<input type=file", self.c.get("/").text)
         r = self.c.post("/analyze", headers=ORIGIN, files={"logs": ("a.log", b"x")})
-        self.assertEqual(r.status_code, 401)
-        _, e, p = _start(self.c)
-        _login(self.c, e, p)
-        org = re.search(r"/o/(t-[0-9a-f]{8})", str(self.c.get("/app").url)).group(1)
+        self.assertEqual(r.status_code, 403)
+        _, org = _start(self.c)
+        for path in ("/analyze", "/web/scan", "/api/web/scan"):
+            self.assertEqual(self.c.post(path, headers=ORIGIN, files={"logs": ("a.log", b"x")}).status_code, 403, path)
         r = self.c.post(f"/o/{org}/settings/notify/test", headers=ORIGIN, data={"kind": "discord"})
         self.assertEqual(r.status_code, 403)
 
     def test_05_rate_limit_per_ip(self):
         """TC-TRIAL-05: 같은 IP에서 1시간 10개를 넘으면 거부."""
         for _ in range(10):
-            self.assertEqual(_start(self.c)[0].status_code, 200)
+            self.assertEqual(_start(self.c)[0].status_code, 303)
         self.assertEqual(_start(self.c)[0].status_code, 429)
 
 
@@ -95,13 +89,14 @@ class AttackButtonTests(unittest.TestCase):
         """TC-TRIAL-06: 체험 조직은 경보 없이 시작, 체험용 버튼으로 실제 분석한 경보가 생겨 위험으로 바뀜, 5개 상한.
         버튼과 주소는 체험 서버에만 있다(일반 서버는 버튼 없음·주소 404)."""
         c = _load_app(False, {"LOGSIGHT_TRIAL": "1"})
-        _, e, p = _start(c)
-        _login(c, e, p)
+        _, org = _start(c)
         r = c.get("/app")
-        org = re.search(r"/o/(t-[0-9a-f]{8})", str(r.url)).group(1)
         self.assertIn("data-role=trial-attack", r.text)
-        self.assertIn("체험 서버 전용 · 실제 서비스에는 없음", r.text)
+        self.assertIn("정상", r.text)
+        self.assertEqual(c.get(f"/o/{org}/alerts").text.count("data-role=trial-attack"), 0)  # 버튼은 현황판에만
+        self.assertIn("체험 서버 전용, 실제 서비스에는 없음", r.text)
         self.assertIn("체험 서버 전용 버튼입니다. 실제 서비스에는 없습니다", r.text)
+        self.assertIn("테스트 실행", r.text)
         self.assertEqual(c.get(f"/o/{org}/alerts").text.count(f"/o/{org}/alerts/2"), 0)
         csrf = re.search(r"name=csrf value='([^']+)'", r.text).group(1)
         self.assertEqual(c.post(f"/o/{org}/trial/attack", data={"csrf": "x"}, headers=ORIGIN).status_code, 404)

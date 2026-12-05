@@ -48,22 +48,10 @@ def login(nxt: str, msg: str = "", email: str = "", trial: bool = False) -> str:
 
 def _trial_box() -> str:
     return ("<div style='margin-top:24px;padding:16px;border:1px solid var(--line,#2a2f3a);border-radius:12px;display:block' data-role=trial-box><div><b>처음 써 보시나요?</b></div>"
-            "<p class='t3 sm' style='margin:6px 0 12px'>버튼을 누르면 나만 보는 체험 조직과 관리자 계정이 바로 만들어집니다. "
-            "처음엔 경보가 없는 '정상'이고, 체험 서버 전용 '공격 경보 만들기' 버튼(실제 서비스에는 없음)으로 경보를 받아 처리·구성원 관리·알림 설정·로그 올려 분석까지 해 볼 수 있습니다. "
+            "<p class='t3 sm' style='margin:6px 0 12px'>버튼을 누르면 나만 보는 체험 조직과 관리자 계정이 만들어지고 바로 로그인됩니다. "
+            "처음엔 경보가 없는 '정상'이고, 현황판의 '테스트 실행' 버튼(체험 서버 전용, 실제 서비스에는 없음)을 누르면 서버에 들어 있는 로그를 실제로 분석해 결과가 나옵니다. 그 뒤 경보 처리·구성원 관리·알림 설정까지 해 볼 수 있습니다. "
             "AI는 꺼져 있고(규칙 분석만), 서버가 쉬면 데이터가 지워집니다.</p>"
             "<form method=post action=/trial/start><button class='btn lg w'>체험 계정 만들기</button></form></div>")
-
-
-def trial_made(email: str, pw: str) -> str:
-    """체험 계정을 만든 뒤: 이메일·비밀번호를 한 번 보여 주고, 그 값으로 실제 로그인 폼을 보낸다."""
-    body = (f"<div class=auth style='grid-template-columns:1fr'><div class=form style='max-width:520px'>{_brand()}"
-            "<h1>체험 계정이 만들어졌습니다</h1><p class=sub style='margin-bottom:20px'>이 값은 다시 보여 주지 않습니다. "
-            "로그아웃 뒤 다시 들어오려면 적어 두세요. 아래 버튼은 실제 로그인 화면과 같은 방식으로 로그인합니다.</p>"
-            "<form method=post action=/login data-role=trial-login><input type=hidden name=next value='/app'>"
-            f"<div class=fld><label for=email>이메일</label><input id=email name=email type=email readonly value='{e(email)}'></div>"
-            f"<div class=fld><label for=pw>비밀번호</label><input id=pw name=password type=text readonly value='{e(pw)}'></div>"
-            "<button class='btn pri lg w'>이 계정으로 로그인</button></form></div></div>")
-    return page("체험 계정", body)
 
 
 def password(csrf: str, forced: bool, msg: str = "", name: str = "") -> str:

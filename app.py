@@ -219,9 +219,8 @@ def _upload_refusal(request: Request) -> tuple[int, str] | None:
         # 로그인은 키를 처음 넣는 곳, 조직 화면의 처리 버튼은 경로 함수가 구성원·역할을 직접 확인한다(같은 사이트에서 온 것만)
         return None
     if TRIAL:
-        if not _member(request):
-            return 401, "체험 서버에서는 로그인한 뒤에 로그를 올릴 수 있습니다. 로그인 화면에서 체험 계정을 만드세요."
-    elif TOKEN:
+        return 403, trial.NO_UPLOAD
+    if TOKEN:
         given = request.headers.get("x-logsight-token") or request.cookies.get("logsight_token") or ""
         if not hmac.compare_digest(given.encode(), TOKEN.encode()):
             return 401, "토큰이 필요합니다. 주소 뒤에 ?token=값 을 붙여 한 번 여세요."
@@ -274,11 +273,10 @@ def home():
     if DEMO:  # 업로드 칸을 숨기고 샘플만
         p = _page()
         return p[:p.index("<form")] + f"<div class=demo>{DEMO_MSG}</div>" + p[p.index("</form>") + 7:]
-    if TRIAL:  # 체험 서버: 업로드는 로그인한 체험 계정만
+    if TRIAL:  # 체험 서버: 로그를 받지 않는다. 내장 로그로 분석하는 버튼은 체험 조직 현황판에 있다
         p = _page()
-        i = p.index("<form")
-        return p[:i] + ("<div class=demo data-role=trial>체험 서버입니다. <a href='/login'>로그인 화면</a>에서 체험 계정을 만든 뒤 "
-                        "로그를 올리면 규칙 기반으로 분석합니다(AI 꺼짐, 20MB까지).</div>") + p[i:]
+        return (p[:p.index("<form")] + f"<div class=demo data-role=trial>{escape(trial.NO_UPLOAD)} "
+                "<a href='/login'>체험 계정 만들기</a></div>" + p[p.index("</form>") + 7:])
     return _page()
 
 
@@ -628,16 +626,22 @@ def _items(ctx: dict) -> list[dict]:
     return dashboard.list_alerts(ctx["root"])
 
 
+def sv_zap() -> str:
+    from logsight.console import sv
+    return sv("zap", "s")
+
+
 def _dpage(ctx: dict, html: str) -> HTMLResponse:
     if TRIAL and not ctx.get("sample"):
-        btn = ""
         if ctx.get("base") and ctx.get("csrf") and tenants.can(ctx.get("role"), "triage"):
-            btn = (f"<form method=post action='{escape(ctx['base'])}/trial/attack' style='display:inline;margin-left:10px'>"
+            # 현황판의 위험도 카드 안에만 테스트 버튼 하나(새 화면 없음). 누르면 내장 로그를 분석해 같은 현황판에 결과가 나온다
+            btn = (f"<form method=post action='{escape(ctx['base'])}/trial/attack' style='display:contents'>"
                    f"<input type=hidden name=csrf value='{escape(ctx['csrf'])}'>"
-                   f"<button class='btn sm' data-role=trial-attack title='{escape(trial.BUTTON_NOTE)}'>⚡ 공격 경보 만들기</button>"
-                   f"<span class=t3 style='margin-left:8px;font-size:12px' data-role=trial-only>{escape(trial.BUTTON_TAG)}</span></form>")
+                   f"<button class='btn {'' if 'data-role=go' in html else 'pri '}lg' data-role=trial-attack title='{escape(trial.BUTTON_NOTE)}'>{sv_zap()} 테스트 실행</button></form>")
+            html = html.replace("<div class=rk-act>", f"<p class='t3 xs' data-role=trial-only style='margin:10px 0 0'>"
+                                f"{escape(trial.BUTTON_TAG)}</p><div class=rk-act>{btn}", 1)
         html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=trial><b>체험</b>"
-                            f"<span>· AI 꺼짐 · 데이터는 서버가 쉬면 지워짐 · <a href='/'>로그 분석</a></span>{btn}</div>", 1)
+                            "<span>· AI 꺼짐 · 데이터는 서버가 쉬면 지워짐</span></div>", 1)
     if ctx.get("sample"):
         html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=demo><b>합성 샘플</b>"
                             "<span>· 공개 예시 조직, 경보 내용은 실제 분석 결과</span></div>", 1)
@@ -708,14 +712,19 @@ async def login(request: Request):
 
 @app.post("/trial/start", response_class=HTMLResponse)
 def trial_start(request: Request):
-    """체험 조직과 관리자 계정을 만들고, 그 계정으로 로그인하는 화면을 보여 준다(로그인도 직접 해 보게)."""
+    """체험 조직과 관리자 계정을 만들고 바로 로그인해 원래 현황판으로 보낸다(새 화면 없음)."""
     if not TRIALS:
         return _not_found()
     try:
         email, pw, _ = TRIALS.start(_ip(request))
     except trial.TrialError as ex:
         return HTMLResponse(console_auth.login("/app", str(ex), trial=True), status_code=429)
-    return HTMLResponse(console_auth.trial_made(email, pw))
+    u, sid, why = ACCOUNTS.login(email, pw, _ip(request))
+    if not u:
+        return HTMLResponse(console_auth.login("/app", why, trial=True), status_code=500)
+    resp = RedirectResponse("/app", status_code=303)
+    _set_session(resp, request, sid)
+    return resp
 
 
 @app.post("/o/{org_id}/trial/attack")
