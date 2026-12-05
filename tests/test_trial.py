@@ -100,6 +100,8 @@ class AttackButtonTests(unittest.TestCase):
         r = c.get("/app")
         org = re.search(r"/o/(t-[0-9a-f]{8})", str(r.url)).group(1)
         self.assertIn("data-role=trial-attack", r.text)
+        self.assertIn("체험 서버 전용 · 실제 서비스에는 없음", r.text)
+        self.assertIn("체험 서버 전용 버튼입니다. 실제 서비스에는 없습니다", r.text)
         self.assertEqual(c.get(f"/o/{org}/alerts").text.count(f"/o/{org}/alerts/2"), 0)
         csrf = re.search(r"name=csrf value='([^']+)'", r.text).group(1)
         self.assertEqual(c.post(f"/o/{org}/trial/attack", data={"csrf": "x"}, headers=ORIGIN).status_code, 404)

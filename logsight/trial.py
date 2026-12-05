@@ -30,6 +30,8 @@ MAX_ORGS = 300
 MAX_ALERTS = 5  # 체험 조직 하나에 버튼으로 만들 수 있는 경보 수
 PER_IP_HOUR = 10
 EMAIL_DOMAIN = "trial.logfinder.invalid"  # 실제로 메일이 갈 수 없는 예약 도메인(RFC 2606)
+BUTTON_NOTE = "체험 서버 전용 버튼입니다. 실제 서비스에는 없습니다(실제 경보는 AWS에서 옵니다)."
+BUTTON_TAG = "체험 서버 전용 · 실제 서비스에는 없음"
 NOTE = "체험 서버 · AI 꺼짐 · 외부 알림 발송 안 함 · 서버가 쉬면 데이터가 지워집니다"
 
 

@@ -15,7 +15,7 @@
 
 ![현황판: 공격이 진행 중인 쇼핑몰(시연용 재현 데이터)](docs/img/screen_board.png)
 
-**설치 없이 써 보기:** <https://logfinder-demo.onrender.com/login> → '체험 계정 만들기'로 내 조직·관리자 계정을 받아 로그인 → '공격 경보 만들기(체험용)'로 경보 받기 → 경보 처리·구성원·설정·로그 분석까지(AI는 꺼짐). 로그인 없이 보기만: [/o/sample](https://logfinder-demo.onrender.com/o/sample). 무료 서버라 첫 접속은 30초쯤 걸릴 수 있다. 설명: [docs/공개_데모.md](docs/공개_데모.md)
+**설치 없이 써 보기:** <https://logfinder-demo.onrender.com/login> → '체험 계정 만들기'로 내 조직·관리자 계정을 받아 로그인 → '공격 경보 만들기'(체험 서버 전용 버튼, 실제 서비스에는 없음)로 경보 받기 → 경보 처리·구성원·설정·로그 분석까지(AI는 꺼짐). 로그인 없이 보기만: [/o/sample](https://logfinder-demo.onrender.com/o/sample). 무료 서버라 첫 접속은 30초쯤 걸릴 수 있다. 설명: [docs/공개_데모.md](docs/공개_데모.md)
 
 ## 처음 보는 분을 위한 길잡이
 

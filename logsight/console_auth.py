@@ -49,7 +49,7 @@ def login(nxt: str, msg: str = "", email: str = "", trial: bool = False) -> str:
 def _trial_box() -> str:
     return ("<div style='margin-top:24px;padding:16px;border:1px solid var(--line,#2a2f3a);border-radius:12px;display:block' data-role=trial-box><div><b>처음 써 보시나요?</b></div>"
             "<p class='t3 sm' style='margin:6px 0 12px'>버튼을 누르면 나만 보는 체험 조직과 관리자 계정이 바로 만들어집니다. "
-            "합성 경보가 하나 들어 있어 경보 처리·구성원 관리·알림 설정·로그 올려 분석까지 해 볼 수 있습니다. "
+            "처음엔 경보가 없는 '정상'이고, 체험 서버 전용 '공격 경보 만들기' 버튼(실제 서비스에는 없음)으로 경보를 받아 처리·구성원 관리·알림 설정·로그 올려 분석까지 해 볼 수 있습니다. "
             "AI는 꺼져 있고(규칙 분석만), 서버가 쉬면 데이터가 지워집니다.</p>"
             "<form method=post action=/trial/start><button class='btn lg w'>체험 계정 만들기</button></form></div>")
 

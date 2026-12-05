@@ -634,9 +634,10 @@ def _dpage(ctx: dict, html: str) -> HTMLResponse:
         if ctx.get("base") and ctx.get("csrf") and tenants.can(ctx.get("role"), "triage"):
             btn = (f"<form method=post action='{escape(ctx['base'])}/trial/attack' style='display:inline;margin-left:10px'>"
                    f"<input type=hidden name=csrf value='{escape(ctx['csrf'])}'>"
-                   "<button class='btn sm' data-role=trial-attack>⚡ 공격 경보 만들기(체험용)</button></form>")
+                   f"<button class='btn sm' data-role=trial-attack title='{escape(trial.BUTTON_NOTE)}'>⚡ 공격 경보 만들기</button>"
+                   f"<span class=t3 style='margin-left:8px;font-size:12px' data-role=trial-only>{escape(trial.BUTTON_TAG)}</span></form>")
         html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=trial><b>체험</b>"
-                            f"<span>· {escape(trial.NOTE)} · <a href='/'>로그 올려 분석해 보기</a></span>{btn}</div>", 1)
+                            f"<span>· AI 꺼짐 · 데이터는 서버가 쉬면 지워짐 · <a href='/'>로그 분석</a></span>{btn}</div>", 1)
     if ctx.get("sample"):
         html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=demo><b>합성 샘플</b>"
                             "<span>· 공개 예시 조직, 경보 내용은 실제 분석 결과</span></div>", 1)
