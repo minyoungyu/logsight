@@ -273,10 +273,8 @@ def home():
     if DEMO:  # 업로드 칸을 숨기고 샘플만
         p = _page()
         return p[:p.index("<form")] + f"<div class=demo>{DEMO_MSG}</div>" + p[p.index("</form>") + 7:]
-    if TRIAL:  # 체험 서버: 로그를 받지 않는다. 내장 로그로 분석하는 버튼은 체험 조직 현황판에 있다
-        p = _page()
-        return (p[:p.index("<form")] + f"<div class=demo data-role=trial>{escape(trial.NO_UPLOAD)} "
-                "<a href='/login'>체험 계정 만들기</a></div>" + p[p.index("</form>") + 7:])
+    if TRIAL:  # 체험 서버: 업로드 화면 없이 바로 로그인(로그인돼 있으면 현황판)으로
+        return RedirectResponse("/app", status_code=303)
     return _page()
 
 

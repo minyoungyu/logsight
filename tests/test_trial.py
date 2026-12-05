@@ -68,7 +68,9 @@ class TrialTests(unittest.TestCase):
 
     def test_04_upload_needs_login_and_notify_test_blocked(self):
         """TC-TRIAL-04: 로그 업로드는 로그인해도 거부(내장 로그만 분석), 첫 화면에 업로드 칸 없음, 알림 시험 보내기 거부."""
-        self.assertNotIn("<input type=file", self.c.get("/").text)
+        r = self.c.get("/", follow_redirects=False)  # 첫 화면 없이 로그인으로
+        self.assertEqual((r.status_code, r.headers["location"]), (303, "/app"))
+        self.assertIn("체험 계정 만들기", self.c.get("/").text)
         r = self.c.post("/analyze", headers=ORIGIN, files={"logs": ("a.log", b"x")})
         self.assertEqual(r.status_code, 403)
         _, org = _start(self.c)
