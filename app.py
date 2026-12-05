@@ -15,6 +15,7 @@ from urllib.parse import quote, urlsplit
 from fastapi import FastAPI, File, Form, Request
 from fastapi import UploadFile as FUploadFile
 from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
 from logsight import accounts, board, console, console_auth, dashboard, normalize, ops, tenants, trial
@@ -525,16 +526,27 @@ def _sample_root() -> Path:
     if not _sample_dir:
         import tempfile
 
-        from logsight import alert as al
-        ev = al.parse_event(json.loads(SAMPLE_ALERT.read_text(encoding="utf-8")))
         root = Path(tempfile.mkdtemp(prefix="logsight_sample_"))
-        with _Syslog(year=2026):
-            al.handle(ev, al.Options(logs=[str(ROOT / "demo")], out=str(root), use_ai=False))
+        _analyze_sample(root)
         _sample_dir.append(root)
     return _sample_dir[0]
 
 
-TRIALS = trial.Trials(TENANTS, ACCOUNTS, ALERTS_DIR, _sample_root) if TRIAL and ACCOUNTS else None
+def _analyze_sample(root: Path, fresh: bool = False) -> None:
+    """합성 GuardDuty 경보를 샘플 로그로 지금 실제로 분석해 root 아래 경보 폴더 하나를 만든다(AI 끔).
+    fresh: 체험 버튼처럼 여러 번 만들 때 경보 id를 새로 붙여 '같은 경보 다시 옴(묶음)'으로 걸러지지 않게 한다."""
+    import dataclasses
+    import secrets
+
+    from logsight import alert as al
+    ev = al.parse_event(json.loads(SAMPLE_ALERT.read_text(encoding="utf-8")))
+    if fresh:
+        ev = dataclasses.replace(ev, id=f"{ev.id}-trial-{secrets.token_hex(4)}")
+    with _Syslog(year=2026):
+        al.handle(ev, al.Options(logs=[str(ROOT / "demo")], out=str(root), use_ai=False))
+
+
+TRIALS = trial.Trials(TENANTS, ACCOUNTS, ALERTS_DIR, lambda root: _analyze_sample(root, fresh=True)) if TRIAL and ACCOUNTS else None
 
 
 def _is_private_dashboard(path: str) -> bool:
@@ -618,8 +630,13 @@ def _items(ctx: dict) -> list[dict]:
 
 def _dpage(ctx: dict, html: str) -> HTMLResponse:
     if TRIAL and not ctx.get("sample"):
+        btn = ""
+        if ctx.get("base") and ctx.get("csrf") and tenants.can(ctx.get("role"), "triage"):
+            btn = (f"<form method=post action='{escape(ctx['base'])}/trial/attack' style='display:inline;margin-left:10px'>"
+                   f"<input type=hidden name=csrf value='{escape(ctx['csrf'])}'>"
+                   "<button class='btn sm' data-role=trial-attack>⚡ 공격 경보 만들기(체험용)</button></form>")
         html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=trial><b>체험</b>"
-                            f"<span>· {escape(trial.NOTE)} · <a href='/'>로그 올려 분석해 보기</a></span></div>", 1)
+                            f"<span>· {escape(trial.NOTE)} · <a href='/'>로그 올려 분석해 보기</a></span>{btn}</div>", 1)
     if ctx.get("sample"):
         html = html.replace("<body class=''>", "<body class='has-bn'><div class=demo data-role=demo><b>합성 샘플</b>"
                             "<span>· 공개 예시 조직, 경보 내용은 실제 분석 결과</span></div>", 1)
@@ -698,6 +715,24 @@ def trial_start(request: Request):
     except trial.TrialError as ex:
         return HTMLResponse(console_auth.login("/app", str(ex), trial=True), status_code=429)
     return HTMLResponse(console_auth.trial_made(email, pw))
+
+
+@app.post("/o/{org_id}/trial/attack")
+async def trial_attack(request: Request, org_id: str):
+    """체험 서버 전용: 합성 공격 경보 하나를 지금 실제로 분석해 내 체험 조직에 넣는다(실제 서비스에는 이 주소가 없다)."""
+    if not TRIALS:
+        return _not_found()
+    ctx = _ctx(request, org_id)
+    if not isinstance(ctx, dict):
+        return ctx
+    form = await request.form()
+    if ctx.get("sample") or not tenants.can(ctx["role"], "triage") or not _csrf_ok(request, form):
+        return _not_found()
+    try:
+        await run_in_threadpool(TRIALS.attack, org_id)
+    except trial.TrialError as ex:
+        return HTMLResponse(console.message("더 만들 수 없습니다", str(ex), (ctx["base"], "현황판으로")), status_code=429)
+    return RedirectResponse(ctx["base"], status_code=303)
 
 
 @app.post("/logout")

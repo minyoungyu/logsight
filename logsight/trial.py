@@ -7,8 +7,10 @@
 - 남용: IP당 1시간 체험 계정 수, 전체 체험 조직 수에 상한. 넘치면 가장 오래된 체험 조직부터 지운다.
 - 데이터: 계정 DB와 경보 폴더는 임시 폴더. 무료 서버가 쉬거나 다시 뜨면 모두 사라진다.
 
-체험 시작 = 새 조직 하나 + 그 조직의 관리자 계정 하나. 조직에는 합성 샘플 경보를 복사해 넣어
-처음부터 '경보 처리·조치 기록·경보 끝내기'를 해 볼 수 있게 한다. 다른 체험자의 조직은 보이지 않는다(조직 분리 그대로).
+체험 시작 = 새 조직 하나 + 그 조직의 관리자 계정 하나. 조직은 경보 없이 '정상'으로 시작한다.
+현황판 위 '공격 경보 만들기(체험용)' 버튼(이 모드에만 있음)을 누르면 합성 GuardDuty 경보를 샘플 로그로 지금 실제로
+분석해 경보 하나를 넣는다. 그래서 '정상 → 경보 도착 → 위험 → 처리 → 정상'을 처음부터 끝까지 볼 수 있다.
+다른 체험자의 조직은 보이지 않는다(조직 분리 그대로).
 """
 from __future__ import annotations
 
@@ -25,6 +27,7 @@ from . import tenants
 
 ENV = "LOGSIGHT_TRIAL"
 MAX_ORGS = 300
+MAX_ALERTS = 5  # 체험 조직 하나에 버튼으로 만들 수 있는 경보 수
 PER_IP_HOUR = 10
 EMAIL_DOMAIN = "trial.logfinder.invalid"  # 실제로 메일이 갈 수 없는 예약 도메인(RFC 2606)
 NOTE = "체험 서버 · AI 꺼짐 · 외부 알림 발송 안 함 · 서버가 쉬면 데이터가 지워집니다"
@@ -39,9 +42,9 @@ def enabled(env=os.environ) -> bool:
 
 
 class Trials:
-    def __init__(self, ten: tenants.Tenants, accounts, alerts_root: str | Path, sample_root: Callable[[], Path],
+    def __init__(self, ten: tenants.Tenants, accounts, alerts_root: str | Path, make_alert: Callable[[Path], None],
                  now: Callable[[], float] = time.time, max_orgs: int = MAX_ORGS, per_ip_hour: int = PER_IP_HOUR):
-        self.ten, self.acc, self.root, self.sample_root = ten, accounts, Path(alerts_root), sample_root
+        self.ten, self.acc, self.root, self.make_alert = ten, accounts, Path(alerts_root), make_alert
         self.now, self.max_orgs, self.per_ip_hour = now, max_orgs, per_ip_hour
         self.acc.orgs = ten.orgs  # 조직을 실행 중에 더하므로 계정 쪽도 같은 목록을 본다
         self._made: deque[tuple[float, str]] = deque()  # (만든 시각, 조직 id) 오래된 순
@@ -73,8 +76,7 @@ class Trials:
             tag = secrets.token_hex(4)
             org_id = f"t-{tag}"
             org = tenants.Org(org_id, f"체험 조직 {tag[:4].upper()}")
-            dest = self.ten.alerts_dir(self.root, org_id)
-            shutil.copytree(self.sample_root(), dest)
+            self.ten.alerts_dir(self.root, org_id).mkdir(parents=True, exist_ok=True)
             self.ten.orgs[org_id] = org
             self._made.append((self.now(), org_id))
         email = f"trial-{tag}@{EMAIL_DOMAIN}"
@@ -83,3 +85,14 @@ class Trials:
         self.acc.set_role(u.id, org_id, "admin")
         self.acc.audit("trial_start", "trial", email, org_id, ip=ip)
         return email, pw, org_id
+
+    def attack(self, org_id: str) -> None:
+        """체험용 공격 경보 하나를 이 조직에 만든다(실제 분석 코드로 지금 분석)."""
+        if org_id not in self.ten.orgs or not org_id.startswith("t-"):
+            raise TrialError("체험 조직이 아닙니다.")
+        dest = self.ten.alerts_dir(self.root, org_id)
+        n = sum(1 for p in dest.iterdir() if p.is_dir()) if dest.is_dir() else 0
+        if n >= MAX_ALERTS:
+            raise TrialError(f"체험 조직 하나에 경보는 {MAX_ALERTS}개까지 만들 수 있습니다. 새 체험 계정을 만들어 보세요.")
+        dest.mkdir(parents=True, exist_ok=True)
+        self.make_alert(dest)

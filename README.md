@@ -15,7 +15,7 @@
 
 ![현황판: 공격이 진행 중인 쇼핑몰(시연용 재현 데이터)](docs/img/screen_board.png)
 
-**설치 없이 써 보기:** <https://logfinder-demo.onrender.com/login> → '체험 계정 만들기'로 내 조직·관리자 계정을 받아 로그인부터 경보 처리·구성원·설정·로그 분석까지(AI는 꺼짐). 로그인 없이 보기만: [/o/sample](https://logfinder-demo.onrender.com/o/sample). 무료 서버라 첫 접속은 30초쯤 걸릴 수 있다. 설명: [docs/공개_데모.md](docs/공개_데모.md)
+**설치 없이 써 보기:** <https://logfinder-demo.onrender.com/login> → '체험 계정 만들기'로 내 조직·관리자 계정을 받아 로그인 → '공격 경보 만들기(체험용)'로 경보 받기 → 경보 처리·구성원·설정·로그 분석까지(AI는 꺼짐). 로그인 없이 보기만: [/o/sample](https://logfinder-demo.onrender.com/o/sample). 무료 서버라 첫 접속은 30초쯤 걸릴 수 있다. 설명: [docs/공개_데모.md](docs/공개_데모.md)
 
 ## 처음 보는 분을 위한 길잡이
 
@@ -101,7 +101,7 @@ Python 3.10 이상. AWS 계정이나 API 키 없이 저장소 샘플로 바로 �
 | Splunk BOTSv3(실제 AWS 계정) | 아니오 | 큰 사건 3개 중 2개(규칙 측정 결과 파일은 저장소에 없음, 문서 표 기준) | [BOTSv3_측정](docs/BOTSv3_측정.md) |
 | 자체 웹서버 실습 환경 | 아니오(시나리오를 우리가 만듦) | 기대 규칙 34/35(97%), 정상 트래픽 오탐 0건(11/26 재측정, `reports/remeasure_2026-11-26/lab/eval.json`). 놓친 1개는 IDOR: 실습 프로필에 `private_object_paths`가 빠져 규칙이 꺼져 있었다. 예전 34/34는 결과 파일이 없다 | [lab/README](lab/README.md) |
 
-테스트 638개(`scripts/quant_table.py`가 pytest 수집 수로 계산, [정량_결과표](docs/정량_결과표.md))를 PR마다 Ubuntu·Windows × Python 3.10·3.13에서 돌린다(macOS는 직접 실행할 때). 규칙을 고칠 때마다 처음 보는 데이터에서 잡았던 16개를 계속 잡는지 CI가 다시 본다. 탐지 규칙 62개의 조건·사각지대·오탐은 [규칙_명세](docs/규칙_명세.md)에 있다.
+테스트 639개(`scripts/quant_table.py`가 pytest 수집 수로 계산, [정량_결과표](docs/정량_결과표.md))를 PR마다 Ubuntu·Windows × Python 3.10·3.13에서 돌린다(macOS는 직접 실행할 때). 규칙을 고칠 때마다 처음 보는 데이터에서 잡았던 16개를 계속 잡는지 CI가 다시 본다. 탐지 규칙 62개의 조건·사각지대·오탐은 [규칙_명세](docs/규칙_명세.md)에 있다.
 
 ## 어떻게 동작하나
 
