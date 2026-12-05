@@ -18,7 +18,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
-from logsight import accounts, board, console, console_auth, dashboard, normalize, ops, tenants, trial
+from logsight import accounts, board, console, console_auth, dashboard, normalize, notify_ui, ops, tenants, trial
 from logsight.normalize import PARSERS, load_uploads, parse_tz, parse_when
 from logsight.pipeline import run, run_paths
 from logsight.report import render
@@ -939,6 +939,11 @@ def org_settings(org_id: str, request: Request):
         return ctx
     if ctx["role"] != "admin":
         return _not_found("설정은 조직 관리자만 볼 수 있습니다.")
+    return _settings_page(request, ctx)
+
+
+def _settings_page(request: Request, ctx: dict, msg: str = "", err: str = "", tab: str = "s1", code: int = 200) -> HTMLResponse:
+    org = ctx["org"]
     org = ctx["org"]
     members = [(m.name, m.email, m.role(org.id), m.view) for m in TENANTS.members if m.role(org.id)]
     if ACCOUNTS:
@@ -955,8 +960,52 @@ def org_settings(org_id: str, request: Request):
     folder = ("<경보 루트>/" if TENANTS.legacy else f"<경보 루트>/{org.id}/")
     info = {"members": members, "channels": [c for c in channels if isinstance(c, dict)], "accounts": org.aws_accounts,
             "folder": folder, "n_alerts": len(items), "legacy": TENANTS.legacy, "service": bool(ACCOUNTS),
-            "ai_key": bool(os.environ.get("ANTHROPIC_API_KEY"))}
-    return _dpage(ctx, console.settings(ctx, info))
+            "ai_key": bool(os.environ.get("ANTHROPIC_API_KEY")),
+            "ui": notify_ui.public(notify_ui.load(ctx["root"])), "can_edit": bool(ACCOUNTS) and not ctx.get("sample"),
+            "csrf": _csrf(request), "msg": msg, "err": err, "tab": tab}
+    resp = _dpage(ctx, console.settings(ctx, info))
+    resp.status_code = code
+    return resp
+
+
+@app.post("/o/{org_id}/settings/notify", response_class=HTMLResponse)
+async def org_notify_save(org_id: str, request: Request):
+    ctx, me = _admin_ctx(request, org_id)  # 로그인 웹서비스의 조직 관리자만(비밀값, CSRF 필수)
+    if me is None:
+        return ctx
+    form = await request.form()
+    if not _csrf_ok(request, form):
+        return _error("요청을 확인하지 못했습니다. 화면을 새로 열고 다시 하세요.", 403)
+    try:
+        _, note = notify_ui.update(ctx["root"], {k: str(v)[:600] for k, v in form.items()}, by=me.email)
+    except notify_ui.SettingsError as ex:
+        return _settings_page(request, ctx, err=str(ex), tab="s2", code=400)
+    ACCOUNTS.audit("notify_change", me.email, None, org_id, note, _ip(request))
+    return _settings_page(request, ctx, msg=f"알림 설정을 저장했습니다. 다음 경보부터 적용됩니다. ({note})", tab="s2")
+
+
+@app.post("/o/{org_id}/settings/notify/test", response_class=HTMLResponse)
+async def org_notify_test(org_id: str, request: Request):
+    ctx, me = _admin_ctx(request, org_id)  # 로그인 웹서비스의 조직 관리자만(비밀값, CSRF 필수)
+    if me is None:
+        return ctx
+    form = await request.form()
+    if not _csrf_ok(request, form):
+        return _error("요청을 확인하지 못했습니다. 화면을 새로 열고 다시 하세요.", 403)
+    kind = str(form.get("channel") or "")
+    ch = notify_ui.channel(notify_ui.load(ctx["root"]), kind) if kind in notify_ui.CHANNEL_KO else None
+    if not ch:
+        return _settings_page(request, ctx, err="먼저 이 채널의 값을 저장하세요.", tab="s2", code=400)
+    from logsight import notify as nt
+    ch = {**ch, "min_severity": "low", "attach_report": False}
+    r = (await run_in_threadpool(nt.send_all, [ch], nt.test_message()))[0]
+    name = notify_ui.CHANNEL_KO[kind]
+    ACCOUNTS.audit("notify_test", me.email, None, org_id, f"{name} {'성공' if r.get('ok') else '실패'}", _ip(request))
+    if r.get("ok"):
+        return _settings_page(request, ctx, msg=f"{name}로 시험 메시지를 보냈습니다. 도착했는지 확인하세요.", tab="s2")
+    why = r.get("error") or (f"HTTP {r['status']}" if r.get("status") else "알 수 없음")
+    hint = {"SMTPAuthenticationError": " Gmail 주소와 앱 비밀번호를 확인하세요(2단계 인증을 켠 계정에서 만든 앱 비밀번호여야 합니다)."}.get(str(why), "")
+    return _settings_page(request, ctx, err=f"{name} 시험 보내기에 실패했습니다: {why}.{hint}", tab="s2", code=200)
 
 
 # --------------------------------------------------------------- 로그인 웹서비스: 계정·구성원·감사 기록 (FR-37~40)

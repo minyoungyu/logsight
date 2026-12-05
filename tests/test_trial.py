@@ -179,6 +179,23 @@ class PathVaryTests(unittest.TestCase):
         self.assertNotIn("i-0abc123def456", str(graph("key")))  # 샘플 서버 id가 그대로 보이지 않음
 
 
+class NotifyOffTests(unittest.TestCase):
+    def test_saved_channels_never_send_on_trial(self):
+        """TC-TRIAL-04 보강: 체험 서버에서는 설정에서 켜 둔 디스코드·Gmail도 경보 때 보내지 않는다."""
+        import os
+        import tempfile
+        from unittest import mock
+
+        from logsight import notify_ui
+        d = tempfile.mkdtemp()
+        notify_ui.update(d, {"discord_on": "on", "discord_url": "https://discord.com/api/webhooks/123456/" + "a" * 30,
+                             "discord_min": "low"}, by="t")
+        with mock.patch.dict(os.environ, {"LOGSIGHT_TRIAL": "0"}):
+            self.assertEqual(len(notify_ui.channels(d)), 1)
+        with mock.patch.dict(os.environ, {"LOGSIGHT_TRIAL": "1"}):
+            self.assertEqual(notify_ui.channels(d), [])
+
+
 class EvictTests(unittest.TestCase):
     def test_oldest_org_removed_at_cap(self):
         """TC-TRIAL-05: 체험 조직 수 상한에 닿으면 가장 오래된 조직과 그 경보 폴더를 지운다."""

@@ -86,16 +86,17 @@
  },
  "tests": {
   "spec_checklist": {
-   "total": 179,
+   "total": 186,
    "by_method": {
-    "자동": 154,
+    "자동": 160,
     "수동": 15,
-    "스크립트": 10
+    "스크립트": 10,
+    "수동(사용자": 1
    },
-   "auto_linked_to_pytest": 154
+   "auto_linked_to_pytest": 160
   },
-  "total": 641,
-  "files": 61,
+  "total": 648,
+  "files": 62,
   "top_files": [
    {
     "file": "tests/test_web.py",
@@ -299,7 +300,7 @@
  ],
  "inputs_sha256_12": {
   "docs/기록/데이터_전수_라벨검증_2026-11-26.md": "bfd5f0993eaa",
-  "docs/테스트_체크리스트.md": "6f27a633c86d",
+  "docs/테스트_체크리스트.md": "e066ce9bf769",
   "reports/public/camlds_s1.json": "0176ac0678d1",
   "reports/public/camlds_s3_inetfw.json": "e9cb082089aa",
   "reports/public/camlds_s3_linuxshare.json": "e1b2d8af40e2",

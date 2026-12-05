@@ -1125,6 +1125,71 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
 
 
 # ------------------------------------------------------------------ 설정
+SEV_PICK = (("low", "모든 경보"), ("medium", "중간 이상"), ("high", "높음만"))
+
+
+def _sev_select(name: str, cur: str) -> str:
+    return (f"<span class=sel><select name={name} id={name}>" + "".join(
+        f"<option value={k}{' selected' if k == cur else ''}>{n}</option>" for k, n in SEV_PICK) + "</select></span>")
+
+
+def _notify_form(ctx: dict, info: dict) -> str:
+    """설정 > 알림: 디스코드·Gmail 켜기/끄기와 값 넣기, 시험 보내기. 로그인 웹서비스의 관리자만 바꿀 수 있다."""
+    ui = info.get("ui") or {}
+    d, m = ui.get("discord") or {}, ui.get("email") or {}
+    if not info.get("can_edit"):
+        on = [n for n, c in (("디스코드", d), ("Gmail", m)) if c.get("enabled")]
+        return ("<div class='card divide' data-role=notifyui><div class=srow2><span class=tx><b>화면 알림 설정</b>"
+                f"<small>{'켜짐: ' + ', '.join(on) if on else '꺼짐'} · 화면에서 바꾸려면 로그인 웹서비스(LOGSIGHT_DB)로 켜야 합니다</small></span></div></div>")
+    base, hid = e(ctx["base"]), f"<input type=hidden name=csrf value='{e(info.get('csrf') or '')}'>"
+
+    def sw(name: str, on: bool, label: str) -> str:
+        return (f"<label class=swl style='display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer'>"
+                f"<input type=checkbox name={name} id={name} value=1{' checked' if on else ''} style='width:22px;height:22px;accent-color:var(--brand,#2dd4bf)'>"
+                f"{label}</label>")
+
+    def badge(on: bool) -> str:
+        return f"<span class='badge {'ok' if on else 'n'}'>{'켜짐' if on else '꺼짐'}</span>"
+
+    def test(kind: str, ready: bool, label: str) -> str:
+        if not ready:
+            return ""
+        return (f"<form method=post action='{base}/settings/notify/test' style='margin:0'>{hid}<input type=hidden name=channel value={kind}>"
+                f"<button class=btn style='height:40px'>{label}</button></form>")
+
+    dsaved = (f"저장된 주소 {e(d.get('hint', ''))} · 바꿀 때만 새로 넣으세요" if d.get("saved") else "https://discord.com/api/webhooks/…")
+    pwsaved = "저장됨 · 바꿀 때만 새로 넣으세요" if m.get("pw_saved") else "영문 16자"
+    who = (f"<p class='t3 sm' style='margin:8px 0 0'>마지막 변경 {e(ui.get('updated_at', '')[:16].replace('T', ' '))} UTC · {e(ui.get('updated_by', ''))}</p>"
+           if ui.get("updated_at") else "")
+    form = (
+        f"<form method=post action='{base}/settings/notify' data-role=notifyform>{hid}"
+        "<div class='card pad' style='padding:18px;margin-bottom:12px' data-role=discordcard>"
+        f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap'>{sw('discord_on', bool(d.get('enabled')), '디스코드로 알림 보내기')}{badge(bool(d.get('enabled')))}</div>"
+        "<div class=fld style='margin:12px 0 0'><label for=discord_url>웹훅 주소</label>"
+        f"<input id=discord_url name=discord_url type=password autocomplete=off placeholder='{dsaved}' maxlength=200></div>"
+        f"<div class=fld style='margin:10px 0 0'><label for=discord_min>보낼 경보</label>{_sev_select('discord_min', d.get('min_severity', 'low'))}</div>"
+        "<p class='t3 sm' style='margin:8px 0 0'>디스코드 채널 설정 → 연동 → 웹후크 → 새 웹후크 → URL 복사. 카드와 보고서 파일이 함께 갑니다.</p></div>"
+        "<div class='card pad' style='padding:18px' data-role=gmailcard>"
+        f"<div style='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap'>{sw('email_on', bool(m.get('enabled')), 'Gmail로 알림 보내기')}{badge(bool(m.get('enabled')))}</div>"
+        "<div class=grid2 style='display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:12px'>"
+        f"<div class=fld style='margin:0'><label for=email_user>보내는 Gmail 주소</label><input id=email_user name=email_user type=email autocomplete=off value='{e(m.get('user', ''))}' maxlength=254></div>"
+        f"<div class=fld style='margin:0'><label for=email_password>Gmail 앱 비밀번호</label><input id=email_password name=email_password type=password autocomplete=new-password placeholder='{pwsaved}' maxlength=40></div></div>"
+        f"<div class=fld style='margin:10px 0 0'><label for=email_to>받는 사람(쉼표로 구분, 10명까지)</label><input id=email_to name=email_to autocomplete=off value='{e(', '.join(m.get('to') or []))}' maxlength=600></div>"
+        f"<div class=fld style='margin:10px 0 0'><label for=email_min>보낼 경보</label>{_sev_select('email_min', m.get('min_severity', 'low'))}</div>"
+        "<p class='t3 sm' style='margin:8px 0 0'>앱 비밀번호는 2단계 인증을 켠 구글 계정의 ‘앱 비밀번호’ 화면(myaccount.google.com/apppasswords)에서 만든 16자입니다. "
+        "평소 로그인 비밀번호는 쓰지 않습니다. smtp.gmail.com(587, TLS)으로 보냅니다.</p></div>"
+        f"<button class='btn pri' style='margin-top:12px'>{sv('check', 's')}알림 설정 저장</button>{who}</form>"
+    )
+    tests = (test("discord", bool(d.get("saved")), "디스코드 시험 보내기")
+             + test("email", bool(m.get("user") and m.get("pw_saved") and m.get("to")), "Gmail 시험 보내기"))
+    if tests:
+        tests = ("<div class=hd><h2>연결 시험</h2></div><div style='display:flex;gap:8px;flex-wrap:wrap' data-role=notifytest>" + tests
+                 + "</div><p class='t3 sm' style='margin:8px 0 0'>저장된 값으로 ‘실제 경보 아님’ 시험 메시지를 하나 보냅니다. 꺼 둔 채널도 시험할 수 있습니다.</p>")
+    note = (f"<div class=secnote>{sv('lock')}<span>웹훅 주소와 앱 비밀번호는 이 조직의 경보 폴더 안 설정 파일에만 저장되고(이 컴퓨터 사용자만 읽기), "
+            "화면에는 끝 4자리만 보입니다. 바꾸거나 시험한 기록은 감사 기록에 남습니다. 알림을 꺼도 경보와 보고서는 대시보드에 그대로 쌓입니다.</span></div>")
+    return form + tests + note
+
+
 def settings(ctx: dict, info: dict) -> str:
     """info: members[(name,email,role)], channels[dict], accounts[str], folder(str), n_alerts(int), notify_path(str|None), legacy(bool)"""
     mem = info["members"]
@@ -1157,16 +1222,24 @@ def settings(ctx: dict, info: dict) -> str:
         how = "알림·AWS 연결은 서버 설정 파일"
         keynote = (f"<div class=secnote>{sv('users')}<span>구성원 추가·역할 변경·퇴사 처리(계정 끄기)는 "
                    f"<a href='{e(ctx['base'])}/members'><b>구성원</b></a> 화면에서 합니다. 비밀번호는 해시로만 저장합니다.</span></div>")
-    body = (f"<h1>조직 설정</h1><p class=sub>지금은 {how}에서 바꾸고, 여기서는 확인만 합니다.</p>"
-            "<nav class=stabs data-role=stabs role=tablist><button class=on data-s=s1 role=tab>구성원</button><button data-s=s2 role=tab>알림</button>"
-            "<button data-s=s3 role=tab>AWS 연결</button><button data-s=s4 role=tab>데이터</button></nav>"
-            f"<section class='spane on' id=s1><div class=hd style='margin-top:0'><h2>구성원 {len(mem)}명</h2></div>"
+    tab = info.get("tab") or "s1"
+    flash = (f"<div class='callout danger' role=alert data-role=err style='margin-bottom:14px'>{sv('alert', 's')}<span>{e(info['err'])}</span></div>" if info.get("err") else
+             f"<div class='callout info' role=status data-role=msg style='margin-bottom:14px'>{sv('check', 's')}<span>{e(info['msg'])}</span></div>" if info.get("msg") else "")
+    sub = ("AWS 연결과 그 밖의 알림(슬랙·웹훅)은 서버 설정 파일에서 바꾸고 여기서는 확인합니다. 디스코드·Gmail 알림은 ‘알림’ 탭에서 켜고 끕니다." if info.get("can_edit")
+           else f"지금은 {how}에서 바꾸고, 여기서는 확인만 합니다.")
+    body = (f"<h1>조직 설정</h1><p class=sub>{sub}</p>{flash}"
+            "<nav class=stabs data-role=stabs role=tablist>"
+            + "".join(f"<button{' class=on' if tab == k else ''} data-s={k} role=tab>{n}</button>" for k, n in (("s1", "구성원"), ("s2", "알림")))
+            + "<button data-s=s3 role=tab>AWS 연결</button><button data-s=s4 role=tab>데이터</button></nav>"
+            f"<section class='spane{' on' if tab == 's1' else ''}' id=s1><div class=hd style='margin-top:0'><h2>구성원 {len(mem)}명</h2></div>"
             f"<div class='card divide' data-role=members>{members}</div>"
             "<p class='t3 sm' style='margin-top:12px'>관리자: 설정 보기 · 처리 가능: 경보 끝내기와 완료 표시 · 보기 전용: 읽기만. "
             "‘처음 보기’는 쉽게(결론과 할 일만) 또는 자세히(명령·원본 로그까지)이며, 각자 화면 위 스위치로 바꿀 수 있습니다.</p>"
             f"{keynote}</section>"
-            f"<section class=spane id=s2><div class='card divide' data-role=notify>{chans}</div>"
-            f"<div class=secnote>{sv('lock')}<span>웹훅 주소와 비밀번호는 설정 파일에 환경변수 이름으로만 적고, 화면에는 보이지 않습니다.</span></div></section>"
+            f"<section class='spane{' on' if tab == 's2' else ''}' id=s2>{_notify_form(ctx, info)}<div class=hd><h2>서버 설정 파일의 알림</h2></div>"
+            f"<div class='card divide' data-role=notify>{chans}</div>"
+            f"<div class=secnote>{sv('lock')}<span>서버 설정 파일(notify.json)의 웹훅 주소와 비밀번호는 환경변수 이름으로만 적고, 화면에는 보이지 않습니다. "
+            "위에서 켠 디스코드·Gmail은 이것과 별개로 함께 보냅니다.</span></div></section>"
             f"<section class=spane id=s3><div class='card divide' data-role=aws>{accts}</div>"
             f"<div class=secnote>{sv('shield')}<span><b>AWS 계정 하나는 조직 하나에만 연결됩니다.</b> 경보에 적힌 계정 번호로 조직을 찾아 "
             "그 조직에만 넣습니다. 어느 조직에도 없는 계정의 경보는 따로 모아 두고 아무 조직에도 보이지 않습니다.</span></div></section>"
