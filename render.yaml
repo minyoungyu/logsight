@@ -1,0 +1,13 @@
+# 공개 체험 주소(보기 전용 데모)를 Render 무료 웹 서비스로 띄우는 설정. 자세히: docs/공개_데모.md
+# Dockerfile이 LOGSIGHT_DEMO=1로 고정: 로그 업로드·API 문서·AI 호출·계정 DB가 꺼지고 합성 샘플 조직만 보인다.
+services:
+  - type: web
+    name: logfinder-demo
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
+    autoDeploy: false
+    envVars:
+      - key: LOGSIGHT_DEMO
+        value: "1"
