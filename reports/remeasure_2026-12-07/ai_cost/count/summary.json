@@ -1,0 +1,344 @@
+[
+ {
+  "dataset": "web",
+  "raw_files": 3,
+  "raw_lines": 273,
+  "raw_chars": 39785,
+  "raw_bytes": 39785,
+  "lf_events": 267,
+  "lf_incidents": 17,
+  "lf_groups": 17,
+  "lf_rule_seconds": 0.11,
+  "lf_calls": [
+   {
+    "kind": "triage",
+    "chars": 42703
+   },
+   {
+    "kind": "explain",
+    "chars": 11461
+   },
+   {
+    "kind": "explain",
+    "chars": 5008
+   },
+   {
+    "kind": "explain",
+    "chars": 3965
+   },
+   {
+    "kind": "explain",
+    "chars": 3007
+   },
+   {
+    "kind": "explain",
+    "chars": 10662
+   }
+  ],
+  "lf_chars": 76806,
+  "raw_tokens_opus": 23398,
+  "lf_tokens_opus": [
+   23947,
+   6639,
+   3087,
+   2549,
+   1985,
+   6131
+  ],
+  "lf_tokens_opus_sum": 44338,
+  "raw_tokens_haiku": 23398,
+  "lf_tokens_haiku": [
+   23947,
+   6639,
+   3087,
+   2549,
+   1985,
+   6131
+  ],
+  "lf_tokens_haiku_sum": 44338,
+  "token_ratio_opus": 0.5
+ },
+ {
+  "dataset": "combined",
+  "raw_files": 8,
+  "raw_lines": 126,
+  "raw_chars": 16848,
+  "raw_bytes": 16848,
+  "lf_events": 87,
+  "lf_incidents": 3,
+  "lf_groups": 3,
+  "lf_rule_seconds": 0.02,
+  "lf_calls": [
+   {
+    "kind": "triage",
+    "chars": 16007
+   },
+   {
+    "kind": "explain",
+    "chars": 12653
+   },
+   {
+    "kind": "explain",
+    "chars": 24540
+   },
+   {
+    "kind": "explain",
+    "chars": 1847
+   }
+  ],
+  "lf_chars": 55047,
+  "raw_tokens_opus": 11383,
+  "lf_tokens_opus": [
+   9426,
+   7506,
+   13407,
+   1263
+  ],
+  "lf_tokens_opus_sum": 31602,
+  "raw_tokens_haiku": 11383,
+  "lf_tokens_haiku": [
+   9426,
+   7506,
+   13407,
+   1263
+  ],
+  "lf_tokens_haiku_sum": 31602,
+  "token_ratio_opus": 0.4
+ },
+ {
+  "dataset": "ctf_noflow",
+  "raw_files": 81,
+  "raw_lines": 1066,
+  "raw_chars": 1986044,
+  "raw_bytes": 1986044,
+  "lf_events": 1809,
+  "lf_incidents": 142,
+  "lf_groups": 22,
+  "lf_rule_seconds": 0.2,
+  "lf_calls": [
+   {
+    "kind": "triage",
+    "chars": 77587
+   },
+   {
+    "kind": "explain",
+    "chars": 24556
+   },
+   {
+    "kind": "explain",
+    "chars": 7929
+   },
+   {
+    "kind": "explain",
+    "chars": 5726
+   },
+   {
+    "kind": "explain",
+    "chars": 4378
+   },
+   {
+    "kind": "explain",
+    "chars": 3985
+   }
+  ],
+  "lf_chars": 124161,
+  "raw_tokens_opus": 1150866,
+  "lf_tokens_opus": [
+   43672,
+   13693,
+   4572,
+   3428,
+   2713,
+   2511
+  ],
+  "lf_tokens_opus_sum": 70589,
+  "raw_tokens_haiku": 1150866,
+  "lf_tokens_haiku": [
+   43672,
+   13693,
+   4572,
+   3428,
+   2713,
+   2511
+  ],
+  "lf_tokens_haiku_sum": 70589,
+  "token_ratio_opus": 16.3
+ },
+ {
+  "dataset": "ctf_rehearsal",
+  "raw_files": 211,
+  "raw_lines": 34001,
+  "raw_chars": 8808791,
+  "raw_bytes": 8808791,
+  "lf_events": 32914,
+  "lf_incidents": 145,
+  "lf_groups": 25,
+  "lf_rule_seconds": 0.63,
+  "lf_calls": [
+   {
+    "kind": "triage",
+    "chars": 92476
+   },
+   {
+    "kind": "explain",
+    "chars": 24556
+   },
+   {
+    "kind": "explain",
+    "chars": 7929
+   },
+   {
+    "kind": "explain",
+    "chars": 5726
+   },
+   {
+    "kind": "explain",
+    "chars": 4378
+   },
+   {
+    "kind": "explain",
+    "chars": 3985
+   }
+  ],
+  "lf_chars": 139050,
+  "raw_tokens_opus": 5465657,
+  "lf_tokens_opus": [
+   51928,
+   13693,
+   4572,
+   3428,
+   2713,
+   2511
+  ],
+  "lf_tokens_opus_sum": 78845,
+  "raw_tokens_haiku": 5465657,
+  "lf_tokens_haiku": [
+   51928,
+   13693,
+   4572,
+   3428,
+   2713,
+   2511
+  ],
+  "lf_tokens_haiku_sum": 78845,
+  "token_ratio_opus": 69.3
+ },
+ {
+  "dataset": "scale_10k",
+  "raw_files": 9,
+  "raw_lines": 128,
+  "raw_chars": 2543154,
+  "raw_bytes": 2543154,
+  "lf_events": 10087,
+  "lf_incidents": 103,
+  "lf_groups": 23,
+  "lf_rule_seconds": 0.33,
+  "lf_calls": [
+   {
+    "kind": "triage",
+    "chars": 104749
+   },
+   {
+    "kind": "explain",
+    "chars": 12653
+   },
+   {
+    "kind": "explain",
+    "chars": 24540
+   },
+   {
+    "kind": "explain",
+    "chars": 22405
+   },
+   {
+    "kind": "explain",
+    "chars": 10964
+   },
+   {
+    "kind": "explain",
+    "chars": 10648
+   }
+  ],
+  "lf_chars": 185959,
+  "raw_tokens_opus": 1358221,
+  "lf_tokens_opus": [
+   55839,
+   7506,
+   13407,
+   11985,
+   6081,
+   5912
+  ],
+  "lf_tokens_opus_sum": 100730,
+  "raw_tokens_haiku": 1358221,
+  "lf_tokens_haiku": [
+   55839,
+   7506,
+   13407,
+   11985,
+   6081,
+   5912
+  ],
+  "lf_tokens_haiku_sum": 100730,
+  "token_ratio_opus": 13.5
+ },
+ {
+  "dataset": "scale_100k",
+  "raw_files": 10,
+  "raw_lines": 130,
+  "raw_chars": 25277579,
+  "raw_bytes": 25277579,
+  "lf_events": 100087,
+  "lf_incidents": 843,
+  "lf_groups": 23,
+  "lf_rule_seconds": 4.33,
+  "lf_calls": [
+   {
+    "kind": "triage",
+    "chars": 106438
+   },
+   {
+    "kind": "explain",
+    "chars": 12653
+   },
+   {
+    "kind": "explain",
+    "chars": 24540
+   },
+   {
+    "kind": "explain",
+    "chars": 16704
+   },
+   {
+    "kind": "explain",
+    "chars": 20833
+   },
+   {
+    "kind": "explain",
+    "chars": 17669
+   }
+  ],
+  "lf_chars": 198837,
+  "raw_tokens_opus": 13478514,
+  "lf_tokens_opus": [
+   56605,
+   7506,
+   13407,
+   9043,
+   11133,
+   9541
+  ],
+  "lf_tokens_opus_sum": 107235,
+  "raw_tokens_haiku": 13478514,
+  "lf_tokens_haiku": [
+   56605,
+   7506,
+   13407,
+   9043,
+   11133,
+   9541
+  ],
+  "lf_tokens_haiku_sum": 107235,
+  "token_ratio_opus": 125.7
+ }
+]
