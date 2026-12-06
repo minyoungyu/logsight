@@ -1,0 +1,61 @@
+{
+ "source": "ctf-공격로그/공격_로그_요약.md (11/23 리허설, F1~F6 양팀 성공)",
+ "campaigns": {
+  "F2_admin_sqli": {
+   "type": "관리자 로그인 SQLi 우회",
+   "attacker_ips": [
+    "203.0.113.50"
+   ]
+  },
+  "F3_webshell": {
+   "type": ".phtml 웹셸 업로드·실행",
+   "attacker_ips": [
+    "203.0.113.50",
+    "203.0.113.51",
+    "203.0.113.52"
+   ]
+  },
+  "F4_privesc": {
+   "type": "nginx→root sudo find 권한 상승",
+   "attacker_ips": [],
+   "keywords": [
+    "sudo",
+    "find",
+    "root",
+    "권한"
+   ]
+  },
+  "F5_ssrf": {
+   "type": "fetch.php SSRF로 IMDS",
+   "attacker_ips": [
+    "203.0.113.50"
+   ],
+   "keywords": [
+    "SSRF",
+    "169.254",
+    "fetch"
+   ]
+  },
+  "F6_instance_key_outside": {
+   "type": "탈취 인스턴스 키를 VPC 밖에서 사용(S3 읽기)",
+   "attacker_ips": [],
+   "keywords": [
+    "i-07f2881c",
+    "i-0d8743d2",
+    "인스턴스",
+    "자격",
+    "키"
+   ]
+  },
+  "F1_robots": {
+   "type": "robots.txt 숨은 경로(규칙 미탐 알려짐)",
+   "attacker_ips": [
+    "203.0.113.50"
+   ],
+   "keywords": [
+    "robots"
+   ]
+  }
+ },
+ "grading": "IP만으로 구분 안 되는 단계는 keywords와 사람(Claude) 판독"
+}

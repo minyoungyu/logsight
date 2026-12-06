@@ -1,0 +1,377 @@
+Mar  1 22:12:31 isildur sshd[1269]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:12:32 isildur sshd[1280]: Accepted publickey for researcher from 192.168.2.126 port 63725 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:12:32 isildur sshd[1280]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:12:32 isildur sshd[1304]: Accepted publickey for researcher from 192.168.2.126 port 63726 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:12:32 isildur sshd[1304]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:12:33 isildur sshd[1304]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:12:33 isildur sshd[1280]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:12:34 isildur sshd[1314]: Accepted publickey for researcher from 192.168.2.126 port 63728 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:12:34 isildur sshd[1314]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:14:00 isildur sshd[1327]: Invalid user ubuntu from 192.168.2.103 port 63769
+Mar  1 22:14:02 isildur sshd[1327]: Failed password for invalid user ubuntu from 192.168.2.103 port 63769 ssh2
+Mar  1 22:14:06 isildur sshd[1329]: Failed password for www-data from 192.168.2.101 port 63771 ssh2
+Mar  1 22:14:07 isildur sshd[1329]: Connection closed by authenticating user www-data 192.168.2.101 port 63771 [preauth]
+Mar  1 22:14:07 isildur sshd[1331]: Invalid user admin from 192.168.2.102 port 63774
+Mar  1 22:14:10 isildur sshd[1331]: Failed password for invalid user admin from 192.168.2.102 port 63774 ssh2
+Mar  1 22:14:11 isildur sshd[1333]: Invalid user admin from 192.168.2.101 port 63775
+Mar  1 22:14:12 isildur sshd[1333]: Failed password for invalid user admin from 192.168.2.101 port 63775 ssh2
+Mar  1 22:14:14 isildur sshd[1335]: Invalid user ubuntu from 192.168.2.101 port 63777
+Mar  1 22:14:16 isildur sshd[1335]: Failed password for invalid user ubuntu from 192.168.2.101 port 63777 ssh2
+Mar  1 22:14:31 isildur sshd[1337]: Failed password for www-data from 192.168.2.103 port 63779 ssh2
+Mar  1 22:14:32 isildur sshd[1337]: Connection closed by authenticating user www-data 192.168.2.103 port 63779 [preauth]
+Mar  1 22:14:32 isildur sshd[1342]: Invalid user deploy from 192.168.2.103 port 63780
+Mar  1 22:14:34 isildur sshd[1342]: Failed password for invalid user deploy from 192.168.2.103 port 63780 ssh2
+Mar  1 22:14:37 isildur sshd[1344]: Invalid user admin from 192.168.2.103 port 63781
+Mar  1 22:14:39 isildur sshd[1344]: Failed password for invalid user admin from 192.168.2.103 port 63781 ssh2
+Mar  1 22:14:42 isildur sshd[1346]: Failed password for root from 192.168.2.101 port 63782 ssh2
+Mar  1 22:14:43 isildur sshd[1346]: Connection closed by authenticating user root 192.168.2.101 port 63782 [preauth]
+Mar  1 22:15:22 isildur sshd[1348]: Invalid user deploy from 192.168.2.102 port 63785
+Mar  1 22:15:24 isildur sshd[1348]: Failed password for invalid user deploy from 192.168.2.102 port 63785 ssh2
+Mar  1 22:15:25 isildur sshd[1350]: Invalid user deploy from 192.168.2.102 port 63786
+Mar  1 22:15:28 isildur sshd[1350]: Failed password for invalid user deploy from 192.168.2.102 port 63786 ssh2
+Mar  1 22:15:50 isildur sshd[1352]: Invalid user postgres from 192.168.2.103 port 63795
+Mar  1 22:15:52 isildur sshd[1352]: Failed password for invalid user postgres from 192.168.2.103 port 63795 ssh2
+Mar  1 22:15:55 isildur sshd[1354]: Failed password for root from 192.168.2.101 port 63796 ssh2
+Mar  1 22:15:56 isildur sshd[1354]: Connection closed by authenticating user root 192.168.2.101 port 63796 [preauth]
+Mar  1 22:15:57 isildur sshd[1356]: Invalid user ubuntu from 192.168.2.101 port 63797
+Mar  1 22:15:59 isildur sshd[1356]: Failed password for invalid user ubuntu from 192.168.2.101 port 63797 ssh2
+Mar  1 22:16:14 isildur sshd[1358]: Failed password for root from 192.168.2.102 port 63799 ssh2
+Mar  1 22:16:15 isildur sshd[1358]: Connection closed by authenticating user root 192.168.2.102 port 63799 [preauth]
+Mar  1 22:16:26 isildur sshd[1360]: Invalid user admin from 192.168.2.103 port 63802
+Mar  1 22:16:29 isildur sshd[1360]: Failed password for invalid user admin from 192.168.2.103 port 63802 ssh2
+Mar  1 22:16:52 isildur sshd[1362]: Invalid user postgres from 192.168.2.102 port 63806
+Mar  1 22:16:54 isildur sshd[1362]: Failed password for invalid user postgres from 192.168.2.102 port 63806 ssh2
+Mar  1 22:18:20 isildur sshd[1367]: Invalid user ubuntu from 192.168.2.102 port 63823
+Mar  1 22:18:22 isildur sshd[1367]: Failed password for invalid user ubuntu from 192.168.2.102 port 63823 ssh2
+Mar  1 22:18:25 isildur sshd[1369]: Failed password for www-data from 192.168.2.102 port 63825 ssh2
+Mar  1 22:18:26 isildur sshd[1369]: Connection closed by authenticating user www-data 192.168.2.102 port 63825 [preauth]
+Mar  1 22:18:27 isildur sshd[1371]: Invalid user admin from 192.168.2.101 port 63826
+Mar  1 22:18:29 isildur sshd[1371]: Failed password for invalid user admin from 192.168.2.101 port 63826 ssh2
+Mar  1 22:18:30 isildur sshd[1373]: Invalid user ubuntu from 192.168.2.101 port 63827
+Mar  1 22:18:32 isildur sshd[1373]: Failed password for invalid user ubuntu from 192.168.2.101 port 63827 ssh2
+Mar  1 22:18:33 isildur sshd[1375]: Invalid user deploy from 192.168.2.102 port 63828
+Mar  1 22:18:34 isildur sshd[1375]: Failed password for invalid user deploy from 192.168.2.102 port 63828 ssh2
+Mar  1 22:19:20 isildur sshd[1378]: Invalid user postgres from 192.168.2.101 port 63833
+Mar  1 22:19:22 isildur sshd[1378]: Failed password for invalid user postgres from 192.168.2.101 port 63833 ssh2
+Mar  1 22:19:23 isildur sshd[1380]: Invalid user deploy from 192.168.2.101 port 63834
+Mar  1 22:19:25 isildur sshd[1380]: Failed password for invalid user deploy from 192.168.2.101 port 63834 ssh2
+Mar  1 22:19:48 isildur sshd[1382]: Invalid user postgres from 192.168.2.103 port 63840
+Mar  1 22:19:50 isildur sshd[1382]: Failed password for invalid user postgres from 192.168.2.103 port 63840 ssh2
+Mar  1 22:19:53 isildur sshd[1384]: Failed password for www-data from 192.168.2.102 port 63841 ssh2
+Mar  1 22:19:54 isildur sshd[1384]: Connection closed by authenticating user www-data 192.168.2.102 port 63841 [preauth]
+Mar  1 22:20:58 isildur sshd[1314]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:20:58 isildur sshd[1386]: Accepted publickey for researcher from 192.168.2.126 port 63879 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:20:58 isildur sshd[1386]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:20:59 isildur sshd[1398]: Accepted publickey for researcher from 192.168.2.126 port 63880 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:20:59 isildur sshd[1398]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:25:58 isildur sshd[1441]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:25:58 isildur sshd[1429]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:25:58 isildur sshd[1454]: Accepted publickey for researcher from 192.168.2.126 port 64111 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:25:58 isildur sshd[1454]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:26:29 isildur sshd[1466]: Invalid user olivia from 192.168.2.133 port 64119
+Mar  1 22:26:31 isildur sshd[1466]: Failed password for invalid user olivia from 192.168.2.133 port 64119 ssh2
+Mar  1 22:26:31 isildur sshd[1468]: Invalid user jack from 192.168.2.131 port 64134
+Mar  1 22:26:33 isildur sshd[1468]: Failed password for invalid user jack from 192.168.2.131 port 64134 ssh2
+Mar  1 22:26:36 isildur sshd[1470]: Invalid user frank from 192.168.2.131 port 64136
+Mar  1 22:26:38 isildur sshd[1470]: Failed password for invalid user frank from 192.168.2.131 port 64136 ssh2
+Mar  1 22:26:39 isildur sshd[1472]: Invalid user victor from 192.168.2.132 port 64137
+Mar  1 22:26:41 isildur sshd[1472]: Failed password for invalid user victor from 192.168.2.132 port 64137 ssh2
+Mar  1 22:26:42 isildur sshd[1474]: Invalid user rachel from 192.168.2.131 port 64138
+Mar  1 22:26:44 isildur sshd[1474]: Failed password for invalid user rachel from 192.168.2.131 port 64138 ssh2
+Mar  1 22:26:46 isildur sshd[1476]: Invalid user alice from 192.168.2.132 port 64139
+Mar  1 22:26:48 isildur sshd[1476]: Failed password for invalid user alice from 192.168.2.132 port 64139 ssh2
+Mar  1 22:26:49 isildur sshd[1478]: Invalid user bob.jones from 192.168.2.132 port 64140
+Mar  1 22:26:52 isildur sshd[1478]: Failed password for invalid user bob.jones from 192.168.2.132 port 64140 ssh2
+Mar  1 22:26:54 isildur sshd[1480]: Invalid user henry from 192.168.2.132 port 64141
+Mar  1 22:26:55 isildur sshd[1480]: Failed password for invalid user henry from 192.168.2.132 port 64141 ssh2
+Mar  1 22:26:57 isildur sshd[1482]: Invalid user grace from 192.168.2.131 port 64142
+Mar  1 22:27:00 isildur sshd[1482]: Failed password for invalid user grace from 192.168.2.131 port 64142 ssh2
+Mar  1 22:27:02 isildur sshd[1484]: Invalid user karen from 192.168.2.133 port 64143
+Mar  1 22:27:04 isildur sshd[1484]: Failed password for invalid user karen from 192.168.2.133 port 64143 ssh2
+Mar  1 22:27:05 isildur sshd[1486]: Invalid user eve from 192.168.2.132 port 64144
+Mar  1 22:27:07 isildur sshd[1486]: Failed password for invalid user eve from 192.168.2.132 port 64144 ssh2
+Mar  1 22:27:08 isildur sshd[1488]: Invalid user uma from 192.168.2.132 port 64145
+Mar  1 22:27:10 isildur sshd[1488]: Failed password for invalid user uma from 192.168.2.132 port 64145 ssh2
+Mar  1 22:27:13 isildur sshd[1490]: Invalid user yuki from 192.168.2.133 port 64146
+Mar  1 22:27:15 isildur sshd[1490]: Failed password for invalid user yuki from 192.168.2.133 port 64146 ssh2
+Mar  1 22:27:16 isildur sshd[1492]: Invalid user quinn from 192.168.2.132 port 64147
+Mar  1 22:27:18 isildur sshd[1492]: Failed password for invalid user quinn from 192.168.2.132 port 64147 ssh2
+Mar  1 22:27:19 isildur sshd[1494]: Invalid user leo from 192.168.2.133 port 64148
+Mar  1 22:27:22 isildur sshd[1494]: Failed password for invalid user leo from 192.168.2.133 port 64148 ssh2
+Mar  1 22:28:31 isildur sshd[1496]: Failed password for root from 192.168.2.132 port 64158 ssh2
+Mar  1 22:28:32 isildur sshd[1496]: Connection closed by authenticating user root 192.168.2.132 port 64158 [preauth]
+Mar  1 22:28:32 isildur sshd[1498]: Invalid user iris from 192.168.2.131 port 64160
+Mar  1 22:28:35 isildur sshd[1498]: Failed password for invalid user iris from 192.168.2.131 port 64160 ssh2
+Mar  1 22:28:36 isildur sshd[1500]: Invalid user nick from 192.168.2.132 port 64162
+Mar  1 22:28:38 isildur sshd[1500]: Failed password for invalid user nick from 192.168.2.132 port 64162 ssh2
+Mar  1 22:28:49 isildur sshd[1502]: Invalid user maya from 192.168.2.131 port 64167
+Mar  1 22:28:52 isildur sshd[1502]: Failed password for invalid user maya from 192.168.2.131 port 64167 ssh2
+Mar  1 22:28:54 isildur sshd[1504]: Invalid user xavier from 192.168.2.131 port 64168
+Mar  1 22:28:56 isildur sshd[1504]: Failed password for invalid user xavier from 192.168.2.131 port 64168 ssh2
+Mar  1 22:29:39 isildur sshd[1506]: Invalid user steve from 192.168.2.132 port 64173
+Mar  1 22:29:41 isildur sshd[1506]: Failed password for invalid user steve from 192.168.2.132 port 64173 ssh2
+Mar  1 22:29:53 isildur sshd[1508]: Invalid user jdoe from 192.168.2.131 port 64176
+Mar  1 22:29:55 isildur sshd[1508]: Failed password for invalid user jdoe from 192.168.2.131 port 64176 ssh2
+Mar  1 22:29:56 isildur sshd[1510]: Invalid user peter from 192.168.2.131 port 64177
+Mar  1 22:29:57 isildur sshd[1510]: Failed password for invalid user peter from 192.168.2.131 port 64177 ssh2
+Mar  1 22:30:31 isildur sshd[1454]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:30:31 isildur sshd[1512]: Accepted publickey for researcher from 192.168.2.126 port 64197 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:30:31 isildur sshd[1512]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:30:31 isildur sshd[1454]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:30:31 isildur sshd[1512]: Accepted publickey for researcher from 192.168.2.126 port 64197 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:30:31 isildur sshd[1512]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:30:32 isildur sshd[1525]: Accepted publickey for researcher from 192.168.2.126 port 64198 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:30:32 isildur sshd[1525]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:30:32 isildur sshd[1525]: Accepted publickey for researcher from 192.168.2.126 port 64198 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:30:32 isildur sshd[1525]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:30:32 isildur sshd[1525]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:30:33 isildur sshd[1512]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:30:33 isildur sshd[1535]: Accepted publickey for researcher from 192.168.2.126 port 64200 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:30:33 isildur sshd[1535]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:31:04 isildur sshd[1548]: Accepted password for researcher from 192.168.2.121 port 64207 ssh2
+Mar  1 22:31:04 isildur sshd[1548]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:32:08 isildur sshd[1548]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:32:13 isildur sshd[1560]: Accepted password for researcher from 192.168.2.122 port 64231 ssh2
+Mar  1 22:32:13 isildur sshd[1560]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:32:20 isildur sshd[1560]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:32:24 isildur sshd[1572]: Accepted password for researcher from 192.168.2.123 port 64233 ssh2
+Mar  1 22:32:24 isildur sshd[1572]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:32:31 isildur sshd[1572]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:33:06 isildur sshd[1535]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:33:07 isildur sshd[1584]: Accepted publickey for researcher from 192.168.2.126 port 64256 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:33:07 isildur sshd[1584]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:33:07 isildur sshd[1596]: Accepted publickey for researcher from 192.168.2.126 port 64257 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:33:07 isildur sshd[1596]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:36:07 isildur sshd[1596]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:36:07 isildur sshd[1584]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:36:07 isildur sshd[1610]: Accepted publickey for researcher from 192.168.2.126 port 64268 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:36:07 isildur sshd[1610]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:39:42 isildur sshd[1621]: Failed password for root from 192.168.2.107 port 64422 ssh2
+Mar  1 22:39:42 isildur sshd[1621]: Connection closed by authenticating user root 192.168.2.107 port 64422 [preauth]
+Mar  1 22:39:49 isildur sshd[1623]: Invalid user jenkins from 192.168.2.104 port 64434
+Mar  1 22:39:52 isildur sshd[1623]: Failed password for invalid user jenkins from 192.168.2.104 port 64434 ssh2
+Mar  1 22:39:57 isildur sshd[1625]: Invalid user deploy from 192.168.2.103 port 64436
+Mar  1 22:39:59 isildur sshd[1625]: Failed password for invalid user deploy from 192.168.2.103 port 64436 ssh2
+Mar  1 22:40:04 isildur sshd[1627]: Invalid user jenkins from 192.168.2.102 port 64437
+Mar  1 22:40:06 isildur sshd[1627]: Failed password for invalid user jenkins from 192.168.2.102 port 64437 ssh2
+Mar  1 22:40:10 isildur sshd[1630]: Invalid user git from 192.168.2.107 port 64438
+Mar  1 22:40:11 isildur sshd[1630]: Failed password for invalid user git from 192.168.2.107 port 64438 ssh2
+Mar  1 22:41:02 isildur sshd[1633]: Failed password for www-data from 192.168.2.101 port 64440 ssh2
+Mar  1 22:41:04 isildur sshd[1633]: Connection closed by authenticating user www-data 192.168.2.101 port 64440 [preauth]
+Mar  1 22:41:08 isildur sshd[1637]: Invalid user admin from 192.168.2.102 port 64441
+Mar  1 22:41:10 isildur sshd[1637]: Failed password for invalid user admin from 192.168.2.102 port 64441 ssh2
+Mar  1 22:41:14 isildur sshd[1639]: Invalid user postgres from 192.168.2.101 port 64452
+Mar  1 22:41:16 isildur sshd[1639]: Failed password for invalid user postgres from 192.168.2.101 port 64452 ssh2
+Mar  1 22:41:22 isildur sshd[1641]: Invalid user deploy from 192.168.2.101 port 64459
+Mar  1 22:41:24 isildur sshd[1641]: Failed password for invalid user deploy from 192.168.2.101 port 64459 ssh2
+Mar  1 22:41:30 isildur sshd[1643]: Invalid user ubuntu from 192.168.2.101 port 64461
+Mar  1 22:41:33 isildur sshd[1643]: Failed password for invalid user ubuntu from 192.168.2.101 port 64461 ssh2
+Mar  1 22:41:59 isildur sshd[1645]: Failed password for root from 192.168.2.101 port 64466 ssh2
+Mar  1 22:42:00 isildur sshd[1645]: Connection closed by authenticating user root 192.168.2.101 port 64466 [preauth]
+Mar  1 22:42:18 isildur sshd[1647]: Invalid user ubuntu from 192.168.2.106 port 64471
+Mar  1 22:42:20 isildur sshd[1647]: Failed password for invalid user ubuntu from 192.168.2.106 port 64471 ssh2
+Mar  1 22:42:28 isildur sshd[1649]: Invalid user postgres from 192.168.2.106 port 64472
+Mar  1 22:42:31 isildur sshd[1649]: Failed password for invalid user postgres from 192.168.2.106 port 64472 ssh2
+Mar  1 22:42:37 isildur sshd[1651]: Invalid user jenkins from 192.168.2.103 port 64473
+Mar  1 22:42:40 isildur sshd[1651]: Failed password for invalid user jenkins from 192.168.2.103 port 64473 ssh2
+Mar  1 22:43:18 isildur sshd[1653]: Invalid user deploy from 192.168.2.103 port 64477
+Mar  1 22:43:21 isildur sshd[1653]: Failed password for invalid user deploy from 192.168.2.103 port 64477 ssh2
+Mar  1 22:43:29 isildur sshd[1655]: Invalid user postgres from 192.168.2.107 port 64483
+Mar  1 22:43:31 isildur sshd[1655]: Failed password for invalid user postgres from 192.168.2.107 port 64483 ssh2
+Mar  1 22:43:33 isildur sshd[1657]: Invalid user deploy from 192.168.2.101 port 64484
+Mar  1 22:43:34 isildur sshd[1657]: Failed password for invalid user deploy from 192.168.2.101 port 64484 ssh2
+Mar  1 22:43:40 isildur sshd[1659]: Failed password for www-data from 192.168.2.107 port 64485 ssh2
+Mar  1 22:43:41 isildur sshd[1659]: Connection closed by authenticating user www-data 192.168.2.107 port 64485 [preauth]
+Mar  1 22:43:43 isildur sshd[1661]: Invalid user admin from 192.168.2.106 port 64486
+Mar  1 22:43:46 isildur sshd[1661]: Failed password for invalid user admin from 192.168.2.106 port 64486 ssh2
+Mar  1 22:43:47 isildur sshd[1663]: Invalid user jenkins from 192.168.2.107 port 64487
+Mar  1 22:43:50 isildur sshd[1663]: Failed password for invalid user jenkins from 192.168.2.107 port 64487 ssh2
+Mar  1 22:43:51 isildur sshd[1666]: Invalid user deploy from 192.168.2.107 port 64488
+Mar  1 22:43:53 isildur sshd[1666]: Failed password for invalid user deploy from 192.168.2.107 port 64488 ssh2
+Mar  1 22:43:56 isildur sshd[1668]: Invalid user git from 192.168.2.108 port 64489
+Mar  1 22:43:57 isildur sshd[1668]: Failed password for invalid user git from 192.168.2.108 port 64489 ssh2
+Mar  1 22:44:58 isildur sshd[1670]: Invalid user admin from 192.168.2.103 port 64491
+Mar  1 22:45:00 isildur sshd[1670]: Failed password for invalid user admin from 192.168.2.103 port 64491 ssh2
+Mar  1 22:45:03 isildur sshd[1672]: Invalid user postgres from 192.168.2.101 port 64495
+Mar  1 22:45:04 isildur sshd[1672]: Failed password for invalid user postgres from 192.168.2.101 port 64495 ssh2
+Mar  1 22:45:07 isildur sshd[1674]: Invalid user git from 192.168.2.107 port 64496
+Mar  1 22:45:08 isildur sshd[1674]: Failed password for invalid user git from 192.168.2.107 port 64496 ssh2
+Mar  1 22:45:11 isildur sshd[1676]: Invalid user ubuntu from 192.168.2.103 port 64498
+Mar  1 22:45:13 isildur sshd[1676]: Failed password for invalid user ubuntu from 192.168.2.103 port 64498 ssh2
+Mar  1 22:45:25 isildur sshd[1678]: Invalid user postgres from 192.168.2.102 port 64508
+Mar  1 22:45:28 isildur sshd[1678]: Failed password for invalid user postgres from 192.168.2.102 port 64508 ssh2
+Mar  1 22:45:30 isildur sshd[1680]: Invalid user admin from 192.168.2.106 port 64509
+Mar  1 22:45:31 isildur sshd[1680]: Failed password for invalid user admin from 192.168.2.106 port 64509 ssh2
+Mar  1 22:45:44 isildur sshd[1682]: Invalid user ubuntu from 192.168.2.107 port 64512
+Mar  1 22:45:46 isildur sshd[1682]: Failed password for invalid user ubuntu from 192.168.2.107 port 64512 ssh2
+Mar  1 22:45:49 isildur sshd[1684]: Invalid user deploy from 192.168.2.101 port 64513
+Mar  1 22:45:51 isildur sshd[1684]: Failed password for invalid user deploy from 192.168.2.101 port 64513 ssh2
+Mar  1 22:46:16 isildur sshd[1687]: Invalid user postgres from 192.168.2.106 port 64516
+Mar  1 22:46:18 isildur sshd[1687]: Failed password for invalid user postgres from 192.168.2.106 port 64516 ssh2
+Mar  1 22:46:20 isildur sshd[1689]: Invalid user admin from 192.168.2.101 port 64517
+Mar  1 22:46:21 isildur sshd[1689]: Failed password for invalid user admin from 192.168.2.101 port 64517 ssh2
+Mar  1 22:46:40 isildur sshd[1691]: Failed password for root from 192.168.2.102 port 64523 ssh2
+Mar  1 22:46:40 isildur sshd[1691]: Connection closed by authenticating user root 192.168.2.102 port 64523 [preauth]
+Mar  1 22:46:45 isildur sshd[1693]: Failed password for root from 192.168.2.108 port 64529 ssh2
+Mar  1 22:46:45 isildur sshd[1693]: Connection closed by authenticating user root 192.168.2.108 port 64529 [preauth]
+Mar  1 22:47:21 isildur sshd[1695]: Invalid user admin from 192.168.2.106 port 64549
+Mar  1 22:47:23 isildur sshd[1695]: Failed password for invalid user admin from 192.168.2.106 port 64549 ssh2
+Mar  1 22:47:27 isildur sshd[1697]: Invalid user git from 192.168.2.106 port 64550
+Mar  1 22:47:29 isildur sshd[1697]: Failed password for invalid user git from 192.168.2.106 port 64550 ssh2
+Mar  1 22:47:34 isildur sshd[1699]: Failed password for root from 192.168.2.108 port 64551 ssh2
+Mar  1 22:47:34 isildur sshd[1699]: Connection closed by authenticating user root 192.168.2.108 port 64551 [preauth]
+Mar  1 22:47:35 isildur sshd[1701]: Invalid user jenkins from 192.168.2.108 port 64552
+Mar  1 22:47:38 isildur sshd[1701]: Failed password for invalid user jenkins from 192.168.2.108 port 64552 ssh2
+Mar  1 22:47:42 isildur sshd[1703]: Invalid user git from 192.168.2.106 port 64553
+Mar  1 22:47:44 isildur sshd[1703]: Failed password for invalid user git from 192.168.2.106 port 64553 ssh2
+Mar  1 22:47:47 isildur sshd[1705]: Invalid user postgres from 192.168.2.106 port 64554
+Mar  1 22:47:49 isildur sshd[1705]: Failed password for invalid user postgres from 192.168.2.106 port 64554 ssh2
+Mar  1 22:47:50 isildur sshd[1707]: Invalid user deploy from 192.168.2.101 port 64555
+Mar  1 22:47:52 isildur sshd[1707]: Failed password for invalid user deploy from 192.168.2.101 port 64555 ssh2
+Mar  1 22:48:06 isildur sshd[1709]: Invalid user ubuntu from 192.168.2.101 port 64557
+Mar  1 22:48:08 isildur sshd[1709]: Failed password for invalid user ubuntu from 192.168.2.101 port 64557 ssh2
+Mar  1 22:48:13 isildur sshd[1711]: Failed password for root from 192.168.2.107 port 64558 ssh2
+Mar  1 22:48:14 isildur sshd[1711]: Connection closed by authenticating user root 192.168.2.107 port 64558 [preauth]
+Mar  1 22:48:28 isildur sshd[1713]: Invalid user jenkins from 192.168.2.107 port 64560
+Mar  1 22:48:30 isildur sshd[1713]: Failed password for invalid user jenkins from 192.168.2.107 port 64560 ssh2
+Mar  1 22:48:43 isildur sshd[1715]: Invalid user ubuntu from 192.168.2.106 port 64567
+Mar  1 22:48:46 isildur sshd[1715]: Failed password for invalid user ubuntu from 192.168.2.106 port 64567 ssh2
+Mar  1 22:48:50 isildur sshd[1717]: Failed password for root from 192.168.2.108 port 64573 ssh2
+Mar  1 22:48:50 isildur sshd[1717]: Connection closed by authenticating user root 192.168.2.108 port 64573 [preauth]
+Mar  1 22:48:50 isildur sshd[1719]: Invalid user ubuntu from 192.168.2.108 port 64575
+Mar  1 22:48:52 isildur sshd[1719]: Failed password for invalid user ubuntu from 192.168.2.108 port 64575 ssh2
+Mar  1 22:48:53 isildur sshd[1721]: Invalid user git from 192.168.2.106 port 64576
+Mar  1 22:48:55 isildur sshd[1721]: Failed password for invalid user git from 192.168.2.106 port 64576 ssh2
+Mar  1 22:48:56 isildur sshd[1723]: Invalid user jenkins from 192.168.2.108 port 64577
+Mar  1 22:48:58 isildur sshd[1723]: Failed password for invalid user jenkins from 192.168.2.108 port 64577 ssh2
+Mar  1 22:49:01 isildur sshd[1725]: Failed password for www-data from 192.168.2.101 port 64578 ssh2
+Mar  1 22:49:01 isildur sshd[1725]: Connection closed by authenticating user www-data 192.168.2.101 port 64578 [preauth]
+Mar  1 22:49:03 isildur sshd[1727]: Failed password for root from 192.168.2.102 port 64579 ssh2
+Mar  1 22:49:04 isildur sshd[1727]: Connection closed by authenticating user root 192.168.2.102 port 64579 [preauth]
+Mar  1 22:49:07 isildur sshd[1729]: Failed password for www-data from 192.168.2.101 port 64599 ssh2
+Mar  1 22:49:07 isildur sshd[1729]: Connection closed by authenticating user www-data 192.168.2.101 port 64599 [preauth]
+Mar  1 22:49:07 isildur sshd[1731]: Invalid user ubuntu from 192.168.2.107 port 64605
+Mar  1 22:49:10 isildur sshd[1731]: Failed password for invalid user ubuntu from 192.168.2.107 port 64605 ssh2
+Mar  1 22:49:22 isildur sshd[1733]: Invalid user postgres from 192.168.2.103 port 64614
+Mar  1 22:49:24 isildur sshd[1733]: Failed password for invalid user postgres from 192.168.2.103 port 64614 ssh2
+Mar  1 22:49:26 isildur sshd[1735]: Failed password for www-data from 192.168.2.108 port 64618 ssh2
+Mar  1 22:49:27 isildur sshd[1735]: Connection closed by authenticating user www-data 192.168.2.108 port 64618 [preauth]
+Mar  1 22:49:27 isildur sshd[1737]: Invalid user deploy from 192.168.2.108 port 64623
+Mar  1 22:49:29 isildur sshd[1737]: Failed password for invalid user deploy from 192.168.2.108 port 64623 ssh2
+Mar  1 22:49:31 isildur sshd[1739]: Invalid user admin from 192.168.2.101 port 64626
+Mar  1 22:49:34 isildur sshd[1739]: Failed password for invalid user admin from 192.168.2.101 port 64626 ssh2
+Mar  1 22:49:36 isildur sshd[1741]: Invalid user admin from 192.168.2.107 port 64632
+Mar  1 22:49:38 isildur sshd[1741]: Failed password for invalid user admin from 192.168.2.107 port 64632 ssh2
+Mar  1 22:49:59 isildur sshd[1743]: Invalid user ubuntu from 192.168.2.107 port 64639
+Mar  1 22:50:01 isildur sshd[1743]: Failed password for invalid user ubuntu from 192.168.2.107 port 64639 ssh2
+Mar  1 22:50:04 isildur sshd[1745]: Failed password for www-data from 192.168.2.103 port 64640 ssh2
+Mar  1 22:50:04 isildur sshd[1745]: Connection closed by authenticating user www-data 192.168.2.103 port 64640 [preauth]
+Mar  1 22:50:06 isildur sshd[1747]: Failed password for www-data from 192.168.2.102 port 64641 ssh2
+Mar  1 22:50:07 isildur sshd[1747]: Connection closed by authenticating user www-data 192.168.2.102 port 64641 [preauth]
+Mar  1 22:50:17 isildur sshd[1749]: Invalid user admin from 192.168.2.106 port 64646
+Mar  1 22:50:19 isildur sshd[1749]: Failed password for invalid user admin from 192.168.2.106 port 64646 ssh2
+Mar  1 22:50:22 isildur sshd[1751]: Invalid user git from 192.168.2.103 port 64647
+Mar  1 22:50:23 isildur sshd[1751]: Failed password for invalid user git from 192.168.2.103 port 64647 ssh2
+Mar  1 22:50:44 isildur sshd[1753]: Invalid user jenkins from 192.168.2.102 port 64650
+Mar  1 22:50:46 isildur sshd[1753]: Failed password for invalid user jenkins from 192.168.2.102 port 64650 ssh2
+Mar  1 22:50:47 isildur sshd[1755]: Invalid user postgres from 192.168.2.102 port 64651
+Mar  1 22:50:49 isildur sshd[1755]: Failed password for invalid user postgres from 192.168.2.102 port 64651 ssh2
+Mar  1 22:50:52 isildur sshd[1757]: Failed password for www-data from 192.168.2.108 port 64655 ssh2
+Mar  1 22:50:54 isildur sshd[1757]: Connection closed by authenticating user www-data 192.168.2.108 port 64655 [preauth]
+Mar  1 22:50:57 isildur sshd[1759]: Failed password for root from 192.168.2.107 port 64656 ssh2
+Mar  1 22:50:58 isildur sshd[1759]: Connection closed by authenticating user root 192.168.2.107 port 64656 [preauth]
+Mar  1 22:50:58 isildur sshd[1761]: Invalid user git from 192.168.2.107 port 64658
+Mar  1 22:50:59 isildur sshd[1761]: Failed password for invalid user git from 192.168.2.107 port 64658 ssh2
+Mar  1 22:51:00 isildur sshd[1763]: Invalid user jenkins from 192.168.2.101 port 64659
+Mar  1 22:51:02 isildur sshd[1763]: Failed password for invalid user jenkins from 192.168.2.101 port 64659 ssh2
+Mar  1 22:51:03 isildur sshd[1765]: Invalid user ubuntu from 192.168.2.106 port 64660
+Mar  1 22:51:04 isildur sshd[1765]: Failed password for invalid user ubuntu from 192.168.2.106 port 64660 ssh2
+Mar  1 22:51:05 isildur sshd[1767]: Invalid user ubuntu from 192.168.2.102 port 64661
+Mar  1 22:51:07 isildur sshd[1767]: Failed password for invalid user ubuntu from 192.168.2.102 port 64661 ssh2
+Mar  1 22:51:08 isildur sshd[1769]: Invalid user jenkins from 192.168.2.103 port 64662
+Mar  1 22:51:10 isildur sshd[1769]: Failed password for invalid user jenkins from 192.168.2.103 port 64662 ssh2
+Mar  1 22:51:12 isildur sshd[1771]: Failed password for www-data from 192.168.2.106 port 64663 ssh2
+Mar  1 22:51:13 isildur sshd[1771]: Connection closed by authenticating user www-data 192.168.2.106 port 64663 [preauth]
+Mar  1 22:53:25 isildur sshd[1610]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:53:26 isildur sshd[1774]: Accepted publickey for researcher from 192.168.2.126 port 64950 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:53:26 isildur sshd[1774]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:53:26 isildur sshd[1787]: Accepted publickey for researcher from 192.168.2.126 port 64951 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:53:26 isildur sshd[1787]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:55:27 isildur sshd[1787]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:55:27 isildur sshd[1774]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 22:55:28 isildur sshd[1799]: Accepted publickey for researcher from 192.168.2.126 port 64956 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 22:55:28 isildur sshd[1799]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 22:58:36 isildur sshd[1813]: Invalid user nick from 192.168.2.131 port 65094
+Mar  1 22:58:38 isildur sshd[1813]: Failed password for invalid user nick from 192.168.2.131 port 65094 ssh2
+Mar  1 22:58:44 isildur sshd[1815]: Invalid user admin from 192.168.2.133 port 65109
+Mar  1 22:58:46 isildur sshd[1815]: Failed password for invalid user admin from 192.168.2.133 port 65109 ssh2
+Mar  1 22:58:50 isildur sshd[1817]: Invalid user eve from 192.168.2.135 port 65111
+Mar  1 22:58:52 isildur sshd[1817]: Failed password for invalid user eve from 192.168.2.135 port 65111 ssh2
+Mar  1 22:58:56 isildur sshd[1819]: Invalid user leo from 192.168.2.134 port 65112
+Mar  1 22:58:58 isildur sshd[1819]: Failed password for invalid user leo from 192.168.2.134 port 65112 ssh2
+Mar  1 22:59:03 isildur sshd[1821]: Invalid user jdoe from 192.168.2.132 port 65114
+Mar  1 22:59:05 isildur sshd[1821]: Failed password for invalid user jdoe from 192.168.2.132 port 65114 ssh2
+Mar  1 22:59:11 isildur sshd[1823]: Invalid user maria.garcia from 192.168.2.132 port 65115
+Mar  1 22:59:13 isildur sshd[1823]: Failed password for invalid user maria.garcia from 192.168.2.132 port 65115 ssh2
+Mar  1 22:59:16 isildur sshd[1825]: Invalid user charlie from 192.168.2.131 port 65116
+Mar  1 22:59:18 isildur sshd[1825]: Failed password for invalid user charlie from 192.168.2.131 port 65116 ssh2
+Mar  1 22:59:21 isildur sshd[1827]: Invalid user olivia from 192.168.2.134 port 65117
+Mar  1 22:59:23 isildur sshd[1827]: Failed password for invalid user olivia from 192.168.2.134 port 65117 ssh2
+Mar  1 22:59:27 isildur sshd[1829]: Invalid user bob.jones from 192.168.2.131 port 65118
+Mar  1 22:59:29 isildur sshd[1829]: Failed password for invalid user bob.jones from 192.168.2.131 port 65118 ssh2
+Mar  1 22:59:32 isildur sshd[1831]: Invalid user john.smith from 192.168.2.131 port 65119
+Mar  1 22:59:34 isildur sshd[1831]: Failed password for invalid user john.smith from 192.168.2.131 port 65119 ssh2
+Mar  1 22:59:37 isildur sshd[1833]: Invalid user dave from 192.168.2.131 port 65120
+Mar  1 22:59:39 isildur sshd[1833]: Failed password for invalid user dave from 192.168.2.131 port 65120 ssh2
+Mar  1 22:59:45 isildur sshd[1835]: Invalid user karen from 192.168.2.131 port 65121
+Mar  1 22:59:47 isildur sshd[1835]: Failed password for invalid user karen from 192.168.2.131 port 65121 ssh2
+Mar  1 22:59:51 isildur sshd[1837]: Invalid user frank from 192.168.2.131 port 65122
+Mar  1 22:59:52 isildur sshd[1837]: Failed password for invalid user frank from 192.168.2.131 port 65122 ssh2
+Mar  1 22:59:59 isildur sshd[1839]: Failed password for root from 192.168.2.132 port 65123 ssh2
+Mar  1 22:59:59 isildur sshd[1839]: Connection closed by authenticating user root 192.168.2.132 port 65123 [preauth]
+Mar  1 23:00:03 isildur sshd[1841]: Invalid user alice from 192.168.2.131 port 65124
+Mar  1 23:00:05 isildur sshd[1841]: Failed password for invalid user alice from 192.168.2.131 port 65124 ssh2
+Mar  1 23:00:08 isildur sshd[1843]: Invalid user maya from 192.168.2.133 port 65125
+Mar  1 23:00:11 isildur sshd[1843]: Failed password for invalid user maya from 192.168.2.133 port 65125 ssh2
+Mar  1 23:00:14 isildur sshd[1845]: Invalid user jack from 192.168.2.135 port 65126
+Mar  1 23:00:16 isildur sshd[1845]: Failed password for invalid user jack from 192.168.2.135 port 65126 ssh2
+Mar  1 23:00:18 isildur sshd[1847]: Invalid user henry from 192.168.2.135 port 65127
+Mar  1 23:00:20 isildur sshd[1847]: Failed password for invalid user henry from 192.168.2.135 port 65127 ssh2
+Mar  1 23:00:23 isildur sshd[1849]: Invalid user grace from 192.168.2.133 port 65128
+Mar  1 23:00:24 isildur sshd[1849]: Failed password for invalid user grace from 192.168.2.133 port 65128 ssh2
+Mar  1 23:00:26 isildur sshd[1851]: Invalid user iris from 192.168.2.132 port 65129
+Mar  1 23:00:28 isildur sshd[1851]: Failed password for invalid user iris from 192.168.2.132 port 65129 ssh2
+Mar  1 23:01:33 isildur sshd[1853]: Accepted password for researcher from 192.168.2.141 port 65166 ssh2
+Mar  1 23:01:33 isildur sshd[1853]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 23:02:20 isildur sshd[1853]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 23:02:26 isildur sshd[1880]: Accepted password for researcher from 192.168.2.142 port 65176 ssh2
+Mar  1 23:02:26 isildur sshd[1880]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 23:03:03 isildur sshd[1880]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 23:03:07 isildur sshd[1902]: Accepted password for researcher from 192.168.2.143 port 65180 ssh2
+Mar  1 23:03:07 isildur sshd[1902]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 23:03:50 isildur sshd[1902]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 23:04:24 isildur sshd[1799]: pam_unix(sshd:session): session closed for user researcher
+Mar  1 23:04:24 isildur sshd[1925]: Accepted publickey for researcher from 192.168.2.126 port 65201 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 23:04:24 isildur sshd[1925]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  1 23:04:25 isildur sshd[1936]: Accepted publickey for researcher from 192.168.2.126 port 65202 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  1 23:04:25 isildur sshd[1936]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  6 18:19:43 isildur sshd[3157]: Accepted publickey for researcher from 192.168.2.202 port 50244 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  6 18:19:43 isildur sshd[3157]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  6 18:21:30 isildur sshd[3157]: pam_unix(sshd:session): session closed for user researcher
+Mar  6 18:21:31 isildur sshd[3170]: Accepted publickey for researcher from 192.168.2.202 port 54384 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  6 18:21:31 isildur sshd[3170]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  6 18:21:31 isildur sshd[3184]: Accepted publickey for researcher from 192.168.2.202 port 54388 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  6 18:21:31 isildur sshd[3184]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  6 18:24:59 isildur sshd[3198]: Accepted publickey for researcher from 192.168.2.202 port 54356 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  6 18:24:59 isildur sshd[3198]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  6 18:29:22 isildur sshd[3227]: Accepted password for researcher from 192.168.2.176 port 35213 ssh2
+Mar  6 18:29:22 isildur sshd[3227]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  6 18:29:59 isildur sshd[3227]: pam_unix(sshd:session): session closed for user researcher
+Mar  6 18:30:07 isildur sshd[3249]: Accepted password for researcher from 192.168.2.177 port 38013 ssh2
+Mar  6 18:30:07 isildur sshd[3249]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  6 18:30:56 isildur sshd[3249]: pam_unix(sshd:session): session closed for user researcher
+Mar  6 18:31:32 isildur sshd[3198]: pam_unix(sshd:session): session closed for user researcher
+Mar  6 18:31:33 isildur sshd[3271]: Accepted publickey for researcher from 192.168.2.202 port 40364 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  6 18:31:33 isildur sshd[3271]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)
+Mar  6 18:31:33 isildur sshd[3282]: Accepted publickey for researcher from 192.168.2.202 port 40366 ssh2: ED25519 SHA256:BOdejt/00RKpgydEDsVXAb29ZMkuHMeJH2AHsUXkW18
+Mar  6 18:31:33 isildur sshd[3282]: pam_unix(sshd:session): session opened for user researcher(uid=1001) by (uid=0)

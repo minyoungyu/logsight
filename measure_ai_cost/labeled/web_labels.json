@@ -1,0 +1,145 @@
+{
+ "source": "samples/web/logs/ground_truth.json (shopmall, 로그에 남는 공격만)",
+ "campaigns": {
+  "scanner_recon@shopmall": {
+   "type": "scanner_recon",
+   "attacker_ips": [
+    "198.51.100.50"
+   ],
+   "note": "스캐너 UA + 없는 경로 20개 연속 탐색"
+  },
+  "sensitive_files@shopmall": {
+   "type": "sensitive_files",
+   "attacker_ips": [
+    "198.51.100.25"
+   ],
+   "note": "설정·비밀 파일 접근 시도"
+  },
+  "sqli_union@shopmall": {
+   "type": "sqli_union",
+   "attacker_ips": [
+    "198.51.100.23"
+   ],
+   "note": "검색창 UNION 기반 계정정보 추출"
+  },
+  "sqli_bulk_dump@shopmall": {
+   "type": "sqli_bulk_dump",
+   "attacker_ips": [
+    "198.51.100.28"
+   ],
+   "note": "항상 참 조건으로 전체 목록 덤프(응답 61,927자)"
+  },
+  "xss_reflected@shopmall": {
+   "type": "xss_reflected",
+   "attacker_ips": [
+    "198.51.100.29"
+   ],
+   "note": "검색어로 쿠키 탈취 스크립트 반사"
+  },
+  "traversal_lfi@shopmall": {
+   "type": "traversal_lfi",
+   "attacker_ips": [
+    "198.51.100.24"
+   ],
+   "note": "경로 조작으로 /etc/passwd 열람"
+  },
+  "log_poisoning_rce@shopmall": {
+   "type": "log_poisoning_rce",
+   "attacker_ips": [
+    "198.51.100.32"
+   ],
+   "note": "UA에 PHP 코드 심기 → include로 접속 로그 실행(명령 실행 확인)"
+  },
+  "brute_login@shopmall": {
+   "type": "brute_login",
+   "attacker_ips": [
+    "198.51.100.26"
+   ],
+   "note": "로그인 15회 실패 뒤 정답으로 성공"
+  },
+  "default_admin_takeover@shopmall": {
+   "type": "default_admin_takeover",
+   "attacker_ips": [
+    "198.51.100.33"
+   ],
+   "note": "기본 관리자 계정 로그인 후 회원·상품 목록 136,870자 내려받기"
+  },
+  "webshell_chain@shopmall": {
+   "type": "webshell_chain",
+   "attacker_ips": [
+    "198.51.100.27"
+   ],
+   "note": "업로드 우회(.php 차단 → .phtml 통과) 후 cmd 파라미터로 실행"
+  },
+  "ssrf_internal@shopmall": {
+   "type": "ssrf_internal",
+   "attacker_ips": [
+    "198.51.100.35"
+   ],
+   "note": "이미지 가져오기 기능으로 내부 전용 통계 요청(SSRF)"
+  },
+  "idor_orders@shopmall": {
+   "type": "idor_orders",
+   "attacker_ips": [
+    "198.51.100.36"
+   ],
+   "note": "주문 번호 1~25를 차례로 열람해 고객 정보 수집(IDOR)"
+  },
+  "forged_admin@shopmall": {
+   "type": "forged_admin",
+   "attacker_ips": [
+    "198.51.100.34"
+   ],
+   "note": "로그인 없이 관리자 쿠키만 위조해 목록 136,870자 내려받기"
+  },
+  "open_redirect@shopmall": {
+   "type": "open_redirect",
+   "attacker_ips": [
+    "198.51.100.37"
+   ],
+   "note": "로그인 뒤 외부 사이트로 보내도록 next 주소 조작"
+  },
+  "csrf_admin_delete@shopmall": {
+   "type": "csrf_admin_delete",
+   "attacker_ips": [
+    "198.51.100.38"
+   ],
+   "note": "외부 페이지에서 관리자 상품 삭제 요청(CSRF, 피해자 브라우저)"
+  },
+  "backup_leak@shopmall": {
+   "type": "backup_leak",
+   "attacker_ips": [
+    "198.51.100.39"
+   ],
+   "note": "남아 있던 백업 파일 내려받기(388자, 계정 정보 포함)"
+  },
+  "git_exposure@shopmall": {
+   "type": "git_exposure",
+   "attacker_ips": [
+    "198.51.100.44"
+   ],
+   "note": "배포 때 같이 올라간 .git 설정 파일 내려받기"
+  },
+  "dir_listing@shopmall": {
+   "type": "dir_listing",
+   "attacker_ips": [
+    "198.51.100.40"
+   ],
+   "note": "업로드 폴더 목록 열람"
+  },
+  "exploit_probe@shopmall": {
+   "type": "exploit_probe",
+   "attacker_ips": [
+    "198.51.100.41"
+   ],
+   "note": "Log4Shell·Shellshock 형식 문자열을 User-Agent에 넣어 시도(실행 대상 아님)"
+  },
+  "ssh_takeover@shopmall": {
+   "type": "ssh_takeover",
+   "attacker_ips": [
+    "198.51.100.27"
+   ],
+   "note": "웹 침해와 같은 IP에서 SSH 무차별 대입 후 root 로그인 성공(합성 auth.log)"
+  }
+ }
+}
