@@ -1,0 +1,146 @@
+{
+ "web": {
+  "campaigns": 20,
+  "logfinder": {
+   "caught": 18,
+   "by_campaign": {
+    "scanner_recon@shopmall": true,
+    "sensitive_files@shopmall": true,
+    "sqli_union@shopmall": true,
+    "sqli_bulk_dump@shopmall": true,
+    "xss_reflected@shopmall": true,
+    "traversal_lfi@shopmall": true,
+    "log_poisoning_rce@shopmall": true,
+    "brute_login@shopmall": true,
+    "default_admin_takeover@shopmall": true,
+    "webshell_chain@shopmall": true,
+    "ssrf_internal@shopmall": true,
+    "idor_orders@shopmall": false,
+    "forged_admin@shopmall": true,
+    "open_redirect@shopmall": true,
+    "csrf_admin_delete@shopmall": false,
+    "backup_leak@shopmall": true,
+    "git_exposure@shopmall": true,
+    "dir_listing@shopmall": true,
+    "exploit_probe@shopmall": true,
+    "ssh_takeover@shopmall": true
+   },
+   "items": 17,
+   "items_with_unlabeled_ip_only": 0,
+   "incidents_total": 17
+  },
+  "raw_ai": {
+   "caught": 20,
+   "by_campaign": {
+    "scanner_recon@shopmall": true,
+    "sensitive_files@shopmall": true,
+    "sqli_union@shopmall": true,
+    "sqli_bulk_dump@shopmall": true,
+    "xss_reflected@shopmall": true,
+    "traversal_lfi@shopmall": true,
+    "log_poisoning_rce@shopmall": true,
+    "brute_login@shopmall": true,
+    "default_admin_takeover@shopmall": true,
+    "webshell_chain@shopmall": true,
+    "ssrf_internal@shopmall": true,
+    "idor_orders@shopmall": true,
+    "forged_admin@shopmall": true,
+    "open_redirect@shopmall": true,
+    "csrf_admin_delete@shopmall": true,
+    "backup_leak@shopmall": true,
+    "git_exposure@shopmall": true,
+    "dir_listing@shopmall": true,
+    "exploit_probe@shopmall": true,
+    "ssh_takeover@shopmall": true
+   },
+   "items": 21,
+   "items_with_unlabeled_ip_only": 1
+  }
+ },
+ "secgym_campaigns": {
+  "campaigns": 7,
+  "logfinder": {
+   "caught": 5,
+   "by_campaign": {
+    "campaign_9d867320ecdd": true,
+    "campaign_0bd8f6b12d53": true,
+    "campaign_1194b24e7e9b": true,
+    "campaign_d950c97bd4e5": false,
+    "campaign_220423a6360f": true,
+    "campaign_e269a921f580": true,
+    "campaign_8197f8bcbf31": false
+   },
+   "items": 13,
+   "items_with_unlabeled_ip_only": 0,
+   "incidents_total": 13
+  },
+  "raw_ai": {
+   "caught": 7,
+   "by_campaign": {
+    "campaign_9d867320ecdd": true,
+    "campaign_0bd8f6b12d53": true,
+    "campaign_1194b24e7e9b": true,
+    "campaign_d950c97bd4e5": true,
+    "campaign_220423a6360f": true,
+    "campaign_e269a921f580": true,
+    "campaign_8197f8bcbf31": true
+   },
+   "items": 6,
+   "items_with_unlabeled_ip_only": 0
+  }
+ },
+ "secgym_7d_2h": {
+  "campaigns": 1,
+  "logfinder": {
+   "caught": 1,
+   "by_campaign": {
+    "campaign_220423a6360f": true
+   },
+   "items": 5,
+   "items_with_unlabeled_ip_only": 0,
+   "incidents_total": 5
+  },
+  "raw_ai": {
+   "caught": 1,
+   "by_campaign": {
+    "campaign_220423a6360f": true
+   },
+   "items": 8,
+   "items_with_unlabeled_ip_only": 7
+  }
+ },
+ "ctf_noflow": {
+  "campaigns": 6,
+  "logfinder": {
+   "caught": 4,
+   "by_campaign": {
+    "F2_admin_sqli": true,
+    "F3_webshell": true,
+    "F4_privesc": false,
+    "F5_ssrf": true,
+    "F6_instance_key_outside": false,
+    "F1_robots": true
+   },
+   "items": 20,
+   "items_with_unlabeled_ip_only": 8,
+   "incidents_total": 22
+  }
+ },
+ "ctf_rehearsal": {
+  "campaigns": 6,
+  "logfinder": {
+   "caught": 4,
+   "by_campaign": {
+    "F2_admin_sqli": true,
+    "F3_webshell": true,
+    "F4_privesc": false,
+    "F5_ssrf": true,
+    "F6_instance_key_outside": false,
+    "F1_robots": true
+   },
+   "items": 23,
+   "items_with_unlabeled_ip_only": 11,
+   "incidents_total": 25
+  }
+ }
+}
