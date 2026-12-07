@@ -65,6 +65,11 @@ CREATE TABLE IF NOT EXISTS memberships (
   role TEXT NOT NULL,
   PRIMARY KEY (user_id, org_id)
 );
+CREATE TABLE IF NOT EXISTS orgs (                -- 화면 회원가입(LOGSIGHT_SIGNUP)으로 실행 중에 만든 조직. 재시작해도 남는다.
+  id TEXT PRIMARY KEY,                           -- orgs.json로 정한 조직은 여기 두지 않는다(그쪽이 그대로 우선).
+  name TEXT NOT NULL,
+  created REAL NOT NULL
+);
 CREATE TABLE IF NOT EXISTS sessions (
   id_hash TEXT PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),
@@ -207,6 +212,20 @@ class Accounts:
         cols = {r[1] for r in self.db.execute("PRAGMA table_info(users)")}
         if "temp_until" not in cols:  # 12/3 첫 판으로 만든 DB
             self.db.execute("ALTER TABLE users ADD COLUMN temp_until REAL")
+        self._load_orgs()
+
+    def _load_orgs(self) -> None:
+        """회원가입으로 만든 조직(orgs 표)을 메모리 조직 목록에 넣는다. 재시작 뒤에도 그 조직으로 로그인되게.
+        orgs.json로 이미 정한 조직은 건드리지 않는다(그쪽이 그대로 우선)."""
+        for r in self._q("SELECT id, name FROM orgs"):
+            self.orgs.setdefault(r["id"], tenants.Org(r["id"], r["name"]))
+
+    def add_org(self, org_id: str, name: str) -> tenants.Org:
+        """회원가입용 새 조직을 DB와 메모리 둘 다에 더한다(계정마다 다른 회사)."""
+        self._x("INSERT INTO orgs(id, name, created) VALUES (?,?,?)", (org_id, name, self.now()))
+        org = tenants.Org(org_id, name)
+        self.orgs[org_id] = org
+        return org
 
     def close(self) -> None:
         with self._lock:
