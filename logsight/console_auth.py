@@ -26,7 +26,59 @@ def _ok(msg: str) -> str:
             if msg else "")
 
 
-def login(nxt: str, msg: str = "", email: str = "", trial: bool = False) -> str:
+def signup(nxt: str, msg: str = "", name: str = "", email: str = "") -> str:
+    """회원가입 화면(LOGSIGHT_SIGNUP=1). 이메일·비밀번호를 직접 정하고, 가입하면 내 회사 하나가 만들어진다."""
+    body = (f"<div class=auth style='grid-template-columns:1fr'><div class=form style='max-width:480px'>{_brand()}"
+            "<h1>회원가입</h1><p class=sub style='margin-bottom:24px'>이메일과 비밀번호로 계정을 만듭니다. "
+            "가입하면 나만의 회사(조직)가 하나 생기고 내가 그 회사의 관리자가 됩니다. "
+            "계정은 서버에 저장되어 다음에도 같은 이메일·비밀번호로 로그인됩니다.</p>"
+            f"{_err(msg)}<form method=post action=/signup data-role=form><input type=hidden name=next value='{e(nxt)}'>"
+            f"<div class=fld><label for=name>이름</label><input id=name name=name required maxlength=60 "
+            f"value='{e(name)}' {'' if name else 'autofocus'}></div>"
+            f"<div class=fld><label for=email>이메일</label><input id=email name=email type=email autocomplete=username "
+            f"required value='{e(email)}'></div>"
+            f"<div class=fld><label for=pw>비밀번호 ({MIN_PASSWORD}자 이상)</label><input id=pw name=password type=password "
+            f"autocomplete=new-password minlength={MIN_PASSWORD} required></div>"
+            "<button class='btn pri lg w' style='margin-top:4px'>가입하고 시작하기</button></form>"
+            "<p class='t3 sm' style='margin-top:16px'>이미 계정이 있으면 <a href='/login'>로그인</a>하세요.</p>"
+            "</div></div>")
+    return page("회원가입", body)
+
+
+def webhook_box(base: str, csrf: str, ui: dict) -> str:
+    """현황판 맨 위의 디스코드 웹훅 칸(관리자만). 여기 주소를 넣고 켜면 그 뒤 경보·보고서 요약이 그 디스코드로 간다.
+    비밀값은 화면에 그대로 두지 않고(끝 4자리만), 새 주소를 넣을 때만 바뀐다. Gmail 설정은 그대로 둔다(숨은 값으로 보존)."""
+    d, m = ui["discord"], ui["email"]
+    on = d["enabled"]
+    state = (f"<span class='t2 sm'>지금: <b>{'켜짐' if on else '꺼짐'}</b>"
+             + (f" · 저장된 주소 …{e(d['hint'])}" if d["saved"] else " · 저장된 주소 없음") + "</span>")
+    place = "새 웹훅 주소를 넣으면 바뀝니다(비우면 그대로)" if d["saved"] else "https://discord.com/api/webhooks/…"
+    return (f"<form method=post action='{e(base)}/settings/notify' data-role=webhook-top "
+            "class='card pad' style='margin:12px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:center'>"
+            f"<input type=hidden name=csrf value='{e(csrf)}'>"
+            # Gmail 설정 보존: 이 칸은 디스코드만 바꾸므로, 메일의 켜짐·등급을 지금 값 그대로 다시 보낸다(안 보내면 꺼짐으로 덮임).
+            f"<input type=hidden name=email_on value='{'on' if m['enabled'] else ''}'>"
+            f"<input type=hidden name=email_min value='{e(m['min_severity'])}'>"
+            f"<input type=hidden name=discord_min value='{e(d['min_severity'])}'>"
+            f"<span style='font-weight:650;white-space:nowrap'>{sv('bell', 's')} 디스코드 알림</span>"
+            f"<input name=discord_url type=url placeholder='{e(place)}' autocomplete=off "
+            "style='flex:1;min-width:260px' pattern='https://.*discord.*/api/webhooks/.*'>"
+            "<label style='display:flex;align-items:center;gap:6px;white-space:nowrap'>"
+            f"<input type=checkbox name=discord_on value=on {'checked' if on else ''}>켜기</label>"
+            "<button class='btn pri'>저장</button>"
+            f"<span style='flex-basis:100%;margin:0'>{state} · 받는 사람·Gmail·시험 보내기는 "
+            f"<a href='{e(base)}/settings'>설정 &gt; 알림</a>에서</span></form>")
+
+
+def _signup_box() -> str:
+    return ("<div style='margin-top:24px;padding:16px;border:1px solid var(--line,#2a2f3a);border-radius:12px;display:block' data-role=signup-box>"
+            "<div><b>처음 오셨나요?</b></div>"
+            "<p class='t3 sm' style='margin:6px 0 12px'>회원가입을 하면 나만의 회사가 만들어지고, 계정이 서버에 저장되어 "
+            "다음에도 같은 이메일·비밀번호로 로그인됩니다.</p>"
+            "<a class='btn lg w' href='/signup'>회원가입</a></div>")
+
+
+def login(nxt: str, msg: str = "", email: str = "", trial: bool = False, signup: bool = False) -> str:
     body = (f"<div class=auth><div class=form>{_brand()}"
             "<h1>로그인</h1><p class=sub style='margin-bottom:28px'>회사·팀 계정으로 로그인합니다. 알림 링크로 들어왔다면 로그인 뒤 그 경보로 바로 이동합니다.</p>"
             f"{_err(msg)}<form method=post action=/login data-role=form><input type=hidden name=next value='{e(nxt)}'>"
@@ -37,7 +89,7 @@ def login(nxt: str, msg: str = "", email: str = "", trial: bool = False) -> str:
             "<button class='btn pri lg w' style='margin-top:4px'>로그인</button></form>"
             "<p class='t3 sm' style='margin-top:16px' data-role=invite>계정은 조직 관리자가 만듭니다. 처음 받은 임시 비밀번호로 "
             "로그인하면 새 비밀번호를 정합니다. 퇴사·이동으로 계정이 꺼지면 바로 로그인할 수 없습니다.</p>"
-            + (_trial_box() if trial else "") + "</div>"
+            + (_trial_box() if trial else _signup_box() if signup else "") + "</div>"
             f"<div class=art><div class=brand style='padding:0;color:#fff'>{MARK}LogFinder</div>"
             "<div><div class=q>알림을 누르면<br><span>“공격인가, 지금 뭘 하나”</span>부터 보여 줍니다.</div>"
             f"<div class=mini><div class=r>{sv('users', 's')}<span>회사·팀마다 구성원과 권한을 화면에서 관리</span></div>"

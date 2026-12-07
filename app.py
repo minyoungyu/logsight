@@ -18,7 +18,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
-from logsight import accounts, board, console, console_auth, dashboard, normalize, notify_ui, ops, tenants, trial
+from logsight import accounts, board, console, console_auth, dashboard, normalize, notify_ui, ops, signup, tenants, trial
 from logsight.normalize import PARSERS, load_uploads, parse_tz, parse_when
 from logsight.pipeline import run, run_paths
 from logsight.report import render
@@ -35,6 +35,9 @@ DEMO = os.environ.get("LOGSIGHT_DEMO") == "1"
 TRIAL = trial.enabled() and not DEMO
 if TRIAL:
     os.environ.pop("ANTHROPIC_API_KEY", None)
+# 화면 회원가입(LOGSIGHT_SIGNUP=1, logsight/signup.py): 처음 오는 사람이 이메일·비밀번호로 계정을 만들고 그 뒤에도
+# 계속 로그인한다. 가입마다 그 사람만의 회사(조직)가 서버 DB에 저장된다. LOGSIGHT_DB가 있어야 켜지고, 데모·체험 모드와는 함께 켜지 않는다.
+SIGNUP = signup.enabled() and not DEMO and not TRIAL
 DEMO_MSG = "데모 모드에서는 파일 업로드를 받지 않습니다. 샘플 보고서를 확인하세요."
 app = FastAPI(title="LogFinder",
               docs_url=None if DEMO or TRIAL else "/docs",
@@ -213,7 +216,7 @@ def _upload_refusal(request: Request) -> tuple[int, str] | None:
     """업로드(POST)를 받지 않을 이유. 받아도 되면 None."""
     if not _same_origin(request):
         return 403, "다른 사이트에서 보낸 업로드는 받지 않습니다."
-    if request.url.path in ("/login", "/logout", "/trial/start") or request.url.path.startswith(("/o/", "/account/")):
+    if request.url.path in ("/login", "/logout", "/trial/start", "/signup") or request.url.path.startswith(("/o/", "/account/")):
         if TRIAL and request.url.path.endswith("/settings/notify/test"):
             return 403, "체험 서버에서는 실제 알림을 보내지 않습니다. 저장·켜고 끄기는 해 볼 수 있습니다."
         # 로그인은 키를 처음 넣는 곳, 조직 화면의 처리 버튼은 경로 함수가 구성원·역할을 직접 확인한다(같은 사이트에서 온 것만)
@@ -543,6 +546,9 @@ def _trial_alert(root: Path, key: str) -> None:
 
 
 TRIALS = trial.Trials(TENANTS, ACCOUNTS, ALERTS_DIR, _trial_alert) if TRIAL and ACCOUNTS else None
+# 회원가입은 계정을 저장할 DB가 있어야 켜진다. ACCOUNTS가 쓰는 조직 목록이 TENANTS.orgs와 같은 객체라,
+# 가입으로 만든 조직이 바로 조직 화면에도 보인다(재시작 뒤에도 accounts._load_orgs가 다시 넣는다).
+SIGNUPS = signup.Signups(ACCOUNTS) if SIGNUP and ACCOUNTS else None
 
 
 def _is_private_dashboard(path: str) -> bool:
@@ -682,7 +688,7 @@ def login_form(request: Request, next: str | None = None):  # noqa: A002 - 주�
     if _member(request):
         return RedirectResponse(_safe_next(next), status_code=303)
     if ACCOUNTS:
-        return HTMLResponse(console_auth.login(_safe_next(next), trial=bool(TRIALS)))
+        return HTMLResponse(console_auth.login(_safe_next(next), trial=bool(TRIALS), signup=bool(SIGNUPS)))
     return HTMLResponse(console.login(_safe_next(next), legacy=TENANTS.legacy))
 
 
@@ -700,7 +706,8 @@ async def login(request: Request):
         email = str(form.get("email") or "")[:254]
         u, sid, why = ACCOUNTS.login(email, str(form.get("password") or "")[:256], _ip(request))
         if not u:
-            return HTMLResponse(console_auth.login(nxt, why, email, trial=bool(TRIALS)), status_code=429 if "잠겼" in why else 401)
+            return HTMLResponse(console_auth.login(nxt, why, email, trial=bool(TRIALS), signup=bool(SIGNUPS)),
+                                status_code=429 if "잠겼" in why else 401)
         resp = RedirectResponse("/account/password" if u.must_change else nxt, status_code=303)
         _set_session(resp, request, sid)
         return resp
@@ -710,6 +717,39 @@ async def login(request: Request):
     resp = RedirectResponse(nxt, status_code=303)
     resp.set_cookie(COOKIE, key, httponly=True, samesite="lax", max_age=30 * 24 * 3600,
                     secure=request.url.scheme == "https")
+    return resp
+
+
+@app.get("/signup", response_class=HTMLResponse)
+def signup_form(request: Request, next: str | None = None):  # noqa: A002 - 주소의 매개변수 이름
+    """회원가입 화면. 이미 로그인했으면 현황판으로."""
+    if not SIGNUPS:
+        return _not_found()
+    if _member(request):
+        return RedirectResponse(_safe_next(next), status_code=303)
+    return HTMLResponse(console_auth.signup(_safe_next(next)))
+
+
+@app.post("/signup", response_class=HTMLResponse)
+async def signup_post(request: Request):
+    """새 계정과 그 사람만의 회사를 만들고 바로 로그인한다."""
+    if not SIGNUPS:
+        return _not_found()
+    form = await request.form()
+    nxt = _safe_next(str(form.get("next") or ""))
+    name = str(form.get("name") or "")[:60]
+    email = str(form.get("email") or "")[:254]
+    pw = str(form.get("password") or "")[:256]
+    try:
+        _, _ = SIGNUPS.register(name, email, pw, ip=_ip(request))
+    except signup.SignupError as ex:
+        return HTMLResponse(console_auth.signup(nxt, str(ex), name, email),
+                            status_code=429 if "자주" in str(ex) else 400)
+    u, sid, why = ACCOUNTS.login(email, pw, _ip(request))
+    if not u:
+        return HTMLResponse(console_auth.signup(nxt, why, name, email), status_code=500)
+    resp = RedirectResponse("/app", status_code=303)
+    _set_session(resp, request, sid)
     return resp
 
 
@@ -823,6 +863,9 @@ def org_home(org_id: str, request: Request):
     items = _items(ctx)
     ctx["n_open"] = sum(1 for it in items if it.get("closed") not in dashboard.CLOSE)
     latest = dashboard.load(ctx["root"] / items[0]["id"]) if items else None
+    # 현황판 맨 위 디스코드 웹훅 칸(관리자·실제 서비스에서만). 체험 서버는 외부 발송을 막으므로 넣지 않는다.
+    if ctx.get("service") and not TRIAL and tenants.can(ctx["role"], "admin"):
+        ctx["webhook_box"] = console_auth.webhook_box(ctx["base"], ctx["csrf"], notify_ui.public(notify_ui.load(ctx["root"])))
     return _dpage(ctx, console.home(ctx, items, latest))
 
 

@@ -547,6 +547,7 @@ def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None
     recent = "".join(_row(base, it) for it in items[:5])
     body = (f"<div class=bhead><div><h1>{hi}</h1><p class=sub>{e(ctx['org'].name)} 보안 현황 · {kst(bd['now'])} 기준</p></div>"
             f"<a class='btn deskonly-f' href='{e(base)}/ops' data-role=ops>{sv('eye', 's')}관제 화면</a></div>"
+            f"{ctx.get('webhook_box', '')}"
             f"<div class=btop>{_risk(bd, base, pick, simple, summary.get('by') == 'ai')}{kpis}</div>{_summary(summary)}"
             f"{_flow(bd, base, simple)}"
             f"<div class='grid cols' style='margin-top:14px' id=fixes>{_trend(bd)}{_fixes(bd, base)}</div>"
