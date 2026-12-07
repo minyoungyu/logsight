@@ -1,0 +1,108 @@
+{
+ "dataset": "secgym_7d_2h",
+ "raw_files": 2,
+ "raw_lines": 2620,
+ "raw_chars": 763239,
+ "raw_bytes": 763239,
+ "lf_events": 2575,
+ "lf_incidents": 5,
+ "lf_groups": 5,
+ "lf_rule_seconds": 0.3,
+ "lf_calls": [
+  {
+   "kind": "triage",
+   "chars": 14649
+  },
+  {
+   "kind": "explain",
+   "chars": 4422
+  },
+  {
+   "kind": "explain",
+   "chars": 4050
+  },
+  {
+   "kind": "explain",
+   "chars": 3716
+  },
+  {
+   "kind": "explain",
+   "chars": 3367
+  },
+  {
+   "kind": "explain",
+   "chars": 3361
+  }
+ ],
+ "lf_chars": 33565,
+ "raw_tokens_opus": 465601,
+ "lf_tokens_opus": [
+  8092,
+  2563,
+  2376,
+  2208,
+  2027,
+  2033
+ ],
+ "lf_tokens_opus_sum": 19299,
+ "raw_tokens_haiku": 465601,
+ "lf_tokens_haiku": [
+  8092,
+  2563,
+  2376,
+  2208,
+  2027,
+  2033
+ ],
+ "lf_tokens_haiku_sum": 19299,
+ "token_ratio_opus": 24.1,
+ "lf_live_seconds": 78.7,
+ "lf_live_calls": [
+  [
+   "triage",
+   "claude-opus-5-5",
+   9109,
+   3931
+  ],
+  [
+   "explain",
+   "claude-haiku-5-5",
+   3658,
+   1560
+  ],
+  [
+   "explain",
+   "claude-haiku-5-5",
+   3471,
+   1700
+  ],
+  [
+   "explain",
+   "claude-haiku-5-5",
+   3303,
+   1710
+  ],
+  [
+   "explain",
+   "claude-haiku-5-5",
+   3122,
+   1762
+  ],
+  [
+   "explain",
+   "claude-haiku-5-5",
+   3128,
+   1991
+  ]
+ ],
+ "lf_live_cost_usd": 0.1211,
+ "lf_live_errors": [],
+ "raw_live": {
+  "model": "claude-opus-5-5",
+  "chunks": 1,
+  "seconds": 114.0,
+  "input_tokens": 466063,
+  "output_tokens": 12732,
+  "cost_usd": 2.1189
+ }
+}

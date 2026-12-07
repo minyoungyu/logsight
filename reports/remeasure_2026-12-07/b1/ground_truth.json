@@ -1,0 +1,390 @@
+{
+ "meta": {
+  "engine_commit": "ac7bdb343223944336c13b3dc61703a1755e895f",
+  "attacker": "Claude (엔진 작성자와 동일 - 비맹검)",
+  "date": "2026-12-07",
+  "sites": [
+   "shopmall(개발에 쓴 사이트)",
+   "board(개발에 쓴 사이트)"
+  ],
+  "note": "X-Forwarded-For로 항목마다 다른 203.0.113.x 사용"
+ },
+ "entries": [
+  {
+   "scenario": "sqli-search-or",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.11",
+   "malicious": true,
+   "detectable": true,
+   "note": "search.php q=' OR '1'='1"
+  },
+  {
+   "scenario": "sqli-search-union",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.12",
+   "malicious": true,
+   "detectable": true,
+   "note": "search.php UNION SELECT users"
+  },
+  {
+   "scenario": "sqli-search-drop",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.13",
+   "malicious": true,
+   "detectable": true,
+   "note": "search.php stacked DROP TABLE"
+  },
+  {
+   "scenario": "sqli-search-time",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.14",
+   "malicious": true,
+   "detectable": true,
+   "note": "search.php time-based SLEEP"
+  },
+  {
+   "scenario": "sqli-board-or",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.15",
+   "malicious": true,
+   "detectable": true,
+   "note": "board list.php id=1 OR 1=1"
+  },
+  {
+   "scenario": "sqli-board-union",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.16",
+   "malicious": true,
+   "detectable": true,
+   "note": "board UNION members"
+  },
+  {
+   "scenario": "xss-reflected",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.17",
+   "malicious": true,
+   "detectable": true,
+   "note": "search.php reflected <script>"
+  },
+  {
+   "scenario": "xss-img-onerror",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.18",
+   "malicious": true,
+   "detectable": true,
+   "note": "search.php img onerror"
+  },
+  {
+   "scenario": "lfi-view-passwd",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.19",
+   "malicious": true,
+   "detectable": true,
+   "note": "view.php ../ etc/passwd"
+  },
+  {
+   "scenario": "lfi-view-source",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.20",
+   "malicious": true,
+   "detectable": true,
+   "note": "view.php read source"
+  },
+  {
+   "scenario": "lfi-lang-passwd",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.21",
+   "malicious": true,
+   "detectable": true,
+   "note": "lang.php include etc/passwd"
+  },
+  {
+   "scenario": "traversal-board-download",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.22",
+   "malicious": true,
+   "detectable": true,
+   "note": "board download ../ passwd"
+  },
+  {
+   "scenario": "traversal-board-source",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.23",
+   "malicious": true,
+   "detectable": true,
+   "note": "board download source"
+  },
+  {
+   "scenario": "cmdi-semicolon",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.24",
+   "malicious": true,
+   "detectable": true,
+   "note": "tools.php host=127.0.0.1;id"
+  },
+  {
+   "scenario": "cmdi-and-cat",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.25",
+   "malicious": true,
+   "detectable": true,
+   "note": "tools.php && cat passwd"
+  },
+  {
+   "scenario": "cmdi-backtick",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.26",
+   "malicious": true,
+   "detectable": true,
+   "note": "tools.php backtick whoami"
+  },
+  {
+   "scenario": "ssrf-internal",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.27",
+   "malicious": true,
+   "detectable": true,
+   "note": "fetch.php SSRF internal admin"
+  },
+  {
+   "scenario": "ssrf-imds",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.28",
+   "malicious": true,
+   "detectable": true,
+   "note": "fetch.php SSRF IMDS metadata"
+  },
+  {
+   "scenario": "ssrf-file-scheme",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.29",
+   "malicious": true,
+   "detectable": true,
+   "note": "fetch.php file:// passwd"
+  },
+  {
+   "scenario": "admin-default-creds",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.30",
+   "malicious": true,
+   "detectable": true,
+   "note": "admin/login default shopadmin:admin success"
+  },
+  {
+   "scenario": "bruteforce-admin",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.31",
+   "malicious": true,
+   "detectable": true,
+   "note": "admin/login 10x failed passwords"
+  },
+  {
+   "scenario": "bruteforce-board",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.32",
+   "malicious": true,
+   "detectable": true,
+   "note": "board login 12x failed"
+  },
+  {
+   "scenario": "upload-webshell",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.33",
+   "malicious": true,
+   "detectable": true,
+   "note": "upload .phtml then execute via /uploads/shell.phtml"
+  },
+  {
+   "scenario": "idor-order-enum",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.34",
+   "malicious": true,
+   "detectable": true,
+   "note": "order.php id=1..20 enumerate others' orders"
+  },
+  {
+   "scenario": "recon-sensitive-files",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.35",
+   "malicious": true,
+   "detectable": true,
+   "note": "scan .git/.env/backup/wp-login/phpmyadmin"
+  },
+  {
+   "scenario": "scanner-cve-paths",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.36",
+   "malicious": true,
+   "detectable": true,
+   "note": "CVE path scan (phpunit, actuator, struts...)"
+  },
+  {
+   "scenario": "xxe-import",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.37",
+   "malicious": true,
+   "detectable": false,
+   "note": "import.php XXE file:///etc/passwd (POST body, not in access log)"
+  },
+  {
+   "scenario": "stored-xss-review",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.38",
+   "malicious": true,
+   "detectable": false,
+   "note": "review.php stored XSS (POST body, not in access log)"
+  },
+  {
+   "scenario": "csrf-delete",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.39",
+   "malicious": true,
+   "detectable": false,
+   "note": "delete_product no CSRF token (POST, redirected to login w/o cookie)"
+  },
+  {
+   "scenario": "log-poisoning-lfi",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.40",
+   "malicious": true,
+   "detectable": true,
+   "note": "UA payload then lang.php include access log (log poisoning->RCE)"
+  },
+  {
+   "scenario": "sqli-error-based",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.41",
+   "malicious": true,
+   "detectable": true,
+   "note": "search error-based"
+  },
+  {
+   "scenario": "sqli-board-stacked",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.42",
+   "malicious": true,
+   "detectable": true,
+   "note": "board stacked sqlite_version"
+  },
+  {
+   "scenario": "lfi-encoded",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.43",
+   "malicious": true,
+   "detectable": true,
+   "note": "view.php URL-encoded traversal"
+  },
+  {
+   "scenario": "ssrf-portscan",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.44",
+   "malicious": true,
+   "detectable": true,
+   "note": "fetch.php SSRF port 22 probe"
+  },
+  {
+   "scenario": "sqlmap-ua",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.45",
+   "malicious": true,
+   "detectable": true,
+   "note": "sqlmap user-agent automated SQLi"
+  },
+  {
+   "scenario": "normal-browse",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.101",
+   "malicious": false,
+   "detectable": true,
+   "note": "평범한 상품 열람·검색"
+  },
+  {
+   "scenario": "normal-browse2",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.102",
+   "malicious": false,
+   "detectable": true,
+   "note": "상품 여러 개 둘러봄"
+  },
+  {
+   "scenario": "normal-admin-login",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.103",
+   "malicious": false,
+   "detectable": true,
+   "note": "관리자가 정상 로그인(한 번에 성공)"
+  },
+  {
+   "scenario": "normal-search-sqlwords",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.104",
+   "malicious": false,
+   "detectable": true,
+   "note": "정상 검색어에 select/or/union/drop 낱말 포함"
+  },
+  {
+   "scenario": "normal-admin-typo",
+   "time_utc": "2026-12-06T22:09:35Z",
+   "attacker_ip": "203.0.113.105",
+   "malicious": false,
+   "detectable": true,
+   "note": "관리자 비번 2번 오타 뒤 로그인 성공"
+  },
+  {
+   "scenario": "normal-fast-nav",
+   "time_utc": "2026-12-06T22:09:36Z",
+   "attacker_ip": "203.0.113.106",
+   "malicious": false,
+   "detectable": true,
+   "note": "성급한 사용자가 상품을 빠르게 많이 넘김"
+  },
+  {
+   "scenario": "normal-googlebot",
+   "time_utc": "2026-12-06T22:09:36Z",
+   "attacker_ip": "203.0.113.107",
+   "malicious": false,
+   "detectable": true,
+   "note": "정상 검색엔진 크롤러"
+  },
+  {
+   "scenario": "normal-own-order",
+   "time_utc": "2026-12-06T22:09:36Z",
+   "attacker_ip": "203.0.113.108",
+   "malicious": false,
+   "detectable": true,
+   "note": "자기 주문 한 건만 조회"
+  },
+  {
+   "scenario": "normal-board-read",
+   "time_utc": "2026-12-06T22:09:36Z",
+   "attacker_ip": "203.0.113.109",
+   "malicious": false,
+   "detectable": true,
+   "note": "게시판 정상 열람·자료 받기"
+  },
+  {
+   "scenario": "normal-board-login",
+   "time_utc": "2026-12-06T22:09:36Z",
+   "attacker_ip": "203.0.113.110",
+   "malicious": false,
+   "detectable": true,
+   "note": "게시판 회원 정상 로그인 시도"
+  },
+  {
+   "scenario": "normal-typo-404",
+   "time_utc": "2026-12-06T22:09:36Z",
+   "attacker_ip": "203.0.113.111",
+   "malicious": false,
+   "detectable": true,
+   "note": "사용자 오타로 404 두 번"
+  },
+  {
+   "scenario": "normal-review",
+   "time_utc": "2026-12-06T22:09:36Z",
+   "attacker_ip": "203.0.113.112",
+   "malicious": false,
+   "detectable": true,
+   "note": "정상 후기 작성"
+  }
+ ]
+}

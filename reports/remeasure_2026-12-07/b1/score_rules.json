@@ -1,0 +1,52 @@
+{
+ "counts": {
+  "attack_entries": 32,
+  "detected": 30,
+  "missed": 2,
+  "blind_spot_entries": 3,
+  "negative_ips": 12,
+  "truth_attack_ips": 35,
+  "flagged_ips": 34,
+  "unknown_flagged_ips": 2
+ },
+ "recall": 0.9375,
+ "precision": 0.9375,
+ "false_positive_rate": 0.16666666666666666,
+ "f1": 0.9375,
+ "missed": [
+  {
+   "label": "항목 21",
+   "ip": "203.0.113.31",
+   "expected": [],
+   "got": []
+  },
+  {
+   "label": "항목 24",
+   "ip": "203.0.113.34",
+   "expected": [],
+   "got": []
+  }
+ ],
+ "false_positives": [
+  "203.0.113.103",
+  "203.0.113.105"
+ ],
+ "unknown_flagged": [
+  "/uploads/shell.phtml",
+  "127.0.0.1"
+ ],
+ "blind_spots": [
+  {
+   "label": "항목 27",
+   "ip": "203.0.113.37"
+  },
+  {
+   "label": "항목 28",
+   "ip": "203.0.113.38"
+  },
+  {
+   "label": "항목 29",
+   "ip": "203.0.113.39"
+  }
+ ]
+}

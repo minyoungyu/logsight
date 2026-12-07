@@ -1,0 +1,137 @@
+2026/12/06 22:09:35 [info] 2595#2595: *1 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *3 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *5 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *7 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *13 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *15 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *17 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *19 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *21 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *33 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *39 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *41 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *43 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *45 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *47 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *49 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *51 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *53 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *55 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *57 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *59 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *61 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *63 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *89 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *91 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *93 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *95 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *97 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *99 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *101 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *103 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *105 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *107 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *109 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *111 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *113 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *115 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *117 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *119 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *121 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *123 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *125 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *127 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *129 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *131 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *133 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *135 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *136 open() "/home/user/logsight/lab/sites/shopmall/.env" failed (2: No such file or directory), client: 203.0.113.35, server: , request: "GET /.env HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *136 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *137 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *138 open() "/home/user/logsight/lab/sites/shopmall/config.php.bak" failed (2: No such file or directory), client: 203.0.113.35, server: , request: "GET /config.php.bak HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *138 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *139 FastCGI sent in stderr: "Primary script unknown" while reading response header from upstream, client: 203.0.113.35, server: , request: "GET /wp-login.php HTTP/1.1", upstream: "fastcgi://unix:/home/user/logsight/lab/runtime/php.sock:", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *139 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *141 "/home/user/logsight/lab/sites/shopmall/phpmyadmin/index.php" is not found (2: No such file or directory), client: 203.0.113.35, server: , request: "GET /phpmyadmin/ HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *141 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *142 open() "/home/user/logsight/lab/sites/shopmall/.git/HEAD" failed (2: No such file or directory), client: 203.0.113.35, server: , request: "GET /.git/HEAD HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *142 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *143 open() "/home/user/logsight/lab/sites/shopmall/server-status" failed (2: No such file or directory), client: 203.0.113.35, server: , request: "GET /server-status HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *143 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *144 directory index of "/home/user/logsight/lab/sites/shopmall/admin/" is forbidden, client: 203.0.113.35, server: , request: "GET /admin/ HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *144 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *145 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *146 FastCGI sent in stderr: "Primary script unknown" while reading response header from upstream, client: 203.0.113.36, server: , request: "GET /vendor/phpunit/phpunit/src/Util/PHP/eval-stdin.php HTTP/1.1", upstream: "fastcgi://unix:/home/user/logsight/lab/runtime/php.sock:", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *146 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *148 open() "/home/user/logsight/lab/sites/shopmall/actuator/env" failed (2: No such file or directory), client: 203.0.113.36, server: , request: "GET /actuator/env HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *148 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *149 open() "/home/user/logsight/lab/sites/shopmall/.aws/credentials" failed (2: No such file or directory), client: 203.0.113.36, server: , request: "GET /.aws/credentials HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *149 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *150 open() "/home/user/logsight/lab/sites/shopmall/cgi-bin/luci" failed (2: No such file or directory), client: 203.0.113.36, server: , request: "GET /cgi-bin/luci HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *150 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *151 open() "/home/user/logsight/lab/sites/shopmall/_profiler/phpinfo" failed (2: No such file or directory), client: 203.0.113.36, server: , request: "GET /_profiler/phpinfo HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *151 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *152 "/home/user/logsight/lab/sites/shopmall/wp-content/plugins/index.php" is not found (2: No such file or directory), client: 203.0.113.36, server: , request: "GET /wp-content/plugins/ HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *152 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *153 FastCGI sent in stderr: "Primary script unknown" while reading response header from upstream, client: 203.0.113.36, server: , request: "GET /xmlrpc.php HTTP/1.1", upstream: "fastcgi://unix:/home/user/logsight/lab/runtime/php.sock:", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *153 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *155 "/home/user/logsight/lab/sites/shopmall/solr/admin/index.php" is not found (2: No such file or directory), client: 203.0.113.36, server: , request: "GET /solr/admin/ HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *155 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *156 "/home/user/logsight/lab/sites/shopmall/struts2-showcase/index.php" is not found (2: No such file or directory), client: 203.0.113.36, server: , request: "GET /struts2-showcase/ HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *156 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [error] 2595#2595: *157 open() "/home/user/logsight/lab/sites/shopmall/manager/html" failed (2: No such file or directory), client: 203.0.113.36, server: , request: "GET /manager/html HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:35 [info] 2595#2595: *157 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *158 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *160 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *162 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *164 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *166 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *168 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *172 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *174 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *176 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *178 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *180 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *182 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *184 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *186 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *188 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *190 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *192 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *194 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *196 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *198 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *200 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *202 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *204 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *206 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *208 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *210 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *212 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *214 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *216 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *218 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *220 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *222 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *224 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *226 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *228 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *230 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *232 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *234 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *236 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *238 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:35 [info] 2595#2595: *240 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [info] 2595#2595: *242 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [info] 2595#2595: *244 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [info] 2595#2595: *246 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [info] 2595#2595: *248 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [info] 2595#2595: *250 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [info] 2595#2595: *252 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [info] 2595#2595: *253 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [info] 2595#2595: *255 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [error] 2595#2595: *267 FastCGI sent in stderr: "Primary script unknown" while reading response header from upstream, client: 203.0.113.111, server: , request: "GET /prodcut.php?id=1 HTTP/1.1", upstream: "fastcgi://unix:/home/user/logsight/lab/runtime/php.sock:", host: "127.0.0.1:8081"
+2026/12/06 22:09:36 [info] 2595#2595: *267 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [error] 2595#2595: *269 open() "/home/user/logsight/lab/sites/shopmall/serch" failed (2: No such file or directory), client: 203.0.113.111, server: , request: "GET /serch HTTP/1.1", host: "127.0.0.1:8081"
+2026/12/06 22:09:36 [info] 2595#2595: *269 client 127.0.0.1 closed keepalive connection
+2026/12/06 22:09:36 [info] 2595#2595: *270 client 127.0.0.1 closed keepalive connection

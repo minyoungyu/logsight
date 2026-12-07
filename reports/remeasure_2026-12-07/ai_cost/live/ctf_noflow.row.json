@@ -1,0 +1,95 @@
+{
+ "dataset": "ctf_noflow",
+ "raw_files": 81,
+ "raw_lines": 1066,
+ "raw_chars": 1986044,
+ "raw_bytes": 1986044,
+ "lf_events": 1809,
+ "lf_incidents": 142,
+ "lf_groups": 22,
+ "lf_rule_seconds": 0.16,
+ "lf_calls": [
+  {
+   "kind": "triage",
+   "chars": 77587
+  },
+  {
+   "kind": "explain",
+   "chars": 24556
+  },
+  {
+   "kind": "explain",
+   "chars": 7929
+  },
+  {
+   "kind": "explain",
+   "chars": 5726
+  },
+  {
+   "kind": "explain",
+   "chars": 4378
+  },
+  {
+   "kind": "explain",
+   "chars": 3985
+  }
+ ],
+ "lf_chars": 124161,
+ "raw_tokens_opus": 1150866,
+ "lf_tokens_opus": [
+  43672,
+  13693,
+  4572,
+  3428,
+  2713,
+  2511
+ ],
+ "lf_tokens_opus_sum": 70589,
+ "raw_tokens_haiku": 1150866,
+ "lf_tokens_haiku": [
+  43672,
+  13693,
+  4572,
+  3428,
+  2713,
+  2511
+ ],
+ "lf_tokens_haiku_sum": 70589,
+ "token_ratio_opus": 16.3,
+ "lf_live_seconds": 243.4,
+ "lf_live_calls": [
+  [
+   "explain",
+   "claude-haiku-5-5",
+   14788,
+   4869
+  ],
+  [
+   "explain",
+   "claude-haiku-5-5",
+   5667,
+   3547
+  ],
+  [
+   "explain",
+   "claude-haiku-5-5",
+   4523,
+   3957
+  ],
+  [
+   "explain",
+   "claude-haiku-5-5",
+   3808,
+   2769
+  ],
+  [
+   "explain",
+   "claude-haiku-5-5",
+   3606,
+   3603
+  ]
+ ],
+ "lf_live_cost_usd": 0.0126,
+ "lf_live_errors": [],
+ "raw_live": "부르지 않음: 원본 1,150,866 토큰 > 1M 문맥"
+}
