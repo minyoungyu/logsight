@@ -13,19 +13,21 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tests"))
 
+from logsight import accounts as ac  # noqa: E402
 from test_app import _load_app  # noqa: E402
-from test_auth import _csrf  # noqa: E402
+from test_auth import PROD_N, _close_app_db, _csrf  # noqa: E402
 
 ORIGIN = {"origin": "http://testserver"}
 PW = "gureum-badasomsom-17"  # 15자 이상, 유출 목록·제품 이름 없음
 HOOK = "https://discord.com/api/webhooks/123456789012345678/" + "A" * 40 + "wxyz"
 
 
-def _client(db: str, alerts: str | None = None):
-    env = {"LOGSIGHT_SIGNUP": "1", "LOGSIGHT_DB": db}
-    if alerts:
-        env["LOGSIGHT_ALERTS_DIR"] = alerts
-    return _load_app(False, env)
+def setUpModule():
+    ac._SCRYPT["n"] = 2 ** 12  # 시험은 빠르게(실서버는 2^17). 윈도우 CI 메모리·시간도 줄인다.
+
+
+def tearDownModule():
+    ac._SCRYPT["n"] = PROD_N
 
 
 def _org_of(c):
@@ -36,12 +38,25 @@ def _org_of(c):
 
 class SignupTests(unittest.TestCase):
     def setUp(self):
-        self.dir = tempfile.TemporaryDirectory()
+        self.dir = tempfile.TemporaryDirectory(ignore_cleanup_errors=True)
         self.db = str(Path(self.dir.name) / "accounts.sqlite")
         self.alerts = str(Path(self.dir.name) / "alerts")
-        self.c = _client(self.db, self.alerts)
+        self._clients: list = []
+        self.c = self._client(self.db, self.alerts)
+
+    def _client(self, db: str, alerts: str | None = None, signup: bool = True, client=None):
+        env = {"LOGSIGHT_DB": db}
+        if signup:
+            env["LOGSIGHT_SIGNUP"] = "1"
+        if alerts:
+            env["LOGSIGHT_ALERTS_DIR"] = alerts
+        c = _load_app(False, env, client=client)
+        self._clients.append(c)
+        return c
 
     def tearDown(self):
+        for c in self._clients:  # 윈도우는 SQLite 연결이 열려 있으면 임시 폴더를 못 지운다
+            _close_app_db(c)
         self.dir.cleanup()
 
     def _register(self, c, name, email, pw=PW):
@@ -73,7 +88,7 @@ class SignupTests(unittest.TestCase):
         """TC-SIGNUP-03: 서버를 다시 띄워도(같은 DB) 같은 이메일·비밀번호로 로그인되고 내 회사가 그대로 있다."""
         self._register(self.c, "다시", "again@example.com")
         org = _org_of(self.c)
-        c2 = _client(self.db)  # 재시작처럼 같은 DB로 앱을 새로 읽는다
+        c2 = self._client(self.db)  # 재시작처럼 같은 DB로 앱을 새로 읽는다
         self.assertEqual(c2.get(f"/o/{org}", follow_redirects=False).status_code, 303)  # 로그인 전에는 로그인으로 보냄
         r = c2.post("/login", headers=ORIGIN, follow_redirects=False,
                     data={"email": "again@example.com", "password": PW, "next": "/app"})
@@ -89,7 +104,7 @@ class SignupTests(unittest.TestCase):
 
     def test_05_rate_limit_per_ip(self):
         """TC-SIGNUP-05: 한 IP에서 너무 많이 가입하면 막힌다(429)."""
-        c = _load_app(False, {"LOGSIGHT_SIGNUP": "1", "LOGSIGHT_DB": self.db}, client=("198.51.100.7", 40000))
+        c = self._client(self.db, client=("198.51.100.7", 40000))
         for i in range(5):
             self.assertEqual(self._register(c, f"n{i}", f"u{i}@example.com").status_code, 303)
             c.post("/logout", headers=ORIGIN)
@@ -131,7 +146,7 @@ class SignupTests(unittest.TestCase):
     def test_06_disabled_without_flag(self):
         """TC-SIGNUP-06: LOGSIGHT_SIGNUP가 없으면 /signup은 404, 로그인 화면에도 회원가입 안내가 없다."""
         db = str(Path(self.dir.name) / "plain.sqlite")
-        c = _load_app(False, {"LOGSIGHT_DB": db})
+        c = self._client(db, signup=False)
         self.assertEqual(c.get("/signup").status_code, 404)
         self.assertEqual(c.post("/signup", headers=ORIGIN,
                                 data={"name": "x", "email": "x@example.com", "password": PW}).status_code, 404)
