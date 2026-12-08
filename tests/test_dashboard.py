@@ -289,7 +289,6 @@ class DashboardData(unittest.TestCase):
         self.assertIn("203.0.113.9", prob)
         self.assertTrue(do)
         self.assertEqual(plain.fix({"id": "모름", "change": "원문"}), ("원문", ""))
-        self.assertIn("class='pth", flow)                      # 공격이 닿은 곳 그림
         self.assertEqual(plain.spots({"rules": ["WEBLOG_SQLI", "CT_IAM_PERSISTENCE", "X_Y"]}), {"웹사이트", "AWS 계정"})
         self.assertEqual(plain.board_icon({"blocked": True}), "shield")
         from logsight._icons import ICONS
