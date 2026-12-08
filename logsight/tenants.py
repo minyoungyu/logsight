@@ -116,7 +116,7 @@ def new_key() -> tuple[str, str]:
 
 def legacy(token: str | None, name: str = "내 조직") -> Tenants:
     org = Org(DEFAULT_ID, name)
-    members = [Member("admin", "관리자", key_sha256=sha256(token) if token else "", roles={DEFAULT_ID: "admin"}, view="expert")]
+    members = [Member("admin", "관리자", key_sha256=sha256(token) if token else "", roles={DEFAULT_ID: "admin"}, view="simple")]
     return Tenants({DEFAULT_ID: org}, members, legacy=True)
 
 
