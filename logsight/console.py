@@ -296,7 +296,9 @@ def _status(it: dict) -> tuple[str, str]:
     return ("ok", db.CLOSE[c]) if c in db.CLOSE else ("warn", "안 끝남")
 
 
-def _row(base: str, it: dict) -> str:
+def _row(base: str, it: dict, simple: bool = False) -> str:
+    if simple:
+        return _row_plain(base, it)
     t, word, ic = tone_of(it)
     st, stl = _status(it)
     when = kst(it.get("received") or it.get("time"))
@@ -312,7 +314,26 @@ def _row(base: str, it: dict) -> str:
             f"<span class=c-st><span class='badge {st}'>{stl}</span></span><span class=chev>{sv('chevR')}</span></a>")
 
 
-def _lhead() -> str:
+def _row_plain(base: str, it: dict) -> str:
+    """경보 목록 한 줄(쉽게 보기): 결론 문장이 제목, AWS가 보낸 원래 이름은 작게. 숫자·규칙 표시는 자세히 보기에."""
+    t, word, ic = tone_of(it)
+    st, stl = _status(it)
+    when = kst(it.get("received") or it.get("time"))
+    orig = it.get("title") or "경보"
+    title = it.get("plain") or orig
+    q = " ".join(str(x) for x in (title, orig, it.get("account"), *(it.get("ips") or []), word, stl) if x).lower()
+    left = (f"할 일 {it['n_first']}개 중 {it['n_done']}개 함" if it.get("n_first") else "")
+    return (f"<a class='ar anim' href='{e(base)}/alerts/{e(it['id'])}' data-q='{e(q)}'><span class='ico {t}'>{sv(ic)}</span>"
+            f"<span class=tx><span class='vd {t}'>{word}</span><div class=tt>{plain.terms(e(title))}</div>"
+            f"<div class=mt>{when or '시각 기록 없음'}" + (f" · {left}" if left else "")
+            + (f" · <span class=orig-t>받은 알림 이름: {e(orig)}</span>" if title != orig else "")
+            + f"</div></span><span class='c-time num'>{when}</span>"
+            f"<span class=c-st><span class='badge {st}'>{stl}</span></span><span class=chev>{sv('chevR')}</span></a>")
+
+
+def _lhead(simple: bool = False) -> str:
+    if simple:
+        return "<div class=lhead><span></span><span>무슨 일인가</span><span>받은 시각</span><span>상태</span><span></span></div>"
     return "<div class=lhead><span></span><span>결론 · 경보</span><span>받은 시각</span><span>상태</span><span></span></div>"
 
 
@@ -386,8 +407,29 @@ def _risk_plain(bd: dict) -> list[str]:
     return out
 
 
+def _summary_plain(bd: dict) -> str:
+    """한눈에 요약(쉽게 보기). board.rule_summary와 같은 값이고 사건·수정안 이름만 쉬운 말 층을 거친다."""
+    s = [f"지금 상태는 ‘{bd['risk']['label']}’입니다."]
+    live = [i for i in bd["incidents"] if i["verdict"] == "attack" and not i["blocked"]]
+    if live:
+        what, why = plain.board_title(live[0])
+        s.append(f"가장 급한 일: {what.rstrip('.')}." + (f" {why}" if why else ""))
+        s.append(board.next_step_sentence(live[0]))
+    elif bd["incidents"]:
+        s.append(f"확인이 필요한 일이 {len(bd['incidents'])}건 있지만 공격으로 확인된 것은 없습니다.")
+    else:
+        s.append("살펴봐야 할 일이 없습니다.")
+    if bd["n_fix_pending"]:
+        prob, do = plain.fix(next(x for x in bd["fixes"] if not x["applied"]))
+        s.append(f"막아야 할 구멍이 {bd['n_fix_pending']}곳 남았습니다. 가장 먼저: {prob.rstrip('.')}" + (f"({do})." if do else "."))
+    s.append(f"지난 24시간 동안 알림은 {bd['n24']}건이었습니다.")
+    return " ".join(s)
+
+
 def _summary(sm: dict) -> str:
-    if sm["by"] == "ai":
+    if sm.get("plain"):
+        meta = "화면의 숫자로 자동으로 만든 요약입니다."
+    elif sm["by"] == "ai":
         meta = f"AI 요약 · {e(sm.get('model') or '')} · {kst(sm.get('at')) or '시각 기록 없음'} 생성"
     else:
         meta = ("1차 규칙 요약 · 현황판 숫자로 만든 문장입니다. 2차 AI 요약은 API 키가 있을 때 "
@@ -648,7 +690,9 @@ def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None
     else:
         health = ("<div class='card pad' data-role=health><b>쓴 로그</b><p class='t2 sm' style='margin:6px 0 0'>"
                   "아직 분석한 경보가 없어 어떤 로그를 읽는지 보여 줄 수 없습니다.</p></div>")
-    recent = "".join(_row(base, it) for it in items[:5])
+    recent = "".join(_row(base, it, simple) for it in items[:5])
+    if simple and summary.get("by") != "ai":
+        summary = {**summary, "text": _summary_plain(bd), "plain": True}
     body = (f"<div class=bhead><div><h1>{hi}</h1><p class=sub>{e(ctx['org'].name)} 보안 현황 · {kst(bd['now'])} 기준</p></div>"
             f"<a class='btn deskonly-f' href='{e(base)}/ops' data-role=ops>{sv('eye', 's')}관제 화면</a></div>"
             + guide_hint("home", "이 화면은 지금 보안 상태를 한눈에 보여 줍니다. <b>빨간 카드</b>부터 보고, "
@@ -658,14 +702,14 @@ def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None
             f"<div class='grid cols' style='margin-top:14px' id=fixes>{_trend(bd, simple)}{_fixes(bd, base, simple)}</div>"
             # 둘째 층: 매일 볼 필요는 없는 그림·목록. 쉽게 보기에서는 접어 두고, 펼침 여부는 브라우저가 기억한다.
             f"<details class='card more' id=bmore data-role=more data-view={'simple' if simple else 'expert'}{'' if simple else ' open'}>"
-            f"<summary><span class='ico n'>{sv('eye')}</span><span style='flex:1;line-height:1.45'><b>그림으로 더 보기</b><br>"
-            "<span class='t2 sm'>공격 경로 · 대응 고리 · 2주 달력 · 출발지 · 노린 자원 · 쓴 로그 · 최근 경보</span></span>"
+            f"<summary><span class='ico n'>{sv('eye')}</span><span style='flex:1;line-height:1.45'><b>{'더 보기 (최근 알림 · 그림)' if simple else '그림으로 더 보기'}</b><br>"
+            f"<span class='t2 sm'>{'꼭 보지 않아도 됩니다. 최근 알림 목록과 공격 경로 그림·달력이 있습니다' if simple else '공격 경로 · 대응 고리 · 2주 달력 · 출발지 · 노린 자원 · 쓴 로그 · 최근 경보'}</span></span>"
             f"<span class=chev>{sv('chevR')}</span></summary><div class=more-in>{_visuals(bd, simple)}"
             "<div class=b3>"
             + _hbars("공격 출발지", ips, "지난 24시간·열린 경보에 공격 출발지가 없습니다.", "topips", "탐지 이벤트 수 · 지난 24시간과 열린 경보")
             + _hbars("노린 자원", res, "공격이 닿은 자원 기록이 없습니다.", "targets", "관련 사건 수 · 서버·IAM·웹 경로·계정")
             + f"{health}</div>"
-            + (f"<div class=hd><h2>최근 경보</h2><a class='link act' href='{e(base)}/alerts?show=all'>전체 보기{sv('chevR', 's')}</a></div>"
+            + (f"<div class=hd><h2>{'최근 알림' if simple else '최근 경보'}</h2><a class='link act' href='{e(base)}/alerts?show=all'>전체 보기{sv('chevR', 's')}</a></div>"
                f"<div class=list data-role=recent>{recent}</div>" if items else "") + "</div></details>")
     body = (f"<div data-fp={e(bd.get('fingerprint') or '')} data-poll={board.poll_seconds()} hidden></div>"
             "<div id=newbar class=newbar role=status hidden>새 경보나 변경이 있습니다."
@@ -679,7 +723,8 @@ def alerts(ctx: dict, items: list[dict], show: str = "open", min_sev: str = "low
     items = [it for it in items if db.SEV_ORDER.get(it.get("severity") or "", 0) >= db.SEV_ORDER.get(min_sev, 0)]
     open_ = [it for it in items if it.get("closed") not in db.CLOSE]
     shown = open_ if show == "open" else items
-    rows = "".join(_row(base, it) for it in shown)
+    simple = ctx.get("view") == "simple"
+    rows = "".join(_row(base, it, simple) for it in shown)
     if not shown:
         rows = (f"<div class='card pad' style='display:flex;gap:14px;align-items:center'><span class='ico ok'>{sv('check')}</span>"
                 f"<span>{'안 끝난 경보가 없습니다.' if items else '아직 받은 경보가 없습니다.'}"
@@ -701,7 +746,7 @@ def alerts(ctx: dict, items: list[dict], show: str = "open", min_sev: str = "low
     body = (f"<h1>경보</h1><p class=sub>{e(ctx['org'].name)}에 들어온 경보만 보입니다.</p>"
             f"<div class=tools data-role=filters>{seg}{sev}<label class=search>{sv('search', 's')}"
             "<input id=q type=search placeholder='IP, 계정, 경보 이름' aria-label='경보 찾기' autocomplete=off></label></div>"
-            f"<div class=list data-role=table>{_lhead() if shown else ''}{rows}</div>"
+            f"<div class=list data-role=table>{_lhead(simple) if shown else ''}{rows}</div>"
             "<p id=noresult class='t3 sm' style='display:none;margin-top:12px'>찾는 말이 들어간 경보가 없습니다.</p>")
     return page("경보", shell(ctx, "alerts", crumb(ctx, ("경보", None)), body))
 
@@ -970,7 +1015,8 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
                       f"<button class=cp data-copy>{sv('copy', 's')}복사</button></div>" if ac["rollback"] else "")
                    + "</div></details>")
         tl.append(f"<div class='task {'done' if on else ''}'><div class=th>{btn}<div style='flex:1'><div class=tt>{plain.terms(e(plain.action(ac))) if simple else e(ac['text'])}</div>"
-                  f"<div class=tg>{tags}</div></div></div>{cmd}</div>")
+                  + (f"<div class=twhy><em>왜 하나</em> {plain.terms(e(plain.action_why(ac)))}</div>" if simple and plain.action_why(ac) else "")
+                  + f"<div class=tg>{tags}</div></div></div>{cmd}</div>")
     todo = "".join(tl) or "<div class='card pad'>지금 바로 할 일은 없습니다.</div>"
     rest_items = list({plain.action(a3): a3 for a3 in x["rest"]}.values()) if simple else x["rest"]
     later = ((f"<details class='card pad' data-role=rest style='margin-top:20px'><summary><b>그다음 할 일 {len(rest_items)}개</b>"

@@ -468,3 +468,5 @@ details.evmore[open]>summary{display:none}
 @media (min-width:960px){.fr.sim{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 150px}.fr.sim.fhd{display:grid}}
 .fx.sim .tx b{font-size:14.5px;font-family:var(--font);font-weight:600}
 .fx.sim .tx small{margin-top:3px;font-size:13.5px}.fx.sim .tx em{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px}
+.orig-t{color:var(--text3)}
+.twhy{margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--text2)}.twhy em{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px}

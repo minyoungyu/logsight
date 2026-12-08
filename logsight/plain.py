@@ -120,6 +120,28 @@ DO = {
     "WEB_FIX_LOG_RETENTION": "기록을 더 오래 남기기",
 }
 
+# 먼저 할 일 → 왜 해야 하나(쉽게 보기 한 줄)
+DO_WHY = {
+    "IAM_ROLE_SESSION_REVOKE": "훔쳐 간 열쇠가 살아 있는 동안 공격자가 우리 AWS를 계속 쓸 수 있습니다.",
+    "IAM_KEY_COMPROMISED": "훔쳐 간 열쇠가 살아 있는 동안 공격자가 우리 AWS를 계속 쓸 수 있습니다.",
+    "WEB_FIX_ACCOUNT": "공격자가 이 계정의 비밀번호를 알고 있어 언제든 다시 로그인할 수 있습니다.",
+    "SG_ADMIN_PORT_OPEN": "지금은 인터넷의 누구나 서버 로그인을 시도할 수 있습니다.",
+    "SG_DB_PORT_OPEN": "지금은 인터넷의 누구나 데이터베이스 접속을 시도할 수 있습니다.",
+    "NACL_BLOCK_ATTACKER": "막지 않으면 같은 주소에서 다시 공격해 올 수 있습니다.",
+    "WAF_SQLI_COUNT": "지금은 공격 요청이 걸러지지 않고 웹사이트에 그대로 닿습니다.",
+    "WAF_SQLI_MISSING": "지금은 이런 공격 요청이 걸러지지 않고 웹사이트에 닿습니다.",
+    "WEB_NO_WAF": "지금은 공격 요청을 걸러 주는 장치가 없습니다.",
+    "IMDSV1_ENABLED": "웹사이트 약점 하나로 서버 열쇠까지 빼앗길 수 있습니다.",
+    "IAM_OVERBROAD": "열쇠를 빼앗겨도 공격자가 할 수 있는 일이 줄어듭니다.",
+    "TRAIL_UNPROTECTED": "기록이 지워지면 무슨 일이 있었는지 알 수 없게 됩니다.",
+    "WEB_FIX_SQLI": "고치지 않으면 같은 방법으로 다시 데이터를 빼 갈 수 있습니다.",
+    "WEB_FIX_INPUT": "고치지 않으면 같은 방법으로 다시 공격할 수 있습니다.",
+    "WEB_FIX_WEBSHELL": "이 파일이 남아 있으면 공격자가 언제든 서버를 조종할 수 있습니다.",
+    "WEB_FIX_PRIVESC": "관리자 권한을 얻으면 서버의 모든 것을 바꿀 수 있습니다.",
+    "WEB_FIX_RATE_LIMIT": "비밀번호를 끝없이 넣어 보는 공격을 막을 수 있습니다.",
+    "WEB_FIX_LOG_RETENTION": "다음에 사고가 났을 때 원인을 찾을 수 있습니다.",
+}
+
 STAGE = bf.STAGE_KO  # 단계 이름은 analyze.STAGE_KO 하나만 쓴다
 
 # 쉽게 보기에서 누르면 뜻이 뜨는 말(briefing.GLOSSARY에 일상어 몇 개를 더한다)
@@ -294,6 +316,19 @@ def action(a: dict) -> str:
     if not t:
         return a.get("text", "")
     return t.replace("{target}", str(a.get("target") or "").split(" · ")[0])
+
+
+def action_why(a: dict) -> str:
+    return DO_WHY.get(a.get("id", ""), "")
+
+
+def list_title(result: dict) -> str:
+    """경보 목록 한 줄(쉽게 보기): 결론 첫 문장. 만들 수 없으면 빈 글자(목록은 원래 제목을 쓴다)."""
+    try:
+        s = headline(result)
+    except (KeyError, TypeError, ValueError, AttributeError):
+        return ""
+    return re.split(r"(?<=[.다])\s", s.strip(), maxsplit=1)[0] if s else ""
 
 
 def stage(s: str) -> str:

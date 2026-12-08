@@ -290,6 +290,26 @@ class DashboardData(unittest.TestCase):
         self.assertTrue(do)
         self.assertEqual(plain.fix({"id": "모름", "change": "원문"}), ("원문", ""))
 
+    def test_simple_list_detail_and_summary_use_plain_words(self):
+        """쉽게 보기: 경보 목록 제목은 결론 문장, 할 일에는 '왜 하나', 한눈에 요약은 쉬운 제목(자세히 보기는 그대로)."""
+        from logsight import plain
+        items = db.list_alerts(self.tmp.name)
+        self.assertEqual(items[0]["plain"], plain.list_title(self.report))
+        ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin"}
+        simple = cs.alerts({**ctx, "view": "simple"}, items)
+        expert = cs.alerts({**ctx, "view": "expert"}, items)
+        self.assertIn("무슨 일인가", simple)
+        if items[0]["plain"] and items[0]["plain"] != items[0]["title"]:
+            self.assertIn("받은 알림 이름:", simple)
+        self.assertNotIn("받은 알림 이름:", expert)
+        self.assertNotIn("이벤트 ", simple.split("data-role=table", 1)[1])
+        for k, v in plain.DO_WHY.items():
+            self.assertIn(k, plain.DO, k)      # '왜 하나'는 쉬운 할 일 문장이 있는 것에만
+            self.assertTrue(v.endswith("."), k)
+        home = cs.home({**ctx, "view": "simple"}, items, db.load(self.dir))
+        self.assertIn("화면의 숫자로 자동으로 만든 요약입니다.", home)
+        self.assertNotIn("logsight board-summary", home)
+
     def test_legacy_default_view_is_simple(self):
         """접속 키 방식(LOGSIGHT_DB 없음)에서도 기본은 '쉽게' 보기다(비전공자가 쉬운 화면에서 시작)."""
         self.assertEqual(tn.legacy("tok").members[0].view, "simple")

@@ -95,7 +95,7 @@
    },
    "auto_linked_to_pytest": 162
   },
-  "total": 653,
+  "total": 654,
   "files": 63,
   "top_files": [
    {
@@ -104,7 +104,7 @@
    },
    {
     "file": "tests/test_dashboard.py",
-    "n": 33
+    "n": 34
    },
    {
     "file": "tests/test_normalize.py",
