@@ -456,3 +456,15 @@ details.evmore[open]>summary{display:none}
 .srcnote{max-width:1160px;margin:0 auto;padding:14px 20px calc(20px + var(--sb));font-size:13px;line-height:1.6;color:var(--text3)}
 @media (min-width:960px){.srcnote{padding-left:288px}}
 .has-dock .srcnote{padding-bottom:calc(180px + var(--sb))}
+
+/* 쉽게 보기 현황판: 공격 목록(3칸 깊이)과 막아야 할 구멍 */
+.fr.sim .fl b{font-size:15px}
+.fr.sim .fl small{font-family:var(--font);font-size:13.5px;line-height:1.5}
+.fr.sim .fl small.why{color:var(--text2);margin-top:2px}.fr.sim .fl small.from{margin-top:2px}
+.dpw{display:flex;flex-direction:column;gap:6px}.dpw small{color:var(--text2);font-size:13px}
+.dp3{display:flex;gap:4px;max-width:180px}.dp3 i{flex:1;height:8px;border-radius:4px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.dp3 i.on.danger{background:var(--danger);box-shadow:none}.dp3 i.on.warn{background:var(--warn);box-shadow:none}
+.fr.sim .fs{flex-direction:column;align-items:flex-start;gap:4px}
+@media (min-width:960px){.fr.sim{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 150px}.fr.sim.fhd{display:grid}}
+.fx.sim .tx b{font-size:14.5px;font-family:var(--font);font-weight:600}
+.fx.sim .tx small{margin-top:3px;font-size:13.5px}.fx.sim .tx em{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px}

@@ -274,6 +274,22 @@ class DashboardData(unittest.TestCase):
         alert_html = cs.alert(ctx, db.load(self.dir), "/r", True)
         self.assertIn("data-guide='alert'", alert_html)
 
+    def test_simple_board_uses_plain_words(self):
+        """쉽게 보기 현황판: 사건 제목·방화벽 수정안이 쉬운 말 층을 거친다(자원 번호·역할 이름·NACL 같은 말 없음)."""
+        from logsight import plain
+        ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin", "view": "simple"}
+        html = cs.home(ctx, db.list_alerts(self.tmp.name), db.load(self.dir))
+        self.assertIn("지금 살펴봐야 할 일", html)
+        self.assertIn("막아야 할 구멍", html)
+        flow = html.split("data-role=flow", 1)[1].split("</section>", 1)[0]
+        for bad in ("ec2-app-role", "역할 키", "NACL", "sg-0", "acl-0"):
+            self.assertNotIn(bad, flow, bad)
+        self.assertEqual(plain.board_title({"rules": ["CT_INSTANCE_CRED_OUTSIDE"], "title": "x"})[0], plain.CALM["CT_INSTANCE_CRED_OUTSIDE"])
+        prob, do = plain.fix({"id": "NACL_BLOCK_ATTACKER", "change": "서브넷 NACL에 공격 IP 203.0.113.9 차단 규칙 추가"})
+        self.assertIn("203.0.113.9", prob)
+        self.assertTrue(do)
+        self.assertEqual(plain.fix({"id": "모름", "change": "원문"}), ("원문", ""))
+
     def test_legacy_default_view_is_simple(self):
         """접속 키 방식(LOGSIGHT_DB 없음)에서도 기본은 '쉽게' 보기다(비전공자가 쉬운 화면에서 시작)."""
         self.assertEqual(tn.legacy("tok").members[0].view, "simple")

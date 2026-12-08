@@ -138,6 +138,68 @@ TERMS = {
 }
 
 
+# 쉽게 보기 현황판: 이 일이 왜 문제인지 한 줄(규칙이 본 사실에서 바로 따라오는 말만)
+WHY = {
+    "CT_INSTANCE_CRED_OUTSIDE": "이 열쇠는 우리 서버만 써야 합니다. 밖에서 쓰였다면 누군가 훔쳐 간 것입니다.",
+    "CT_IAM_PERSISTENCE": "공격자가 나중에 다시 들어오려고 자기 계정을 만들어 둔 것일 수 있습니다.",
+    "WEBLOG_UPLOAD_EXEC": "공격자가 우리 웹서버를 마음대로 조종할 수 있는 상태입니다.",
+    "WEBLOG_WEBSHELL_ACCESS": "공격자가 우리 웹서버를 마음대로 조종할 수 있는 상태입니다.",
+    "FILE_WEBSHELL": "이 파일이 있으면 공격자가 웹서버를 마음대로 조종할 수 있습니다.",
+    "SSH_SUCCESS_AFTER_FAIL": "비밀번호를 맞힐 때까지 넣어 본 것으로 보입니다. 그 계정은 뚫린 것으로 봐야 합니다.",
+    "WEBLOG_AUTH_SUCCESS_AFTER_FAIL": "비밀번호를 맞힐 때까지 넣어 본 것으로 보입니다. 그 계정은 뚫린 것으로 봐야 합니다.",
+    "WEBLOG_BACKUP_LEAK": "백업 파일에는 비밀번호나 고객 정보가 들어 있을 수 있습니다.",
+    "WEBLOG_IDOR_ENUM": "다른 고객의 정보가 밖으로 나갔을 수 있습니다.",
+    "WEBLOG_LARGE_EXFIL": "자료가 밖으로 나갔을 수 있어 확인이 필요합니다.",
+    "WEBLOG_SQLI": "성공하면 고객 정보 같은 데이터가 새어 나갈 수 있습니다.",
+    "VPC_REMOTE_ADMIN_EXPOSED": "누구나 서버 로그인을 시도할 수 있는 상태입니다.",
+    "GD_FINDING": "AWS가 자동으로 보낸 경고입니다. 실제 공격인지 확인이 필요합니다.",
+}
+
+# 쉽게 보기 방화벽 수정안: (무엇이 문제인가, 무엇을 하면 되는가). {ip}는 수정안에 적힌 주소가 있을 때만 채운다.
+FIX = {
+    "SG_ADMIN_PORT_OPEN": ("서버 관리용 문이 인터넷 전체에 열려 있습니다", "회사에서만 들어올 수 있게 좁히기"),
+    "SG_DB_PORT_OPEN": ("데이터베이스가 인터넷에서 바로 열립니다", "인터넷에서는 못 열게 닫기"),
+    "NACL_BLOCK_ATTACKER": ("공격한 주소{ip}가 아직 막혀 있지 않습니다", "그 주소가 다시 못 들어오게 막기"),
+    "WAF_SQLI_COUNT": ("웹 방화벽이 공격을 보고도 기록만 하고 통과시킵니다", "기록만 하지 말고 막도록 바꾸기"),
+    "WAF_SQLI_MISSING": ("웹 방화벽에 데이터베이스 공격을 막는 규칙이 없습니다", "막는 규칙 넣기"),
+    "WEB_NO_WAF": ("웹사이트 앞에 공격을 걸러 주는 장치(웹 방화벽)가 없습니다", "웹 방화벽 달기"),
+}
+_IP = re.compile(r"\b\d{1,3}(?:\.\d{1,3}){3}\b")
+
+# 공격이 얼마나 깊이 들어왔나(쉽게 보기 3칸): 1 둘러봄·시도 → 2 안으로 들어옴 → 3 열쇠·뒷문·자료까지
+DEPTH3 = {"reconnaissance": 1, "discovery": 1, "initial-access": 2, "execution": 2, "lateral-movement": 2, "defense-evasion": 2,
+          "collection": 2, "credential-access": 3, "persistence": 3, "privilege-escalation": 3, "exfiltration": 3, "impact": 3}
+DEPTH_KO = {0: "단계 기록 없음", 1: "밖에서 시도만 함", 2: "안으로 들어옴", 3: "깊이 들어옴(열쇠·뒷문·자료)"}
+
+
+def _top_rule(rules) -> str | None:
+    mine = [r for r in rules or [] if r in CALM]
+    return min(mine, key=lambda r: PRIORITY.index(r) if r in PRIORITY else len(PRIORITY)) if mine else None
+
+
+def board_title(i: dict) -> tuple[str, str]:
+    """현황판 사건 한 줄(쉽게 보기): (무슨 일, 왜 문제인가). 아는 규칙이 없으면 원래 제목에서 API·번호만 뺀다."""
+    if i.get("blocked"):
+        return "공격 시도가 있었지만 이미 막혔습니다", "웹 방화벽이 막아 안으로 들어오지 못했습니다. 따로 할 일은 없습니다."
+    r = _top_rule(i.get("rules"))
+    if r:
+        return CALM[r], WHY.get(r, "")
+    return soften(i.get("title") or "확인이 필요한 활동이 있습니다"), ""
+
+
+def depth(stages) -> int:
+    return max([DEPTH3.get(s, 0) for s in stages or []] + [0])
+
+
+def fix(f: dict) -> tuple[str, str]:
+    """방화벽 수정안 한 줄(쉽게 보기): (문제, 할 일). 모르는 수정안은 원문을 그대로 둔다."""
+    t = FIX.get(f.get("id") or "")
+    if not t:
+        return str(f.get("change") or ""), ""
+    m = _IP.search(str(f.get("change") or ""))
+    return t[0].replace("{ip}", f" {m.group(0)}" if m else ""), t[1]
+
+
 def headline(result: dict) -> str:
     """결론 한두 문장. 사건 번호·API 이름 없이."""
     rs = result.get("results") or []
