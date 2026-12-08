@@ -338,7 +338,9 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
     t0 = time.time()
     events, stats = load_paths([Path(p) for p in paths], since=since, until=until)
     from .pipeline import with_team
-    result = run(events, with_team(load_env(env_path), opt.team), file_stats=stats, top=opt.top, use_ai=opt.use_ai, model=opt.model)
+    from . import ai_ui
+    with ai_ui.use_key(opt.out if opt.use_ai else None):  # AI를 바로 돌릴 때: 이 조직이 화면에서 넣은 키가 있으면 그 키로
+        result = run(events, with_team(load_env(env_path), opt.team), file_stats=stats, top=opt.top, use_ai=opt.use_ai, model=opt.model)
     result["alert"] = alert.summary()
     (out / "report.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "report.html").write_text(render(result), encoding="utf-8")
@@ -381,7 +383,10 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
         run_info["notify_channels"] = errs + sent
     if opt.notify_cmd:
         run_info["notify"] = notify(opt.notify_cmd, out, alert)
-    follow = opt.ai_followup and not opt.use_ai and bool(os.environ.get("ANTHROPIC_API_KEY"))
+    org_key = bool(ai_ui.key_for(opt.out))  # '설정 > AI 연결'에서 켠 조직은 --ai-followup 없이도 2차 AI 판정을 돌린다
+    follow = not opt.use_ai and (org_key or (opt.ai_followup and bool(os.environ.get("ANTHROPIC_API_KEY"))))
+    if org_key and follow:
+        run_info["ai_key"] = "org"
     if opt.ai_followup and not follow and not opt.use_ai:
         run_info["ai_stage"] = "off"  # 키가 없어 2차 AI 판정을 돌리지 않음(화면에 그대로 보인다)
     if follow:
@@ -414,7 +419,9 @@ def ai_followup(out: Path, events: list, env: dict, stats, opt: Options, alert_s
     run_path = out / "run.json"
     t0 = time.time()
     try:
-        result = run(events, env, file_stats=stats, top=opt.top, use_ai=True, model=opt.model)
+        from . import ai_ui
+        with ai_ui.use_key(out.parent):  # 조직 키가 있으면 그 키로, 없으면 서버 환경변수 키로
+            result = run(events, env, file_stats=stats, top=opt.top, use_ai=True, model=opt.model)
         result["alert"] = alert_summary
         _write_atomic(out / "report.json", json.dumps(result, ensure_ascii=False, indent=1))
         _write_atomic(out / "report.html", render(result))
