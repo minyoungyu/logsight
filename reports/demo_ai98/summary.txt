@@ -1,0 +1,9 @@
+[LogFinder] 높음 경보: UnauthorizedAccess:EC2/MaliciousIPCaller.Custom: 쇼핑몰 웹서버에 악성 IP 다수 접근
+시각 12-08 19:07 UTC (한국 12-09 04:07), 계정 111122223333 ap-northeast-2
+이벤트 133건 → 사건 18건
+- INC-001 [높음] 침투→계정·키 탈취→뒷문 설치 / 먼저: 보안그룹 web-sg이 22번 포트를 0.0.0.0/0에 허용
+- INC-002 [높음] 정찰→침투→자료 수집 / 먼저: 우리 서버 i-0abc123def456(198.51.100.25)에서 다
+- INC-003 [높음] 침투→자료 유출 / 먼저: 서브넷 NACL에 공격 IP 198.51.100.23 차단 규칙 추가
+참고: CloudTrail(약 5분)·Flow Logs(약 10분)는 S3 전달이 늦어 경보 직전 몇 분은 빠졌을 수 있음
+대시보드: http://127.0.0.1:8000/alerts/20261208_190725_guardduty_4cd6431c
+보고서: D:\LogFinder_Test\ai98_stage\alerts\hanbit-shop\20261208_190725_guardduty_4cd6431c\report.html

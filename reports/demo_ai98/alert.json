@@ -1,0 +1,38 @@
+{
+ "id": "gd-stage-web-190710",
+ "source": "guardduty",
+ "title": "UnauthorizedAccess:EC2/MaliciousIPCaller.Custom: 쇼핑몰 웹서버에 악성 IP 다수 접근",
+ "severity": "high",
+ "time": "2026-12-08T19:07:10Z",
+ "first_seen": "2026-12-08T18:57:10Z",
+ "account": "111122223333",
+ "region": "ap-northeast-2",
+ "detail": {
+  "schemaVersion": "2.0",
+  "accountId": "111122223333",
+  "region": "ap-northeast-2",
+  "id": "stage-web-190710",
+  "type": "UnauthorizedAccess:EC2/MaliciousIPCaller.Custom",
+  "title": "쇼핑몰 웹서버에 악성 IP 다수 접근",
+  "description": "Credentials created exclusively for an EC2 instance using instance role ec2-app-role have been used from external IP address 203.0.113.9.",
+  "severity": 8,
+  "createdAt": "2026-12-08T19:07:10Z",
+  "updatedAt": "2026-12-08T19:07:10Z",
+  "resource": {
+   "resourceType": "AccessKey",
+   "accessKeyDetails": {
+    "accessKeyId": "ASIAEXAMPLEEXAMPLE01",
+    "principalId": "AROAEXAMPLE:i-0abc123def456",
+    "userName": "ec2-app-role",
+    "userType": "AssumedRole"
+   },
+   "instanceDetails": {
+    "instanceId": "i-0abc123def456"
+   }
+  },
+  "service": {
+   "eventFirstSeen": "2026-12-08T18:57:10Z",
+   "eventLastSeen": "2026-12-08T19:07:10Z"
+  }
+ }
+}

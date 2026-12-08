@@ -1,0 +1,3396 @@
+{
+ "generated_at": "2026-12-08T19:10:54Z",
+ "files": [
+  {
+   "file": "D:\\LogFinder_Test\\ai98_stage\\weblogs\\shopmall_access.log",
+   "kind": "weblog",
+   "events": 118
+  },
+  {
+   "file": "D:\\LogFinder_Test\\ai98_stage\\weblogs\\shopmall_auth.log",
+   "kind": "sshauth",
+   "events": 10
+  },
+  {
+   "file": "D:\\LogFinder_Test\\ai98_stage\\alerts\\hanbit-shop\\20261208_190725_guardduty_4cd6431c\\inputs\\alert_guardduty.json",
+   "kind": "guardduty",
+   "events": 1
+  },
+  {
+   "file": "D:\\LogFinder_Test\\ai98_stage\\alerts\\hanbit-shop\\20261208_190725_guardduty_4cd6431c\\inputs\\s3\\stage-log-archive\\AWSLogs\\111122223333\\CloudTrail\\ap-northeast-2\\2026\\12\\08\\111122223333_pre.json",
+   "kind": "cloudtrail",
+   "events": 4
+  }
+ ],
+ "n_events": 133,
+ "events_by_source": {
+  "weblog": 118,
+  "sshauth": 10,
+  "guardduty": 1,
+  "cloudtrail": 4
+ },
+ "n_flagged": 81,
+ "n_findings": 41,
+ "rule_counts": {
+  "WEBLOG_SCANNER": {
+   "findings": 1,
+   "events": 19
+  },
+  "WEBLOG_ENUM_404": {
+   "findings": 1,
+   "events": 19
+  },
+  "WEBLOG_AUTH_SUCCESS_AFTER_FAIL": {
+   "findings": 1,
+   "events": 16
+  },
+  "WEBLOG_AUTH_BRUTE": {
+   "findings": 1,
+   "events": 16
+  },
+  "SSH_SUCCESS_AFTER_FAIL": {
+   "findings": 1,
+   "events": 9
+  },
+  "SSH_BRUTE_FORCE": {
+   "findings": 1,
+   "events": 8
+  },
+  "WEBLOG_SENSITIVE_FILE": {
+   "findings": 3,
+   "events": 6
+  },
+  "WEBLOG_SQLI": {
+   "findings": 2,
+   "events": 5
+  },
+  "WEBLOG_TRAVERSAL": {
+   "findings": 3,
+   "events": 5
+  },
+  "WEBLOG_UPLOAD_EXEC": {
+   "findings": 1,
+   "events": 5
+  },
+  "WEBLOG_EXPLOIT_5XX": {
+   "findings": 2,
+   "events": 4
+  },
+  "WEBLOG_LARGE_EXFIL": {
+   "findings": 4,
+   "events": 4
+  },
+  "WEBLOG_WEBSHELL_ACCESS": {
+   "findings": 2,
+   "events": 4
+  },
+  "CT_UNTRUSTED_IP": {
+   "findings": 1,
+   "events": 4
+  },
+  "WEBLOG_BACKUP_LEAK": {
+   "findings": 3,
+   "events": 3
+  },
+  "WEBLOG_ADMIN_ACCESS": {
+   "findings": 2,
+   "events": 3
+  },
+  "WEBLOG_RFI": {
+   "findings": 2,
+   "events": 2
+  },
+  "WEBLOG_XSS": {
+   "findings": 1,
+   "events": 2
+  },
+  "WEBLOG_EXPLOIT_PROBE": {
+   "findings": 1,
+   "events": 2
+  },
+  "CT_IAM_PERSISTENCE": {
+   "findings": 1,
+   "events": 1
+  },
+  "GD_FINDING": {
+   "findings": 1,
+   "events": 1
+  },
+  "WEBLOG_CODE_IN_HEADER": {
+   "findings": 1,
+   "events": 1
+  },
+  "WEBLOG_SSRF": {
+   "findings": 1,
+   "events": 1
+  },
+  "WEBLOG_ADMIN_FORGED": {
+   "findings": 1,
+   "events": 1
+  },
+  "WEBLOG_DIR_LISTING": {
+   "findings": 1,
+   "events": 1
+  },
+  "HOST_ACCOUNT_CREATED": {
+   "findings": 1,
+   "events": 1
+  },
+  "WEBLOG_OPEN_REDIRECT": {
+   "findings": 1,
+   "events": 1
+  }
+ },
+ "n_incidents": 18,
+ "n_groups": 18,
+ "n_patterns": 18,
+ "severity_counts": {
+  "high": 15,
+  "medium": 3,
+  "low": 0
+ },
+ "incident_index": [
+  {
+   "id": "INC-001",
+   "start": "2026-12-08T19:06:10+00:00",
+   "end": "2026-12-08T19:06:42+00:00",
+   "severity": "high",
+   "score": 434,
+   "stages": [
+    "initial-access",
+    "credential-access",
+    "persistence"
+   ],
+   "src_ips": [
+    "198.51.100.27"
+   ],
+   "n_events": 15,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:10+00:00",
+   "last_seen": "2026-12-08T19:06:42+00:00",
+   "rules": [
+    "HOST_ACCOUNT_CREATED",
+    "SSH_BRUTE_FORCE",
+    "SSH_SUCCESS_AFTER_FAIL",
+    "WEBLOG_TRAVERSAL",
+    "WEBLOG_UPLOAD_EXEC",
+    "WEBLOG_WEBSHELL_ACCESS"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-002",
+   "start": "2026-12-08T18:57:10+00:00",
+   "end": "2026-12-08T19:06:09+00:00",
+   "severity": "high",
+   "score": 400,
+   "stages": [
+    "discovery",
+    "initial-access",
+    "collection"
+   ],
+   "src_ips": [
+    "198.51.100.25"
+   ],
+   "n_events": 5,
+   "repeats": 1,
+   "first_seen": "2026-12-08T18:57:10+00:00",
+   "last_seen": "2026-12-08T19:06:09+00:00",
+   "rules": [
+    "GD_FINDING",
+    "WEBLOG_BACKUP_LEAK",
+    "WEBLOG_SENSITIVE_FILE"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-003",
+   "start": "2026-12-08T19:06:09+00:00",
+   "end": "2026-12-08T19:06:09+00:00",
+   "severity": "high",
+   "score": 384,
+   "stages": [
+    "initial-access",
+    "exfiltration"
+   ],
+   "src_ips": [
+    "198.51.100.23"
+   ],
+   "n_events": 4,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:09+00:00",
+   "last_seen": "2026-12-08T19:06:09+00:00",
+   "rules": [
+    "WEBLOG_EXPLOIT_5XX",
+    "WEBLOG_LARGE_EXFIL",
+    "WEBLOG_SQLI"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-004",
+   "start": "2026-12-08T19:06:09+00:00",
+   "end": "2026-12-08T19:06:09+00:00",
+   "severity": "high",
+   "score": 382,
+   "stages": [
+    "initial-access",
+    "persistence"
+   ],
+   "src_ips": [
+    "198.51.100.32"
+   ],
+   "n_events": 2,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:09+00:00",
+   "last_seen": "2026-12-08T19:06:09+00:00",
+   "rules": [
+    "WEBLOG_CODE_IN_HEADER",
+    "WEBLOG_TRAVERSAL",
+    "WEBLOG_WEBSHELL_ACCESS"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-005",
+   "start": "2026-12-08T19:06:10+00:00",
+   "end": "2026-12-08T19:06:10+00:00",
+   "severity": "high",
+   "score": 381,
+   "stages": [
+    "initial-access",
+    "exfiltration"
+   ],
+   "src_ips": [
+    "198.51.100.34"
+   ],
+   "n_events": 1,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:10+00:00",
+   "last_seen": "2026-12-08T19:06:10+00:00",
+   "rules": [
+    "WEBLOG_ADMIN_ACCESS",
+    "WEBLOG_ADMIN_FORGED",
+    "WEBLOG_LARGE_EXFIL"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-006",
+   "start": "2026-12-08T19:06:09+00:00",
+   "end": "2026-12-08T19:06:10+00:00",
+   "severity": "high",
+   "score": 379,
+   "stages": [
+    "initial-access",
+    "credential-access"
+   ],
+   "src_ips": [
+    "198.51.100.26"
+   ],
+   "n_events": 16,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:09+00:00",
+   "last_seen": "2026-12-08T19:06:10+00:00",
+   "rules": [
+    "WEBLOG_AUTH_BRUTE",
+    "WEBLOG_AUTH_SUCCESS_AFTER_FAIL"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-007",
+   "start": "2026-12-08T18:53:10+00:00",
+   "end": "2026-12-08T18:55:10+00:00",
+   "severity": "high",
+   "score": 374,
+   "stages": [
+    "initial-access",
+    "persistence"
+   ],
+   "src_ips": [
+    "203.0.113.66"
+   ],
+   "n_events": 4,
+   "repeats": 1,
+   "first_seen": "2026-12-08T18:53:10+00:00",
+   "last_seen": "2026-12-08T18:55:10+00:00",
+   "rules": [
+    "CT_IAM_PERSISTENCE",
+    "CT_UNTRUSTED_IP"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-008",
+   "start": "2026-12-08T19:06:10+00:00",
+   "end": "2026-12-08T19:06:10+00:00",
+   "severity": "high",
+   "score": 372,
+   "stages": [
+    "initial-access",
+    "exfiltration"
+   ],
+   "src_ips": [
+    "198.51.100.33"
+   ],
+   "n_events": 2,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:10+00:00",
+   "last_seen": "2026-12-08T19:06:10+00:00",
+   "rules": [
+    "WEBLOG_ADMIN_ACCESS",
+    "WEBLOG_LARGE_EXFIL"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-009",
+   "start": "2026-12-08T19:06:09+00:00",
+   "end": "2026-12-08T19:06:09+00:00",
+   "severity": "high",
+   "score": 371,
+   "stages": [
+    "initial-access",
+    "exfiltration"
+   ],
+   "src_ips": [
+    "198.51.100.28"
+   ],
+   "n_events": 1,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:09+00:00",
+   "last_seen": "2026-12-08T19:06:09+00:00",
+   "rules": [
+    "WEBLOG_LARGE_EXFIL",
+    "WEBLOG_SQLI"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-010",
+   "start": "2026-12-08T19:06:10+00:00",
+   "end": "2026-12-08T19:06:10+00:00",
+   "severity": "high",
+   "score": 371,
+   "stages": [
+    "discovery",
+    "collection"
+   ],
+   "src_ips": [
+    "198.51.100.44"
+   ],
+   "n_events": 1,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:10+00:00",
+   "last_seen": "2026-12-08T19:06:10+00:00",
+   "rules": [
+    "WEBLOG_BACKUP_LEAK",
+    "WEBLOG_SENSITIVE_FILE"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-011",
+   "start": "2026-12-08T19:06:09+00:00",
+   "end": "2026-12-08T19:06:09+00:00",
+   "severity": "high",
+   "score": 357,
+   "stages": [
+    "initial-access"
+   ],
+   "src_ips": [
+    "198.51.100.29"
+   ],
+   "n_events": 2,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:09+00:00",
+   "last_seen": "2026-12-08T19:06:09+00:00",
+   "rules": [
+    "WEBLOG_EXPLOIT_5XX",
+    "WEBLOG_XSS"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-012",
+   "start": "2026-12-08T19:06:10+00:00",
+   "end": "2026-12-08T19:06:10+00:00",
+   "severity": "high",
+   "score": 356,
+   "stages": [
+    "initial-access"
+   ],
+   "src_ips": [
+    "198.51.100.35"
+   ],
+   "n_events": 1,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:10+00:00",
+   "last_seen": "2026-12-08T19:06:10+00:00",
+   "rules": [
+    "WEBLOG_RFI",
+    "WEBLOG_SSRF"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-013",
+   "start": "2026-12-08T19:06:10+00:00",
+   "end": "2026-12-08T19:06:10+00:00",
+   "severity": "high",
+   "score": 356,
+   "stages": [
+    "initial-access"
+   ],
+   "src_ips": [
+    "198.51.100.37"
+   ],
+   "n_events": 1,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:10+00:00",
+   "last_seen": "2026-12-08T19:06:10+00:00",
+   "rules": [
+    "WEBLOG_OPEN_REDIRECT",
+    "WEBLOG_RFI"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-014",
+   "start": "2026-12-08T19:06:10+00:00",
+   "end": "2026-12-08T19:06:10+00:00",
+   "severity": "high",
+   "score": 346,
+   "stages": [
+    "collection"
+   ],
+   "src_ips": [
+    "198.51.100.39"
+   ],
+   "n_events": 1,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:10+00:00",
+   "last_seen": "2026-12-08T19:06:10+00:00",
+   "rules": [
+    "WEBLOG_BACKUP_LEAK"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-015",
+   "start": "2026-12-08T19:06:09+00:00",
+   "end": "2026-12-08T19:06:09+00:00",
+   "severity": "high",
+   "score": 298,
+   "stages": [
+    "initial-access"
+   ],
+   "src_ips": [
+    "198.51.100.24"
+   ],
+   "n_events": 3,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:09+00:00",
+   "last_seen": "2026-12-08T19:06:09+00:00",
+   "rules": [
+    "WEBLOG_TRAVERSAL"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-016",
+   "start": "2026-12-08T19:06:10+00:00",
+   "end": "2026-12-08T19:06:10+00:00",
+   "severity": "medium",
+   "score": 247,
+   "stages": [
+    "initial-access"
+   ],
+   "src_ips": [
+    "198.51.100.41"
+   ],
+   "n_events": 2,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:10+00:00",
+   "last_seen": "2026-12-08T19:06:10+00:00",
+   "rules": [
+    "WEBLOG_EXPLOIT_PROBE"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-017",
+   "start": "2026-12-08T19:06:10+00:00",
+   "end": "2026-12-08T19:06:10+00:00",
+   "severity": "medium",
+   "score": 246,
+   "stages": [
+    "discovery"
+   ],
+   "src_ips": [
+    "198.51.100.40"
+   ],
+   "n_events": 1,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:10+00:00",
+   "last_seen": "2026-12-08T19:06:10+00:00",
+   "rules": [
+    "WEBLOG_DIR_LISTING"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  },
+  {
+   "id": "INC-018",
+   "start": "2026-12-08T19:06:09+00:00",
+   "end": "2026-12-08T19:06:09+00:00",
+   "severity": "medium",
+   "score": 224,
+   "stages": [
+    "discovery"
+   ],
+   "src_ips": [
+    "198.51.100.50"
+   ],
+   "n_events": 19,
+   "repeats": 1,
+   "first_seen": "2026-12-08T19:06:09+00:00",
+   "last_seen": "2026-12-08T19:06:09+00:00",
+   "rules": [
+    "WEBLOG_ENUM_404",
+    "WEBLOG_SCANNER",
+    "WEBLOG_SENSITIVE_FILE"
+   ],
+   "ai_verdict": "attack",
+   "verdict": "attack",
+   "verdict_by": "claude"
+  }
+ ],
+ "triage": {
+  "incidents": [
+   {
+    "id": "INC-001",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.27이 업로드 기능으로 파일을 올린 뒤 업로드 폴더의 shell.phtml에 id, cat /etc/passwd 같은 명령을 넣어 호출했다. 3초 뒤 같은 IP가 web01 서버에 root로 SSH 비밀번호를 연달아 틀리다가 로그인에 성공했고, 이어 관리자 권한으로 'svc' 계정을 만들고 권한을 줬다. 웹 요청은 정상 응답을 받았지만 응답 내용이 없어 명령이 실제로 실행됐는지는 이 기록만으로 확인할 수 없다. 반면 SSH 로그인 성공과 계정 생성은 서버 기록에 남아 있어 침입과 뒷문 만들기가 분명하다.",
+    "evidence": [
+     "shopmall_access.log:78",
+     "shopmall_access.log:79",
+     "shopmall_access.log:80",
+     "shopmall_access.log:82",
+     "shopmall_auth.log:1",
+     "shopmall_auth.log:2",
+     "shopmall_auth.log:4",
+     "shopmall_auth.log:5",
+     "shopmall_auth.log:6",
+     "shopmall_auth.log:7",
+     "shopmall_auth.log:9",
+     "shopmall_auth.log:10"
+    ]
+   },
+   {
+    "id": "INC-002",
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "GuardDuty가 쇼핑몰 웹서버(i-0abc123def456)에 우리가 등록한 악성 IP 목록의 주소가 접근했다고 알렸다(심각도 8.0). 같은 시각대에 198.51.100.25가 .env, config.php, wp-config.php 같은 설정 파일을 찾았는데, 이 세 요청은 없음 응답을 받았다. 다만 /.git/config는 정상 응답을 받아 소스 관리 정보가 밖으로 드러났을 수 있다. 실제로 어떤 내용이 나갔는지는 확인이 필요하다.",
+    "evidence": [
+     "alert_guardduty.json:1",
+     "shopmall_access.log:42",
+     "shopmall_access.log:43",
+     "shopmall_access.log:44",
+     "shopmall_access.log:45"
+    ]
+   },
+   {
+    "id": "INC-003",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.23이 검색 페이지에 users 테이블의 아이디와 비밀번호를 빼내는 SQL 인젝션을 여러 번 넣었다. 3건은 서버 오류를 냈다. 탐지 코드는 정상 응답 1건의 크기가 평소(686바이트)보다 훨씬 커서(약 9만 바이트) '성공 의심'으로 판단했다. 회원 데이터가 나갔을 수 있다.",
+    "evidence": [
+     "shopmall_access.log:46",
+     "shopmall_access.log:47",
+     "shopmall_access.log:48",
+     "shopmall_access.log:49"
+    ]
+   },
+   {
+    "id": "INC-004",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.32는 먼저 브라우저 정보 칸에 PHP 실행 코드를 넣어 접속 기록 파일에 코드를 심었다. 이어 lang.php로 그 접속 기록 파일을 불러오면서 c=id 명령을 붙였다. 이는 기록 파일을 이용해 서버 명령을 실행하려는 전형적인 수법이다. 응답은 정상이었지만, 명령이 실제로 실행됐는지는 이 기록으로 알 수 없다.",
+    "evidence": [
+     "shopmall_access.log:57",
+     "shopmall_access.log:58"
+    ]
+   },
+   {
+    "id": "INC-005",
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "198.51.100.34가 이 IP의 로그인 기록 없이 곧바로 관리자 회원 목록 페이지를 열었고, 큰 응답을 받았다. 로그인 쿠키를 위조했거나 훔친 것으로 의심된다. 회원 정보가 나갔을 수 있다.",
+    "evidence": [
+     "shopmall_access.log:110"
+    ]
+   },
+   {
+    "id": "INC-006",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.26이 약 1초 사이에 로그인을 15번 넘게 실패한 뒤, 이동 응답(302)을 받아 로그인에 성공한 것으로 보인다. 비밀번호 무차별 대입으로 어떤 계정이 뚫렸을 수 있다.",
+    "evidence": [
+     "shopmall_access.log:59",
+     "shopmall_access.log:60",
+     "shopmall_access.log:62",
+     "shopmall_access.log:63",
+     "shopmall_access.log:64",
+     "shopmall_access.log:66",
+     "shopmall_access.log:67",
+     "shopmall_access.log:69",
+     "shopmall_access.log:70",
+     "shopmall_access.log:71",
+     "shopmall_access.log:73",
+     "shopmall_access.log:74"
+    ]
+   },
+   {
+    "id": "INC-007",
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "IAM 사용자 app의 장기 키(AKIABASEKEY)가 신뢰 목록 밖 IP 203.0.113.66에서 쓰였다. 흐름은 '내가 누구인지 확인 → 서버 목록 조회 → 방화벽 규칙 조회 → 다른 사용자 backup-svc에 새 접근 키 생성' 순서다. 탈취한 키로 정찰한 뒤 따로 쓸 키를 만들어 두는 전형적인 공격 흐름이다. 다만 계정 주인이 새 장소에서 작업했을 가능성은 이 기록만으로 완전히 배제할 수 없다.",
+    "evidence": [
+     "111122223333_pre.json:1",
+     "111122223333_pre.json:2",
+     "111122223333_pre.json:3",
+     "111122223333_pre.json:4"
+    ]
+   },
+   {
+    "id": "INC-008",
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "198.51.100.33이 관리자 로그인에 한 번에 성공한 뒤 곧바로 회원 목록 페이지를 열어 큰 응답을 받았다. 기본 관리자 계정으로 로그인한 것으로 의심된다. 관리자의 정상 접속일 수도 있지만, 같은 대역에서 같은 초에 몰린 다른 공격들과 시간과 브라우저 정보가 겹쳐 공격으로 본다.",
+    "evidence": [
+     "shopmall_access.log:76",
+     "shopmall_access.log:77"
+    ]
+   },
+   {
+    "id": "INC-009",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.28이 검색 페이지에 항상 참이 되는 SQL 인젝션 문장을 넣었다. 탐지 코드는 응답 크기가 평소의 백 배 이상이어서 '성공 의심'으로 판단했다. 데이터가 나갔을 수 있다.",
+    "evidence": [
+     "shopmall_access.log:50"
+    ]
+   },
+   {
+    "id": "INC-010",
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "198.51.100.44가 /.git/config를 요청해 정상 응답을 받았다. 소스 관리 설정 파일이 밖에서 열리는 상태로 보이며, 노출 여부와 그 내용을 확인해야 한다.",
+    "evidence": [
+     "shopmall_access.log:114"
+    ]
+   },
+   {
+    "id": "INC-011",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.29가 검색어에 방문자의 쿠키를 evil.example로 보내는 스크립트와 alert 스크립트를 넣었다. 1건은 서버 오류, 1건은 정상 응답을 받았다. 정상 응답만으로 스크립트가 실제로 동작했다고 볼 수는 없다.",
+    "evidence": [
+     "shopmall_access.log:51",
+     "shopmall_access.log:52"
+    ]
+   },
+   {
+    "id": "INC-012",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.35가 fetch.php를 이용해 서버 내부 주소(127.0.0.1:8081/internal/stats.php)를 대신 불러오게 했다. 정상 응답을 받았지만, 내부 정보가 실제로 나갔는지는 응답 내용이 없어 알 수 없다.",
+    "evidence": [
+     "shopmall_access.log:84"
+    ]
+   },
+   {
+    "id": "INC-013",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.37이 로그인 뒤 이동할 주소에 외부 사이트(evil.example)를 넣었고, 서버가 이동 응답을 줬다. 피싱에 쓰일 수 있는 외부 이동 허점을 시험한 것이다.",
+    "evidence": [
+     "shopmall_access.log:111"
+    ]
+   },
+   {
+    "id": "INC-014",
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "198.51.100.39가 /backup.sql을 요청해 정상 응답을 받았다. 데이터베이스 백업 파일이 밖에 노출돼 내려받혔을 수 있다.",
+    "evidence": [
+     "shopmall_access.log:113"
+    ]
+   },
+   {
+    "id": "INC-015",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.24가 상위 폴더로 거슬러 올라가 /etc/passwd를 읽으려 여러 변형을 시도했다. 모두 없음 응답을 받아 실패했다.",
+    "evidence": [
+     "shopmall_access.log:54",
+     "shopmall_access.log:55",
+     "shopmall_access.log:56"
+    ]
+   },
+   {
+    "id": "INC-016",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.41이 브라우저 정보 칸에 Log4Shell(같은 대역 198.51.100.99로 접속을 유도)과 Shellshock 공격 문자열을 넣었다. 정상 응답만으로 공격이 먹혔다고 볼 수 없으며, 성공 여부는 알 수 없다.",
+    "evidence": [
+     "shopmall_access.log:116",
+     "shopmall_access.log:117"
+    ]
+   },
+   {
+    "id": "INC-017",
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "198.51.100.40이 /uploads/ 폴더 목록을 열람했고, 목록이 밖에 공개돼 있었다. 같은 대역의 다른 IP가 같은 초에 이 폴더의 웹셸을 호출했으므로, 공격 준비를 위한 정찰로 본다. 폴더 공개 설정 자체도 고쳐야 한다.",
+    "evidence": [
+     "shopmall_access.log:115"
+    ]
+   },
+   {
+    "id": "INC-018",
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "198.51.100.50이 sqlmap 도구 이름을 단 채 .git, 백업 파일, 관리자 경로 등 19곳을 연달아 찔러 봤다. 모두 없음 응답을 받아 실패한 정찰이다.",
+    "evidence": [
+     "shopmall_access.log:24",
+     "shopmall_access.log:25",
+     "shopmall_access.log:27",
+     "shopmall_access.log:28",
+     "shopmall_access.log:30",
+     "shopmall_access.log:31",
+     "shopmall_access.log:33",
+     "shopmall_access.log:34",
+     "shopmall_access.log:36",
+     "shopmall_access.log:38",
+     "shopmall_access.log:39",
+     "shopmall_access.log:41"
+    ]
+   }
+  ],
+  "campaigns": [
+   {
+    "incident_ids": [
+     "INC-002",
+     "INC-018",
+     "INC-003",
+     "INC-009",
+     "INC-011",
+     "INC-015",
+     "INC-004",
+     "INC-006",
+     "INC-008",
+     "INC-001",
+     "INC-012",
+     "INC-005",
+     "INC-013",
+     "INC-014",
+     "INC-010",
+     "INC-017",
+     "INC-016"
+    ],
+    "summary": "198.51.100.x 대역에서 쇼핑몰 웹서버를 단 몇 초 사이에 집중 공격했다. 흐름은 정찰 → SQL 인젝션·파일 열람·로그인 대입 → 업로드 웹셸 실행 → SSH root 로그인 → 'svc' 계정 생성으로 이어진다. 회원 데이터 유출과 서버 장악이 의심된다.",
+    "link_reason": "모두 같은 198.51.100.x 대역이고, 19:06:09~19:06:42라는 짧은 시간에 연속으로 일어났다. sqlmap을 쓴 1건과 공격 문자열을 넣은 2건을 빼면 같은 브라우저 정보 문자열을 썼고, 같은 쇼핑몰 웹서버를 노렸다. INC-001은 같은 IP(198.51.100.27)가 웹셸 호출 직후 web01에 SSH로 들어가 웹 공격과 서버 침입이 직접 이어진다. 나머지는 IP가 서로 달라 대역과 시간으로만 묶은 것이다.",
+    "steps": [
+     {
+      "incident_id": "INC-002",
+      "time": "2026-12-08T18:57:10+00:00",
+      "what": "GuardDuty가 웹서버 i-0abc123def456에 악성 IP 다수가 접근한다고 경고했다.",
+      "evidence": [
+       "alert_guardduty.json:1"
+      ]
+     },
+     {
+      "incident_id": "INC-018",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "sqlmap 도구로 숨은 파일과 관리자 경로를 훑었고, 모두 실패했다.",
+      "evidence": [
+       "shopmall_access.log:24",
+       "shopmall_access.log:27",
+       "shopmall_access.log:41"
+      ]
+     },
+     {
+      "incident_id": "INC-002",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "설정 파일을 찾았고, /.git/config는 정상 응답을 받았다.",
+      "evidence": [
+       "shopmall_access.log:42",
+       "shopmall_access.log:45"
+      ]
+     },
+     {
+      "incident_id": "INC-003",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "검색 페이지에 SQL 인젝션을 넣었고, 큰 응답이 나와 성공이 의심된다.",
+      "evidence": [
+       "shopmall_access.log:46",
+       "shopmall_access.log:47"
+      ]
+     },
+     {
+      "incident_id": "INC-009",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "다른 IP에서도 SQL 인젝션을 넣었고, 성공이 의심된다.",
+      "evidence": [
+       "shopmall_access.log:50"
+      ]
+     },
+     {
+      "incident_id": "INC-011",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "쿠키를 빼내는 스크립트 삽입(XSS)을 시도했다.",
+      "evidence": [
+       "shopmall_access.log:51",
+       "shopmall_access.log:52"
+      ]
+     },
+     {
+      "incident_id": "INC-015",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "/etc/passwd 경로 조작을 시도했고, 실패했다.",
+      "evidence": [
+       "shopmall_access.log:54"
+      ]
+     },
+     {
+      "incident_id": "INC-004",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "접속 기록에 PHP 코드를 심은 뒤 그 기록 파일을 불러와 명령 실행을 시도했다.",
+      "evidence": [
+       "shopmall_access.log:57",
+       "shopmall_access.log:58"
+      ]
+     },
+     {
+      "incident_id": "INC-006",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "웹 로그인 무차별 대입 끝에 로그인에 성공한 것으로 보인다.",
+      "evidence": [
+       "shopmall_access.log:73",
+       "shopmall_access.log:74"
+      ]
+     },
+     {
+      "incident_id": "INC-008",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "관리자로 로그인해 회원 목록을 열었다.",
+      "evidence": [
+       "shopmall_access.log:76",
+       "shopmall_access.log:77"
+      ]
+     },
+     {
+      "incident_id": "INC-001",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "파일을 업로드한 뒤 shell.phtml로 id, cat /etc/passwd 명령을 보냈다.",
+      "evidence": [
+       "shopmall_access.log:79",
+       "shopmall_access.log:80",
+       "shopmall_access.log:82"
+      ]
+     },
+     {
+      "incident_id": "INC-012",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "서버가 내부 주소를 대신 불러오게 했다.",
+      "evidence": [
+       "shopmall_access.log:84"
+      ]
+     },
+     {
+      "incident_id": "INC-005",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "로그인 없이 관리자 회원 목록을 열었다.",
+      "evidence": [
+       "shopmall_access.log:110"
+      ]
+     },
+     {
+      "incident_id": "INC-013",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "외부 사이트로 보내는 이동 허점을 시험했다.",
+      "evidence": [
+       "shopmall_access.log:111"
+      ]
+     },
+     {
+      "incident_id": "INC-014",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "/backup.sql 백업 파일이 정상 응답으로 나갔다.",
+      "evidence": [
+       "shopmall_access.log:113"
+      ]
+     },
+     {
+      "incident_id": "INC-010",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "/.git/config를 다시 열람했다.",
+      "evidence": [
+       "shopmall_access.log:114"
+      ]
+     },
+     {
+      "incident_id": "INC-017",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "업로드 폴더 목록을 열람했다.",
+      "evidence": [
+       "shopmall_access.log:115"
+      ]
+     },
+     {
+      "incident_id": "INC-016",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "Log4Shell·Shellshock 공격 문자열을 넣었다.",
+      "evidence": [
+       "shopmall_access.log:116",
+       "shopmall_access.log:117"
+      ]
+     },
+     {
+      "incident_id": "INC-001",
+      "time": "2026-12-08T19:06:37+00:00",
+      "what": "SSH root 비밀번호를 연속으로 틀린 끝에 로그인에 성공했다.",
+      "evidence": [
+       "shopmall_auth.log:1",
+       "shopmall_auth.log:7",
+       "shopmall_auth.log:9"
+      ]
+     },
+     {
+      "incident_id": "INC-001",
+      "time": "2026-12-08T19:06:42+00:00",
+      "what": "관리자 권한으로 'svc' 계정을 만들고 권한을 줬다(뒷문 확보).",
+      "evidence": [
+       "shopmall_auth.log:10"
+      ]
+     }
+    ]
+   },
+   {
+    "incident_ids": [
+     "INC-007"
+    ],
+    "summary": "IAM 사용자 app의 장기 키 AKIABASEKEY가 낯선 IP에서 쓰였다. 서버와 방화벽 규칙을 조회한 뒤 backup-svc 사용자에게 새 접근 키를 만들어 계속 쓸 수단을 확보했다.",
+    "link_reason": "같은 키(AKIABASEKEY)와 같은 IP(203.0.113.66)로 18:53~18:55 사이에 연속 호출했다. 웹 공격 대역과는 IP와 시간이 달라, 웹 공격과의 연결은 이 기록으로 확인되지 않는다.",
+    "steps": [
+     {
+      "incident_id": "INC-007",
+      "time": "2026-12-08T18:53:10+00:00",
+      "what": "키가 누구의 것인지 확인했다.",
+      "evidence": [
+       "111122223333_pre.json:1"
+      ]
+     },
+     {
+      "incident_id": "INC-007",
+      "time": "2026-12-08T18:54:10+00:00",
+      "what": "서버 목록과 방화벽 규칙을 조회했다(정찰).",
+      "evidence": [
+       "111122223333_pre.json:2",
+       "111122223333_pre.json:3"
+      ]
+     },
+     {
+      "incident_id": "INC-007",
+      "time": "2026-12-08T18:55:10+00:00",
+      "what": "backup-svc 사용자에게 새 접근 키를 만들었다.",
+      "evidence": [
+       "111122223333_pre.json:4"
+      ]
+     }
+    ]
+   }
+  ],
+  "cannot_tell": [
+   "AKIABASEKEY 키가 어떻게 유출됐는지는 이 기록에 나오지 않는다.",
+   "backup-svc에 새로 만들어진 키가 이후 어디서 무엇에 쓰였는지는, AWS 작업 기록이 18:55:10에서 끝나 보이지 않는다.",
+   "AKIABASEKEY가 18:55:10 이후에도 쓰였는지는 AWS 작업 기록이 거기서 끝나 알 수 없다.",
+   "웹서버의 역할(ec2-app-role) 임시 키가 공격자에게 쓰였는지는, 이 역할의 AWS 호출 기록이 입력에 없어 알 수 없다.",
+   "S3 같은 저장소에서 파일을 읽거나 내려받았는지는, AWS 기록에 파일 단위 접근이 한 건도 없어(기록 설정이 꺼졌을 수 있음) 판단할 수 없다.",
+   "웹 공격으로 회원 데이터·백업·소스가 실제로 얼마나 나갔는지는, 응답 내용이 기록되지 않고 네트워크 흐름·웹방화벽·로드밸런서 기록이 없어 알 수 없다.",
+   "웹셸 명령(id, cat /etc/passwd)과 로그 파일을 이용한 명령이 실제로 실행됐는지는 응답 내용이 없어 알 수 없다.",
+   "shell.phtml이 언제 어떻게 업로드됐는지와 업로드 폴더에 다른 파일이 있는지는 이 기록에 없다.",
+   "'svc' 계정을 만든 뒤 서버에서 무엇을 했는지는, 서버 기록이 19:06:42에서 끝나 보이지 않는다.",
+   "GuardDuty가 말한 악성 IP가 정확히 어떤 주소이고 웹 공격 대역과 같은지는 이 경고 내용에 나오지 않는다.",
+   "198.51.100.x의 여러 IP가 정말 한 공격자인지, 여러 공격자인지는 대역과 시간만으로 확정할 수 없다.",
+   "AWS 키 탈취(INC-007)와 웹서버 공격이 같은 공격자의 일인지는 이 기록으로 이어지지 않는다.",
+   "관리자 로그인(INC-008)과 웹 로그인 성공(INC-006)에 쓰인 계정이 무엇인지는 기록에 없다."
+  ],
+  "next_checks": [
+   {
+    "about": "backup-svc에 새로 만들어진 키가 이후 어디서 무엇에 쓰였는지는, AWS 작업 기록이 18:55:10에서 끝나 보이지 않는다.",
+    "command": "aws iam list-access-keys --user-name backup-svc",
+    "purpose": "2026-12-08 18:55쯤 만들어진 키가 있고 아직 활성 상태인지 본다."
+   },
+   {
+    "about": "backup-svc에 새로 만들어진 키가 이후 어디서 무엇에 쓰였는지는, AWS 작업 기록이 18:55:10에서 끝나 보이지 않는다.",
+    "command": "aws cloudtrail lookup-events --lookup-attributes AttributeKey=Username,AttributeValue=backup-svc --start-time 2026-12-08T18:55:00Z",
+    "purpose": "18:55 이후 backup-svc 이름으로 어떤 호출이 어느 IP에서 있었는지 본다."
+   },
+   {
+    "about": "AKIABASEKEY가 18:55:10 이후에도 쓰였는지는 AWS 작업 기록이 거기서 끝나 알 수 없다.",
+    "command": "aws cloudtrail lookup-events --lookup-attributes AttributeKey=AccessKeyId,AttributeValue=AKIABASEKEY --start-time 2026-12-08T18:55:10Z",
+    "purpose": "18:55:10 이후 이 키로 한 호출과 출발 IP가 있는지 본다."
+   },
+   {
+    "about": "웹서버의 역할(ec2-app-role) 임시 키가 공격자에게 쓰였는지는, 이 역할의 AWS 호출 기록이 입력에 없어 알 수 없다.",
+    "command": "aws cloudtrail lookup-events --lookup-attributes AttributeKey=Username,AttributeValue=i-0abc123def456 --start-time 2026-12-08T18:50:00Z",
+    "purpose": "웹서버 역할 세션의 호출 중 웹서버가 아닌 IP에서 온 것이나 평소와 다른 호출이 있는지 본다."
+   },
+   {
+    "about": "S3 같은 저장소에서 파일을 읽거나 내려받았는지는, AWS 기록에 파일 단위 접근이 한 건도 없어(기록 설정이 꺼졌을 수 있음) 판단할 수 없다.",
+    "command": "aws cloudtrail describe-trails",
+    "purpose": "기록 설정에 저장소 파일 단위 접근 기록(데이터 이벤트)이 켜져 있는지 본다."
+   }
+  ],
+  "validation": {
+   "unknown_ids": [],
+   "evidence_total": 104,
+   "evidence_invalid": 0,
+   "evidence_invalid_detail": [],
+   "evidence_invalid_not_in_input": 0,
+   "evidence_invalid_other_incident": 0,
+   "incidents_without_verdict": [],
+   "next_checks": {
+    "total": 5,
+    "kept": 5,
+    "dropped": [],
+    "over_limit": 0
+   },
+   "passed": true
+  },
+  "meta": {
+   "model": "claude-opus-5-5",
+   "usage": {
+    "input_tokens": 25472,
+    "output_tokens": 12745,
+    "served_by": "claude-opus-5-5"
+   },
+   "seconds": 113.6,
+   "payload_chars": 41809,
+   "kept_rule_verdict": []
+  },
+  "guard": {
+   "restored": [],
+   "contested": [],
+   "injection": []
+  }
+ },
+ "rule_triage": {
+  "mode": "rules",
+  "incidents": [
+   {
+    "id": "INC-001",
+    "evidence": [
+     "shopmall_access.log:82",
+     "shopmall_access.log:80",
+     "shopmall_access.log:81",
+     "shopmall_access.log:78",
+     "shopmall_access.log:79",
+     "shopmall_auth.log:1"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "경로 조작·파일 열람(../, 민감 파일) 시도, 웹셸로 보이는 경로에 접근, 업로드 폴더의 스크립트 실행. 결과: 성공 6건, 실패·차단 9건."
+   },
+   {
+    "id": "INC-002",
+    "evidence": [
+     "alert_guardduty.json:1",
+     "shopmall_access.log:45",
+     "shopmall_access.log:42",
+     "shopmall_access.log:43",
+     "shopmall_access.log:44"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "GuardDuty: 서버(EC2): 알려진 악성 IP에서 호출 (우리가 등록한 위협 목록), 백업·덤프·소스(.git 등) 파일이 외부에 노출됨, 설정·비밀 파일 접근 시도(.env 등). 결과: 성공 1건, 실패·차단 3건."
+   },
+   {
+    "id": "INC-003",
+    "evidence": [
+     "shopmall_access.log:46",
+     "shopmall_access.log:47",
+     "shopmall_access.log:48",
+     "shopmall_access.log:49"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "웹 요청에 SQL 인젝션 패턴, 공격 요청에 서버 오류(500) 응답 — 취약점 반응, 공격 요청 뒤 비정상적으로 큰 응답(데이터 유출 의심). 결과: 성공 1건, 실패·차단 3건."
+   },
+   {
+    "id": "INC-004",
+    "evidence": [
+     "shopmall_access.log:58",
+     "shopmall_access.log:57"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "경로 조작·파일 열람(../, 민감 파일) 시도, 웹셸로 보이는 경로에 접근, 요청 헤더(User-Agent 등)에 실행 코드 삽입(로그 포이즈닝 준비). 결과: 성공 1건, 통과 1건."
+   },
+   {
+    "id": "INC-005",
+    "evidence": [
+     "shopmall_access.log:110"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "로그인 없이 관리자 영역 접근(쿠키 위조 의심), 관리자 영역 접근 성공(기본 계정 로그인 의심), 공격 요청 뒤 비정상적으로 큰 응답(데이터 유출 의심). 결과: 성공 1건."
+   },
+   {
+    "id": "INC-006",
+    "evidence": [
+     "shopmall_access.log:59",
+     "shopmall_access.log:60",
+     "shopmall_access.log:61",
+     "shopmall_access.log:62",
+     "shopmall_access.log:63",
+     "shopmall_access.log:64"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "로그인 연속 실패 뒤 성공, 웹 로그인 무차별 대입. 결과: 성공 1건, 실패·차단 15건."
+   },
+   {
+    "id": "INC-007",
+    "evidence": [
+     "111122223333_pre.json:1",
+     "111122223333_pre.json:2",
+     "111122223333_pre.json:3",
+     "111122223333_pre.json:4"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "신뢰 목록 밖 IP에서 자격증명 사용, IAM 사용자·키·권한·DB 관리자 비밀번호 생성/변경. 결과: 성공 4건."
+   },
+   {
+    "id": "INC-008",
+    "evidence": [
+     "shopmall_access.log:76",
+     "shopmall_access.log:77"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "관리자 영역 접근 성공(기본 계정 로그인 의심), 공격 요청 뒤 비정상적으로 큰 응답(데이터 유출 의심). 결과: 성공 2건."
+   },
+   {
+    "id": "INC-009",
+    "evidence": [
+     "shopmall_access.log:50"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "웹 요청에 SQL 인젝션 패턴, 공격 요청 뒤 비정상적으로 큰 응답(데이터 유출 의심). 결과: 성공 1건."
+   },
+   {
+    "id": "INC-010",
+    "evidence": [
+     "shopmall_access.log:114"
+    ],
+    "verdict": "attack",
+    "confidence": "high",
+    "reason": "백업·덤프·소스(.git 등) 파일이 외부에 노출됨, 설정·비밀 파일 접근 시도(.env 등). 결과: 성공 1건."
+   },
+   {
+    "id": "INC-011",
+    "evidence": [
+     "shopmall_access.log:51",
+     "shopmall_access.log:52"
+    ],
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "공격 요청에 서버 오류(500) 응답 — 취약점 반응, 교차 사이트 스크립트(XSS) 시도. 결과: 통과 1건, 실패·차단 1건. 연결 허용·요청 통과는 있지만 공격이 성공한 근거는 아직 없습니다."
+   },
+   {
+    "id": "INC-012",
+    "evidence": [
+     "shopmall_access.log:84"
+    ],
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "원격 파일 포함(RFI) 시도, 서버를 이용해 내부 주소를 요청(SSRF). 결과: 통과 1건. 연결 허용·요청 통과는 있지만 공격이 성공한 근거는 아직 없습니다."
+   },
+   {
+    "id": "INC-013",
+    "evidence": [
+     "shopmall_access.log:111"
+    ],
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "원격 파일 포함(RFI) 시도, 열린 리다이렉트(외부 사이트로 보내기) 시도. 결과: 통과 1건. 연결 허용·요청 통과는 있지만 공격이 성공한 근거는 아직 없습니다."
+   },
+   {
+    "id": "INC-014",
+    "evidence": [
+     "shopmall_access.log:113"
+    ],
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "백업·덤프·소스(.git 등) 파일이 외부에 노출됨. 결과: 성공 1건."
+   },
+   {
+    "id": "INC-015",
+    "evidence": [
+     "shopmall_access.log:54",
+     "shopmall_access.log:55",
+     "shopmall_access.log:56"
+    ],
+    "verdict": "attack",
+    "confidence": "low",
+    "reason": "경로 조작·파일 열람(../, 민감 파일) 시도. 보이는 시도 3건은 모두 막히거나 실패했습니다. 공격 시도이지만 급하지 않을 수 있습니다."
+   },
+   {
+    "id": "INC-016",
+    "evidence": [
+     "shopmall_access.log:116",
+     "shopmall_access.log:117"
+    ],
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "알려진 취약점 공격 문자열·CVE 경로 시도 — Log4Shell·Shellshock 등. 결과: 통과 2건. 연결 허용·요청 통과는 있지만 공격이 성공한 근거는 아직 없습니다."
+   },
+   {
+    "id": "INC-017",
+    "evidence": [
+     "shopmall_access.log:115"
+    ],
+    "verdict": "attack",
+    "confidence": "medium",
+    "reason": "업로드 폴더 목록이 외부에 공개됨. 결과: 통과 1건. 연결 허용·요청 통과는 있지만 공격이 성공한 근거는 아직 없습니다."
+   },
+   {
+    "id": "INC-018",
+    "evidence": [
+     "shopmall_access.log:27",
+     "shopmall_access.log:23",
+     "shopmall_access.log:24",
+     "shopmall_access.log:25",
+     "shopmall_access.log:26",
+     "shopmall_access.log:28"
+    ],
+    "verdict": "attack",
+    "confidence": "low",
+    "reason": "설정·비밀 파일 접근 시도(.env 등), 취약점 스캐너·자동 도구 탐지, 존재하지 않는 경로 연속 탐색(열거). 보이는 시도 19건은 모두 막히거나 실패했습니다. 공격 시도이지만 급하지 않을 수 있습니다."
+   }
+  ],
+  "campaigns": [
+   {
+    "incident_ids": [
+     "INC-001",
+     "INC-004",
+     "INC-015"
+    ],
+    "link_reason": "같은 /24 대역·같은 수법, 2시간 안(추정)",
+    "summary": "공격 의심 사건 3개 (INC-001, INC-004, INC-015)"
+   },
+   {
+    "incident_ids": [
+     "INC-002",
+     "INC-010",
+     "INC-014",
+     "INC-018"
+    ],
+    "link_reason": "같은 /24 대역·같은 수법, 2시간 안(추정)",
+    "summary": "공격 의심 사건 4개 (INC-002, INC-010, INC-014, INC-018)"
+   },
+   {
+    "incident_ids": [
+     "INC-003",
+     "INC-005",
+     "INC-008",
+     "INC-009",
+     "INC-011"
+    ],
+    "link_reason": "같은 /24 대역·같은 수법, 2시간 안(추정)",
+    "summary": "공격 의심 사건 5개 (INC-003, INC-005, INC-008, INC-009, INC-011)"
+   },
+   {
+    "incident_ids": [
+     "INC-006"
+    ],
+    "link_reason": "사건 하나",
+    "summary": "공격 의심 사건 1개"
+   },
+   {
+    "incident_ids": [
+     "INC-007"
+    ],
+    "link_reason": "사건 하나",
+    "summary": "공격 의심 사건 1개"
+   },
+   {
+    "incident_ids": [
+     "INC-012",
+     "INC-013"
+    ],
+    "link_reason": "같은 /24 대역·같은 수법, 2시간 안(추정)",
+    "summary": "공격 의심 사건 2개 (INC-012, INC-013)"
+   },
+   {
+    "incident_ids": [
+     "INC-016"
+    ],
+    "link_reason": "사건 하나",
+    "summary": "공격 의심 사건 1개"
+   },
+   {
+    "incident_ids": [
+     "INC-017"
+    ],
+    "link_reason": "사건 하나",
+    "summary": "공격 의심 사건 1개"
+   }
+  ],
+  "cannot_tell": [
+   "VPC Flow 로그가 없어 어느 IP가 서버에 접속했고 데이터가 밖으로 나갔는지 알 수 없습니다.",
+   "WAF 로그가 없어 웹 공격 요청이 막혔는지는 웹서버 로그로 일부만 볼 수 있습니다.",
+   "ALB 로그가 없어 웹 요청이 어떤 응답을 받았는지는 웹서버 로그로 일부만 볼 수 있습니다.",
+   "INC-001의 활동이 로그가 끝나는 무렵(12-08 19:06 UTC(한국 04:06))까지 이어집니다. 그 뒤에도 계속됐는지는 알 수 없습니다.",
+   "INC-002의 활동이 로그가 끝나는 무렵(12-08 19:06 UTC(한국 04:06))까지 이어집니다. 그 뒤에도 계속됐는지는 알 수 없습니다.",
+   "INC-003의 활동이 로그가 끝나는 무렵(12-08 19:06 UTC(한국 04:06))까지 이어집니다. 그 뒤에도 계속됐는지는 알 수 없습니다.",
+   "CloudTrail에 S3 파일 읽기·쓰기 기록이 0건입니다. S3 데이터 이벤트를 켜지 않았을 수 있어, 훔친 키로 데이터를 읽거나 가져갔는지는 확인도 부정도 할 수 없습니다.",
+   "의심 키 AKIABASE…는 12-08 18:53 UTC(한국 03:53)부터 12-08 18:55 UTC(한국 03:55)까지 모두 4건 쓰였습니다(주로 sts:GetCallerIdentity 1건, ec2:DescribeInstances 1건, ec2:DescribeSecurityGroups 1건). 사건에 들어가지 않은 호출도 확인하세요."
+  ],
+  "coverage": {
+   "sources": {
+    "cloudtrail": {
+     "n_events": 4,
+     "first": "2026-12-08T18:53:10+00:00",
+     "last": "2026-12-08T18:55:10+00:00"
+    },
+    "guardduty": {
+     "n_events": 1,
+     "first": "2026-12-08T18:57:10+00:00",
+     "last": "2026-12-08T18:57:10+00:00"
+    },
+    "sshauth": {
+     "n_events": 10,
+     "first": "2026-12-08T19:06:13+00:00",
+     "last": "2026-12-08T19:06:42+00:00"
+    },
+    "weblog": {
+     "n_events": 118,
+     "first": "2026-12-08T19:06:09+00:00",
+     "last": "2026-12-08T19:06:10+00:00"
+    }
+   },
+   "missing_sources": [
+    "vpcflow",
+    "waf",
+    "alb"
+   ],
+   "cloudtrail_s3_object_calls": 0,
+   "suspected_keys": [
+    {
+     "access_key": "AKIABASEKEY",
+     "n_calls": 4,
+     "first": "2026-12-08T18:53:10+00:00",
+     "last": "2026-12-08T18:55:10+00:00",
+     "src_ips": [
+      "203.0.113.66"
+     ],
+     "calls": [
+      {
+       "action": "sts:GetCallerIdentity",
+       "outcome": "success",
+       "n": 1
+      },
+      {
+       "action": "ec2:DescribeInstances",
+       "outcome": "success",
+       "n": 1
+      },
+      {
+       "action": "ec2:DescribeSecurityGroups",
+       "outcome": "success",
+       "n": 1
+      },
+      {
+       "action": "iam:CreateAccessKey",
+       "outcome": "success",
+       "n": 1
+      }
+     ]
+    }
+   ]
+  },
+  "validation": {
+   "passed": true,
+   "note": "규칙 판정은 입력 ref만 씁니다"
+  },
+  "meta": {
+   "model": "rules",
+   "usage": {}
+  }
+ },
+ "n_known": 0,
+ "explain_mode": {
+  "report": "claude",
+  "models": [
+   "claude-haiku-5-5"
+  ],
+  "triage": "claude",
+  "triage_model": "claude-opus-5-5",
+  "ai_errors": []
+ },
+ "results": [
+  {
+   "incident": {
+    "start": "2026-12-08T19:06:10+00:00",
+    "end": "2026-12-08T19:06:42+00:00",
+    "severity": "high",
+    "score": 434,
+    "stages": [
+     "initial-access",
+     "credential-access",
+     "persistence"
+    ],
+    "src_ips": [
+     "198.51.100.27"
+    ],
+    "instances": [],
+    "actors": [
+     "root"
+    ],
+    "sources": [
+     "sshauth",
+     "weblog"
+    ],
+    "n_events": 15,
+    "n_known": 0,
+    "known_labels": [],
+    "findings": [
+     {
+      "rule": "WEBLOG_TRAVERSAL",
+      "technique": "T1190",
+      "stage": "initial-access",
+      "title": "경로 조작·파일 열람(../, 민감 파일) 시도",
+      "severity": "high",
+      "detail": "1건(성공 1, 실패·거부 0)",
+      "key": "198.51.100.27",
+      "first": "2026-12-08T19:06:10+00:00",
+      "last": "2026-12-08T19:06:10+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_access.log:82"
+      ]
+     },
+     {
+      "rule": "WEBLOG_WEBSHELL_ACCESS",
+      "technique": "T1505.003",
+      "stage": "persistence",
+      "title": "웹셸로 보이는 경로에 접근",
+      "severity": "high",
+      "detail": "3건(성공 3, 실패·거부 0)",
+      "key": "198.51.100.27",
+      "first": "2026-12-08T19:06:10+00:00",
+      "last": "2026-12-08T19:06:10+00:00",
+      "n_events": 3,
+      "evidence": [
+       "shopmall_access.log:80",
+       "shopmall_access.log:81",
+       "shopmall_access.log:82"
+      ]
+     },
+     {
+      "rule": "WEBLOG_UPLOAD_EXEC",
+      "technique": "T1505.003",
+      "stage": "persistence",
+      "title": "업로드 폴더의 스크립트 실행",
+      "severity": "high",
+      "detail": "5건(성공 4, 실패·거부 1)",
+      "key": "198.51.100.27",
+      "first": "2026-12-08T19:06:10+00:00",
+      "last": "2026-12-08T19:06:10+00:00",
+      "n_events": 5,
+      "evidence": [
+       "shopmall_access.log:78",
+       "shopmall_access.log:79",
+       "shopmall_access.log:80",
+       "shopmall_access.log:81",
+       "shopmall_access.log:82"
+      ]
+     },
+     {
+      "rule": "SSH_SUCCESS_AFTER_FAIL",
+      "technique": "T1078",
+      "stage": "initial-access",
+      "title": "연속 실패 뒤 SSH 로그인 성공",
+      "severity": "high",
+      "detail": "직전 30분 실패 8건 뒤 'root' 성공",
+      "key": "198.51.100.27",
+      "first": "2026-12-08T19:06:13+00:00",
+      "last": "2026-12-08T19:06:37+00:00",
+      "n_events": 9,
+      "evidence": [
+       "shopmall_auth.log:1",
+       "shopmall_auth.log:2",
+       "shopmall_auth.log:3",
+       "shopmall_auth.log:4",
+       "shopmall_auth.log:5",
+       "shopmall_auth.log:6",
+       "shopmall_auth.log:7",
+       "shopmall_auth.log:8",
+       "shopmall_auth.log:9"
+      ]
+     },
+     {
+      "rule": "SSH_BRUTE_FORCE",
+      "technique": "T1110",
+      "stage": "credential-access",
+      "title": "SSH 비밀번호 연속 실패(무차별 대입)",
+      "severity": "medium",
+      "detail": "10분 안에 실패 8건",
+      "key": "198.51.100.27",
+      "first": "2026-12-08T19:06:13+00:00",
+      "last": "2026-12-08T19:06:34+00:00",
+      "n_events": 8,
+      "evidence": [
+       "shopmall_auth.log:1",
+       "shopmall_auth.log:2",
+       "shopmall_auth.log:3",
+       "shopmall_auth.log:4",
+       "shopmall_auth.log:5",
+       "shopmall_auth.log:6",
+       "shopmall_auth.log:7",
+       "shopmall_auth.log:8"
+      ]
+     },
+     {
+      "rule": "HOST_ACCOUNT_CREATED",
+      "technique": "T1136.001",
+      "stage": "persistence",
+      "title": "서버에 새 계정 생성·관리자 그룹 추가",
+      "severity": "medium",
+      "detail": "'svc' 계정 생성·권한 부여 1건(실행: root)",
+      "key": "svc",
+      "first": "2026-12-08T19:06:42+00:00",
+      "last": "2026-12-08T19:06:42+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_auth.log:10"
+      ]
+     }
+    ],
+    "events": [
+     {
+      "ref": "shopmall_access.log:82",
+      "ts": "2026-12-08T19:06:10+00:00",
+      "source": "weblog",
+      "action": "GET /uploads/shell.phtml?cmd=cat+%2fetc%2fpasswd",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "WEBLOG_TRAVERSAL",
+       "WEBLOG_WEBSHELL_ACCESS",
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 200
+     },
+     {
+      "ref": "shopmall_access.log:80",
+      "ts": "2026-12-08T19:06:10+00:00",
+      "source": "weblog",
+      "action": "GET /uploads/shell.phtml?cmd=id",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "WEBLOG_WEBSHELL_ACCESS",
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 200
+     },
+     {
+      "ref": "shopmall_access.log:81",
+      "ts": "2026-12-08T19:06:10+00:00",
+      "source": "weblog",
+      "action": "GET /uploads/shell.phtml?cmd=uname+-a",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "WEBLOG_WEBSHELL_ACCESS",
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 200
+     },
+     {
+      "ref": "shopmall_access.log:78",
+      "ts": "2026-12-08T19:06:10+00:00",
+      "source": "weblog",
+      "action": "POST /upload.php",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 400
+     },
+     {
+      "ref": "shopmall_access.log:79",
+      "ts": "2026-12-08T19:06:10+00:00",
+      "source": "weblog",
+      "action": "POST /upload.php",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "WEBLOG_UPLOAD_EXEC"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 200
+     },
+     {
+      "ref": "shopmall_auth.log:1",
+      "ts": "2026-12-08T19:06:13+00:00",
+      "source": "sshauth",
+      "action": "ssh_login",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "SSH_BRUTE_FORCE",
+       "SSH_SUCCESS_AFTER_FAIL"
+      ],
+      "dst_port": 22,
+      "actor": "root",
+      "host": "web01"
+     },
+     {
+      "ref": "shopmall_auth.log:2",
+      "ts": "2026-12-08T19:06:16+00:00",
+      "source": "sshauth",
+      "action": "ssh_login",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "SSH_BRUTE_FORCE",
+       "SSH_SUCCESS_AFTER_FAIL"
+      ],
+      "dst_port": 22,
+      "actor": "root",
+      "host": "web01"
+     },
+     {
+      "ref": "shopmall_auth.log:3",
+      "ts": "2026-12-08T19:06:19+00:00",
+      "source": "sshauth",
+      "action": "ssh_login",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "SSH_BRUTE_FORCE",
+       "SSH_SUCCESS_AFTER_FAIL"
+      ],
+      "dst_port": 22,
+      "actor": "root",
+      "host": "web01"
+     },
+     {
+      "ref": "shopmall_auth.log:4",
+      "ts": "2026-12-08T19:06:22+00:00",
+      "source": "sshauth",
+      "action": "ssh_login",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "SSH_BRUTE_FORCE",
+       "SSH_SUCCESS_AFTER_FAIL"
+      ],
+      "dst_port": 22,
+      "actor": "root",
+      "host": "web01"
+     },
+     {
+      "ref": "shopmall_auth.log:5",
+      "ts": "2026-12-08T19:06:25+00:00",
+      "source": "sshauth",
+      "action": "ssh_login",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "SSH_BRUTE_FORCE",
+       "SSH_SUCCESS_AFTER_FAIL"
+      ],
+      "dst_port": 22,
+      "actor": "root",
+      "host": "web01"
+     },
+     {
+      "ref": "shopmall_auth.log:6",
+      "ts": "2026-12-08T19:06:28+00:00",
+      "source": "sshauth",
+      "action": "ssh_login",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "SSH_BRUTE_FORCE",
+       "SSH_SUCCESS_AFTER_FAIL"
+      ],
+      "dst_port": 22,
+      "actor": "root",
+      "host": "web01"
+     },
+     {
+      "ref": "shopmall_auth.log:7",
+      "ts": "2026-12-08T19:06:31+00:00",
+      "source": "sshauth",
+      "action": "ssh_login",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "SSH_BRUTE_FORCE",
+       "SSH_SUCCESS_AFTER_FAIL"
+      ],
+      "dst_port": 22,
+      "actor": "root",
+      "host": "web01"
+     },
+     {
+      "ref": "shopmall_auth.log:8",
+      "ts": "2026-12-08T19:06:34+00:00",
+      "source": "sshauth",
+      "action": "ssh_login",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "SSH_BRUTE_FORCE",
+       "SSH_SUCCESS_AFTER_FAIL"
+      ],
+      "dst_port": 22,
+      "actor": "root",
+      "host": "web01"
+     },
+     {
+      "ref": "shopmall_auth.log:9",
+      "ts": "2026-12-08T19:06:37+00:00",
+      "source": "sshauth",
+      "action": "ssh_login",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "SSH_SUCCESS_AFTER_FAIL"
+      ],
+      "dst_port": 22,
+      "actor": "root",
+      "host": "web01"
+     },
+     {
+      "ref": "shopmall_auth.log:10",
+      "ts": "2026-12-08T19:06:42+00:00",
+      "source": "sshauth",
+      "action": "sudo",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.27",
+      "rules": [
+       "HOST_ACCOUNT_CREATED"
+      ],
+      "actor": "root",
+      "host": "web01"
+     }
+    ],
+    "omitted_events": 0,
+    "context": {
+     "n_events": 0,
+     "top_actions": [],
+     "sources": {}
+    },
+    "id": "INC-001",
+    "repeats": 1,
+    "first_seen": "2026-12-08T19:06:10+00:00",
+    "last_seen": "2026-12-08T19:06:42+00:00",
+    "repeat_ids": [],
+    "verdict": "attack",
+    "verdict_by": "claude",
+    "ai_verdict": "attack"
+   },
+   "checks": [
+    {
+     "id": "SG_ADMIN_PORT_OPEN",
+     "target": "security_group",
+     "resource": "sg-0web000000000001",
+     "severity": "high",
+     "title": "보안그룹 web-sg이 22번 포트를 0.0.0.0/0에 허용",
+     "why": "외부 누구나 관리 포트에 접속할 수 있어 무차별 대입·로그인이 가능했다.",
+     "evidence": [
+      "shopmall_auth.log:1",
+      "shopmall_auth.log:2",
+      "shopmall_auth.log:3",
+      "shopmall_auth.log:4",
+      "shopmall_auth.log:5",
+      "shopmall_auth.log:6",
+      "shopmall_auth.log:7",
+      "shopmall_auth.log:8",
+      "shopmall_auth.log:9"
+     ],
+     "current": {
+      "protocol": "tcp",
+      "from_port": 22,
+      "to_port": 22,
+      "cidr": "0.0.0.0/0",
+      "description": "ssh"
+     },
+     "proposed": {
+      "protocol": "tcp",
+      "from_port": 22,
+      "to_port": 22,
+      "cidr": "192.0.2.10/32",
+      "description": "관리자 IP만 허용(또는 SSM Session Manager로 대체)"
+     },
+     "cli": [
+      "aws ec2 revoke-security-group-ingress --group-id sg-0web000000000001 --protocol tcp --port 22 --cidr 0.0.0.0/0",
+      "aws ec2 authorize-security-group-ingress --group-id sg-0web000000000001 --protocol tcp --port 22 --cidr 192.0.2.10/32"
+     ],
+     "caution": "관리자 IP가 바뀌면 접속이 끊긴다. 적용 전 현재 관리자 IP와 SSM 접속 경로를 확인한다. 공격 대상 서버를 설정에서 찾지 못해 계정 전체 보안그룹에서 찾은 것이다. 사건과 관계없는 보안그룹일 수 있으니 대상 서버를 먼저 확인한다.",
+     "rollback": [
+      "aws ec2 revoke-security-group-ingress --group-id sg-0web000000000001 --protocol tcp --port 22 --cidr 192.0.2.10/32",
+      "aws ec2 authorize-security-group-ingress --group-id sg-0web000000000001 --protocol tcp --port 22 --cidr 0.0.0.0/0"
+     ],
+     "impact": [
+      "이 보안그룹은 서버 1대(i-0abc123def456)에 붙어 있습니다.",
+      "적용 뒤에는 관리자 IP(192.0.2.10/32)에서만 이 포트에 들어올 수 있습니다. 그 밖에서 접속하던 사람·배포 도구는 끊깁니다."
+     ]
+    },
+    {
+     "id": "WEB_FIX_WEBSHELL",
+     "target": "file",
+     "resource": "/uploads/shell.phtml, /upload.php",
+     "severity": "high",
+     "title": "웹셸 의심 파일 격리: /uploads/shell.phtml, /upload.php",
+     "why": "/uploads/shell.phtml, /upload.php 파일을 삭제하지 말고 먼저 복사해 보관한 뒤 서비스에서 분리하고, 업로드 폴더에서 스크립트 실행을 막는다.",
+     "evidence": [
+      "shopmall_access.log:80",
+      "shopmall_access.log:81",
+      "shopmall_access.log:82"
+     ],
+     "current": null,
+     "proposed": null,
+     "cli": [],
+     "rollback": [],
+     "caution": "코드·계정·파일을 사람이 직접 고치는 일이라 적용 명령은 없다.",
+     "impact": []
+    },
+    {
+     "id": "WEB_FIX_ACCOUNT",
+     "target": "account",
+     "resource": "root",
+     "severity": "high",
+     "title": "탈취 의심 계정 잠그고 비밀번호·키 교체: root",
+     "why": "root 계정의 세션을 끊고 비밀번호와 SSH 키를 바꾼다(공격 출발지 198.51.100.27). 가능하면 다중 인증을 켠다.",
+     "evidence": [
+      "shopmall_auth.log:1",
+      "shopmall_auth.log:2",
+      "shopmall_auth.log:3",
+      "shopmall_auth.log:4",
+      "shopmall_auth.log:5",
+      "shopmall_auth.log:6"
+     ],
+     "current": null,
+     "proposed": null,
+     "cli": [],
+     "rollback": [],
+     "caution": "코드·계정·파일을 사람이 직접 고치는 일이라 적용 명령은 없다.",
+     "impact": []
+    },
+    {
+     "id": "WEB_FIX_PRIVESC",
+     "target": "account",
+     "resource": "sudoers",
+     "severity": "high",
+     "title": "서버 sudo 권한 정리와 새 계정 잠금",
+     "why": "모르는 계정은 잠그고(usermod -L), 웹 서비스 계정(www-data 등)의 sudo 권한과 NOPASSWD 줄을 sudoers에서 지운다(visudo). root를 얻었을 수 있으므로 서버를 깨끗한 이미지로 다시 만드는 것을 검토한다.",
+     "evidence": [
+      "shopmall_auth.log:10"
+     ],
+     "current": null,
+     "proposed": null,
+     "cli": [],
+     "rollback": [],
+     "caution": "코드·계정·파일을 사람이 직접 고치는 일이라 적용 명령은 없다.",
+     "impact": []
+    },
+    {
+     "id": "NACL_BLOCK_ATTACKER",
+     "target": "nacl",
+     "resource": "acl-0default00000001",
+     "severity": "medium",
+     "title": "서브넷 NACL에 공격 IP 198.51.100.27 차단 규칙 추가",
+     "why": "보안그룹은 허용만 할 수 있어 특정 IP를 거부하려면 NACL 거부 규칙이 필요하다.",
+     "evidence": [
+      "shopmall_access.log:82",
+      "shopmall_access.log:80",
+      "shopmall_access.log:81",
+      "shopmall_access.log:78",
+      "shopmall_access.log:79",
+      "shopmall_auth.log:1",
+      "shopmall_auth.log:2",
+      "shopmall_auth.log:3",
+      "shopmall_auth.log:4",
+      "shopmall_auth.log:5"
+     ],
+     "current": {
+      "entries": 1,
+      "subnets": [
+       "subnet-0a1"
+      ]
+     },
+     "proposed": {
+      "deny": [
+       "198.51.100.27/32"
+      ]
+     },
+     "cli": [
+      "aws ec2 create-network-acl-entry --network-acl-id acl-0default00000001 --ingress --rule-number 50 --protocol -1 --rule-action deny --cidr-block 198.51.100.27/32"
+     ],
+     "caution": "NACL 규칙 수에는 한도(기본 20개)가 있고 공격 IP는 쉽게 바뀐다. 임시 조치로 쓰고 근본 원인(열린 포트, WAF 설정)을 함께 고친다. 번호가 50보다 작은 허용 규칙이 있으면 그 규칙이 먼저 적용되니 번호를 확인한다. 사건 서버의 서브넷을 설정에서 찾지 못해, 계정에 하나뿐인 NACL로 적었다. 서버가 있는 서브넷의 NACL인지 확인한다.",
+     "rollback": [
+      "aws ec2 delete-network-acl-entry --network-acl-id acl-0default00000001 --ingress --rule-number 50"
+     ],
+     "impact": [
+      "이 NACL이 걸린 서브넷 1개(subnet-0a1) 안의 모든 자원이 이 IP와 주고받는 통신이 막힙니다(응답 포함). 설정 스냅샷에 서버의 서브넷 정보가 없어 서버 수는 세지 못했습니다."
+     ]
+    },
+    {
+     "id": "WEB_FIX_INPUT",
+     "target": "app",
+     "resource": "로그에 경로 없음",
+     "severity": "medium",
+     "title": "입력값 검증·경로 제한 적용",
+     "why": "파일 경로·외부 URL·명령에 사용자 입력이 그대로 들어가지 않게 막고, 화이트리스트로 검증한다.",
+     "evidence": [
+      "shopmall_access.log:82"
+     ],
+     "current": null,
+     "proposed": null,
+     "cli": [],
+     "rollback": [],
+     "caution": "코드·계정·파일을 사람이 직접 고치는 일이라 적용 명령은 없다.",
+     "impact": []
+    }
+   ],
+   "report": {
+    "summary": "2026-12-08 19:06 무렵 한 IP(198.51.100.27)가 웹서버에 경로 조작과 웹셸 접근을 시도했고, 같은 시각 SSH 비밀번호 무차별 대입 끝에 root 로그인에 성공했습니다. 이후 'svc' 계정을 만들고 관리자 권한을 준 정황이 있어 매우 위험한 상황입니다. 즉시 root 계정 잠금, 공격 IP 차단, 웹셸 격리가 필요합니다.",
+    "severity": "high",
+    "confidence": "medium",
+    "attack_flow": [
+     {
+      "stage": "initial-access",
+      "technique": "T1190",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "웹 취약점을 노려 경로를 조작하고 서버의 민감 파일(/etc/passwd) 열람을 시도했습니다. 시스템 로그상 이 요청은 2xx 응답을 받았지만, 실제 파일 열람 성공 여부는 판단할 수 없습니다.",
+      "evidence": [
+       "shopmall_access.log:82"
+      ]
+     },
+     {
+      "stage": "persistence",
+      "technique": "T1505.003",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "업로드 폴더에 있는 웹셸로 보이는 파일(shell.phtml)에 접근해 명령(id, uname -a 등)을 넣은 요청을 보냈습니다.",
+      "evidence": [
+       "shopmall_access.log:80",
+       "shopmall_access.log:81",
+       "shopmall_access.log:82"
+      ]
+     },
+     {
+      "stage": "persistence",
+      "technique": "T1505.003",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "업로드 스크립트(upload.php)에 요청을 여러 번 보냈습니다. 한 번은 실패(400)했고 한 번은 응답을 받았습니다. 파일이 실제로 저장되고 실행됐는지는 로그로 확인되지 않습니다.",
+      "evidence": [
+       "shopmall_access.log:78",
+       "shopmall_access.log:79"
+      ]
+     },
+     {
+      "stage": "credential-access",
+      "technique": "T1110",
+      "time": "2026-12-08T19:06:13+00:00",
+      "what": "SSH 22번 포트에 root 계정으로 비밀번호를 10분 안에 8번 연속 틀리게 입력했습니다(무차별 대입).",
+      "evidence": [
+       "shopmall_auth.log:1",
+       "shopmall_auth.log:2",
+       "shopmall_auth.log:3",
+       "shopmall_auth.log:4",
+       "shopmall_auth.log:5",
+       "shopmall_auth.log:6",
+       "shopmall_auth.log:7",
+       "shopmall_auth.log:8"
+      ]
+     },
+     {
+      "stage": "initial-access",
+      "technique": "T1078",
+      "time": "2026-12-08T19:06:37+00:00",
+      "what": "연속 실패 뒤 root 계정으로 SSH 로그인에 성공했습니다. 공격자가 올바른 비밀번호를 알아낸 것으로 보입니다.",
+      "evidence": [
+       "shopmall_auth.log:9"
+      ]
+     },
+     {
+      "stage": "persistence",
+      "technique": "T1136.001",
+      "time": "2026-12-08T19:06:42+00:00",
+      "what": "root 권한으로 sudo를 실행해 'svc' 계정을 만들고 관리자 권한을 준 것으로 보입니다. 다만 로그 이벤트에는 계정 이름이 직접 없어 탐지 요약에 의존합니다.",
+      "evidence": [
+       "shopmall_auth.log:10"
+      ]
+     }
+    ],
+    "root_causes": [
+     {
+      "setting": "SG_ADMIN_PORT_OPEN: 보안그룹 web-sg의 22번(SSH) 포트가 전 세계(0.0.0.0/0)에 열려 있음",
+      "why": "누구나 SSH 포트에 접속해 비밀번호를 계속 시도할 수 있었습니다.",
+      "evidence": [
+       "shopmall_auth.log:1",
+       "shopmall_auth.log:2",
+       "shopmall_auth.log:3",
+       "shopmall_auth.log:4",
+       "shopmall_auth.log:5",
+       "shopmall_auth.log:6",
+       "shopmall_auth.log:7",
+       "shopmall_auth.log:8",
+       "shopmall_auth.log:9"
+      ]
+     },
+     {
+      "setting": "업로드 폴더에서 스크립트 실행이 가능한 상태(WEB_FIX_WEBSHELL 점검 항목)",
+      "why": "외부인이 올린 웹셸 파일을 웹 요청으로 바로 실행할 수 있었습니다.",
+      "evidence": [
+       "shopmall_access.log:78",
+       "shopmall_access.log:79",
+       "shopmall_access.log:80",
+       "shopmall_access.log:81",
+       "shopmall_access.log:82"
+      ]
+     },
+     {
+      "setting": "root 계정이 외부에서 로그인 가능한 상태이고 비밀번호가 약하거나 노출됨(WEB_FIX_ACCOUNT 점검 항목)",
+      "why": "공격자가 root 비밀번호를 알아내 바로 최고 권한으로 들어왔습니다. 어떤 방식으로 알아냈는지는 로그로 알 수 없습니다.",
+      "evidence": [
+       "shopmall_auth.log:1",
+       "shopmall_auth.log:2",
+       "shopmall_auth.log:3",
+       "shopmall_auth.log:4",
+       "shopmall_auth.log:5",
+       "shopmall_auth.log:6"
+      ]
+     },
+     {
+      "setting": "서버 sudo 권한 관리가 느슨함(WEB_FIX_PRIVESC 점검 항목)",
+      "why": "root로 들어간 뒤 sudo로 새 계정을 만들 수 있었습니다.",
+      "evidence": [
+       "shopmall_auth.log:10"
+      ]
+     }
+    ],
+    "firewall_changes": [
+     {
+      "check_id": "SG_ADMIN_PORT_OPEN",
+      "target": "security_group",
+      "resource": "sg-0web000000000001",
+      "change": "web-sg에서 22번(SSH) 포트를 전 세계(0.0.0.0/0)에 열어둔 규칙을 지우고, 관리용 IP만 허용하도록 바꿉니다.",
+      "priority": "now"
+     },
+     {
+      "check_id": "WEB_FIX_ACCOUNT",
+      "target": "other",
+      "resource": "root",
+      "change": "root 계정을 잠그고, 세션을 끊고, 비밀번호와 SSH 키를 바꿉니다. 가능하면 다중 인증을 켭니다.",
+      "priority": "now"
+     },
+     {
+      "check_id": "WEB_FIX_WEBSHELL",
+      "target": "other",
+      "resource": "/uploads/shell.phtml, /upload.php",
+      "change": "의심 파일은 지우지 말고 먼저 복사해 따로 보관한 뒤 서비스에서 분리합니다. 업로드 폴더에서 스크립트가 실행되지 않도록 막습니다.",
+      "priority": "now"
+     },
+     {
+      "check_id": "WEB_FIX_PRIVESC",
+      "target": "other",
+      "resource": "sudoers",
+      "change": "모르는 계정(svc 등)은 잠그고, 웹 서비스 계정의 sudo 권한과 비밀번호 없이 실행되는 설정을 지웁니다. 서버를 깨끗한 이미지로 다시 만드는 것도 검토합니다.",
+      "priority": "now"
+     },
+     {
+      "check_id": "NACL_BLOCK_ATTACKER",
+      "target": "nacl",
+      "resource": "acl-0default00000001",
+      "change": "서브넷 네트워크 ACL에 공격 IP 198.51.100.27을 차단하는 거부 규칙을 추가합니다. 보안그룹은 차단 규칙을 만들 수 없어서 NACL에서 막아야 합니다.",
+      "priority": "soon"
+     },
+     {
+      "check_id": "WEB_FIX_INPUT",
+      "target": "other",
+      "resource": "로그에 경로 없음",
+      "change": "파일 경로, 외부 주소, 명령어에 사용자 입력이 그대로 들어가지 않도록 막고, 허용된 값만 받도록 검증을 넣습니다.",
+      "priority": "later"
+     }
+    ],
+    "unknowns": [
+     "웹 공격이 실제로 성공했는지 판단할 수 없습니다. 2xx 응답만으로는 판단하지 않았고, 탐지 결과에도 성공 여부 판단 문장이 없습니다.",
+     "업로드 요청이 실제로 파일을 저장했는지, 웹셸 명령이 실제로 실행됐는지 로그로 확인되지 않습니다.",
+     "'svc' 계정이 실제로 만들어졌는지는 탐지 요약에만 있고 원본 이벤트에서는 확인되지 않습니다.",
+     "공격자가 root 로그인 후 무엇을 했는지(파일 유출, 악성 프로그램 설치, 다른 서버 접근 등)는 로그에 없어 알 수 없습니다.",
+     "공격자가 root 비밀번호를 어떻게 알아냈는지(사전 대입, 유출 등)는 알 수 없습니다.",
+     "SSH 비밀번호 로그인이 켜져 있는지 등 SSH 설정은 점검 결과에 없어 확인할 수 없습니다.",
+     "같은 공격 IP가 다른 서버나 다른 시간대에도 공격했는지는 이 사건 범위 밖이라 확인하지 않았습니다.",
+     "사건 맥락 정보(context)가 비어 있어 정상 관리 작업과의 구분이 불가능합니다."
+    ]
+   },
+   "meta": {
+    "mode": "claude",
+    "model": "claude-haiku-5-5",
+    "payload_chars": 11575,
+    "usage": {
+     "input_tokens": 8272,
+     "output_tokens": 4653
+    },
+    "seconds": 27.5,
+    "validation": {
+     "evidence_total": 37,
+     "evidence_invalid": 0,
+     "steps_without_evidence": 0,
+     "unknown_check_ids": [],
+     "ai_new_changes": [],
+     "passed": true
+    }
+   }
+  },
+  {
+   "incident": {
+    "start": "2026-12-08T18:57:10+00:00",
+    "end": "2026-12-08T19:06:09+00:00",
+    "severity": "high",
+    "score": 400,
+    "stages": [
+     "discovery",
+     "initial-access",
+     "collection"
+    ],
+    "src_ips": [
+     "198.51.100.25"
+    ],
+    "instances": [
+     "i-0abc123def456"
+    ],
+    "actors": [
+     "ec2-app-role"
+    ],
+    "sources": [
+     "guardduty",
+     "weblog"
+    ],
+    "n_events": 5,
+    "n_known": 0,
+    "known_labels": [],
+    "findings": [
+     {
+      "rule": "GD_FINDING",
+      "technique": "GuardDuty",
+      "stage": "initial-access",
+      "title": "GuardDuty: 서버(EC2): 알려진 악성 IP에서 호출 (우리가 등록한 위협 목록)",
+      "severity": "high",
+      "detail": "UnauthorizedAccess:EC2/MaliciousIPCaller.Custom (심각도 8.0, 1회)",
+      "key": "i-0abc123def456",
+      "first": "2026-12-08T18:57:10+00:00",
+      "last": "2026-12-08T18:57:10+00:00",
+      "n_events": 1,
+      "evidence": [
+       "alert_guardduty.json:1"
+      ]
+     },
+     {
+      "rule": "WEBLOG_BACKUP_LEAK",
+      "technique": "T1213",
+      "stage": "collection",
+      "title": "백업·덤프·소스(.git 등) 파일이 외부에 노출됨",
+      "severity": "high",
+      "detail": "1건(성공 1, 실패·거부 0)",
+      "key": "198.51.100.25",
+      "first": "2026-12-08T19:06:09+00:00",
+      "last": "2026-12-08T19:06:09+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_access.log:45"
+      ]
+     },
+     {
+      "rule": "WEBLOG_SENSITIVE_FILE",
+      "technique": "T1083",
+      "stage": "discovery",
+      "title": "설정·비밀 파일 접근 시도(.env 등)",
+      "severity": "medium",
+      "detail": "4건(성공 1, 실패·거부 3)",
+      "key": "198.51.100.25",
+      "first": "2026-12-08T19:06:09+00:00",
+      "last": "2026-12-08T19:06:09+00:00",
+      "n_events": 4,
+      "evidence": [
+       "shopmall_access.log:42",
+       "shopmall_access.log:43",
+       "shopmall_access.log:44",
+       "shopmall_access.log:45"
+      ]
+     }
+    ],
+    "events": [
+     {
+      "ref": "alert_guardduty.json:1",
+      "ts": "2026-12-08T18:57:10+00:00",
+      "source": "guardduty",
+      "action": "UnauthorizedAccess:EC2/MaliciousIPCaller.Custom",
+      "outcome": "detected",
+      "status": "unknown",
+      "disposition": "detected",
+      "src_ip": null,
+      "rules": [
+       "GD_FINDING"
+      ],
+      "actor": "ec2-app-role",
+      "instance_id": "i-0abc123def456",
+      "access_key": "ASIAEXAM********LE01",
+      "gd_type": "UnauthorizedAccess:EC2/MaliciousIPCaller.Custom",
+      "gd_title": "쇼핑몰 웹서버에 악성 IP 다수 접근",
+      "gd_severity": 8.0,
+      "gd_last_seen": "2026-12-08T19:07:10Z"
+     },
+     {
+      "ref": "shopmall_access.log:45",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /.git/config",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.25",
+      "rules": [
+       "WEBLOG_SENSITIVE_FILE",
+       "WEBLOG_BACKUP_LEAK"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 200,
+      "src_instance": "i-0abc123def456"
+     },
+     {
+      "ref": "shopmall_access.log:42",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /.env",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.25",
+      "rules": [
+       "WEBLOG_SENSITIVE_FILE"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 404,
+      "src_instance": "i-0abc123def456"
+     },
+     {
+      "ref": "shopmall_access.log:43",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /config.php",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.25",
+      "rules": [
+       "WEBLOG_SENSITIVE_FILE"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 404,
+      "src_instance": "i-0abc123def456"
+     },
+     {
+      "ref": "shopmall_access.log:44",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /wp-config.php",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.25",
+      "rules": [
+       "WEBLOG_SENSITIVE_FILE"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 404,
+      "src_instance": "i-0abc123def456"
+     }
+    ],
+    "omitted_events": 0,
+    "context": {
+     "n_events": 0,
+     "top_actions": [],
+     "sources": {}
+    },
+    "id": "INC-002",
+    "repeats": 1,
+    "first_seen": "2026-12-08T18:57:10+00:00",
+    "last_seen": "2026-12-08T19:06:09+00:00",
+    "repeat_ids": [],
+    "verdict": "attack",
+    "verdict_by": "claude",
+    "ai_verdict": "attack"
+   },
+   "checks": [
+    {
+     "id": "ISOLATE_COMPROMISED_SERVER",
+     "target": "instance",
+     "resource": "i-0abc123def456",
+     "severity": "high",
+     "title": "우리 서버 i-0abc123def456(198.51.100.25)에서 다른 서버로 공격이 나감: 침해된 서버로 보고 격리",
+     "why": "공격 출발지가 우리 서버다. 이 서버가 먼저 침해되어 다른 서버로 넘어가는 중(내부 확산)으로 보인다. 출발지 IP를 NACL로 막으면 그 서브넷의 정상 통신까지 끊기므로 서버 자체를 격리한다.",
+     "evidence": [
+      "shopmall_access.log:45",
+      "shopmall_access.log:42",
+      "shopmall_access.log:43",
+      "shopmall_access.log:44"
+     ],
+     "current": {
+      "security_groups": [
+       "sg-0web000000000001"
+      ],
+      "subnets": [],
+      "vpc_id": null
+     },
+     "proposed": {
+      "security_groups": [
+       "(들어오고 나가는 규칙이 없는 격리 그룹)"
+      ]
+     },
+     "cli": [
+      "aws ec2 create-snapshot --volume-id <i-0abc123def456의 EBS 볼륨 ID> --description 'LogSight 격리 전 증거 보존'",
+      "aws ec2 create-security-group --group-name logsight-isolate-i-0abc123def456 --description 'LogSight isolation' --vpc-id <VPC ID>",
+      "aws ec2 revoke-security-group-egress --group-id <위에서 만든 그룹 ID> --ip-permissions '[{\"IpProtocol\":\"-1\",\"IpRanges\":[{\"CidrIp\":\"0.0.0.0/0\"}]}]'",
+      "aws ec2 modify-instance-attribute --instance-id i-0abc123def456 --groups <위에서 만든 그룹 ID>  # 원래 그룹: sg-0web000000000001"
+     ],
+     "caution": "격리하면 이 서버의 서비스가 멈춘다. 격리 전 디스크 스냅샷으로 증거를 남기고, 이 서버의 역할(IAM) 키도 함께 무효화한다.",
+     "rollback": [
+      "aws ec2 modify-instance-attribute --instance-id i-0abc123def456 --groups sg-0web000000000001"
+     ],
+     "impact": [
+      "i-0abc123def456의 모든 네트워크 통신이 끊겨 이 서버의 서비스가 멈춥니다. 원래 보안그룹(sg-0web000000000001)을 쓰는 다른 서버는 바뀌지 않습니다."
+     ]
+    }
+   ],
+   "report": {
+    "summary": "2026년 12월 8일 쇼핑몰 웹서버(i-0abc123def456)에서 의심스러운 활동이 탐지되었습니다. 먼저 GuardDuty가 이 서버의 앱 역할 자격증명이 알려진 악성 IP에서 쓰였다고 알렸습니다(18:57). 이후 같은 IP(198.51.100.25)가 .env, config.php, wp-config.php 같은 설정 파일을 찾았고 모두 없음(404)으로 응답했습니다. 그러나 /.git/config 요청에는 200 응답이 돌아왔습니다(19:06). 이 응답은 파일 내용이 실제로 빠져나갔다는 뜻인지 로그만으로는 확인할 수 없습니다. 출발지 주소가 우리 서버인지 외부 공격자인지도 로그가 명확하지 않습니다. 그래서 서버 격리는 사람이 확인한 뒤 진행해야 합니다.",
+    "severity": "high",
+    "confidence": "medium",
+    "attack_flow": [
+     {
+      "stage": "initial-access",
+      "technique": "T1078",
+      "time": "2026-12-08T18:57:10+00:00",
+      "what": "GuardDuty가 쇼핑몰 웹서버의 앱 역할(ec2-app-role) 자격증명이 알려진 악성 IP에서 사용된 것을 탐지했습니다. 이 탐지는 침입 경로를 직접 증명하지는 않습니다.",
+      "evidence": [
+       "alert_guardduty.json:1"
+      ]
+     },
+     {
+      "stage": "discovery",
+      "technique": "T1083",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "같은 IP가 설정·비밀 파일(.env, config.php, wp-config.php)을 차례로 요청했습니다. 세 요청 모두 파일이 없다는 404 응답을 받았습니다.",
+      "evidence": [
+       "shopmall_access.log:42",
+       "shopmall_access.log:43",
+       "shopmall_access.log:44"
+      ]
+     },
+     {
+      "stage": "collection",
+      "technique": "T1213",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "같은 IP가 /.git/config를 요청했고 서버가 200(정상 응답)을 돌려주었습니다. 로그상 응답은 성공이지만, 실제 내용이 밖으로 나갔는지는 확인되지 않았습니다.",
+      "evidence": [
+       "shopmall_access.log:45"
+      ]
+     }
+    ],
+    "root_causes": [
+     {
+      "setting": "웹서버의 .git 폴더 공개 상태",
+      "why": "/.git/config 요청에 정상 응답이 돌아왔습니다. 웹서버가 .git 같은 개발 파일을 인터넷에 그대로 열어 둔 것으로 보입니다. 이 파일에는 저장소 정보가 들어 있을 수 있습니다.",
+      "evidence": [
+       "shopmall_access.log:45"
+      ]
+     },
+     {
+      "setting": "앱 역할 자격증명의 악성 IP 사용",
+      "why": "GuardDuty가 ec2-app-role 자격증명이 알려진 악성 IP에서 쓰였다고 알렸습니다. 자격증명이 외부로 새었거나 서버가 먼저 침해되었을 가능성이 있습니다. 원인은 로그만으로 확정할 수 없습니다.",
+      "evidence": [
+       "alert_guardduty.json:1"
+      ]
+     }
+    ],
+    "firewall_changes": [
+     {
+      "check_id": "ISOLATE_COMPROMISED_SERVER",
+      "target": "ec2",
+      "resource": "i-0abc123def456",
+      "change": "침해가 의심되는 쇼핑몰 서버를 다른 서버와 분리(격리)합니다. 출발지 주소 차단 대신 서버 자체를 격리하는 방식입니다. 서비스 영향이 있으므로 사람이 확인한 뒤 적용하세요.",
+      "priority": "now"
+     },
+     {
+      "check_id": "NEW",
+      "target": "waf",
+      "resource": "쇼핑몰 웹서버 (/.git, /.env 등 경로)",
+      "change": "/.git, /.env, 설정 파일 경로로 들어오는 외부 요청을 웹 방화벽에서 차단합니다.",
+      "priority": "now"
+     },
+     {
+      "check_id": "NEW",
+      "target": "iam",
+      "resource": "ec2-app-role (액세스 키 ASIAEXAM********LE01)",
+      "change": "이 역할의 임시 자격증명을 폐기하고 새로 발급합니다. 역할 권한도 필요한 만큼만 남기도록 줄입니다.",
+      "priority": "now"
+     }
+    ],
+    "unknowns": [
+     "198.51.100.25가 우리 서버의 주소인지 외부 공격자의 주소인지 로그만으로는 명확하지 않습니다. 웹 로그에는 출발지 주소가 이 IP로, 요청을 받은 서버는 i-0abc123def456으로 적혀 있습니다. GuardDuty 이벤트의 출발지 주소는 비어 있습니다.",
+     "/.git/config 응답 200이 실제 파일 내용을 내보냈는지 확인할 수 없습니다. 응답 크기나 내용 기록이 없습니다.",
+     "GuardDuty 탐지의 마지막 관측 시각(19:07:10Z)은 웹 로그 시각 이후입니다. 그 사이 서버에서 실제로 무엇을 했는지는 로그에 없습니다.",
+     "ec2-app-role 자격증명을 어떤 API로 썼는지, 다른 서버나 자원에 접근했는지는 CloudTrail 기록이 없어 확인할 수 없습니다.",
+     "이 IP가 쇼핑몰 서버 외에 다른 서버에도 접근했는지 알 수 없습니다. 사건 정보에 다른 인스턴스 기록이 없습니다.",
+     "사건 추가 정보(context)가 비어 있어 같은 시간대의 다른 활동이나 이전 공격 기록은 확인할 수 없습니다."
+    ]
+   },
+   "meta": {
+    "mode": "claude",
+    "model": "claude-haiku-5-5",
+    "payload_chars": 4697,
+    "usage": {
+     "input_tokens": 4413,
+     "output_tokens": 4817
+    },
+    "seconds": 28.4,
+    "validation": {
+     "evidence_total": 7,
+     "evidence_invalid": 0,
+     "steps_without_evidence": 0,
+     "unknown_check_ids": [],
+     "ai_new_changes": [
+      {
+       "resource": "쇼핑몰 웹서버 (/.git, /.env 등 경로)",
+       "change": "/.git, /.env, 설정 파일 경로로 들어오는 외부 요청을 웹 방화벽에서 차단합니다."
+      },
+      {
+       "resource": "ec2-app-role (액세스 키 ASIAEXAM********LE01)",
+       "change": "이 역할의 임시 자격증명을 폐기하고 새로 발급합니다. 역할 권한도 필요한 만큼만 남기도록 줄입니다."
+      }
+     ],
+     "passed": true
+    }
+   }
+  },
+  {
+   "incident": {
+    "start": "2026-12-08T19:06:09+00:00",
+    "end": "2026-12-08T19:06:09+00:00",
+    "severity": "high",
+    "score": 384,
+    "stages": [
+     "initial-access",
+     "exfiltration"
+    ],
+    "src_ips": [
+     "198.51.100.23"
+    ],
+    "instances": [],
+    "actors": [],
+    "sources": [
+     "weblog"
+    ],
+    "n_events": 4,
+    "n_known": 0,
+    "known_labels": [],
+    "findings": [
+     {
+      "rule": "WEBLOG_SQLI",
+      "technique": "T1190",
+      "stage": "initial-access",
+      "title": "웹 요청에 SQL 인젝션 패턴",
+      "severity": "high",
+      "detail": "4건(성공 1, 실패·거부 3) · 성공 의심: 2xx 1건 중 1건의 응답 크기가 평소(686바이트)와 크게 다름(최대 90098바이트). 데이터가 나왔을 수 있어 확인 필요",
+      "key": "198.51.100.23",
+      "first": "2026-12-08T19:06:09+00:00",
+      "last": "2026-12-08T19:06:09+00:00",
+      "n_events": 4,
+      "evidence": [
+       "shopmall_access.log:46",
+       "shopmall_access.log:47",
+       "shopmall_access.log:48",
+       "shopmall_access.log:49"
+      ]
+     },
+     {
+      "rule": "WEBLOG_EXPLOIT_5XX",
+      "technique": "T1190",
+      "stage": "initial-access",
+      "title": "공격 요청에 서버 오류(500) 응답 — 취약점 반응",
+      "severity": "high",
+      "detail": "3건(성공 0, 실패·거부 3)",
+      "key": "198.51.100.23",
+      "first": "2026-12-08T19:06:09+00:00",
+      "last": "2026-12-08T19:06:09+00:00",
+      "n_events": 3,
+      "evidence": [
+       "shopmall_access.log:46",
+       "shopmall_access.log:48",
+       "shopmall_access.log:49"
+      ]
+     },
+     {
+      "rule": "WEBLOG_LARGE_EXFIL",
+      "technique": "T1030",
+      "stage": "exfiltration",
+      "title": "공격 요청 뒤 비정상적으로 큰 응답(데이터 유출 의심)",
+      "severity": "high",
+      "detail": "1건(성공 1, 실패·거부 0)",
+      "key": "198.51.100.23",
+      "first": "2026-12-08T19:06:09+00:00",
+      "last": "2026-12-08T19:06:09+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_access.log:47"
+      ]
+     }
+    ],
+    "events": [
+     {
+      "ref": "shopmall_access.log:46",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /search.php?q=%27+UNION+SELECT+username%2cpassword+FROM+users--+-",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.23",
+      "rules": [
+       "WEBLOG_SQLI",
+       "WEBLOG_EXPLOIT_5XX"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 500
+     },
+     {
+      "ref": "shopmall_access.log:47",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /search.php?q=%27+OR+%271%27%3d%271",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.23",
+      "rules": [
+       "WEBLOG_SQLI",
+       "WEBLOG_LARGE_EXFIL"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 200
+     },
+     {
+      "ref": "shopmall_access.log:48",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /search.php?q=%25%27+UNION+SELECT+username%2cpassword+FROM+users--+-",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.23",
+      "rules": [
+       "WEBLOG_SQLI",
+       "WEBLOG_EXPLOIT_5XX"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 500
+     },
+     {
+      "ref": "shopmall_access.log:49",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /search.php?q=%27+AND+1%3d2+UNION+SELECT+username%2cpassword+FROM+users--+-",
+      "outcome": "failure",
+      "status": "failure",
+      "disposition": "none",
+      "src_ip": "198.51.100.23",
+      "rules": [
+       "WEBLOG_SQLI",
+       "WEBLOG_EXPLOIT_5XX"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 500
+     }
+    ],
+    "omitted_events": 0,
+    "context": {
+     "n_events": 0,
+     "top_actions": [],
+     "sources": {}
+    },
+    "id": "INC-003",
+    "repeats": 1,
+    "first_seen": "2026-12-08T19:06:09+00:00",
+    "last_seen": "2026-12-08T19:06:09+00:00",
+    "repeat_ids": [],
+    "verdict": "attack",
+    "verdict_by": "claude",
+    "ai_verdict": "attack"
+   },
+   "checks": [
+    {
+     "id": "NACL_BLOCK_ATTACKER",
+     "target": "nacl",
+     "resource": "acl-0default00000001",
+     "severity": "medium",
+     "title": "서브넷 NACL에 공격 IP 198.51.100.23 차단 규칙 추가",
+     "why": "보안그룹은 허용만 할 수 있어 특정 IP를 거부하려면 NACL 거부 규칙이 필요하다.",
+     "evidence": [
+      "shopmall_access.log:46",
+      "shopmall_access.log:47",
+      "shopmall_access.log:48",
+      "shopmall_access.log:49"
+     ],
+     "current": {
+      "entries": 1,
+      "subnets": [
+       "subnet-0a1"
+      ]
+     },
+     "proposed": {
+      "deny": [
+       "198.51.100.23/32"
+      ]
+     },
+     "cli": [
+      "aws ec2 create-network-acl-entry --network-acl-id acl-0default00000001 --ingress --rule-number 50 --protocol -1 --rule-action deny --cidr-block 198.51.100.23/32"
+     ],
+     "caution": "NACL 규칙 수에는 한도(기본 20개)가 있고 공격 IP는 쉽게 바뀐다. 임시 조치로 쓰고 근본 원인(열린 포트, WAF 설정)을 함께 고친다. 번호가 50보다 작은 허용 규칙이 있으면 그 규칙이 먼저 적용되니 번호를 확인한다. 사건 서버의 서브넷을 설정에서 찾지 못해, 계정에 하나뿐인 NACL로 적었다. 서버가 있는 서브넷의 NACL인지 확인한다.",
+     "rollback": [
+      "aws ec2 delete-network-acl-entry --network-acl-id acl-0default00000001 --ingress --rule-number 50"
+     ],
+     "impact": [
+      "이 NACL이 걸린 서브넷 1개(subnet-0a1) 안의 모든 자원이 이 IP와 주고받는 통신이 막힙니다(응답 포함). 설정 스냅샷에 서버의 서브넷 정보가 없어 서버 수는 세지 못했습니다."
+     ]
+    },
+    {
+     "id": "WEB_FIX_SQLI",
+     "target": "app",
+     "resource": "/search.php(q)",
+     "severity": "medium",
+     "title": "SQL 인젝션 취약 코드 수정: /search.php(q)",
+     "why": "/search.php(q)의 파라미터를 매개변수화된 질의(prepared statement)로 바꾸고, DB 계정 권한을 최소화한다.",
+     "evidence": [
+      "shopmall_access.log:46",
+      "shopmall_access.log:47",
+      "shopmall_access.log:48",
+      "shopmall_access.log:49"
+     ],
+     "current": null,
+     "proposed": null,
+     "cli": [],
+     "rollback": [],
+     "caution": "코드·계정·파일을 사람이 직접 고치는 일이라 적용 명령은 없다.",
+     "impact": []
+    }
+   ],
+   "report": {
+    "summary": "198.51.100.23 주소에서 온 웹 요청 4건이 쇼핑몰 검색 기능(/search.php)의 SQL 인젝션 취약점을 노린 것으로 보입니다. 3건은 실패했고 서버 오류(500)가 났습니다. 1건은 200 응답을 받았고 응답 크기가 평소(686바이트)보다 최대 90098바이트로 커서, 데이터가 빠져나갔을 가능성이 있어 확인이 필요합니다. 공격이 실제로 성공했는지는 지금 로그만으로 판단할 수 없습니다. 공격 IP를 막는 규칙과 검색 코드 수정을 우선 검토하세요.",
+    "severity": "high",
+    "confidence": "medium",
+    "attack_flow": [
+     {
+      "stage": "initial-access",
+      "technique": "T1190",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "공격자가 검색 기능의 q 값에 SQL 명령을 넣어 여러 번 보냈습니다. 여러 번 시도했지만 3건은 서버 오류(500)로 실패했습니다. 한 번은 200 응답을 받았는데, 코드는 이를 '성공 의심'으로 판단했고 아직 확정되지 않았습니다.",
+      "evidence": [
+       "shopmall_access.log:46",
+       "shopmall_access.log:47",
+       "shopmall_access.log:48",
+       "shopmall_access.log:49"
+      ]
+     },
+     {
+      "stage": "exfiltration",
+      "technique": "T1030",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "200 응답 한 건의 크기가 평소보다 훨씬 커서, 데이터가 외부로 나갔을 가능성이 있습니다. 실제 내용이 무엇인지는 로그에 없어 확인할 수 없습니다.",
+      "evidence": [
+       "shopmall_access.log:47"
+      ]
+     }
+    ],
+    "root_causes": [
+     {
+      "setting": "/search.php의 q 파라미터를 처리하는 검색 코드",
+      "why": "입력값이 데이터베이스 명령에 그대로 섞여 들어가는 것으로 보입니다. 그래서 공격자가 SQL 명령을 끼워 넣을 수 있었습니다. 서버가 500 오류를 낸 것도 이 취약점에 반응한 것으로 보입니다.",
+      "evidence": [
+       "shopmall_access.log:46",
+       "shopmall_access.log:47",
+       "shopmall_access.log:48",
+       "shopmall_access.log:49"
+      ]
+     },
+     {
+      "setting": "서브넷 네트워크 ACL(acl-0default00000001)에 공격 IP 차단 규칙이 없음",
+      "why": "공격 IP가 반복해서 요청을 보낼 수 있었습니다. 차단 규칙이 있었다면 이후 요청을 막을 수 있었을 것입니다.",
+      "evidence": [
+       "shopmall_access.log:46",
+       "shopmall_access.log:47",
+       "shopmall_access.log:48",
+       "shopmall_access.log:49"
+      ]
+     }
+    ],
+    "firewall_changes": [
+     {
+      "check_id": "NACL_BLOCK_ATTACKER",
+      "target": "nacl",
+      "resource": "acl-0default00000001",
+      "change": "서브넷 네트워크 ACL에 공격 IP 198.51.100.23의 접속을 거부하는 규칙을 추가합니다. 보안그룹은 허용만 설정할 수 있어서 이 IP는 NACL로 막아야 합니다. 사람이 검토한 뒤 적용하세요.",
+      "priority": "now"
+     },
+     {
+      "check_id": "WEB_FIX_SQLI",
+      "target": "other",
+      "resource": "/search.php(q)",
+      "change": "검색 코드를 입력값과 명령을 분리하는 방식(매개변수화된 질의)으로 고치고, 데이터베이스 계정이 필요한 권한만 갖도록 줄입니다. 데이터가 실제로 빠졌는지 확인하기 전에도 취약점은 바로 막아야 하므로 우선 적용하세요.",
+      "priority": "now"
+     }
+    ],
+    "unknowns": [
+     "200 응답 한 건(shopmall_access.log:47)의 실제 내용을 로그로 알 수 없어, 개인정보나 계정 정보가 빠져나갔는지 확인할 수 없습니다.",
+     "UNION SELECT로 username과 password를 조회하려는 시도가 실제로 데이터를 가져왔는지 알 수 없습니다.",
+     "데이터베이스 쪽 로그(질의 기록, 접속 기록)가 없어 실제 조회 결과를 확인할 수 없습니다.",
+     "공격 IP가 이후에도 다른 경로로 접속했는지 확인할 자료가 없습니다(입력 컨텍스트 이벤트 0건).",
+     "공격자가 같은 주소를 바꿔 쓰거나 다른 IP로 다시 공격했는지 알 수 없습니다.",
+     "데이터베이스 계정의 현재 권한 범위를 로그로 확인할 수 없습니다."
+    ]
+   },
+   "meta": {
+    "mode": "claude",
+    "model": "claude-haiku-5-5",
+    "payload_chars": 4549,
+    "usage": {
+     "input_tokens": 4382,
+     "output_tokens": 2568
+    },
+    "seconds": 15.2,
+    "validation": {
+     "evidence_total": 13,
+     "evidence_invalid": 0,
+     "steps_without_evidence": 0,
+     "unknown_check_ids": [],
+     "ai_new_changes": [],
+     "passed": true
+    }
+   }
+  },
+  {
+   "incident": {
+    "start": "2026-12-08T19:06:09+00:00",
+    "end": "2026-12-08T19:06:09+00:00",
+    "severity": "high",
+    "score": 382,
+    "stages": [
+     "initial-access",
+     "persistence"
+    ],
+    "src_ips": [
+     "198.51.100.32"
+    ],
+    "instances": [],
+    "actors": [],
+    "sources": [
+     "weblog"
+    ],
+    "n_events": 2,
+    "n_known": 0,
+    "known_labels": [],
+    "findings": [
+     {
+      "rule": "WEBLOG_TRAVERSAL",
+      "technique": "T1190",
+      "stage": "initial-access",
+      "title": "경로 조작·파일 열람(../, 민감 파일) 시도",
+      "severity": "high",
+      "detail": "1건(성공 1, 실패·거부 0)",
+      "key": "198.51.100.32",
+      "first": "2026-12-08T19:06:09+00:00",
+      "last": "2026-12-08T19:06:09+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_access.log:58"
+      ]
+     },
+     {
+      "rule": "WEBLOG_WEBSHELL_ACCESS",
+      "technique": "T1505.003",
+      "stage": "persistence",
+      "title": "웹셸로 보이는 경로에 접근",
+      "severity": "high",
+      "detail": "1건(성공 1, 실패·거부 0)",
+      "key": "198.51.100.32",
+      "first": "2026-12-08T19:06:09+00:00",
+      "last": "2026-12-08T19:06:09+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_access.log:58"
+      ]
+     },
+     {
+      "rule": "WEBLOG_CODE_IN_HEADER",
+      "technique": "T1505.003",
+      "stage": "persistence",
+      "title": "요청 헤더(User-Agent 등)에 실행 코드 삽입(로그 포이즈닝 준비)",
+      "severity": "high",
+      "detail": "1건(성공 1, 실패·거부 0)",
+      "key": "198.51.100.32",
+      "first": "2026-12-08T19:06:09+00:00",
+      "last": "2026-12-08T19:06:09+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_access.log:57"
+      ]
+     }
+    ],
+    "events": [
+     {
+      "ref": "shopmall_access.log:58",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /lang.php?f=%2fhome%2fclaude%2flogsight%2flab%2flogs%2fshopmall_access.log&c=id",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.32",
+      "rules": [
+       "WEBLOG_TRAVERSAL",
+       "WEBLOG_WEBSHELL_ACCESS"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 200
+     },
+     {
+      "ref": "shopmall_access.log:57",
+      "ts": "2026-12-08T19:06:09+00:00",
+      "source": "weblog",
+      "action": "GET /product.php?id=2",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.32",
+      "rules": [
+       "WEBLOG_CODE_IN_HEADER"
+      ],
+      "ua": "<?php system($_GET['c']); ?>",
+      "http_status": 200
+     }
+    ],
+    "omitted_events": 0,
+    "context": {
+     "n_events": 0,
+     "top_actions": [],
+     "sources": {}
+    },
+    "id": "INC-004",
+    "repeats": 1,
+    "first_seen": "2026-12-08T19:06:09+00:00",
+    "last_seen": "2026-12-08T19:06:09+00:00",
+    "repeat_ids": [],
+    "verdict": "attack",
+    "verdict_by": "claude",
+    "ai_verdict": "attack"
+   },
+   "checks": [
+    {
+     "id": "WEB_FIX_WEBSHELL",
+     "target": "file",
+     "resource": "/lang.php",
+     "severity": "high",
+     "title": "악용된 앱 파일 고치기: /lang.php",
+     "why": "/lang.php가 명령 실행에 악용됐다(앱 파일이므로 지우지 말 것). 이 파일이 사용자 입력으로 다른 파일을 읽거나 실행하지 못하게 코드를 고치고, 접속 로그처럼 공격자가 글을 남길 수 있는 파일을 포함하지 않게 한다.",
+     "evidence": [
+      "shopmall_access.log:58"
+     ],
+     "current": null,
+     "proposed": null,
+     "cli": [],
+     "rollback": [],
+     "caution": "코드·계정·파일을 사람이 직접 고치는 일이라 적용 명령은 없다.",
+     "impact": []
+    },
+    {
+     "id": "NACL_BLOCK_ATTACKER",
+     "target": "nacl",
+     "resource": "acl-0default00000001",
+     "severity": "medium",
+     "title": "서브넷 NACL에 공격 IP 198.51.100.32 차단 규칙 추가",
+     "why": "보안그룹은 허용만 할 수 있어 특정 IP를 거부하려면 NACL 거부 규칙이 필요하다.",
+     "evidence": [
+      "shopmall_access.log:58",
+      "shopmall_access.log:57"
+     ],
+     "current": {
+      "entries": 1,
+      "subnets": [
+       "subnet-0a1"
+      ]
+     },
+     "proposed": {
+      "deny": [
+       "198.51.100.32/32"
+      ]
+     },
+     "cli": [
+      "aws ec2 create-network-acl-entry --network-acl-id acl-0default00000001 --ingress --rule-number 50 --protocol -1 --rule-action deny --cidr-block 198.51.100.32/32"
+     ],
+     "caution": "NACL 규칙 수에는 한도(기본 20개)가 있고 공격 IP는 쉽게 바뀐다. 임시 조치로 쓰고 근본 원인(열린 포트, WAF 설정)을 함께 고친다. 번호가 50보다 작은 허용 규칙이 있으면 그 규칙이 먼저 적용되니 번호를 확인한다. 사건 서버의 서브넷을 설정에서 찾지 못해, 계정에 하나뿐인 NACL로 적었다. 서버가 있는 서브넷의 NACL인지 확인한다.",
+     "rollback": [
+      "aws ec2 delete-network-acl-entry --network-acl-id acl-0default00000001 --ingress --rule-number 50"
+     ],
+     "impact": [
+      "이 NACL이 걸린 서브넷 1개(subnet-0a1) 안의 모든 자원이 이 IP와 주고받는 통신이 막힙니다(응답 포함). 설정 스냅샷에 서버의 서브넷 정보가 없어 서버 수는 세지 못했습니다."
+     ]
+    },
+    {
+     "id": "WEB_FIX_INPUT",
+     "target": "app",
+     "resource": "/lang.php(f, c)",
+     "severity": "medium",
+     "title": "입력값 검증·경로 제한 적용: /lang.php(f, c)",
+     "why": "/lang.php(f, c)에서 파일 경로·외부 URL·명령에 사용자 입력이 그대로 들어가지 않게 막고, 화이트리스트로 검증한다.",
+     "evidence": [
+      "shopmall_access.log:58"
+     ],
+     "current": null,
+     "proposed": null,
+     "cli": [],
+     "rollback": [],
+     "caution": "코드·계정·파일을 사람이 직접 고치는 일이라 적용 명령은 없다.",
+     "impact": []
+    }
+   ],
+   "report": {
+    "summary": "2026-12-08 19:06:09(UTC)에 한 외부 IP(198.51.100.32)가 웹사이트 서버에 두 번 접속했다. 첫째, 접속 로그 파일 경로를 요청하며 명령(c=id)을 넘기는 방식으로 /lang.php를 악용했다. 둘째, 브라우저 정보(User-Agent) 칸에 PHP 명령 실행 코드를 넣어 로그에 남기려 했다(로그 포이즈닝 준비). 두 요청 모두 서버가 200 응답을 보냈지만, 이것만으로 공격이 성공했다고 단정할 수 없다. 코드의 판단은 '성공 근거 없음'이며, 실제 명령 실행 여부는 확인되지 않았다. 그래도 공격자가 웹 서버 파일을 건드릴 수 있는 경로가 열려 있으므로 즉시 조치가 필요하다.",
+    "severity": "high",
+    "confidence": "medium",
+    "attack_flow": [
+     {
+      "stage": "initial-access",
+      "technique": "T1190",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "외부 IP가 /lang.php에 경로 조작(../ 등)과 명령 파라미터(c=id)를 담은 요청을 보냈다. 서버 응답은 200이었으나, 코드 판단은 '성공 근거 없음'이다.",
+      "evidence": [
+       "shopmall_access.log:58"
+      ]
+     },
+     {
+      "stage": "persistence",
+      "technique": "T1505.003",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "같은 시각 웹셸로 보이는 /lang.php 경로에 접근했다. 실제 웹셸이 설치됐는지는 확인되지 않았다.",
+      "evidence": [
+       "shopmall_access.log:58"
+      ]
+     },
+     {
+      "stage": "persistence",
+      "technique": "T1505.003",
+      "time": "2026-12-08T19:06:09+00:00",
+      "what": "User-Agent 칸에 PHP 명령 실행 코드(<?php system($_GET['c']); ?>)를 넣어 접속 로그에 악성 코드를 남기려 했다. 이후 로그 파일을 불러와 실행하려는 준비 단계로 볼 수 있다.",
+      "evidence": [
+       "shopmall_access.log:57"
+      ]
+     }
+    ],
+    "root_causes": [
+     {
+      "setting": "/lang.php 코드",
+      "why": "사용자 입력이 파일 경로와 명령 실행에 그대로 쓰여, 외부인이 서버 파일을 읽고 명령을 실행할 수 있는 상태로 보인다.",
+      "evidence": [
+       "shopmall_access.log:58"
+      ]
+     },
+     {
+      "setting": "접속 로그 파일",
+      "why": "공격자가 글을 남길 수 있는 로그에 실행 코드가 들어갈 수 있어, 로그를 불러오는 코드와 만나면 명령 실행으로 이어질 수 있다.",
+      "evidence": [
+       "shopmall_access.log:57"
+      ]
+     }
+    ],
+    "firewall_changes": [
+     {
+      "check_id": "WEB_FIX_WEBSHELL",
+      "target": "other",
+      "resource": "/lang.php",
+      "change": "/lang.php를 고쳐 사용자 입력으로 다른 파일을 읽거나 실행하지 못하게 하고, 접속 로그 같이 공격자가 글을 남길 수 있는 파일을 포함하지 않도록 한다. 앱 파일이므로 삭제하지 말고, 먼저 해당 파일에 웹셸 코드가 있는지 검사한다.",
+      "priority": "now"
+     },
+     {
+      "check_id": "NACL_BLOCK_ATTACKER",
+      "target": "nacl",
+      "resource": "acl-0default00000001",
+      "change": "서브넷 NACL에 공격 IP 198.51.100.32를 거부하는 규칙을 추가한다. 보안 그룹은 허용만 설정할 수 있어 특정 IP 차단에는 NACL이 필요하다.",
+      "priority": "now"
+     },
+     {
+      "check_id": "WEB_FIX_INPUT",
+      "target": "other",
+      "resource": "/lang.php(f, c)",
+      "change": "파일 경로(f)와 명령 값(c)에 사용자 입력이 그대로 들어가지 않도록 막고, 허용된 값 목록으로만 검사한다.",
+      "priority": "soon"
+     }
+    ],
+    "unknowns": [
+     "공격자가 실제로 명령(c=id)을 실행했는지, 실행 결과를 받았는지 로그로는 확인할 수 없다.",
+     "/lang.php 파일 자체에 웹셸 코드가 이미 심어져 있는지 확인되지 않았다.",
+     "접속 로그 파일에 악성 코드가 실제로 기록됐고 이후 실행됐는지 확인되지 않았다.",
+     "공격자가 다른 경로로 추가 접속하거나 파일을 바꿨는지 이 사건 데이터로는 알 수 없다.",
+     "공격자 IP 198.51.100.32의 다른 시간대 활동과, 같은 IP를 쓰는 다른 서버 여부는 알 수 없다.",
+     "로그인 등 인증 관련 기록과 클라우드 측 기록(인스턴스, IAM, CloudTrail)이 이 사건에 포함되지 않아 권한 상승이나 외부 유출 여부를 판단할 수 없다.",
+     "보안 그룹과 NACL의 현재 설정 상태는 확인되지 않았다."
+    ]
+   },
+   "meta": {
+    "mode": "claude",
+    "model": "claude-haiku-5-5",
+    "payload_chars": 3454,
+    "usage": {
+     "input_tokens": 3820,
+     "output_tokens": 1841
+    },
+    "seconds": 10.8,
+    "validation": {
+     "evidence_total": 5,
+     "evidence_invalid": 0,
+     "steps_without_evidence": 0,
+     "unknown_check_ids": [],
+     "ai_new_changes": [],
+     "passed": true
+    }
+   }
+  },
+  {
+   "incident": {
+    "start": "2026-12-08T19:06:10+00:00",
+    "end": "2026-12-08T19:06:10+00:00",
+    "severity": "high",
+    "score": 381,
+    "stages": [
+     "initial-access",
+     "exfiltration"
+    ],
+    "src_ips": [
+     "198.51.100.34"
+    ],
+    "instances": [],
+    "actors": [],
+    "sources": [
+     "weblog"
+    ],
+    "n_events": 1,
+    "n_known": 0,
+    "known_labels": [],
+    "findings": [
+     {
+      "rule": "WEBLOG_ADMIN_FORGED",
+      "technique": "T1078",
+      "stage": "initial-access",
+      "title": "로그인 없이 관리자 영역 접근(쿠키 위조 의심)",
+      "severity": "high",
+      "detail": "이 IP의 로그인 기록 없이 관리자 페이지 1건 열람",
+      "key": "198.51.100.34",
+      "first": "2026-12-08T19:06:10+00:00",
+      "last": "2026-12-08T19:06:10+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_access.log:110"
+      ]
+     },
+     {
+      "rule": "WEBLOG_ADMIN_ACCESS",
+      "technique": "T1078",
+      "stage": "initial-access",
+      "title": "관리자 영역 접근 성공(기본 계정 로그인 의심)",
+      "severity": "high",
+      "detail": "1건(성공 1, 실패·거부 0)",
+      "key": "198.51.100.34",
+      "first": "2026-12-08T19:06:10+00:00",
+      "last": "2026-12-08T19:06:10+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_access.log:110"
+      ]
+     },
+     {
+      "rule": "WEBLOG_LARGE_EXFIL",
+      "technique": "T1030",
+      "stage": "exfiltration",
+      "title": "공격 요청 뒤 비정상적으로 큰 응답(데이터 유출 의심)",
+      "severity": "high",
+      "detail": "1건(성공 1, 실패·거부 0)",
+      "key": "198.51.100.34",
+      "first": "2026-12-08T19:06:10+00:00",
+      "last": "2026-12-08T19:06:10+00:00",
+      "n_events": 1,
+      "evidence": [
+       "shopmall_access.log:110"
+      ]
+     }
+    ],
+    "events": [
+     {
+      "ref": "shopmall_access.log:110",
+      "ts": "2026-12-08T19:06:10+00:00",
+      "source": "weblog",
+      "action": "GET /admin/members.php",
+      "outcome": "success",
+      "status": "success",
+      "disposition": "none",
+      "src_ip": "198.51.100.34",
+      "rules": [
+       "WEBLOG_ADMIN_FORGED",
+       "WEBLOG_ADMIN_ACCESS",
+       "WEBLOG_LARGE_EXFIL"
+      ],
+      "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36",
+      "http_status": 200
+     }
+    ],
+    "omitted_events": 0,
+    "context": {
+     "n_events": 0,
+     "top_actions": [],
+     "sources": {}
+    },
+    "id": "INC-005",
+    "repeats": 1,
+    "first_seen": "2026-12-08T19:06:10+00:00",
+    "last_seen": "2026-12-08T19:06:10+00:00",
+    "repeat_ids": [],
+    "verdict": "attack",
+    "verdict_by": "claude",
+    "ai_verdict": "attack"
+   },
+   "checks": [],
+   "report": {
+    "summary": "198.51.100.34 주소가 로그인 기록 없이 관리자 페이지(/admin/members.php)를 1번 열람했고 응답은 200이었습니다. 쿠키가 위조되었을 가능성이 의심되며, 큰 응답이 나가 데이터 유출로 이어졌을 수도 있어 긴급 확인이 필요합니다. 다만 로그가 1건뿐이라 실제 침해 범위는 확인되지 않았습니다.",
+    "severity": "high",
+    "confidence": "medium",
+    "attack_flow": [
+     {
+      "stage": "initial-access",
+      "technique": "T1078",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "로그인 없이 관리자 페이지에 접근했습니다. 위조된 쿠키를 썼을 가능성이 의심됩니다(코드 판단: 쿠키 위조 의심).",
+      "evidence": [
+       "shopmall_access.log:110"
+      ]
+     },
+     {
+      "stage": "exfiltration",
+      "technique": "T1030",
+      "time": "2026-12-08T19:06:10+00:00",
+      "what": "같은 요청 뒤 비정상적으로 큰 응답이 나갔습니다. 데이터가 빠져나갔을 수 있다는 의심입니다.",
+      "evidence": [
+       "shopmall_access.log:110"
+      ]
+     }
+    ],
+    "root_causes": [
+     {
+      "setting": "관리자 페이지(/admin/)에 대한 접근 통제가 부족함",
+      "why": "이 IP는 로그인 기록이 없는데도 관리자 페이지가 200으로 응답했습니다. 로그인 여부나 쿠키 서명을 서버가 제대로 확인하지 못했을 가능성이 있습니다.",
+      "evidence": [
+       "shopmall_access.log:110"
+      ]
+     }
+    ],
+    "firewall_changes": [
+     {
+      "check_id": "NEW",
+      "target": "waf",
+      "resource": "/admin/ 경로를 쓰는 웹 방화벽(WAF) 규칙",
+      "change": "관리자 주소(/admin/)로 들어오는 요청은 허용된 IP에서만 받도록 제한합니다. 외부 IP는 차단합니다.",
+      "priority": "now"
+     },
+     {
+      "check_id": "NEW",
+      "target": "other",
+      "resource": "관리자 로그인 및 세션 쿠키",
+      "change": "관리자 쿠키가 서버에서 서명되어 검증되는지 확인하고, 의심되는 세션은 모두 만료시킵니다. 관리자 계정의 비밀번호도 바꾸고 2단계 인증을 켭니다.",
+      "priority": "now"
+     },
+     {
+      "check_id": "NEW",
+      "target": "other",
+      "resource": "웹 서버 응답 기록(로그)",
+      "change": "응답 크기와 요청 기록을 남기도록 설정해, 실제로 얼마나 빠져나갔는지 확인할 수 있게 합니다.",
+      "priority": "soon"
+     }
+    ],
+    "unknowns": [
+     "로그가 1건뿐이라 이 IP가 관리자 페이지에서 실제로 무엇을 보았는지 알 수 없습니다.",
+     "응답 크기 값이 사건 자료에 없어서 실제로 데이터가 유출되었는지 확인할 수 없습니다.",
+     "쿠키 위조가 실제로 있었는지, 다른 방법으로 우회했는지 로그만으로는 판단할 수 없습니다.",
+     "같은 IP가 다른 시간에 시도한 기록이나 다른 계정 접근 기록이 없어 침해 범위를 알 수 없습니다.",
+     "설정 점검 결과(config_checks)가 비어 있어 현재 방화벽과 접근 설정 상태를 확인할 수 없습니다."
+    ]
+   },
+   "meta": {
+    "mode": "claude",
+    "model": "claude-haiku-5-5",
+    "payload_chars": 2214,
+    "usage": {
+     "input_tokens": 3080,
+     "output_tokens": 1990
+    },
+    "seconds": 12.2,
+    "validation": {
+     "evidence_total": 3,
+     "evidence_invalid": 0,
+     "steps_without_evidence": 0,
+     "unknown_check_ids": [],
+     "ai_new_changes": [
+      {
+       "resource": "/admin/ 경로를 쓰는 웹 방화벽(WAF) 규칙",
+       "change": "관리자 주소(/admin/)로 들어오는 요청은 허용된 IP에서만 받도록 제한합니다. 외부 IP는 차단합니다."
+      },
+      {
+       "resource": "관리자 로그인 및 세션 쿠키",
+       "change": "관리자 쿠키가 서버에서 서명되어 검증되는지 확인하고, 의심되는 세션은 모두 만료시킵니다. 관리자 계정의 비밀번호도 바꾸고 2단계 인증을 켭니다."
+      },
+      {
+       "resource": "웹 서버 응답 기록(로그)",
+       "change": "응답 크기와 요청 기록을 남기도록 설정해, 실제로 얼마나 빠져나갔는지 확인할 수 있게 합니다."
+      }
+     ],
+     "passed": true
+    }
+   }
+  }
+ ],
+ "timing": {
+  "detect_correlate_s": 0.01,
+  "total_s": 207.83
+ },
+ "has_environment": true,
+ "team": {
+  "proposed": [],
+  "confirmed": [],
+  "excluded": [
+   {
+    "actor": "arn:aws:iam::111122223333:user/app",
+    "name": "app",
+    "rules": [
+     "CT_UNTRUSTED_IP"
+    ]
+   }
+  ]
+ },
+ "excluded_activity": [],
+ "quiet_admin": [],
+ "experimental": [],
+ "assumptions": [
+  "auth.log·kern.log처럼 연도·시간대가 없는 줄은 UTC 기준, 연도는 올해(미래면 작년)로 해석했습니다. 다르면 시간대·연도 옵션(명령줄은 --syslog-tz, --year)으로 지정하세요.",
+  "웹서버 로그 1줄은 내부 IP(사내 사용자이거나 ALB·프록시)에서 왔고 X-Forwarded-For에 실제 사용자 IP가 없어 내부 IP로 분석했습니다. ALB·프록시 뒤라면 nginx 로그 형식 끝에 \"$http_x_forwarded_for\"를 넣으면(nginx 기본 main 형식) 실제 IP로 분석합니다."
+ ],
+ "alert": {
+  "id": "gd-stage-web-190710",
+  "source": "guardduty",
+  "title": "UnauthorizedAccess:EC2/MaliciousIPCaller.Custom: 쇼핑몰 웹서버에 악성 IP 다수 접근",
+  "severity": "high",
+  "time": "2026-12-08T19:07:10Z",
+  "first_seen": "2026-12-08T18:57:10Z",
+  "account": "111122223333",
+  "region": "ap-northeast-2"
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "alert": {
+  "id": "gd-stage-web-190710",
+  "source": "guardduty",
+  "title": "UnauthorizedAccess:EC2/MaliciousIPCaller.Custom: 쇼핑몰 웹서버에 악성 IP 다수 접근",
+  "severity": "high",
+  "time": "2026-12-08T19:07:10Z",
+  "first_seen": "2026-12-08T18:57:10Z",
+  "account": "111122223333",
+  "region": "ap-northeast-2"
+ },
+ "received": "2026-12-08T19:07:25Z",
+ "report_at": "2026-12-08T19:07:26Z",
+ "alert_to_report_s": 16.4,
+ "received_to_report_s": 0.526,
+ "analyze_s": 0.28,
+ "window": [
+  "2026-12-07T18:57:10Z",
+  "2026-12-08T19:12:25Z"
+ ],
+ "inputs": [
+  "D:\\LogFinder_Test\\ai98_stage\\weblogs",
+  "D:\\LogFinder_Test\\ai98_stage\\alerts\\hanbit-shop\\20261208_190725_guardduty_4cd6431c\\inputs"
+ ],
+ "s3": [
+  {
+   "uri": "s3://stage-log-archive/AWSLogs/111122223333/CloudTrail/ap-northeast-2/{date}/",
+   "objects": 1,
+   "bytes": 2483,
+   "truncated": false
+  }
+ ],
+ "env": "D:\\LogFinder_Test\\logsight_ai98\\samples\\demo\\environment.json",
+ "env_note": null,
+ "n_events": 133,
+ "n_incidents": 18,
+ "response": null,
+ "notify_channels": [
+  {
+   "channel": "discord",
+   "ok": true,
+   "status": 204
+  }
+ ],
+ "ai_key": "org",
+ "ai_stage": "done",
+ "ai_started": "2026-12-08T19:07:26Z",
+ "ai_s": 207.9,
+ "ai_at": "2026-12-08T19:10:54Z"
+}
