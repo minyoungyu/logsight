@@ -463,22 +463,29 @@ def _flow_plain(bd: dict, base: str) -> str:
         else:
             st = ("n", "확인 필요", "눌러서 내용 확인")
         who = ", ".join(i["ips"]) + (f" 외 {i['n_ips'] - len(i['ips'])}곳" if i["n_ips"] > len(i["ips"]) else "")
-        meter = ("<span class=dp3 aria-hidden=true>" + "".join(f"<i class='{'on ' + ('warn' if not att else 'danger') if k <= dp else ''}'></i>" for k in (1, 2, 3)) + "</span>"
-                 f"<small>{e(plain.DEPTH_KO[dp])}</small>") if att else (
-                     "<small>안으로 못 들어옴</small>" if i["blocked"] else "<small>공격인지 아직 확실하지 않음</small>")
+        hit = plain.spots(i)
+        ptone = "danger" if att else "warn"
+        path = (f"<span class='pth{' blk' if i['blocked'] else ''}' aria-hidden=true><span class='pn who'>{sv('user', 's')}<em>공격자</em></span>"
+                f"<span class=pa>{sv('shield', 's') if i['blocked'] else sv('chevR', 's')}</span>"
+                + "".join(f"<span class='pn{(' on ' + ptone) if nm in hit and not i['blocked'] else ''}'>{sv(ic, 's')}<em>{nm}</em></span>" for nm, ic in plain.SPOTS)
+                + "</span>")
+        where = "·".join(nm for nm, _ in plain.SPOTS if nm in hit)
+        note = ("막혀서 안으로 못 들어옴" if i["blocked"] else
+                (f"{where}에 닿음 · " if where else "") + (plain.DEPTH_KO[dp] if att else "공격인지 아직 확실하지 않음"))
+        meter = f"{path}<small>{e(note)}</small>"
         rows.append(
             f"<a class='fr sim anim' href='{e(base)}/alerts/{e(i['alert'])}' data-role=incident>"
-            f"<span class=fl><span class='sd {tone}'></span><span><b>{plain.terms(e(what))}</b>"
+            f"<span class=fl><span class='ico {tone}'>{sv(plain.board_icon(i))}</span><span><b>{plain.terms(e(what))}</b>"
             + (f"<small class=why>{plain.terms(e(why))}</small>" if why else "")
             + f"<small class=from>{'공격한 곳(인터넷 주소): ' + e(who) if who else '어디서 왔는지 기록 없음'}</small></span></span>"
-            f"<span class=dpw role=img aria-label='얼마나 깊이: {e(plain.DEPTH_KO[dp])}'>{meter}</span>"
+            f"<span class=dpw role=img aria-label='{e(note)}'>{meter}</span>"
             f"<span class=fs><span class='badge {st[0]}'>{st[1]}</span><span class='t3 xs'>{e(st[2])}</span></span></a>")
     more = len(bd["incidents"]) - 6
     if not rows:
         rows = [f"<div class='fr empty'><span class='ico ok'>{sv('check')}</span><span>지금 진행 중인 공격이 없습니다.</span></div>"]
     return (f"<section class='card flow' data-role=flow><div class=fh><div><b>지금 살펴봐야 할 일</b>"
             f"<span class='t3 xs'> · {len(bd['incidents'])}건, 급한 순서. 눌러 들어가면 할 일이 순서대로 나옵니다</span></div></div>"
-            "<div class='fr sim fhd' aria-hidden=true><span class='t3 xs'>무슨 일인가</span><span class='t3 xs'>얼마나 깊이 들어왔나</span><span class='t3 xs'>우리가 한 일</span></div>"
+            "<div class='fr sim fhd' aria-hidden=true><span class='t3 xs'>무슨 일인가</span><span class='t3 xs'>어디에 닿았나</span><span class='t3 xs'>우리가 한 일</span></div>"
             + "".join(rows)
             + (f"<a class='fmore link' href='{e(base)}/alerts'>{more}건 더 보기{sv('chevR', 's')}</a>" if more > 0 else "")
             + "</section>")
@@ -588,8 +595,18 @@ def _fixes_plain(bd: dict, base: str) -> str:
         prob, do = plain.fix(f)
         badge = (f"<span class='badge ok'>{sv('check', 's')}고침</span>" if f["applied"] else
                  f"<span class='badge {'danger' if f['priority'] == 'now' else 'warn'}'>{'지금 해야 함' if f['priority'] == 'now' else '이번 주 안에'}</span>")
+        pic = plain.FIX_PIC.get(f.get("id") or "")
+        if pic and not f["applied"]:
+            def line(lbl, t, good):
+                bad_end = t[2] in ("열림", "들어옴", "통과") and not good
+                return (f"<span class='fp {'good' if good else 'bad'}'><i>{lbl}</i><span class=pc>{e(t[0])}</span>"
+                        f"{sv('x', 's') if t[2] == '막힘' else sv('chevR', 's')}<span class=pc>{e(t[1])}</span>"
+                        f"<u>{e(t[2]) if (bad_end or t[2] == '막힘') else '안전'}</u></span>")
+            how = f"<span class=fps role=img aria-label='고치는 법: {e(do)}'>{line('지금', pic[0], False)}{line('고친 뒤', pic[1], True)}</span>"
+        else:
+            how = f"<small><em>고치는 법</em> {plain.terms(e(do))}</small>" if do else ""
         rows += (f"<a class='fx sim anim' href='{e(base)}/alerts/{e(f['alert'])}' data-role=fix>"
-                 f"<span class=tx><b>{plain.terms(e(prob))}</b>" + (f"<small><em>고치는 법</em> {plain.terms(e(do))}</small>" if do else "") + f"</span>{badge}</a>")
+                 f"<span class=tx><b>{plain.terms(e(prob))}</b></span>{badge}<span class=fxhow>{how}</span></a>")
     if not fx:
         rows = "<p class='t2 sm' style='margin:10px 0 0'>막아야 할 구멍이 없습니다.</p>"
     return (f"<section class='card pad' data-role=fixes><div class=ch><b>막아야 할 구멍</b>"

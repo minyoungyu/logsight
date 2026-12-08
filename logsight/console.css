@@ -470,3 +470,23 @@ details.evmore[open]>summary{display:none}
 .fx.sim .tx small{margin-top:3px;font-size:13.5px}.fx.sim .tx em{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px}
 .orig-t{color:var(--text3)}
 .twhy{margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--text2)}.twhy em{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px}
+/* 쉽게 보기 그림: 사건 아이콘·공격이 닿은 곳·수정 전후 */
+.fr.sim .fl{align-items:flex-start;gap:12px}.fr.sim .fl .ico{margin-top:1px}
+.pth{display:flex;align-items:flex-start;gap:6px}
+.pn{display:flex;flex-direction:column;align-items:center;gap:4px;width:54px;color:var(--text3)}
+.pn .i{box-sizing:content-box;padding:8px;border-radius:10px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.pn em{font-style:normal;font-size:12px;line-height:1.2;white-space:nowrap}
+.pn.who{color:var(--text2)}
+.pn.on.danger{color:var(--danger)}.pn.on.danger .i{background:var(--danger-soft);box-shadow:inset 0 0 0 1px var(--danger-line)}
+.pn.on.warn{color:var(--warn)}.pn.on.warn .i{background:var(--warn-soft);box-shadow:none}
+.pn.on em{font-weight:600}
+.pa{display:flex;align-items:center;height:32px;color:var(--text3)}.pth.blk .pa{color:var(--ok)}
+@media (min-width:960px){.fr.sim{grid-template-columns:minmax(0,1.9fr) 260px 150px}}
+.fps{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.fp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--text2)}
+.fp i{font-style:normal;width:46px;color:var(--text3);flex:none}
+.fp .pc{padding:2px 8px;border-radius:6px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);white-space:nowrap}
+.fp u{text-decoration:none;font-weight:600}.fp .i{width:14px;height:14px}
+.fp.bad u,.fp.bad .i{color:var(--danger)}.fp.good u,.fp.good .i{color:var(--ok)}
+.fx.sim{flex-wrap:wrap}.fxhow{flex:0 0 100%}.fxhow:empty{display:none}.fxhow small{display:block;color:var(--text2);font-size:13.5px}.fxhow em{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px}
+.fps{margin-top:0}.fp{flex-wrap:nowrap;white-space:nowrap}

@@ -289,6 +289,13 @@ class DashboardData(unittest.TestCase):
         self.assertIn("203.0.113.9", prob)
         self.assertTrue(do)
         self.assertEqual(plain.fix({"id": "모름", "change": "원문"}), ("원문", ""))
+        self.assertIn("class='pth", flow)                      # 공격이 닿은 곳 그림
+        self.assertEqual(plain.spots({"rules": ["WEBLOG_SQLI", "CT_IAM_PERSISTENCE", "X_Y"]}), {"웹사이트", "AWS 계정"})
+        self.assertEqual(plain.board_icon({"blocked": True}), "shield")
+        from logsight._icons import ICONS
+        for ic in list(plain.ICON.values()) + [x[1] for x in plain.SPOTS]:
+            self.assertIn(ic, ICONS, ic)
+        self.assertEqual(set(plain.FIX_PIC), set(plain.FIX))  # 쉬운 문장이 있는 수정안마다 지금/고친 뒤 그림
 
     def test_simple_list_detail_and_summary_use_plain_words(self):
         """쉽게 보기: 경보 목록 제목은 결론 문장, 할 일에는 '왜 하나', 한눈에 요약은 쉬운 제목(자세히 보기는 그대로)."""

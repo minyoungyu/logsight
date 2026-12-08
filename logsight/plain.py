@@ -194,6 +194,39 @@ DEPTH3 = {"reconnaissance": 1, "discovery": 1, "initial-access": 2, "execution":
 DEPTH_KO = {0: "단계 기록 없음", 1: "밖에서 시도만 함", 2: "안으로 들어옴", 3: "깊이 들어옴(열쇠·뒷문·자료)"}
 
 
+# 쉽게 보기 그림: 사건 종류 아이콘(_icons.py 이름), 공격이 닿은 곳 세 칸, 방화벽 수정안의 지금/고친 뒤
+ICON = {
+    "CT_INSTANCE_CRED_OUTSIDE": "key", "CT_IAM_PERSISTENCE": "key",
+    "SSH_SUCCESS_AFTER_FAIL": "lock", "WEBLOG_AUTH_SUCCESS_AFTER_FAIL": "lock",
+    "WEBLOG_UPLOAD_EXEC": "terminal", "WEBLOG_WEBSHELL_ACCESS": "terminal", "FILE_WEBSHELL": "terminal",
+    "WEBLOG_SQLI": "db", "WEBLOG_IDOR_ENUM": "db", "WEBLOG_LARGE_EXFIL": "dl", "WEBLOG_BACKUP_LEAK": "dl",
+    "VPC_REMOTE_ADMIN_EXPOSED": "plug", "GD_FINDING": "cloud",
+}
+SPOTS = [("웹사이트", "globe"), ("서버", "server"), ("AWS 계정", "cloud")]
+_SPOT_OF = {"WEBLOG": "웹사이트", "WAF": "웹사이트", "SSH": "서버", "HOST": "서버", "FILE": "서버", "VPC": "서버",
+            "CT": "AWS 계정", "GD": "AWS 계정"}
+# (지금: 누가 → 어디 · 결과, 고친 뒤: 누가 → 어디 · 결과). 결과가 '들어옴'이면 열린 길, '막힘'이면 닫힌 길.
+FIX_PIC = {
+    "SG_ADMIN_PORT_OPEN": (("인터넷 누구나", "서버 관리용 문", "열림"), ("회사에서만", "서버 관리용 문", "열림")),
+    "SG_DB_PORT_OPEN": (("인터넷 누구나", "데이터베이스", "열림"), ("우리 서버만", "데이터베이스", "열림")),
+    "NACL_BLOCK_ATTACKER": (("공격한 주소", "우리 서버", "들어옴"), ("공격한 주소", "우리 서버", "막힘")),
+    "WAF_SQLI_COUNT": (("공격 요청", "웹사이트", "통과"), ("공격 요청", "웹사이트", "막힘")),
+    "WAF_SQLI_MISSING": (("공격 요청", "웹사이트", "통과"), ("공격 요청", "웹사이트", "막힘")),
+    "WEB_NO_WAF": (("공격 요청", "웹사이트", "통과"), ("공격 요청", "웹사이트", "막힘")),
+}
+
+
+def board_icon(i: dict) -> str:
+    if i.get("blocked"):
+        return "shield"
+    return ICON.get(_top_rule(i.get("rules")) or "", "alert")
+
+
+def spots(i: dict) -> set[str]:
+    """이 사건의 탐지 규칙이 본 곳(웹사이트·서버·AWS 계정). 규칙 이름 앞부분으로만 고른다."""
+    return {_SPOT_OF[str(r).split("_")[0]] for r in i.get("rules") or [] if str(r).split("_")[0] in _SPOT_OF}
+
+
 def _top_rule(rules) -> str | None:
     mine = [r for r in rules or [] if r in CALM]
     return min(mine, key=lambda r: PRIORITY.index(r) if r in PRIORITY else len(PRIORITY)) if mine else None
