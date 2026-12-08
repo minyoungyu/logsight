@@ -96,6 +96,7 @@ ACTIONS = {
     "account_disable": "계정 끔(퇴사 처리)", "account_enable": "계정 다시 켬", "password_reset": "임시 비밀번호 다시 발급",
     "password_change": "비밀번호 바꿈", "account_create": "계정 만듦",
     "notify_change": "알림 설정 바꿈", "notify_test": "알림 시험 보냄", "ai_change": "AI 연결 바꿈", "ai_test": "AI 연결 시험",
+    "respond_change": "자동 격리 설정 바꿈", "respond_ack": "자동 격리 멈춤(확인함)",
 }
 
 

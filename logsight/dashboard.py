@@ -67,7 +67,8 @@ def load(path: Path) -> dict:
     run = _read(path / "run.json")
     alert = report.get("alert") or run.get("alert") or _read(path / "alert.json")
     return {"id": path.name, "report": report, "run": run, "alert": alert or {}, "triage": _read(path / "triage.json"),
-            "tasks": _read(path / "tasks.json"), "report_html": _read_text(path / "report.html")}
+            "tasks": _read(path / "tasks.json"), "report_html": _read_text(path / "report.html"),
+            "response": _read(path / "response.json")}  # 자동 격리 기록(없으면 빈 것)
 
 
 def _write(path: Path, name: str, data: dict) -> None:
