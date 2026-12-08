@@ -265,6 +265,19 @@ class DashboardData(unittest.TestCase):
         self.assertEqual(_tiles(html)["안 끝난 경보"], "1")
         self.assertIn(f"최근 분석에 쓴 로그 {len(self.report['events_by_source'])}종", html)
 
+    def test_first_visit_guide_present_but_hidden_by_default(self):
+        """처음 안내는 서버가 숨긴 채로 그린다(JS가 처음 방문에서만 펼친다). 현황판·경보 상세 둘 다."""
+        ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin"}
+        home_html = cs.home(ctx, db.list_alerts(self.tmp.name), db.load(self.dir))
+        self.assertIn("data-guide='home'", home_html)
+        self.assertRegex(home_html, r"class=guide[^>]*hidden")  # 기본은 숨김
+        alert_html = cs.alert(ctx, db.load(self.dir), "/r", True)
+        self.assertIn("data-guide='alert'", alert_html)
+
+    def test_legacy_default_view_is_simple(self):
+        """접속 키 방식(LOGSIGHT_DB 없음)에서도 기본은 '쉽게' 보기다(비전공자가 쉬운 화면에서 시작)."""
+        self.assertEqual(tn.legacy("tok").members[0].view, "simple")
+
 
 class DashboardRoutes(unittest.TestCase):
     """여러 조직: 김개발(한빛 관리자·동아리 보기 전용), 이대표(한빛 보기 전용), 박동아리(동아리 처리 가능)."""

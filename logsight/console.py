@@ -150,6 +150,9 @@ function showTip(el){tip.textContent=el.dataset.def;tip.classList.add("on");cons
 $$(".term").forEach(el=>{el.addEventListener("click",ev=>{ev.stopPropagation();showTip(el)});el.addEventListener("focus",()=>showTip(el));
  el.addEventListener("mouseenter",()=>showTip(el));el.addEventListener("mouseleave",()=>tip.classList.remove("on"));el.addEventListener("blur",()=>tip.classList.remove("on"))});
 document.addEventListener("click",()=>tip.classList.remove("on"));addEventListener("scroll",()=>tip.classList.remove("on"),{passive:true});
+$$("[data-guide]").forEach(g=>{try{if(!localStorage.getItem("ls.guide."+g.dataset.guide))g.hidden=false}catch(_){}});
+$$("[data-guidex]").forEach(b=>b.onclick=()=>{try{localStorage.setItem("ls.guide."+b.dataset.guidex,"1")}catch(_){}
+ const g=b.closest("[data-guide]");if(g)g.hidden=true});
 })();</script>"""
 
 
@@ -157,6 +160,14 @@ def data_note() -> str:
     """데이터 출처 한 줄(LOGSIGHT_DATA_NOTE). 시연처럼 재현 데이터를 쓸 때 주소·계정 번호가 왜 예시 대역인지 화면에 밝힌다."""
     t = os.environ.get("LOGSIGHT_DATA_NOTE", "").strip()
     return f"<footer class=srcnote data-role=srcnote><b>데이터 출처</b> · {e(t)}</footer>" if t else ""
+
+
+def guide_hint(key: str, text: str) -> str:
+    """처음 오는 사람을 위한 한 줄 안내. 닫으면 이 브라우저가 기억한다(localStorage).
+    서버는 숨긴 채로 그리고, 아직 닫지 않은 브라우저에서만 JS가 펼친다(화면을 어지럽히지 않는다)."""
+    return (f"<div class=guide data-guide='{e(key)}' role=note hidden>{sv('help', 's')}"
+            f"<span class=gt>{text}</span>"
+            f"<button type=button class=gx data-guidex='{e(key)}' aria-label='안내 닫기'>&#10005;</button></div>")
 
 
 def page(title: str, body: str, banner: str = "", script: bool = True) -> str:
@@ -547,7 +558,9 @@ def home(ctx: dict, items: list[dict], latest: dict | None, now: datetime | None
     recent = "".join(_row(base, it) for it in items[:5])
     body = (f"<div class=bhead><div><h1>{hi}</h1><p class=sub>{e(ctx['org'].name)} 보안 현황 · {kst(bd['now'])} 기준</p></div>"
             f"<a class='btn deskonly-f' href='{e(base)}/ops' data-role=ops>{sv('eye', 's')}관제 화면</a></div>"
-            f"<div class=btop>{_risk(bd, base, pick, simple, summary.get('by') == 'ai')}{kpis}</div>{_summary(summary)}"
+            + guide_hint("home", "이 화면은 지금 보안 상태를 한눈에 보여 줍니다. <b>빨간 카드</b>부터 보고, "
+                                 "어려우면 오른쪽 위 <b>‘쉽게’</b>를 누르세요.")
+            + f"<div class=btop>{_risk(bd, base, pick, simple, summary.get('by') == 'ai')}{kpis}</div>{_summary(summary)}"
             f"{_flow(bd, base, simple)}"
             f"<div class='grid cols' style='margin-top:14px' id=fixes>{_trend(bd)}{_fixes(bd, base)}</div>"
             # 둘째 층: 매일 볼 필요는 없는 그림·목록. 쉽게 보기에서는 접어 두고, 펼침 여부는 브라우저가 기억한다.
@@ -1076,6 +1089,8 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
                      + f"<div class='card rawwrap' data-role=raw><table class=raw>{ev_head}<tbody>{evs}</tbody></table></div>{ev_more}"
                      + (f"<p class='t3 sm' style='margin-top:8px'>나머지 {more}건은 report.json에 있습니다.</p>" if more else "") if evs else ""))
     body = (f"<a class=back href='{e(base)}/alerts'>{sv('chevL', 's')}경보</a>"
+            + guide_hint("alert", "이 경보가 <b>무슨 일인지</b>와 <b>먼저 할 일</b>을 순서대로 보여 줍니다. "
+                                  "용어에 <b>점선 밑줄</b>이 있으면 눌러서 뜻을 볼 수 있어요.")
             + (f"<div class=vtop><div class=vhead data-role=verdict><h1 class='big {t}'>{sv(ic)}{word}</h1>"
                f"<details class=orig><summary>받은 경보 원문 보기</summary>{e(a.get('title') or '경보')}</details></div>{dact}</div>" if simple else
                f"<div class=vtop><div class=vhead data-role=verdict><div class=eyebrow style='color:var(--{ {'n': 'text2'}.get(t, t)})'>{sv(ic, 's')}{word}</div>"

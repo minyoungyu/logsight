@@ -283,7 +283,7 @@ details>summary{list-style:none;cursor:pointer}details>summary::-webkit-details-
 .callout.danger{background:var(--danger-soft);color:var(--text)}.callout.danger .i{color:var(--danger)}
 .choice button.on,.choice button.on:hover{box-shadow:inset 0 0 0 2px var(--brand)}
 .badge.n{background:var(--bg2);color:var(--text2);box-shadow:none}
-@media print{.side,.mtop,.tabbar,.dock,.dtop,.segtabs,.dact,.closer,.back,.toast,.scrim{display:none!important}.pane{display:block!important}.app{display:block}}
+@media print{.side,.mtop,.tabbar,.dock,.dtop,.segtabs,.dact,.closer,.back,.toast,.scrim,.guide{display:none!important}.pane{display:block!important}.app{display:block}}
 /* 보기 수준: 쉽게 · 자세히 */
 .vsw{margin-right:6px}.vsw a{height:32px;padding:0 12px;font-size:13px}
 .vsw.mini{padding:2px;margin-right:2px}.vsw.mini a{height:34px;padding:0 10px;font-size:13px}
@@ -311,6 +311,13 @@ table.raw td{overflow-wrap:anywhere}table.raw td.nowrap{overflow-wrap:normal}
 .term:focus,.term:hover{background:var(--brand-soft);border-radius:3px}
 #termtip{position:fixed;z-index:40;max-width:min(320px,calc(100vw - 24px));padding:10px 12px;border-radius:10px;background:var(--text);color:var(--bg);font-size:13.5px;line-height:1.5;box-shadow:var(--shadow-lg,0 8px 24px rgba(0,0,0,.3));display:none}
 #termtip.on{display:block}
+/* 첫 방문 안내(닫으면 브라우저가 기억) */
+.guide{display:flex;gap:10px;align-items:flex-start;margin:0 0 14px;padding:11px 12px 11px 14px;border-radius:var(--r);background:var(--brand-soft);box-shadow:inset 0 0 0 1px var(--brand-line,rgba(45,212,191,.22));font-size:13.5px;line-height:1.6;color:var(--text)}
+.guide[hidden]{display:none}
+.guide>.i{color:var(--brand);margin-top:1px}
+.guide .gt{flex:1}.guide .gt b{font-weight:600;color:var(--text)}
+.guide .gx{flex:none;width:28px;height:28px;display:flex;align-items:center;justify-content:center;border-radius:7px;color:var(--text3);font-size:14px;line-height:1}
+.guide .gx:hover{background:var(--hover);color:var(--text)}
 details.orig summary{cursor:pointer;color:var(--text3);font-size:13px;min-height:36px;display:flex;align-items:center;list-style:none}
 details.orig summary::-webkit-details-marker{display:none}
 details.orig[open]{color:var(--text3);font-size:13px}

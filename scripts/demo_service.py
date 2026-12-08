@@ -36,7 +36,7 @@ import demo_board  # noqa: E402
 ORGS = {"orgs": [{"id": "hanbit-shop", "name": "한빛쇼핑몰", "aws_accounts": ["111122223333"]},
                  {"id": "security-club", "name": "보안동아리 실습팀", "aws_accounts": ["444455556666"]}],
         "members": []}
-PEOPLE = [("censerd001@hanbit.example", "censerd001", "expert", {"hanbit-shop": "admin", "security-club": "viewer"}),
+PEOPLE = [("censerd001@hanbit.example", "censerd001", "simple", {"hanbit-shop": "admin", "security-club": "viewer"}),
           ("censerd002@hanbit.example", "censerd002", "simple", {"hanbit-shop": "viewer"}),
           ("censerd004@club.example", "censerd004", "expert", {"security-club": "admin"}),
           ("censerd003@hanbit.example", "censerd003", "simple", {"hanbit-shop": "triage"})]
