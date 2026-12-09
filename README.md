@@ -163,7 +163,7 @@ AWS 없이 이 흐름 전체(경보 → 대기열 → 로그 주입 → 보고�
 
 ## 문서
 
-전체 목록: [docs/README.md](docs/README.md) · 변경 기록: [CHANGELOG.md](CHANGELOG.md) · 보안 신고: [SECURITY.md](SECURITY.md) · 기여: [CONTRIBUTING.md](CONTRIBUTING.md)
+전체 목록: [docs/README.md](docs/README.md) · 멘토링 반영: [docs/멘토링_반영.md](docs/멘토링_반영.md) · 변경 기록: [CHANGELOG.md](CHANGELOG.md) · 보안 신고: [SECURITY.md](SECURITY.md) · 기여: [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## 라이선스
 
