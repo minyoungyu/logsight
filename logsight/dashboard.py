@@ -123,6 +123,14 @@ def _headline(r: dict) -> dict | None:
         return None
 
 
+def _plain_title(r: dict) -> str:
+    """쉽게 보기 목록 제목(plain.list_title). plain이 dashboard를 부르지 않으므로 여기서 늦게 불러온다."""
+    if not r:
+        return ""
+    from . import plain
+    return plain.list_title(r)
+
+
 def list_alerts(root: str | Path, min_severity: str = "low") -> list[dict]:
     """경보 폴더 목록(최근 것 먼저). 목록 줄에 필요한 값만 뽑는다."""
     rootp = Path(root)
@@ -147,7 +155,7 @@ def list_alerts(root: str | Path, min_severity: str = "low") -> list[dict]:
                     "n_attack": verdicts.count("attack") if verdicts else None,
                     "ai": _uses_ai(_explain_mode(r)) if r else None,
                     "tone": hl["tone"] if hl else None, "closed": d["triage"].get("verdict"),
-                    "account": a.get("account"), "ips": ips, "n_first": len(keys), "n_done": len(keys & set(done))})
+                    "plain": _plain_title(r), "account": a.get("account"), "ips": ips, "n_first": len(keys), "n_done": len(keys & set(done))})
     return out
 
 

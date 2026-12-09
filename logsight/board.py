@@ -237,7 +237,7 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                     "ips": list(inc.get("src_ips") or [])[:3], "n_ips": len(inc.get("src_ips") or []),
                     "start": inc.get("start"), "end": inc.get("end"), "received": run.get("received"),
                     "n_first": len(mine), "n_done": len(set(mine) & done), "n_alerts": 1,
-                    "next": ({"text": todo.get("text"), "target": todo.get("target")} if todo else None),
+                    "next": ({"text": todo.get("text"), "target": todo.get("target"), "id": todo.get("id")} if todo else None),
                     # 자세히 보기용: 탐지 규칙·공격 기법 번호(MITRE ATT&CK)·이벤트 수
                     "rules": rules, "techniques": techs, "n_events": inc.get("n_events")}
                 incidents.append(seen_inc[key])
