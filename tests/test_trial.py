@@ -108,16 +108,19 @@ class AttackButtonTests(unittest.TestCase):
         want_of = {name: want for _, name, want in trial.ORDER}
         nxt = re.compile(r"다음 테스트\(\d+/\d+\): <b>([^<]+)</b>")
         seen = []
-        for _ in trial.ORDER:  # 누를 때마다 다른 상황(순서는 조직마다 무작위), 현황판은 이번 상황의 위험도
+        worst = "주의"
+        for _ in trial.ORDER:  # 누를 때마다 다른 상황(순서는 조직마다 무작위). 앞 경보는 안 끝냈으니 남아서 위험도는 내려가지 않는다
             name = nxt.search(c.get(f"/o/{org}").text).group(1)
             r = c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN, follow_redirects=False)
             self.assertEqual(r.status_code, 303, name)
             got = lvl.search(c.get(f"/o/{org}").text).group(1)
-            self.assertEqual(got, want_of[name], name)
+            worst = "위험" if "위험" in (worst, want_of[name]) else "주의"
+            self.assertEqual(got, worst, name)
             levels.append(got)
             seen.append(name)
         self.assertEqual(sorted(seen), sorted(want_of))  # 8가지가 겹치지 않고 모두
-        self.assertEqual(set(levels), {"위험", "주의"})
+        self.assertEqual(levels[-1], "위험")
+        self.assertEqual(levels, sorted(levels, key=["주의", "위험"].index))  # 해결하지 않았는데 위험 → 주의로 내려가지 않음
         page = c.get(f"/o/{org}/alerts?show=all").text
         for t in ("InstanceCredentialExfiltration", "쇼핑몰", "AuthorizeSecurityGroupIngress", "SSHBruteForce", "포트 스캔",
                   "스캐너", "ConsoleLogin"):
@@ -126,6 +129,37 @@ class AttackButtonTests(unittest.TestCase):
         normal = _load_app(False, {"LOGSIGHT_TRIAL": "0"})
         self.assertEqual(normal.post("/o/default/trial/attack", headers=ORIGIN).status_code, 404)
         self.assertNotIn("trial-attack", normal.get("/o/default").text)
+
+
+class WholePictureTests(unittest.TestCase):
+    def test_board_judges_all_open_alerts_not_only_latest(self):
+        """TC-TRIAL-08: 위험 경보를 안 끝낸 채 주의 경보가 더 들어와도 현황판(위험도·이유·요약·살펴볼 일·구멍)은
+        끝나지 않은 경보 전체로 평가한다. 위험 경보를 끝내야 주의로, 모두 끝내야 정상으로 내려간다."""
+        import tempfile
+
+        from logsight import board, dashboard, trial_scenarios as ts
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            ts.RUN["key"](root)
+            first = board.collect(root)
+            danger_alert = first["incidents"][0]["alert"]
+            self.assertEqual(first["risk"]["label"], "위험")
+            for k in ("scanner", "root", "team_sg"):  # 뒤에 들어온 것은 모두 '주의' 상황
+                ts.RUN[k](root)
+            d = board.collect(root)
+            self.assertEqual((d["risk"]["label"], d["open_alerts"]), ("위험", 4))
+            self.assertEqual(d["incidents"][0]["alert"], danger_alert)       # 가장 급한 사건은 여전히 앞의 위험 경보
+            self.assertIn(first["incidents"][0]["title"], board.rule_summary(d))
+            self.assertGreater(len({i["alert"] for i in d["incidents"]}), 1)  # 살펴볼 일은 여러 경보에서 모음
+            self.assertGreaterEqual(d["n_fix_pending"], first["n_fix_pending"])
+            self.assertTrue({x["ip"] for x in first["top_ips"]} <= {x["ip"] for x in d["top_ips"]})
+            dashboard.save_triage(root / danger_alert, "resolved")
+            d2 = board.collect(root)
+            self.assertEqual((d2["risk"]["label"], d2["open_alerts"]), ("주의", 3))
+            for p in root.iterdir():
+                if p.is_dir() and dashboard.folder(root, p.name):
+                    dashboard.save_triage(p, "resolved")
+            self.assertEqual(board.collect(root)["risk"]["label"], "정상")
 
 
 class RandomTests(unittest.TestCase):
