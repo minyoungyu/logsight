@@ -18,7 +18,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
-from logsight import accounts, board, console, console_auth, dashboard, normalize, notify_ui, ops, tenants, trial
+from logsight import accounts, ai_ui, board, console, console_auth, dashboard, normalize, notify_ui, ops, tenants, trial
 from logsight.normalize import PARSERS, load_uploads, parse_tz, parse_when
 from logsight.pipeline import run, run_paths
 from logsight.report import render
@@ -961,6 +961,7 @@ def _settings_page(request: Request, ctx: dict, msg: str = "", err: str = "", ta
     info = {"members": members, "channels": [c for c in channels if isinstance(c, dict)], "accounts": org.aws_accounts,
             "folder": folder, "n_alerts": len(items), "legacy": TENANTS.legacy, "service": bool(ACCOUNTS),
             "ai_key": bool(os.environ.get("ANTHROPIC_API_KEY")),
+            "ai_ui": ai_ui.public(ai_ui.load(ctx["root"])),
             "ui": notify_ui.public(notify_ui.load(ctx["root"])), "can_edit": bool(ACCOUNTS) and not ctx.get("sample"),
             "csrf": _csrf(request), "msg": msg, "err": err, "tab": tab}
     resp = _dpage(ctx, console.settings(ctx, info))
@@ -1006,6 +1007,40 @@ async def org_notify_test(org_id: str, request: Request):
     why = r.get("error") or (f"HTTP {r['status']}" if r.get("status") else "알 수 없음")
     hint = {"SMTPAuthenticationError": " Gmail 주소와 앱 비밀번호를 확인하세요(2단계 인증을 켠 계정에서 만든 앱 비밀번호여야 합니다)."}.get(str(why), "")
     return _settings_page(request, ctx, err=f"{name} 시험 보내기에 실패했습니다: {why}.{hint}", tab="s2", code=200)
+
+
+@app.post("/o/{org_id}/settings/ai", response_class=HTMLResponse)
+async def org_ai_save(org_id: str, request: Request):
+    ctx, me = _admin_ctx(request, org_id)  # 조직 관리자만(API 키, CSRF 필수)
+    if me is None:
+        return ctx
+    form = await request.form()
+    if not _csrf_ok(request, form):
+        return _error("요청을 확인하지 못했습니다. 화면을 새로 열고 다시 하세요.", 403)
+    try:
+        _, note = ai_ui.update(ctx["root"], {k: str(v)[:400] for k, v in form.items()}, by=me.email)
+    except ai_ui.SettingsError as ex:
+        return _settings_page(request, ctx, err=str(ex), tab="s5", code=400)
+    ACCOUNTS.audit("ai_change", me.email, None, org_id, note, _ip(request))
+    return _settings_page(request, ctx, msg=f"AI 연결을 저장했습니다. 다음 경보부터 적용됩니다. ({note})", tab="s5")
+
+
+@app.post("/o/{org_id}/settings/ai/test", response_class=HTMLResponse)
+async def org_ai_test(org_id: str, request: Request):
+    ctx, me = _admin_ctx(request, org_id)
+    if me is None:
+        return ctx
+    form = await request.form()
+    if not _csrf_ok(request, form):
+        return _error("요청을 확인하지 못했습니다. 화면을 새로 열고 다시 하세요.", 403)
+    key = ai_ui.load(ctx["root"])["key"]
+    if not key:
+        return _settings_page(request, ctx, err="먼저 Claude API 키를 저장하세요.", tab="s5", code=400)
+    ok, why = await run_in_threadpool(ai_ui.test, key)
+    ACCOUNTS.audit("ai_test", me.email, None, org_id, "성공" if ok else "실패", _ip(request))
+    if ok:
+        return _settings_page(request, ctx, msg="Claude에 연결됐습니다. 이 키로 2차 AI 판정을 할 수 있습니다.", tab="s5")
+    return _settings_page(request, ctx, err=f"연결 시험에 실패했습니다: {why}.", tab="s5", code=200)
 
 
 # --------------------------------------------------------------- 로그인 웹서비스: 계정·구성원·감사 기록 (FR-37~40)

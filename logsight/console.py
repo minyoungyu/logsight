@@ -1304,6 +1304,41 @@ def _sev_select(name: str, cur: str) -> str:
         f"<option value={k}{' selected' if k == cur else ''}>{n}</option>" for k, n in SEV_PICK) + "</select></span>")
 
 
+def _ai_form(ctx: dict, info: dict) -> str:
+    """설정 > AI 연결: 회사의 Claude API 키를 넣고 켜면 이 조직 경보에 2차 AI 판정이 붙는다. 조직 관리자만 바꾼다."""
+    a = info.get("ai_ui") or {}
+    on, saved = bool(a.get("enabled")), bool(a.get("saved"))
+    how = ("<div class='card pad' style='padding:18px;margin-bottom:12px' data-role=aihow><b>AI 연결을 켜면 이렇게 됩니다</b>"
+           "<ol style='margin:10px 0 0;padding-left:20px;line-height:1.75'>"
+           "<li>경보가 오면 먼저 규칙으로 판정해 보고서와 알림을 바로 냅니다(1차).</li>"
+           "<li>사건 묶음과 근거가 된 로그 줄을 Claude에 보냅니다. 비밀번호·키 같은 값은 가리고 보냅니다.</li>"
+           "<li>Claude가 공격이 맞는지 다시 판정하고 이유를 씁니다. 1~3분 뒤 같은 경보에 ‘2차 AI 판정’으로 남습니다.</li></ol>"
+           "<p class='t3 sm' style='margin:10px 0 0'>보내는 곳은 Anthropic API 하나뿐이고, 요금은 넣은 키의 계정에 청구됩니다.</p></div>")
+    if not info.get("can_edit"):
+        return (how + "<div class='card divide' data-role=aiui><div class=srow2><span class=tx><b>화면 AI 연결</b>"
+                f"<small>{'켜짐' if on else '꺼짐'} · 화면에서 바꾸려면 로그인 웹서비스(LOGSIGHT_DB)의 조직 관리자여야 합니다</small></span></div></div>")
+    base, hid = e(ctx["base"]), f"<input type=hidden name=csrf value='{e(info.get('csrf') or '')}'>"
+    ph = f"저장된 키 {e(a.get('hint', ''))} · 바꿀 때만 새로 넣으세요" if saved else "sk-ant-…"
+    who = (f"<p class='t3 sm' style='margin:8px 0 0'>마지막 변경 {e(a.get('updated_at', '')[:16].replace('T', ' '))} UTC · {e(a.get('updated_by', ''))}</p>"
+           if a.get("updated_at") else "")
+    env = ("<p class='t3 sm' style='margin:8px 0 0'>서버에도 공용 키가 있습니다. 여기서 켜면 이 조직은 아래 키를 먼저 씁니다.</p>" if info.get("ai_key") else "")
+    form = (f"<form method=post action='{base}/settings/ai' data-role=aiform>{hid}"
+            "<div class='card pad' style='padding:18px' data-role=aicard>"
+            "<div style='display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap'>"
+            "<label class=swl style='display:flex;align-items:center;gap:10px;font-weight:700;cursor:pointer'>"
+            f"<input type=checkbox name=ai_on id=ai_on value=1{' checked' if on else ''} style='width:22px;height:22px;accent-color:var(--brand,#2dd4bf)'>"
+            f"Claude로 2차 판정 하기</label><span class='badge {'ok' if on else 'n'}'>{'켜짐' if on else '꺼짐'}</span></div>"
+            "<div class=fld style='margin:12px 0 0'><label for=ai_key>Claude API 키</label>"
+            f"<input id=ai_key name=ai_key type=password autocomplete=off placeholder='{ph}' maxlength=320></div>"
+            "<p class='t3 sm' style='margin:8px 0 0'>Anthropic 콘솔(console.anthropic.com) → API Keys에서 만든 키. 저장한 뒤에는 끝 4자리만 보입니다.</p>"
+            + (("<label class='t3 sm' style='display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer'>"
+                "<input type=checkbox name=ai_forget value=1> 저장된 키 지우기</label>") if saved else "")
+            + f"{env}{who}<div style='margin-top:14px'><button class='btn pri' style='height:40px'>저장</button></div></div></form>")
+    test = (f"<form method=post action='{base}/settings/ai/test' style='margin:12px 0 0'>{hid}"
+            "<button class=btn style='height:40px'>연결 시험</button> <span class='t3 sm'>저장된 키로 아주 짧은 요청을 한 번 보내 봅니다</span></form>" if saved else "")
+    return how + form + test
+
+
 def _notify_form(ctx: dict, info: dict) -> str:
     """설정 > 알림: 디스코드·Gmail 켜기/끄기와 값 넣기, 시험 보내기. 로그인 웹서비스의 관리자만 바꿀 수 있다."""
     ui = info.get("ui") or {}
@@ -1396,11 +1431,11 @@ def settings(ctx: dict, info: dict) -> str:
     tab = info.get("tab") or "s1"
     flash = (f"<div class='callout danger' role=alert data-role=err style='margin-bottom:14px'>{sv('alert', 's')}<span>{e(info['err'])}</span></div>" if info.get("err") else
              f"<div class='callout info' role=status data-role=msg style='margin-bottom:14px'>{sv('check', 's')}<span>{e(info['msg'])}</span></div>" if info.get("msg") else "")
-    sub = ("AWS 연결과 그 밖의 알림(슬랙·웹훅)은 서버 설정 파일에서 바꾸고 여기서는 확인합니다. 디스코드·Gmail 알림은 ‘알림’ 탭에서 켜고 끕니다." if info.get("can_edit")
+    sub = ("AWS 연결과 그 밖의 알림(슬랙·웹훅)은 서버 설정 파일에서 바꾸고 여기서는 확인합니다. 디스코드·Gmail 알림은 ‘알림’ 탭에서, 회사의 Claude 키는 ‘AI 연결’ 탭에서 켜고 끕니다." if info.get("can_edit")
            else f"지금은 {how}에서 바꾸고, 여기서는 확인만 합니다.")
     body = (f"<h1>조직 설정</h1><p class=sub>{sub}</p>{flash}"
             "<nav class=stabs data-role=stabs role=tablist>"
-            + "".join(f"<button{' class=on' if tab == k else ''} data-s={k} role=tab>{n}</button>" for k, n in (("s1", "구성원"), ("s2", "알림")))
+            + "".join(f"<button{' class=on' if tab == k else ''} data-s={k} role=tab>{n}</button>" for k, n in (("s1", "구성원"), ("s2", "알림"), ("s5", "AI 연결")))
             + "<button data-s=s3 role=tab>AWS 연결</button><button data-s=s4 role=tab>데이터</button></nav>"
             f"<section class='spane{' on' if tab == 's1' else ''}' id=s1><div class=hd style='margin-top:0'><h2>구성원 {len(mem)}명</h2></div>"
             f"<div class='card divide' data-role=members>{members}</div>"
@@ -1411,13 +1446,15 @@ def settings(ctx: dict, info: dict) -> str:
             f"<div class='card divide' data-role=notify>{chans}</div>"
             f"<div class=secnote>{sv('lock')}<span>서버 설정 파일(notify.json)의 웹훅 주소와 비밀번호는 환경변수 이름으로만 적고, 화면에는 보이지 않습니다. "
             "위에서 켠 디스코드·Gmail은 이것과 별개로 함께 보냅니다.</span></div></section>"
+            f"<section class='spane{' on' if tab == 's5' else ''}' id=s5>{_ai_form(ctx, info)}</section>"
             f"<section class=spane id=s3><div class='card divide' data-role=aws>{accts}</div>"
             f"<div class=secnote>{sv('shield')}<span><b>AWS 계정 하나는 조직 하나에만 연결됩니다.</b> 경보에 적힌 계정 번호로 조직을 찾아 "
             "그 조직에만 넣습니다. 어느 조직에도 없는 계정의 경보는 따로 모아 두고 아무 조직에도 보이지 않습니다.</span></div></section>"
             f"<section class=spane id=s4><div class='card divide' data-role=data>"
             f"<div class=srow2><span class=tx><b>저장된 경보</b><small>보고서와 처리 기록 포함</small></span><b class=num>{info['n_alerts']}건</b></div>"
-            f"<div class=srow2><span class=tx><b>AI 설명</b><small>서버에 Claude API 키가 있고 분석할 때 켠 경우에만 씁니다</small></span>"
-            f"<span class='badge {'brand' if info.get('ai_key') else 'n'}'>{'쓸 수 있음' if info.get('ai_key') else '꺼짐'}</span></div></div>"
+            f"<div class=srow2><span class=tx><b>AI 판정·설명</b><small>‘AI 연결’ 탭에서 이 조직의 Claude 키를 켰거나, 서버에 공용 키가 있을 때 씁니다</small></span>"
+            f"<span class='badge {'brand' if info.get('ai_key') or (info.get('ai_ui') or {}).get('enabled') else 'n'}'>"
+            f"{'켜짐(이 조직 키)' if (info.get('ai_ui') or {}).get('enabled') else '쓸 수 있음' if info.get('ai_key') else '꺼짐'}</span></div></div>"
             f"<div class=secnote data-role=iso>{sv('db')}<span><b>이 조직의 데이터 위치</b><br>경보·보고서·처리 기록 <code>{e(info['folder'])}</code>"
             " · 다른 조직의 폴더와 섞이지 않습니다</span></div></section>")
     return page("조직 설정", shell(ctx, "set", crumb(ctx, ("설정", None)), body))
