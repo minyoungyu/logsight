@@ -131,6 +131,37 @@ class AttackButtonTests(unittest.TestCase):
         self.assertNotIn("trial-attack", normal.get("/o/default").text)
 
 
+class WholePictureTests(unittest.TestCase):
+    def test_board_judges_all_open_alerts_not_only_latest(self):
+        """TC-TRIAL-08: 위험 경보를 안 끝낸 채 주의 경보가 더 들어와도 현황판(위험도·이유·요약·살펴볼 일·구멍)은
+        끝나지 않은 경보 전체로 평가한다. 위험 경보를 끝내야 주의로, 모두 끝내야 정상으로 내려간다."""
+        import tempfile
+
+        from logsight import board, dashboard, trial_scenarios as ts
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            ts.RUN["key"](root)
+            first = board.collect(root)
+            danger_alert = first["incidents"][0]["alert"]
+            self.assertEqual(first["risk"]["label"], "위험")
+            for k in ("scanner", "root", "team_sg"):  # 뒤에 들어온 것은 모두 '주의' 상황
+                ts.RUN[k](root)
+            d = board.collect(root)
+            self.assertEqual((d["risk"]["label"], d["open_alerts"]), ("위험", 4))
+            self.assertEqual(d["incidents"][0]["alert"], danger_alert)       # 가장 급한 사건은 여전히 앞의 위험 경보
+            self.assertIn(first["incidents"][0]["title"], board.rule_summary(d))
+            self.assertGreater(len({i["alert"] for i in d["incidents"]}), 1)  # 살펴볼 일은 여러 경보에서 모음
+            self.assertGreaterEqual(d["n_fix_pending"], first["n_fix_pending"])
+            self.assertTrue({x["ip"] for x in first["top_ips"]} <= {x["ip"] for x in d["top_ips"]})
+            dashboard.save_triage(root / danger_alert, "resolved")
+            d2 = board.collect(root)
+            self.assertEqual((d2["risk"]["label"], d2["open_alerts"]), ("주의", 3))
+            for p in root.iterdir():
+                if p.is_dir() and dashboard.folder(root, p.name):
+                    dashboard.save_triage(p, "resolved")
+            self.assertEqual(board.collect(root)["risk"]["label"], "정상")
+
+
 class RandomTests(unittest.TestCase):
     def test_order_and_details_vary(self):
         """TC-TRIAL-06: 체험 조직마다 테스트 순서가 다르고, 같은 장면도 공격자 IP가 매번 바뀐다."""

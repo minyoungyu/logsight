@@ -221,7 +221,7 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
             ttl = ARN.sub(lambda m: m.group(1), ttl or "")  # 현황판 한 줄 제목: ARN은 끝 이름만(전체는 경보 상세에)
             rules = sorted({f.get("rule") for f in inc.get("findings") or [] if f.get("rule")} | set(meta.get("rules") or []))
             techs = sorted({f.get("technique") for f in inc.get("findings") or [] if f.get("technique")})
-            # 같은 공격이 여러 경보에 다시 잡히면(같은 제목·출발지) 한 줄로: 가장 최근 경보를 두고 단계는 합친다
+            # 같은 공격이 여러 경보에 다시 잡히면(같은 제목·출발지) 한 줄로: 가장 최근 경보를 두고 단계·규칙은 합친다
             key = (ttl, tuple(sorted(inc.get("src_ips") or [])))
             if key in seen_inc:
                 same = seen_inc[key]
@@ -229,6 +229,13 @@ def collect(root: str | Path, now: datetime | None = None) -> dict:
                 same["n_alerts"] += 1
                 same["rules"] = sorted(set(same["rules"]) | set(rules))
                 same["techniques"] = sorted(set(same["techniques"]) | set(techs))
+                # 진행 상황은 가장 최근 경보만 보지 않는다: 앞 경보에서 할 일을 더 많이 마쳤으면 그 경보를 대표로 삼는다
+                # (새 경보가 같은 공격을 다시 알렸다고 '아무 조치도 안 함'으로 돌아가지 않게).
+                n_done = len(set(mine) & done)
+                if n_done > same["n_done"]:
+                    same.update({"alert": p.name, "id": iid, "n_first": len(mine), "n_done": n_done,
+                                 "next": ({"text": todo.get("text"), "target": todo.get("target"), "id": todo.get("id")}
+                                          if todo else None)})
             else:
                 seen_inc[key] = {
                     "alert": p.name, "id": iid, "title": ttl or a.get("title") or "사건", "verdict": verdict,
