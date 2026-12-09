@@ -20,5 +20,5 @@ echo.
 echo [시작] 시연 서버를 켭니다. 잠시 후 브라우저 두 개(대시보드 + 조종판)가 열립니다.
 echo        창을 닫으려면 이 검은 창에서 Ctrl+C 를 누르세요.
 echo.
-python scripts\stage_demo.py
+python scripts\stage_demo.py --empty
 pause
