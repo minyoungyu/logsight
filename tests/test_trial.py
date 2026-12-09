@@ -108,16 +108,19 @@ class AttackButtonTests(unittest.TestCase):
         want_of = {name: want for _, name, want in trial.ORDER}
         nxt = re.compile(r"다음 테스트\(\d+/\d+\): <b>([^<]+)</b>")
         seen = []
-        for _ in trial.ORDER:  # 누를 때마다 다른 상황(순서는 조직마다 무작위), 현황판은 이번 상황의 위험도
+        worst = "주의"
+        for _ in trial.ORDER:  # 누를 때마다 다른 상황(순서는 조직마다 무작위). 앞 경보는 안 끝냈으니 남아서 위험도는 내려가지 않는다
             name = nxt.search(c.get(f"/o/{org}").text).group(1)
             r = c.post(f"/o/{org}/trial/attack", data={"csrf": csrf}, headers=ORIGIN, follow_redirects=False)
             self.assertEqual(r.status_code, 303, name)
             got = lvl.search(c.get(f"/o/{org}").text).group(1)
-            self.assertEqual(got, want_of[name], name)
+            worst = "위험" if "위험" in (worst, want_of[name]) else "주의"
+            self.assertEqual(got, worst, name)
             levels.append(got)
             seen.append(name)
         self.assertEqual(sorted(seen), sorted(want_of))  # 8가지가 겹치지 않고 모두
-        self.assertEqual(set(levels), {"위험", "주의"})
+        self.assertEqual(levels[-1], "위험")
+        self.assertEqual(levels, sorted(levels, key=["주의", "위험"].index))  # 해결하지 않았는데 위험 → 주의로 내려가지 않음
         page = c.get(f"/o/{org}/alerts?show=all").text
         for t in ("InstanceCredentialExfiltration", "쇼핑몰", "AuthorizeSecurityGroupIngress", "SSHBruteForce", "포트 스캔",
                   "스캐너", "ConsoleLogin"):
