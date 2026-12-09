@@ -114,6 +114,35 @@ class BoardData(unittest.TestCase):
         self.assertEqual(bd.risk({**base, "open_alerts": 1, "incidents": [{**inc, "severity": "high"}]})["level"], "danger")
         self.assertEqual(bd.risk({**base, "open_alerts": 1, "incidents": [{**inc, "severity": "high", "blocked": True}]})["level"], "warn")
 
+    def test_progress_on_older_alert_is_kept(self):
+        """같은 공격이 두 경보에 잡혔을 때, 앞 경보에서 마친 할 일이 최근 경보 때문에 0으로 돌아가지 않는다."""
+        import shutil
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t) / "org"
+            shutil.copytree(self.root, root)
+            title = self.d["incidents"][0]["title"]
+            hits = []  # (경보 폴더, 할 일 키): 같은 사건이 든 경보들
+            for p in sorted(x for x in root.iterdir() if x.is_dir()):
+                ld = db.load(p)
+                if ld["triage"].get("verdict") in db.CLOSE:
+                    continue
+                r = ld["report"]
+                first, rest = bd.bf.actions(r)
+                for x in r.get("results") or []:
+                    inc = x["incident"]
+                    if (bd.ARN.sub(lambda m: m.group(1), bd.bf.title(inc) or "") == title
+                            and sorted(inc.get("src_ips") or []) == sorted(self.d["incidents"][0]["ips"])):
+                        act = next(a for a in first + rest if a.get("incident") == inc["id"])
+                        hits.append((p.name, f"{inc['id']}:{act['id']}"))
+                        (p / "tasks.json").unlink(missing_ok=True)
+            self.assertEqual(len(hits), 2)
+            top = bd.collect(root, NOW)["incidents"][0]
+            self.assertEqual((top["title"], top["alert"], top["n_done"]), (title, hits[1][0], 0))  # 처음엔 가장 최근 경보가 대표
+            (root / hits[0][0] / "tasks.json").write_text(
+                json.dumps({"done": {hits[0][1]: {"by": "t", "at": "2026-12-03T11:00:00Z"}}}), encoding="utf-8")
+            top2 = bd.collect(root, NOW)["incidents"][0]
+            self.assertEqual((top2["title"], top2["alert"], top2["n_done"], top2["n_alerts"]), (title, hits[0][0], 1, 2))
+
     def test_closing_everything_makes_normal(self):
         with tempfile.TemporaryDirectory() as t:
             root = Path(t)
