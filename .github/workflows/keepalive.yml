@@ -1,0 +1,25 @@
+# 심사 기간에 공개 체험 서버(Render 무료)가 15분 동안 접속이 없어 잠드는 것을 막는다.
+# 10분마다 /healthz를 한 번 부른다. 12/10~12/17(한국 시간)에만 부르고, 그 뒤에는 아무것도 하지 않는다.
+# Render 무료 서버는 한 달 750시간까지라, 이 서버 하나만 켜 두면 12월 한 달(744시간) 안에 들어간다.
+name: keepalive-trial-server
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+permissions: {}
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: ping
+        run: |
+          today=$(TZ=Asia/Seoul date +%Y%m%d)
+          if [ "$today" -lt 20261210 ] || [ "$today" -gt 20261217 ]; then
+            echo "심사 기간(12/10~12/17 KST) 밖이라 부르지 않음"; exit 0
+          fi
+          for i in 1 2 3; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 90 https://logfinder-demo.onrender.com/healthz) && [ "$code" = "200" ] && { echo "ok $code"; exit 0; }
+            echo "try $i: $code"; sleep 20
+          done
+          echo "체험 서버 응답 없음(무료 서버가 깨어나는 중일 수 있음)"
