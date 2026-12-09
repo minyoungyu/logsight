@@ -1258,6 +1258,7 @@ def alert(ctx: dict, d: dict, report_href: str, can_act: bool, now: datetime | N
             + (f"<span class='it mono xs'>{acct}</span>" if acct and not simple else "") + "</div>"
             f"<div class='summary{sum_cls}' title='눌러서 전체 보기' onclick=\"this.classList.toggle('open')\"><span class=cl>{plain.terms(e(sentence)) if simple else e(sentence)}</span></div></div>"
             + combined_line(a, x, simple)
+            + respond_banner(base, aid, d.get("response") or {}, can_act, simple)
             + ("<meta http-equiv=refresh content=15>"
                f"<div class='callout info' data-role=aiwait style='margin-top:12px'>{sv('clock', 's')}<span>지금 보이는 것은 1차 규칙 판정입니다. "
                "2차 AI 판정을 돌리는 중이며(보통 1~2분), 끝나면 이 화면이 AI 판정과 설명으로 바뀝니다.</span></div>"
@@ -1337,6 +1338,106 @@ def _ai_form(ctx: dict, info: dict) -> str:
     test = (f"<form method=post action='{base}/settings/ai/test' style='margin:12px 0 0'>{hid}"
             "<button class=btn style='height:40px'>연결 시험</button> <span class='t3 sm'>저장된 키로 아주 짧은 요청을 한 번 보내 봅니다</span></form>" if saved else "")
     return how + form + test
+
+
+def _respond_form(ctx: dict, info: dict) -> str:
+    """설정 > 자동 격리: 아무도 확인하지 않은 높음 경보에서 '새로 만들어진 것'만 격리하는 기능을 끄거나 시험 모드로 켠다.
+    실제 차단(enforce)은 서버 설정 파일에서만 켜고, 화면은 그것을 따르거나 더 안전한 쪽으로 낮출 수만 있다."""
+    from . import respond_ui as ru
+    r = info.get("respond") or {}
+    cur, eff, mins = r.get("mode") or "off", r.get("effective") or "off", r.get("deadline_min") or 10
+    mins = int(mins) if float(mins) == int(mins) else mins
+    eff_ko = {"off": "꺼짐", "dry-run": "시험 모드(실제로 막지 않고 기록만)", "enforce": "실제 차단"}.get(eff, eff)
+    how = ("<div class='card pad' style='padding:18px;margin-bottom:12px' data-role=rshow><b>자동 격리를 켜면 이렇게 됩니다</b>"
+           "<ol style='margin:10px 0 0;padding-left:20px;line-height:1.75'>"
+           "<li>등급이 높은 경보가 오면, 그 공격 중에 <b>새로 만들어진 것</b>(접속 키·사용자·역할·새로 열린 방화벽 규칙)만 골라 격리 후보로 적습니다. "
+           "전부터 쓰던 자원은 건드리지 않습니다.</li>"
+           f"<li>알림과 경보 화면에 ‘{mins}분 안에 확인하지 않으면 격리합니다’가 뜹니다.</li>"
+           "<li>그 안에 경보 화면에서 <b>확인했습니다</b>를 누르거나 경보를 끝내면 격리하지 않습니다.</li>"
+           "<li>아무도 확인하지 않으면: 시험 모드는 ‘했을 일’만 기록하고, 실제 차단은 격리한 뒤 되돌리기 명령을 남깁니다.</li></ol>"
+           "<p class='t3 sm' style='margin:10px 0 0'>실제 차단은 서버 관리자가 서버 설정 파일(respond.json)에서 켰을 때만 됩니다. "
+           "이 화면에서는 끄거나 시험 모드로만 바꿀 수 있습니다.</p></div>")
+    rows = ("<div class='card divide' data-role=rsinfo style='margin-top:12px'>"
+            f"<div class=srow2><span class=tx><b>지금 적용</b><small>다음 경보부터</small></span><span class='badge {'n' if eff == 'off' else 'warn' if eff == 'enforce' else 'brand'}'>{e(eff_ko)}</span></div>"
+            f"<div class=srow2><span class=tx><b>확인 기다리는 시간</b><small>이 시간이 지나도록 아무도 확인하지 않으면 처리</small></span><b class=num>{e(mins)}분</b></div>"
+            f"<div class=srow2><span class=tx><b>대상 경보</b><small>이 등급부터</small></span><b>{e(SEV_BADGE.get(r.get('min_severity') or '', ('n', r.get('min_severity') or '-'))[1])}</b></div>"
+            "<div class=srow2><span class=tx><b>격리 대상</b><small>공격 중 새로 만들어진 것만</small></span><span class='t2 sm'>접속 키 끄기 · 사용자·역할 차단 · 새로 열린 방화벽 규칙 닫기</span></div>"
+            f"<div class=srow2><span class=tx><b>서버 설정 파일</b><small>실제 차단은 여기서만 켭니다</small></span><span class='t2 sm'>"
+            f"{('있음 · ' + ('실제 차단' if r.get('server_mode') == 'enforce' else '시험 모드')) if r.get('server') else '없음'}</span></div></div>")
+    rec = r.get("recent") or []
+    hist = ("<div class=hd><h2>최근 기록</h2></div><div class='card divide' data-role=rsrecent>" + ("".join(
+        f"<a class=srow2 href='{e(ctx['base'])}/alerts/{e(x['folder'])}#respond' style='text-decoration:none;color:inherit'><span class=tx><b>{e(ru.STATUS_KO.get(x['status'], x['status']))}</b>"
+        f"<small>{kst(x.get('created')) or ''} · 대상 {x['n']}개"
+        + (f" · {e((x.get('ack') or {}).get('by') or '')} 확인" if x.get('ack') else "") + "</small></span>"
+        "<span class='t3 sm'>경보 보기</span></a>" for x in rec)
+        or "<div class=srow2><span class=tx><b>아직 기록이 없습니다</b><small>자동 격리를 켠 뒤 높음 경보가 오면 여기에 남습니다</small></span></div>") + "</div>")
+    if not info.get("can_edit"):
+        return (how + "<div class='card divide' data-role=rsui><div class=srow2><span class=tx><b>자동 격리</b>"
+                f"<small>{e(eff_ko)} · 화면에서 바꾸려면 로그인 웹서비스(LOGSIGHT_DB)의 조직 관리자여야 합니다</small></span></div></div>" + rows + hist)
+    opts = [("off", "끔", "자동으로 아무것도 하지 않습니다. 경보와 보고서만 옵니다."),
+            ("dry-run", "시험 모드", "실제로 막지 않고 ‘했을 일’만 기록합니다. 먼저 이걸로 지켜보세요.")]
+    if r.get("server"):
+        opts.append(("server", "서버 설정 따름", "서버 관리자가 정한 대로 합니다(지금: " + ("실제 차단" if r.get("server_mode") == "enforce" else "시험 모드") + ")."))
+    radios = "".join(
+        f"<label style='display:flex;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer;border-top:1px solid var(--line,#263041)'>"
+        f"<input type=radio name=respond_mode value='{k}'{' checked' if cur == k else ''} style='width:20px;height:20px;margin-top:2px;accent-color:var(--brand,#2dd4bf)'>"
+        f"<span><b>{n}</b><div class='t2 sm'>{e(d2)}</div></span></label>" for k, n, d2 in opts)
+    who = (f"<p class='t3 sm' style='margin:8px 0 0'>마지막 변경 {e(str(r.get('updated_at', ''))[:16].replace('T', ' '))} UTC · {e(r.get('updated_by', ''))}</p>"
+           if r.get("updated_at") else "")
+    form = (f"<form method=post action='{e(ctx['base'])}/settings/respond' data-role=rsform>"
+            f"<input type=hidden name=csrf value='{e(info.get('csrf') or '')}'>"
+            "<div class='card pad' style='padding:18px'><div style='display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px'>"
+            f"<b>확인하지 않은 경보 자동 격리</b><span class='badge {'n' if cur == 'off' else 'brand'}'>{e(ru.MODE_KO.get(cur, cur))}</span></div>"
+            f"{radios}{who}<div style='margin-top:14px'><button class='btn pri' style='height:40px'>저장</button></div></div></form>")
+    return how + form + rows + hist
+
+
+def respond_banner(base: str, aid: str, resp: dict, can_act: bool, simple: bool) -> str:
+    """경보 화면의 자동 격리 띠: 몇 시까지 확인하지 않으면 무엇을 격리하는지, 그리고 '확인했습니다' 버튼."""
+    from . import respond_ui as ru
+    st = (resp or {}).get("status")
+    acts = (resp or {}).get("actions") or []
+    if not st or (st == "nothing" and not resp.get("human_only")):
+        return ""
+    dry = resp.get("mode") == "dry-run"
+
+    def items(done: bool = False) -> str:
+        li = []
+        for a in acts:
+            out = a.get("outcome") or {}
+            tail = "" if simple else f" <span class='mono t3'>{e(a.get('id'))}</span>"
+            if done and out.get("result"):
+                tail += f" <span class='t3 sm'>· {e({'done': '격리함', 'would-do': '했을 일(기록만)', 'error': '실패', 'gone': '이미 없음', 'reverted': '되돌림', 'skipped': '건너뜀'}.get(out['result'], out['result']))}</span>"
+            if done and not simple and out.get("result") == "done" and a.get("undo_cli"):
+                tail += f"<div class=code style='margin-top:6px'><pre>{e(a['undo_cli'])}</pre><button class=cp data-copy>{sv('copy', 's')}복사</button></div>"
+            li.append(f"<li>{e(ru.OP_KO.get(a.get('op'), a.get('op') or ''))}{tail}</li>")
+        return f"<ul class=bul style='margin:8px 0 0'>{''.join(li)}</ul>" if li else ""
+    human = (f"<div class='t3 sm' style='margin-top:8px'>전부터 있던 자원이 바뀐 {len(resp['human_only'])}건은 자동으로 막지 않습니다. 사람이 판단하세요.</div>"
+             if resp.get("human_only") else "")
+    if st == "pending":
+        test = " <b>시험 모드</b>라 실제로 막지 않고 기록만 합니다." if dry else ""
+        btn = (f"<form method=post action='{e(base)}/alerts/{e(aid)}/ack' style='margin-top:12px'>"
+               f"<button class='btn pri' data-role=rsack>{sv('check', 's')}확인했습니다 · 자동 격리 멈춤</button></form>" if can_act else
+               "<div class='t3 sm' style='margin-top:8px'>처리 가능 역할부터 멈출 수 있습니다.</div>")
+        return (f"<div class='callout warn' id=respond data-role=respond data-st=pending style='margin-top:12px;display:block'>"
+                f"<b>{sv('clock', 's')} 자동 격리 대기 · {kst(resp.get('deadline'))}까지</b>"
+                f"<div style='margin-top:6px'>그때까지 아무도 확인하지 않으면 이 공격 중 새로 만들어진 {len(acts)}개를 격리합니다.{test}</div>"
+                f"{items()}{human}{btn}</div>")
+    if st == "acknowledged":
+        ack = resp.get("ack") or {}
+        return (f"<div class='callout info' id=respond data-role=respond data-st=acknowledged style='margin-top:12px;display:block'>"
+                f"<b>{sv('check', 's')} 사람이 확인해 자동 격리를 하지 않았습니다</b>"
+                f"<div class='t2 sm' style='margin-top:6px'>{e(ack.get('by') or '누군가')} · {kst(ack.get('at'))} · 격리 후보 {len(acts)}개는 그대로 두었습니다.</div>{items()}{human}</div>")
+    if st in ("dry-run", "executed"):
+        head = "시험 모드: 실제로 막지 않고 ‘했을 일’만 기록했습니다" if st == "dry-run" else f"확인이 없어 {len(acts)}개를 자동 격리했습니다"
+        tip = "" if st == "dry-run" or not simple else "<div class='t2 sm' style='margin-top:6px'>되돌리기 명령은 자세히 보기에 있습니다.</div>"
+        return (f"<div class='callout {'info' if st == 'dry-run' else 'danger'}' id=respond data-role=respond data-st={st} style='margin-top:12px;display:block'>"
+                f"<b>{sv('shield', 's')} {head}</b>{tip}{items(True)}{human}</div>")
+    if st == "stopped":
+        return (f"<div class='callout info' id=respond data-role=respond data-st=stopped style='margin-top:12px;display:block'>"
+                f"<b>{sv('lock', 's')} 끄는 스위치가 켜져 있어 자동 격리를 하지 않았습니다</b>{items()}{human}</div>")
+    return (f"<div class='callout info' id=respond data-role=respond data-st=nothing style='margin-top:12px;display:block'>"
+            f"<b>자동으로 격리할 것은 없습니다</b>{human}</div>")
 
 
 def _notify_form(ctx: dict, info: dict) -> str:
@@ -1431,11 +1532,11 @@ def settings(ctx: dict, info: dict) -> str:
     tab = info.get("tab") or "s1"
     flash = (f"<div class='callout danger' role=alert data-role=err style='margin-bottom:14px'>{sv('alert', 's')}<span>{e(info['err'])}</span></div>" if info.get("err") else
              f"<div class='callout info' role=status data-role=msg style='margin-bottom:14px'>{sv('check', 's')}<span>{e(info['msg'])}</span></div>" if info.get("msg") else "")
-    sub = ("AWS 연결과 그 밖의 알림(슬랙·웹훅)은 서버 설정 파일에서 바꾸고 여기서는 확인합니다. 디스코드·Gmail 알림은 ‘알림’ 탭에서, 회사의 Claude 키는 ‘AI 연결’ 탭에서 켜고 끕니다." if info.get("can_edit")
+    sub = ("AWS 연결과 그 밖의 알림(슬랙·웹훅)은 서버 설정 파일에서 바꾸고 여기서는 확인합니다. 디스코드·Gmail 알림은 ‘알림’ 탭에서, 회사의 Claude 키는 ‘AI 연결’ 탭에서, 확인하지 않은 경보의 자동 격리는 ‘자동 격리’ 탭에서 켜고 끕니다." if info.get("can_edit")
            else f"지금은 {how}에서 바꾸고, 여기서는 확인만 합니다.")
     body = (f"<h1>조직 설정</h1><p class=sub>{sub}</p>{flash}"
             "<nav class=stabs data-role=stabs role=tablist>"
-            + "".join(f"<button{' class=on' if tab == k else ''} data-s={k} role=tab>{n}</button>" for k, n in (("s1", "구성원"), ("s2", "알림"), ("s5", "AI 연결")))
+            + "".join(f"<button{' class=on' if tab == k else ''} data-s={k} role=tab>{n}</button>" for k, n in (("s1", "구성원"), ("s2", "알림"), ("s5", "AI 연결"), ("s6", "자동 격리")))
             + "<button data-s=s3 role=tab>AWS 연결</button><button data-s=s4 role=tab>데이터</button></nav>"
             f"<section class='spane{' on' if tab == 's1' else ''}' id=s1><div class=hd style='margin-top:0'><h2>구성원 {len(mem)}명</h2></div>"
             f"<div class='card divide' data-role=members>{members}</div>"
@@ -1447,6 +1548,7 @@ def settings(ctx: dict, info: dict) -> str:
             f"<div class=secnote>{sv('lock')}<span>서버 설정 파일(notify.json)의 웹훅 주소와 비밀번호는 환경변수 이름으로만 적고, 화면에는 보이지 않습니다. "
             "위에서 켠 디스코드·Gmail은 이것과 별개로 함께 보냅니다.</span></div></section>"
             f"<section class='spane{' on' if tab == 's5' else ''}' id=s5>{_ai_form(ctx, info)}</section>"
+            f"<section class='spane{' on' if tab == 's6' else ''}' id=s6>{_respond_form(ctx, info)}</section>"
             f"<section class=spane id=s3><div class='card divide' data-role=aws>{accts}</div>"
             f"<div class=secnote>{sv('shield')}<span><b>AWS 계정 하나는 조직 하나에만 연결됩니다.</b> 경보에 적힌 계정 번호로 조직을 찾아 "
             "그 조직에만 넣습니다. 어느 조직에도 없는 계정의 경보는 따로 모아 두고 아무 조직에도 보이지 않습니다.</span></div></section>"

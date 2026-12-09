@@ -293,6 +293,8 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
         org = cfg.org(org_id) if org_id else None
         opt = replace(opt, out=str(Path(opt.out) / (org_id or tenants.UNASSIGNED)),
                       notify=(org.notify if org and org.notify else opt.notify) if org else None)
+    from . import respond_ui
+    rcfg = respond_ui.effective(opt.out, opt.respond)  # 화면 '설정 > 자동 격리' 선택 반영(끔·시험 모드). 고른 적 없으면 서버 설정 그대로
     seen = SeenStore(Path(opt.out) / ".seen.json", opt.cooldown_min)
     if seen.recent(alert.id, received):
         return {"status": "skipped", "reason": f"{opt.cooldown_min}분 안에 이미 분석함", "alert": alert.summary()}
@@ -400,6 +402,24 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
         threading.Thread(target=ai_followup, args=(out, events, env_obj, stats, opt, alert.summary(), now),
                          daemon=True, name=f"ai-{out.name}").start()
     return {"status": "done", "out": str(out), **({"org": org_id} if opt.orgs else {}), **run_info}
+
+
+def respond_tick(opt: Options, *, session=None, now: datetime | None = None) -> list[dict]:
+    """마감이 지난 자동 격리를 처리한다. 조직을 나눠 쓰면(--orgs) 조직 폴더마다, 그 조직의 화면 선택(끔·시험 모드)을 반영해 돈다."""
+    from . import respond as rs
+    from . import respond_ui
+    roots = [Path(opt.out)]
+    if opt.orgs:
+        roots = [p for p in sorted(Path(opt.out).glob("*")) if p.is_dir() and not p.name.startswith(".")]
+    done = []
+    for root in roots:
+        try:
+            cfg = respond_ui.effective(root, opt.respond)
+        except (OSError, ValueError):
+            continue
+        if cfg:
+            done += rs.tick(cfg, root, session=session, now=now)
+    return done
 
 
 def _write_atomic(path: Path, text: str) -> None:
@@ -519,11 +539,9 @@ def watch(queue_url: str, opt: Options, *, sqs=None, s3=None, session=None, once
             if r is not None:
                 sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=m["ReceiptHandle"])
                 done.append(r)
-        if opt.respond:  # 마감이 지난 자동 격리 처리(최대 wait_s초 늦음)
-            from . import respond as rs
-            for resp in rs.tick(rs.Config.load(opt.respond), opt.out, session=respond_session):
-                n = sum(1 for a in resp["actions"] if (a.get("outcome") or {}).get("result") in ("done", "would-do"))
-                log(f"[격리 {resp['status']}] {resp['alert']['id']}: {n}개")
+        for resp in respond_tick(opt, session=respond_session):  # 마감이 지난 자동 격리 처리(최대 wait_s초 늦음)
+            n = sum(1 for a in resp["actions"] if (a.get("outcome") or {}).get("result") in ("done", "would-do"))
+            log(f"[격리 {resp['status']}] {resp['alert']['id']}: {n}개")
         if once:
             break
     return done

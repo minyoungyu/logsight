@@ -18,7 +18,7 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from starlette.concurrency import run_in_threadpool
 from starlette.datastructures import UploadFile
 
-from logsight import accounts, ai_ui, board, console, console_auth, dashboard, normalize, notify_ui, ops, tenants, trial
+from logsight import accounts, ai_ui, board, console, console_auth, dashboard, normalize, notify_ui, ops, respond, respond_ui, tenants, trial
 from logsight.normalize import PARSERS, load_uploads, parse_tz, parse_when
 from logsight.pipeline import run, run_paths
 from logsight.report import render
@@ -500,6 +500,7 @@ if TRIAL:  # 조직은 체험자가 만들 때마다 실행 중에 더한다. �
     TENANTS = tenants.Tenants({}, [], legacy=False)
     ALERTS_DIR = _TRIAL_DIR / "alerts"
 NOTIFY_FILE = os.environ.get("LOGSIGHT_NOTIFY") or None
+RESPOND_FILE = os.environ.get("LOGSIGHT_RESPOND") or None  # 자동 격리 서버 설정(respond.json). 경보 감시의 --respond와 같은 파일
 # 로그인 웹서비스(사양서 FR-37~40): LOGSIGHT_DB(SQLite 파일)를 주면 구성원은 이메일·비밀번호로 로그인하고,
 # 조직 관리자가 화면에서 구성원·역할을 관리하고 퇴사자의 계정을 끈다(logsight/accounts.py). 조직 목록과 AWS 계정 연결은
 # 지금처럼 orgs.json(없으면 조직 하나)이 정하고, orgs.json의 members(접속 키)는 이 모드에서 쓰지 않는다.
@@ -911,7 +912,27 @@ async def org_alert_close(org_id: str, name: str, request: Request):
     if verdict not in dashboard.CLOSE:
         return _error("고를 수 있는 값이 아닙니다.", 400)
     dashboard.save_triage(p, verdict, by=_actor(ctx))
+    if (respond_ui.read(p) or {}).get("status") == "pending":  # 사람이 경보를 끝냈으면 확인한 것: 자동 격리를 멈춘다
+        respond.ack(p, _actor(ctx) or "")
     return RedirectResponse(f"{ctx['base']}/alerts/{name}#saved", status_code=303)
+
+
+@app.post("/o/{org_id}/alerts/{name}/ack")
+async def org_alert_ack(org_id: str, name: str, request: Request):
+    """'확인했습니다': 마감 전에 사람이 확인했다고 남겨 이 경보의 자동 격리를 멈춘다(response.json). 처리 가능 역할부터."""
+    ctx, p = _alert_folder(request, org_id, name)
+    if not isinstance(ctx, dict):
+        return ctx
+    if not p:
+        return _not_found()
+    if ctx["sample"] or not tenants.can(ctx["role"], "triage"):
+        return HTMLResponse(console.message("처리 권한이 없습니다", "보기 전용 역할은 자동 격리를 멈출 수 없습니다.",
+                                            (f"{ctx['base']}/alerts/{name}", "경보로 돌아가기"), "lock"), status_code=403)
+    if (respond_ui.read(p) or {}).get("status") == "pending":
+        respond.ack(p, _actor(ctx) or "")
+        if ACCOUNTS:
+            ACCOUNTS.audit("respond_ack", getattr(ctx.get("member"), "email", "") or "", None, org_id, name, _ip(request))
+    return RedirectResponse(f"{ctx['base']}/alerts/{name}#respond", status_code=303)
 
 
 @app.post("/o/{org_id}/alerts/{name}/task")
@@ -962,6 +983,7 @@ def _settings_page(request: Request, ctx: dict, msg: str = "", err: str = "", ta
             "folder": folder, "n_alerts": len(items), "legacy": TENANTS.legacy, "service": bool(ACCOUNTS),
             "ai_key": bool(os.environ.get("ANTHROPIC_API_KEY")),
             "ai_ui": ai_ui.public(ai_ui.load(ctx["root"])),
+            "respond": respond_ui.public(ctx["root"], RESPOND_FILE),
             "ui": notify_ui.public(notify_ui.load(ctx["root"])), "can_edit": bool(ACCOUNTS) and not ctx.get("sample"),
             "csrf": _csrf(request), "msg": msg, "err": err, "tab": tab}
     resp = _dpage(ctx, console.settings(ctx, info))
@@ -1023,6 +1045,22 @@ async def org_ai_save(org_id: str, request: Request):
         return _settings_page(request, ctx, err=str(ex), tab="s5", code=400)
     ACCOUNTS.audit("ai_change", me.email, None, org_id, note, _ip(request))
     return _settings_page(request, ctx, msg=f"AI 연결을 저장했습니다. 다음 경보부터 적용됩니다. ({note})", tab="s5")
+
+
+@app.post("/o/{org_id}/settings/respond", response_class=HTMLResponse)
+async def org_respond_save(org_id: str, request: Request):
+    ctx, me = _admin_ctx(request, org_id)  # 조직 관리자만. 화면에서는 끔·시험 모드·서버 설정 따름만 고른다(실제 차단은 서버 설정)
+    if me is None:
+        return ctx
+    form = await request.form()
+    if not _csrf_ok(request, form):
+        return _error("요청을 확인하지 못했습니다. 화면을 새로 열고 다시 하세요.", 403)
+    try:
+        _, note = respond_ui.update(ctx["root"], {"respond_mode": str(form.get("respond_mode") or "")[:20]}, RESPOND_FILE, by=me.email)
+    except respond_ui.SettingsError as ex:
+        return _settings_page(request, ctx, err=str(ex), tab="s6", code=400)
+    ACCOUNTS.audit("respond_change", me.email, None, org_id, note, _ip(request))
+    return _settings_page(request, ctx, msg=f"자동 격리 설정을 저장했습니다. 다음 경보부터 적용됩니다. ({note})", tab="s6")
 
 
 @app.post("/o/{org_id}/settings/ai/test", response_class=HTMLResponse)
