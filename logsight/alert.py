@@ -293,6 +293,8 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
         org = cfg.org(org_id) if org_id else None
         opt = replace(opt, out=str(Path(opt.out) / (org_id or tenants.UNASSIGNED)),
                       notify=(org.notify if org and org.notify else opt.notify) if org else None)
+    from . import respond_ui
+    rcfg = respond_ui.effective(opt.out, opt.respond)  # 화면 '설정 > 자동 격리' 선택 반영(끔·시험 모드). 고른 적 없으면 서버 설정 그대로
     seen = SeenStore(Path(opt.out) / ".seen.json", opt.cooldown_min)
     if seen.recent(alert.id, received):
         return {"status": "skipped", "reason": f"{opt.cooldown_min}분 안에 이미 분석함", "alert": alert.summary()}
@@ -338,7 +340,9 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
     t0 = time.time()
     events, stats = load_paths([Path(p) for p in paths], since=since, until=until)
     from .pipeline import with_team
-    result = run(events, with_team(load_env(env_path), opt.team), file_stats=stats, top=opt.top, use_ai=opt.use_ai, model=opt.model)
+    from . import ai_ui
+    with ai_ui.use_key(opt.out if opt.use_ai else None):  # AI를 바로 돌릴 때: 이 조직이 화면에서 넣은 키가 있으면 그 키로
+        result = run(events, with_team(load_env(env_path), opt.team), file_stats=stats, top=opt.top, use_ai=opt.use_ai, model=opt.model)
     result["alert"] = alert.summary()
     (out / "report.json").write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
     (out / "report.html").write_text(render(result), encoding="utf-8")
@@ -381,7 +385,10 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
         run_info["notify_channels"] = errs + sent
     if opt.notify_cmd:
         run_info["notify"] = notify(opt.notify_cmd, out, alert)
-    follow = opt.ai_followup and not opt.use_ai and bool(os.environ.get("ANTHROPIC_API_KEY"))
+    org_key = bool(ai_ui.key_for(opt.out))  # '설정 > AI 연결'에서 켠 조직은 --ai-followup 없이도 2차 AI 판정을 돌린다
+    follow = not opt.use_ai and (org_key or (opt.ai_followup and bool(os.environ.get("ANTHROPIC_API_KEY"))))
+    if org_key and follow:
+        run_info["ai_key"] = "org"
     if opt.ai_followup and not follow and not opt.use_ai:
         run_info["ai_stage"] = "off"  # 키가 없어 2차 AI 판정을 돌리지 않음(화면에 그대로 보인다)
     if follow:
@@ -395,6 +402,24 @@ def handle(alert: Alert, opt: Options, *, s3=None, session=None,
         threading.Thread(target=ai_followup, args=(out, events, env_obj, stats, opt, alert.summary(), now),
                          daemon=True, name=f"ai-{out.name}").start()
     return {"status": "done", "out": str(out), **({"org": org_id} if opt.orgs else {}), **run_info}
+
+
+def respond_tick(opt: Options, *, session=None, now: datetime | None = None) -> list[dict]:
+    """마감이 지난 자동 격리를 처리한다. 조직을 나눠 쓰면(--orgs) 조직 폴더마다, 그 조직의 화면 선택(끔·시험 모드)을 반영해 돈다."""
+    from . import respond as rs
+    from . import respond_ui
+    roots = [Path(opt.out)]
+    if opt.orgs:
+        roots = [p for p in sorted(Path(opt.out).glob("*")) if p.is_dir() and not p.name.startswith(".")]
+    done = []
+    for root in roots:
+        try:
+            cfg = respond_ui.effective(root, opt.respond)
+        except (OSError, ValueError):
+            continue
+        if cfg:
+            done += rs.tick(cfg, root, session=session, now=now)
+    return done
 
 
 def _write_atomic(path: Path, text: str) -> None:
@@ -414,7 +439,9 @@ def ai_followup(out: Path, events: list, env: dict, stats, opt: Options, alert_s
     run_path = out / "run.json"
     t0 = time.time()
     try:
-        result = run(events, env, file_stats=stats, top=opt.top, use_ai=True, model=opt.model)
+        from . import ai_ui
+        with ai_ui.use_key(out.parent):  # 조직 키가 있으면 그 키로, 없으면 서버 환경변수 키로
+            result = run(events, env, file_stats=stats, top=opt.top, use_ai=True, model=opt.model)
         result["alert"] = alert_summary
         _write_atomic(out / "report.json", json.dumps(result, ensure_ascii=False, indent=1))
         _write_atomic(out / "report.html", render(result))
@@ -512,11 +539,9 @@ def watch(queue_url: str, opt: Options, *, sqs=None, s3=None, session=None, once
             if r is not None:
                 sqs.delete_message(QueueUrl=queue_url, ReceiptHandle=m["ReceiptHandle"])
                 done.append(r)
-        if opt.respond:  # 마감이 지난 자동 격리 처리(최대 wait_s초 늦음)
-            from . import respond as rs
-            for resp in rs.tick(rs.Config.load(opt.respond), opt.out, session=respond_session):
-                n = sum(1 for a in resp["actions"] if (a.get("outcome") or {}).get("result") in ("done", "would-do"))
-                log(f"[격리 {resp['status']}] {resp['alert']['id']}: {n}개")
+        for resp in respond_tick(opt, session=respond_session):  # 마감이 지난 자동 격리 처리(최대 wait_s초 늦음)
+            n = sum(1 for a in resp["actions"] if (a.get("outcome") or {}).get("result") in ("done", "would-do"))
+            log(f"[격리 {resp['status']}] {resp['alert']['id']}: {n}개")
         if once:
             break
     return done

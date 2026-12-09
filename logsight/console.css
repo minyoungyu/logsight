@@ -456,3 +456,37 @@ details.evmore[open]>summary{display:none}
 .srcnote{max-width:1160px;margin:0 auto;padding:14px 20px calc(20px + var(--sb));font-size:13px;line-height:1.6;color:var(--text3)}
 @media (min-width:960px){.srcnote{padding-left:288px}}
 .has-dock .srcnote{padding-bottom:calc(180px + var(--sb))}
+
+/* 쉽게 보기 현황판: 공격 목록(3칸 깊이)과 막아야 할 구멍 */
+.fr.sim .fl b{font-size:15px}
+.fr.sim .fl small{font-family:var(--font);font-size:13.5px;line-height:1.5}
+.fr.sim .fl small.why{color:var(--text2);margin-top:2px}.fr.sim .fl small.from{margin-top:2px}
+.dpw{display:flex;flex-direction:column;gap:6px}.dpw small{color:var(--text2);font-size:13px}
+.dp3{display:flex;gap:4px;max-width:180px}.dp3 i{flex:1;height:8px;border-radius:4px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.dp3 i.on.danger{background:var(--danger);box-shadow:none}.dp3 i.on.warn{background:var(--warn);box-shadow:none}
+.fr.sim .fs{flex-direction:column;align-items:flex-start;gap:4px}
+@media (min-width:960px){.fr.sim{grid-template-columns:minmax(0,2.2fr) minmax(0,1fr) 150px}.fr.sim.fhd{display:grid}}
+.fx.sim .tx b{font-size:14.5px;font-family:var(--font);font-weight:600}
+.fx.sim .tx small{margin-top:3px;font-size:13.5px}.fx.sim .tx em{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px}
+.orig-t{color:var(--text3)}
+.twhy{margin-top:4px;font-size:13.5px;line-height:1.5;color:var(--text2)}.twhy em{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px}
+/* 쉽게 보기 그림: 사건 아이콘·공격이 닿은 곳·수정 전후 */
+.fr.sim .fl{align-items:flex-start;gap:12px}.fr.sim .fl .ico{margin-top:1px}
+.pth{display:flex;align-items:flex-start;gap:6px}
+.pn{display:flex;flex-direction:column;align-items:center;gap:4px;width:54px;color:var(--text3)}
+.pn .i{box-sizing:content-box;padding:8px;border-radius:10px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.pn em{font-style:normal;font-size:12px;line-height:1.2;white-space:nowrap}
+.pn.who{color:var(--text2)}
+.pn.on.danger{color:var(--danger)}.pn.on.danger .i{background:var(--danger-soft);box-shadow:inset 0 0 0 1px var(--danger-line)}
+.pn.on.warn{color:var(--warn)}.pn.on.warn .i{background:var(--warn-soft);box-shadow:none}
+.pn.on em{font-weight:600}
+.pa{display:flex;align-items:center;height:32px;color:var(--text3)}.pth.blk .pa{color:var(--ok)}
+@media (min-width:960px){.fr.sim{grid-template-columns:minmax(0,1.9fr) 260px 150px}}
+.fps{display:flex;flex-direction:column;gap:5px;margin-top:8px}
+.fp{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--text2)}
+.fp i{font-style:normal;width:46px;color:var(--text3);flex:none}
+.fp .pc{padding:2px 8px;border-radius:6px;background:var(--raised);box-shadow:inset 0 0 0 1px var(--line);color:var(--text);white-space:nowrap}
+.fp u{text-decoration:none;font-weight:600}.fp .i{width:14px;height:14px}
+.fp.bad u,.fp.bad .i{color:var(--danger)}.fp.good u,.fp.good .i{color:var(--ok)}
+.fx.sim{flex-wrap:wrap}.fxhow{flex:0 0 100%}.fxhow:empty{display:none}.fxhow small{display:block;color:var(--text2);font-size:13.5px}.fxhow em{font-style:normal;color:var(--brand);font-weight:600;margin-right:4px}
+.fps{margin-top:0}.fp{flex-wrap:nowrap;white-space:nowrap}

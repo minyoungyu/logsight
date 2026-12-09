@@ -45,7 +45,7 @@ DATA_NOTE = ("시연용 재현 데이터입니다. 웹 로그는 실습 쇼핑�
              "공격 주소는 실제 남의 주소를 쓰지 않도록 문서용 예약 대역(RFC 5737: 192.0.2.0/24·198.51.100.0/24·203.0.113.0/24)을, "
              "AWS 계정 번호는 AWS 문서 예시 번호(111122223333)를 썼고, AWS 쪽 경보·대기열·로그 보관은 가짜 AWS(moto)입니다. "
              "탐지·판정 코드는 실제 운영과 같습니다.")
-PEOPLE = [("censerd001@hanbit.example", "censerd001", "expert", "admin"), ("censerd002@hanbit.example", "censerd002", "simple", "viewer"),
+PEOPLE = [("censerd001@hanbit.example", "censerd001", "simple", "admin"), ("censerd002@hanbit.example", "censerd002", "simple", "viewer"),
           ("censerd003@hanbit.example", "censerd003", "simple", "triage")]
 
 
@@ -102,7 +102,7 @@ def _write_web_logs(weblogs: Path, now: datetime | None = None) -> None:
         "\n".join(shift_syslog(x) for x in auth) + "\n", encoding="utf-8")
 
 
-def prepare(out: Path, port: int, webhook: str | None, hook_port: int) -> dict[str, str]:
+def prepare(out: Path, port: int, webhook: str | None, hook_port: int, empty: bool = False) -> dict[str, str]:
     """조직·계정·지난 경보. 반환: 이메일 → 비밀번호."""
     from logsight import accounts, tenants
     from logsight import alert as al
@@ -117,7 +117,7 @@ def prepare(out: Path, port: int, webhook: str | None, hook_port: int) -> dict[s
     # 어제 받아 끝낸 경보 2개(현황판 달력·추세가 비어 보이지 않게, 위험도는 '정상')
     gd = json.loads((ROOT / "samples/alerts/guardduty_event.json").read_text(encoding="utf-8"))
     now = datetime.now(timezone.utc).replace(microsecond=0)
-    for i, (hours, verdict) in enumerate(((20, "resolved"), (27, "ours"))):
+    for i, (hours, verdict) in enumerate(() if empty else ((20, "resolved"), (27, "ours"))):  # --empty: 경보 0개에서 시작
         t = now - timedelta(hours=hours)
         e = json.loads(json.dumps(gd))
         e["detail"].update(id=f"stage-old-{i}", type="Recon:EC2/PortProbeUnprotectedPort", severity=5,
@@ -154,7 +154,8 @@ button:active{transform:translateY(1px)}button:disabled{opacity:.5;cursor:wait}
 <h1>LogFinder 시연 조종판</h1>
 <div class=sub>버튼을 누르면 가짜 AWS에 공격이 들어가고, 옆 화면 대시보드가 바뀝니다.</div>
 <a class=dash href="__DASH__/login?next=/o/hanbit-shop" target=_blank>대시보드 열기 (censerd001 / __PW__)</a>
-<div class=step>① 공격 — 무대에서 누르세요</div>
+<a class=dash href="/shop" target=_blank style="background:#EA580C;color:#fff">시연용 쇼핑몰 열기 (검색창에 공격 문자열을 넣으면 ③과 같은 공격)</a>
+__DISCORD__<div class=step>① 공격 — 무대에서 누르세요</div>
 <button class=b1 onclick="go('sg',this)">① 탈취한 키로 보안그룹 22번 전 세계 개방</button>
 <button class=b2 onclick="go('gd',this)">② GuardDuty 경보 — 탈취 키가 AWS 밖에서 사용</button>
 <button class=b1 onclick="go('web',this)">③ 쇼핑몰 공격 — GuardDuty 경보를 받아 웹·서버·AWS 로그 종합 분석</button>
@@ -186,6 +187,70 @@ async function go(a,btn){
 </script></body></html>"""
 
 
+SHOP_ITEMS = [("무선 키보드", "49,000원", "#DBEAFE"), ("27인치 모니터", "289,000원", "#FCE7F3"), ("노트북 거치대", "32,000원", "#DCFCE7"),
+              ("USB-C 허브", "45,000원", "#FEF3C7"), ("게이밍 마우스", "59,000원", "#EDE9FE"), ("웹캠 FHD", "68,000원", "#FFE4E6")]
+_ATTACK = re.compile(r"""['"<>]|--|\.\./|\bunion\b|\bselect\b|\bor\s+1\s*=\s*1""", re.I)
+SHOP_CSS = """*{box-sizing:border-box;margin:0;padding:0}body{background:#F8FAFC;color:#0F172A;font-family:'Malgun Gothic','Apple SD Gothic Neo','Noto Sans KR',sans-serif}
+header{background:#fff;border-bottom:1px solid #E2E8F0;padding:16px 32px;display:flex;gap:24px;align-items:center}
+.logo{font-size:22px;font-weight:800;color:#EA580C;text-decoration:none}form.s{flex:1;display:flex;gap:8px}
+input{flex:1;font:inherit;font-size:17px;padding:12px 14px;border:2px solid #CBD5E1;border-radius:10px}input:focus{outline:0;border-color:#EA580C}
+button{font:inherit;font-size:16px;font-weight:700;background:#EA580C;color:#fff;border:0;border-radius:10px;padding:12px 22px;cursor:pointer}
+main{max-width:1080px;margin:0 auto;padding:28px 32px}h2{font-size:19px;margin-bottom:16px}
+.g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.c{background:#fff;border:1px solid #E2E8F0;border-radius:12px;overflow:hidden}
+.c i{display:block;height:110px}.c b{display:block;padding:12px 14px 2px}.c span{display:block;padding:0 14px 14px;color:#475569}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #FCA5A5}th,td{padding:10px 14px;text-align:left;border-bottom:1px solid #FEE2E2;font-size:15px}
+th{background:#FEF2F2;color:#B91C1C}td{font-family:Consolas,monospace}.leak{color:#B91C1C;font-weight:700;margin-bottom:10px}
+footer{max-width:1080px;margin:0 auto;padding:8px 32px 32px;color:#64748B;font-size:13px;line-height:1.6}"""
+
+
+def shop_page(q: str, attacked: bool) -> str:
+    """시연용 쇼핑몰 한 장. 검색어가 공격 문자열이면 '고객 정보가 새어 나온' 결과를 그린다(무대 소품, 실제 DB 없음)."""
+    import html as _h
+    if attacked:
+        rows = "".join(f"<tr><td>{u}</td><td>{e}</td><td>{h}</td></tr>" for u, e, h in (
+            ("admin", "admin@hanbit.example", "5f4dcc3b5aa765d61d8327deb882cf99"), ("kim.minji", "minji@hanbit.example", "e10adc3949ba59abbe56e057f20f883e"),
+            ("lee.junho", "junho@hanbit.example", "25d55ad283aa400af464c76d713c07ad"), ("park.sora", "sora@hanbit.example", "d8578edf8458ce06fbc5bb76a58c5ca4")))
+        body = ("<h2>검색 결과</h2><div class=leak>상품이 아니라 고객 계정 표가 그대로 나왔습니다(SQL 인젝션 성공).</div>"
+                f"<table><tr><th>아이디</th><th>이메일</th><th>비밀번호 해시</th></tr>{rows}</table>")
+    else:
+        items = [x for x in SHOP_ITEMS if not q or q in x[0]]
+        body = f"<h2>{'검색 결과' if q else '인기 상품'}</h2><div class=g>" + "".join(
+            f"<div class=c><i style='background:{c}'></i><b>{n}</b><span>{pr}</span></div>" for n, pr, c in items) + "</div>" + (
+            "" if items else "<p>찾는 상품이 없습니다.</p>")
+    return (f"<!doctype html><html lang=ko><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+            f"<title>한빛쇼핑몰</title><style>{SHOP_CSS}</style></head><body><header><a class=logo href=/shop>한빛쇼핑몰</a>"
+            f"<form class=s action=/shop method=get><input name=q placeholder='상품 검색' value=\"{_h.escape(q, quote=True)}\" autocomplete=off autofocus>"
+            f"<button>검색</button></form></header><main>{body}</main>"
+            "<footer>시연용 쇼핑몰입니다(가상의 회사, 실제 고객 정보 없음). 검색창에 공격 문자열을 넣으면, 실습 쇼핑몰에 실제로 같은 공격을 해서 남은 "
+            "접속 로그가 LogFinder 분석에 들어갑니다.</footer></body></html>")
+
+
+def discord_page(msgs: list) -> str:
+    """디스코드로 가는 본문을 이 PC가 대신 받아 그대로 그린다(DEMO_DISCORD_WEBHOOK이 없을 때, 인터넷 없이 리허설용)."""
+    import html as _h
+    cards = ""
+    for p, att in msgs[-3:][::-1]:
+        for e in p.get("embeds", []):
+            url = e.get("url") or ""
+            cards += (f"<div class=msg><div class=av>LF</div><div><div class=nm>{_h.escape(p.get('username') or 'LogFinder')} <span class=bot>앱</span></div>"
+                      f"<div class=emb style='border-left-color:#{int(e.get('color') or 0):06x}'><div class=et>{_h.escape(e.get('title') or '')}</div>"
+                      f"<div class=ed>{_h.escape(e.get('description') or '').replace(chr(10), '<br>')}</div>"
+                      + (f"<a class=lk href=\"{_h.escape(url, quote=True)}\">대시보드에서 열기</a>" if url.startswith("http://127.0.0.1") else "") + "</div>"
+                      + (f"<div class=att>첨부: {_h.escape(att)} (상세 보고서)</div>" if att else "") + "</div></div>")
+    return ("<!doctype html><html lang=ko><head><meta charset=utf-8><title>디스코드 알림(이 PC가 받음)</title><style>"
+            "body{background:#313338;color:#dbdee1;font-family:'Malgun Gothic','Noto Sans KR',sans-serif;margin:0}"
+            ".top{background:#2b2d31;padding:14px 24px;font-weight:700;border-bottom:1px solid #1f2023}.top small{color:#949ba4;font-weight:400;margin-left:12px}"
+            ".wrap{padding:24px 32px;max-width:1000px}.msg{display:flex;gap:16px;margin-bottom:22px}"
+            ".av{width:44px;height:44px;border-radius:50%;background:#5865f2;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}"
+            ".nm{font-weight:700;color:#fff;margin-bottom:6px}.bot{background:#5865f2;color:#fff;font-size:11px;padding:1px 5px;border-radius:3px}"
+            ".emb{background:#2b2d31;border-left:4px solid;border-radius:4px;padding:12px 16px}.et{font-weight:700;color:#fff;margin-bottom:8px}"
+            ".ed{font-size:14px;line-height:1.6}.lk{display:inline-block;color:#00a8fc;margin-top:10px;font-size:15px}"
+            ".att{margin-top:8px;background:#2b2d31;border:1px solid #1f2023;padding:10px 14px;border-radius:6px;display:inline-block}</style></head><body>"
+            f"<div class=top># 보안-알림 <small>디스코드로 가는 알림을 이 PC가 대신 받아 그대로 보여 줍니다 · 받은 알림 <span id=n>{len(msgs)}</span>개</small></div>"
+            f"<div class=wrap>{cards or '아직 받은 알림이 없습니다.'}</div>"
+            f"<script>setInterval(async()=>{{try{{const n=await (await fetch('/discord/n')).text();if(n!=='{len(msgs)}')location.reload()}}catch(e){{}}}},1000)</script></body></html>")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--out", default="stage_demo", help="시연 폴더(실행할 때마다 지우고 새로 만듦)")
@@ -194,6 +259,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--poll", type=int, default=3, help="현황판이 새 경보를 확인하는 간격(초)")
     ap.add_argument("--no-browser", action="store_true", help="브라우저를 자동으로 열지 않음(시험용)")
     ap.add_argument("--cli", action="store_true", help="조종판 대신 터미널 엔터로 진행")
+    ap.add_argument("--empty", action="store_true", help="어제 끝낸 경보 없이, 경보 0개인 빈 현황판에서 시작")
     ap.add_argument("--no-ai-ready", action="store_true", help="키가 있어도 시작할 때 AI를 미리 돌려 두지 않음")
     a = ap.parse_args(argv)
     for k in ("HTTPS_PROXY", "HTTP_PROXY", "https_proxy", "http_proxy"):
@@ -206,10 +272,20 @@ def main(argv: list[str] | None = None) -> int:
     t_start = time.time()
 
     got: list[float] = []
+    msgs: list = []  # 이 PC가 대신 받은 디스코드 알림 본문(조종판 /discord 가 그린다)
 
     class Hook(BaseHTTPRequestHandler):  # 디스코드 대신 이 PC가 받는다(DEMO_DISCORD_WEBHOOK이 없을 때)
         def do_POST(self):
-            self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            b = self.rfile.read(int(self.headers.get("Content-Length") or 0))
+            try:
+                if "multipart" in (self.headers.get("Content-Type") or ""):
+                    m = re.search(rb'name="payload_json"[^\r]*(?:\r\n[^\r]+)*\r\n\r\n(.*?)\r\n--', b, re.S)
+                    f = re.search(rb'filename="([^"]+)"', b)
+                    msgs.append((json.loads(m.group(1)), f.group(1).decode("utf-8", "replace") if f else None))
+                else:
+                    msgs.append((json.loads(b), None))
+            except Exception:  # noqa: BLE001 — 본문을 못 읽어도 시간 측정은 그대로
+                pass
             got.append(time.time())
             self.send_response(204)
             self.end_headers()
@@ -220,7 +296,7 @@ def main(argv: list[str] | None = None) -> int:
     hook = HTTPServer(("127.0.0.1", 0), Hook)
     threading.Thread(target=hook.serve_forever, daemon=True).start()
     webhook = os.environ.get("DEMO_DISCORD_WEBHOOK")
-    pws = prepare(out, a.port, webhook, hook.server_port)
+    pws = prepare(out, a.port, webhook, hook.server_port, a.empty)
 
     env = {**os.environ, "LOGSIGHT_DATA_NOTE": DATA_NOTE, "LOGSIGHT_DEMO": "0", "LOGSIGHT_DB": str(out / "accounts.db"), "LOGSIGHT_ORGS": str(out / "orgs.json"),
            "LOGSIGHT_ALERTS_DIR": str(out / "alerts"), "LOGSIGHT_BOARD_POLL_S": str(a.poll)}
@@ -381,8 +457,17 @@ def main(argv: list[str] | None = None) -> int:
                 seen.unlink()  # 같은 공격을 다시 쏠 수 있게(60분 중복 방지 해제)
             for f in weblogs.glob("*.log"):
                 f.unlink()  # 웹 공격 로그도 비워 다음 시연이 깨끗하게
+            shop_fired.clear()
+            msgs.clear()
             print(f"  → 초기화: 공격 경보 {removed}개 삭제, 현황판 정상으로")
             return {"ok": True, "removed": removed}
+
+        shop_fired = threading.Event()  # 쇼핑몰 공격은 초기화 전까지 한 번만 경보로 이어진다
+
+        def shop_attack() -> None:
+            if not shop_fired.is_set():
+                shop_fired.set()
+                threading.Thread(target=attack_web, daemon=True).start()
 
         actions = {"sg": attack_sg, "gd": attack_gd, "web": attack_web, "reset": reset}
         dash = f"http://127.0.0.1:{a.port}"
@@ -405,7 +490,8 @@ def main(argv: list[str] | None = None) -> int:
 
         # ---- 시연 조종판(브라우저 버튼으로 공격 실행) ----
         shutdown = threading.Event()
-        panel = CONTROL_HTML.replace("__DASH__", dash).replace("__POLL__", str(a.poll)).replace("__PW__", pws[kim]).replace("__KIM__", kim)
+        panel = CONTROL_HTML.replace("__DASH__", dash).replace("__POLL__", str(a.poll)).replace("__PW__", pws[kim]).replace("__KIM__", kim).replace(
+            "__DISCORD__", "" if webhook else '<a class=dash href="/discord" target=_blank style="background:#5865f2;color:#fff">디스코드 알림 보기 (이 PC가 대신 받음)</a>\n')
 
         class Control(BaseHTTPRequestHandler):
             def _send(self, code, body, ctype="application/json"):
@@ -419,6 +505,17 @@ def main(argv: list[str] | None = None) -> int:
             def do_GET(self):
                 if self.path in ("/", "/index.html"):
                     self._send(200, panel, "text/html")
+                elif self.path.split("?")[0] == "/shop":
+                    from urllib.parse import parse_qs, urlsplit
+                    q = (parse_qs(urlsplit(self.path).query).get("q") or [""])[0].strip()
+                    hit = bool(_ATTACK.search(q))
+                    if hit:
+                        shop_attack()
+                    self._send(200, shop_page(q, hit), "text/html")
+                elif self.path == "/discord":
+                    self._send(200, discord_page(msgs), "text/html")
+                elif self.path == "/discord/n":
+                    self._send(200, str(len(msgs)), "text/plain")
                 elif self.path == "/status":
                     self._send(200, json.dumps({"ai": ai_state}, ensure_ascii=False))
                 else:
@@ -446,6 +543,9 @@ def main(argv: list[str] | None = None) -> int:
         print("\n" + "=" * 60)
         print(f"  대시보드 : {dash}/login  (censerd001 / {pws[kim]})")
         print(f"  시연 조종판: {panel_url}   ← 여기서 버튼을 누르세요")
+        print(f"  시연용 쇼핑몰: {panel_url}/shop   ← 검색창에 공격 문자열을 넣으면 ③과 같은 공격")
+        if not webhook:
+            print(f"  디스코드 알림(이 PC가 받음): {panel_url}/discord")
         print("=" * 60)
         if not a.no_browser:
             import webbrowser

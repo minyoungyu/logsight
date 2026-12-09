@@ -274,6 +274,48 @@ class DashboardData(unittest.TestCase):
         alert_html = cs.alert(ctx, db.load(self.dir), "/r", True)
         self.assertIn("data-guide='alert'", alert_html)
 
+    def test_simple_board_uses_plain_words(self):
+        """쉽게 보기 현황판: 사건 제목·방화벽 수정안이 쉬운 말 층을 거친다(자원 번호·역할 이름·NACL 같은 말 없음)."""
+        from logsight import plain
+        ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin", "view": "simple"}
+        html = cs.home(ctx, db.list_alerts(self.tmp.name), db.load(self.dir))
+        self.assertIn("지금 살펴봐야 할 일", html)
+        self.assertIn("막아야 할 구멍", html)
+        flow = html.split("data-role=flow", 1)[1].split("</section>", 1)[0]
+        for bad in ("ec2-app-role", "역할 키", "NACL", "sg-0", "acl-0"):
+            self.assertNotIn(bad, flow, bad)
+        self.assertEqual(plain.board_title({"rules": ["CT_INSTANCE_CRED_OUTSIDE"], "title": "x"})[0], plain.CALM["CT_INSTANCE_CRED_OUTSIDE"])
+        prob, do = plain.fix({"id": "NACL_BLOCK_ATTACKER", "change": "서브넷 NACL에 공격 IP 203.0.113.9 차단 규칙 추가"})
+        self.assertIn("203.0.113.9", prob)
+        self.assertTrue(do)
+        self.assertEqual(plain.fix({"id": "모름", "change": "원문"}), ("원문", ""))
+        self.assertEqual(plain.spots({"rules": ["WEBLOG_SQLI", "CT_IAM_PERSISTENCE", "X_Y"]}), {"웹사이트", "AWS 계정"})
+        self.assertEqual(plain.board_icon({"blocked": True}), "shield")
+        from logsight._icons import ICONS
+        for ic in list(plain.ICON.values()) + [x[1] for x in plain.SPOTS]:
+            self.assertIn(ic, ICONS, ic)
+        self.assertEqual(set(plain.FIX_PIC), set(plain.FIX))  # 쉬운 문장이 있는 수정안마다 지금/고친 뒤 그림
+
+    def test_simple_list_detail_and_summary_use_plain_words(self):
+        """쉽게 보기: 경보 목록 제목은 결론 문장, 할 일에는 '왜 하나', 한눈에 요약은 쉬운 제목(자세히 보기는 그대로)."""
+        from logsight import plain
+        items = db.list_alerts(self.tmp.name)
+        self.assertEqual(items[0]["plain"], plain.list_title(self.report))
+        ctx = {"org": tn.Org("t1", "시험"), "base": "/o/t1", "member": None, "role": "admin"}
+        simple = cs.alerts({**ctx, "view": "simple"}, items)
+        expert = cs.alerts({**ctx, "view": "expert"}, items)
+        self.assertIn("무슨 일인가", simple)
+        if items[0]["plain"] and items[0]["plain"] != items[0]["title"]:
+            self.assertIn("받은 알림 이름:", simple)
+        self.assertNotIn("받은 알림 이름:", expert)
+        self.assertNotIn("이벤트 ", simple.split("data-role=table", 1)[1])
+        for k, v in plain.DO_WHY.items():
+            self.assertIn(k, plain.DO, k)      # '왜 하나'는 쉬운 할 일 문장이 있는 것에만
+            self.assertTrue(v.endswith("."), k)
+        home = cs.home({**ctx, "view": "simple"}, items, db.load(self.dir))
+        self.assertIn("화면의 숫자로 자동으로 만든 요약입니다.", home)
+        self.assertNotIn("logsight board-summary", home)
+
     def test_legacy_default_view_is_simple(self):
         """접속 키 방식(LOGSIGHT_DB 없음)에서도 기본은 '쉽게' 보기다(비전공자가 쉬운 화면에서 시작)."""
         self.assertEqual(tn.legacy("tok").members[0].view, "simple")
