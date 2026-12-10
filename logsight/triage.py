@@ -194,18 +194,99 @@ def triage(incidents: list[dict], model: str | None = None, use_ai: bool = True,
     incidents = [i for i in incidents if not keep_rule_verdict(i)]
     if not incidents:
         return None
-    payload = build_triage_payload(incidents, coverage=coverage_summary(events) if events else None)
+    coverage = coverage_summary(events) if events else None
     model = model or TRIAGE_MODEL
     t = time.time()
-    try:
-        result, usage = _call_claude(payload, model)
-    except Exception as exc:  # noqa: BLE001 — AI가 실패해도 규칙 결과는 그대로 쓴다
-        return {"error": f"{type(exc).__name__}: {exc}"[:300], "model": model}
-    result["validation"] = validate_triage(result, payload)
-    result["meta"] = {"model": model, "usage": usage, "seconds": round(time.time() - t, 1),
-                      "payload_chars": len(json.dumps(payload, ensure_ascii=False)),
-                      "kept_rule_verdict": kept}
-    return result
+    sent = incidents[:MAX_INCIDENTS]
+    if len(sent) <= SINGLE_CALL_MAX:
+        # 사건이 적으면 예전과 똑같이 한 번에 보낸다(측정한 숫자·시연 기록과 같은 입력).
+        payload = build_triage_payload(incidents, max_incidents=MAX_INCIDENTS, coverage=coverage)
+        try:
+            result, usage = _call_claude(payload, model)
+        except Exception as exc:  # noqa: BLE001 — AI가 실패해도 규칙 결과는 그대로 쓴다
+            return {"error": f"{type(exc).__name__}: {exc}"[:300], "model": model}
+        result["validation"] = validate_triage(result, payload)
+        result["meta"] = {"model": model, "usage": usage, "seconds": round(time.time() - t, 1),
+                          "payload_chars": len(json.dumps(payload, ensure_ascii=False)),
+                          "kept_rule_verdict": kept}
+        return result
+    return _triage_batched(incidents, sent, model, coverage, kept, t)
+
+
+# 사건이 많으면 한 번에 보낸 답이 출력 한도(max_tokens)에 걸려 통째로 버려졌다(사건 20개 넘는 로그).
+# 그래서 SINGLE_CALL_MAX개를 넘으면 BATCH_SIZE개씩 나눠 보내고 답을 합친다.
+# 한 묶음이 실패해도 나머지 묶음의 판정은 쓰고, 실패한 묶음의 사건은 규칙 판정으로 남긴다(reorder의 fallback).
+# 대가: 다른 묶음에 들어간 사건끼리는 AI가 '같은 공격'으로 잇지 못한다(campaigns는 묶음 안에서만).
+MAX_INCIDENTS = 30
+SINGLE_CALL_MAX = int(os.environ.get("LOGSIGHT_TRIAGE_SINGLE_MAX", "20"))
+BATCH_SIZE = int(os.environ.get("LOGSIGHT_TRIAGE_BATCH", "15"))
+
+
+def _triage_batched(incidents: list[dict], sent: list[dict], model: str, coverage: dict | None,
+                    kept: list[str], t: float) -> dict | None:
+    merged: dict = {"incidents": [], "campaigns": [], "next_checks": []}
+    vals, usages, errors, chars = [], [], [], 0
+    for k in range(0, len(sent), BATCH_SIZE):
+        chunk = sent[k:k + BATCH_SIZE]
+        payload = build_triage_payload(chunk, max_incidents=len(chunk), coverage=coverage)
+        payload["n_incidents_total"] = len(incidents)
+        payload["batch"] = {"index": k // BATCH_SIZE + 1,
+                            "of": (len(sent) + BATCH_SIZE - 1) // BATCH_SIZE}
+        chars += len(json.dumps(payload, ensure_ascii=False))
+        try:
+            res, usage = _call_claude(payload, model)
+        except Exception as exc:  # noqa: BLE001 — 이 묶음만 규칙 판정으로 남긴다
+            errors.append({"batch": payload["batch"]["index"], "ids": [i["id"] for i in chunk],
+                           "error": f"{type(exc).__name__}: {exc}"[:300]})
+            continue
+        vals.append(validate_triage(res, payload))
+        usages.append(usage)
+        for key_ in ("incidents", "campaigns", "next_checks"):
+            merged[key_] += res.get(key_) or []
+    if not vals:
+        return {"error": "; ".join(e["error"] for e in errors)[:300], "model": model,
+                "batch_errors": errors}
+    merged["validation"] = _merge_validation(vals, errors)
+    merged["meta"] = {"model": model, "usage": _sum_usage(usages), "seconds": round(time.time() - t, 1),
+                      "payload_chars": chars, "kept_rule_verdict": kept,
+                      "batches": len(vals) + len(errors), "batch_errors": errors}
+    return merged
+
+
+def _sum_usage(usages: list[dict]) -> dict:
+    out: dict = {}
+    for u in usages:
+        for k, v in (u or {}).items():
+            if isinstance(v, (int, float)) and not isinstance(v, bool):
+                out[k] = out.get(k, 0) + v
+            else:
+                out.setdefault(k, v)
+    return out
+
+
+def _merge_validation(vals: list[dict], errors: list[dict]) -> dict:
+    out = {"unknown_ids": [], "evidence_total": 0, "evidence_invalid": 0, "evidence_invalid_detail": [],
+           "evidence_invalid_not_in_input": 0, "evidence_invalid_other_incident": 0,
+           "incidents_without_verdict": [], "next_checks": None}
+    checks = []
+    for v in vals:
+        for k in ("unknown_ids", "evidence_invalid_detail", "incidents_without_verdict"):
+            out[k] += v.get(k) or []
+        for k in ("evidence_total", "evidence_invalid", "evidence_invalid_not_in_input",
+                  "evidence_invalid_other_incident"):
+            out[k] += v.get(k) or 0
+        if v.get("next_checks") is not None:
+            checks.append(v["next_checks"])
+    for e in errors:
+        out["incidents_without_verdict"] += e["ids"]
+    agg = {"total": 0, "kept": 0, "dropped": [], "over_limit": 0}
+    for c in checks:
+        for k in ("total", "kept", "over_limit"):
+            agg[k] += c.get(k, 0)
+        agg["dropped"] += c.get("dropped") or []
+    out["next_checks"] = agg
+    out["passed"] = all(v.get("passed") for v in vals) and not errors
+    return out
 
 
 def _call_claude(payload: dict, model: str) -> tuple[dict, dict]:
