@@ -11,6 +11,8 @@
 ### Added (심사 기간, 12/10)
 - 공개 체험 서버 깨우기: `.github/workflows/keepalive.yml`이 12/10~12/17(한국 시간)에만 10분마다 `/healthz`를 부른다. 12/10 수동 실행에서 200 확인.
 - GPT 교차 판정 측정 `scripts/cross_check_gpt.py`, 결과 `docs/교차판정_GPT_측정.md`: 공방전 사건 8개 3회, Claude 7/8·8/8·7/8, GPT 7/8·6/8·7/8, Claude 오판을 더 잡은 것 0건이라 Claude 한 모델 + 코드 근거 대조를 유지.
+  - 결과 원본 `reports/cross_check_2026-12-10/`(run1~3, summary)을 저장소에 넣고, 문서에 사건별 판정표·근거 오류 비율(GPT 15/153, Claude 2/212)·한계·재현 방법을 더함.
+- 체험 서버 깨우기 간격 10분 → 5분(GitHub 예약 실행이 늦게 도는 경우 대비).
 - 가격과 중견기업 검증 계획 `docs/가격과_검증계획.md`(첫 제안, 고객 확인 전).
 
 ### Changed (문서, 12/10)

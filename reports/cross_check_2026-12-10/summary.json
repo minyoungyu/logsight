@@ -1,0 +1,108 @@
+{
+ "data": "data/gongbang",
+ "gpt_model": "gpt-6.2-sol",
+ "runs": 3,
+ "claude_accuracy": [
+  "7/8",
+  "8/8",
+  "7/8"
+ ],
+ "gpt_accuracy": [
+  "7/8",
+  "6/8",
+  "7/8"
+ ],
+ "agree": [
+  8,
+  6,
+  8
+ ],
+ "to_human": [
+  0,
+  2,
+  0
+ ],
+ "auto_wrong": [
+  1,
+  0,
+  1
+ ],
+ "claude_errors_caught": [
+  0,
+  0,
+  0
+ ],
+ "extra_human_checks": [
+  0,
+  2,
+  0
+ ],
+ "gpt_evidence_invalid": [
+  5,
+  6,
+  4
+ ],
+ "gpt_evidence_total": [
+  53,
+  51,
+  49
+ ],
+ "claude_evidence_invalid": [
+  1,
+  0,
+  1
+ ],
+ "gpt_usage": [
+  {
+   "input_tokens": 16190,
+   "output_tokens": 3331,
+   "served_by": "gpt-6.2-sol"
+  },
+  {
+   "input_tokens": 16190,
+   "output_tokens": 3528,
+   "served_by": "gpt-6.2-sol"
+  },
+  {
+   "input_tokens": 16190,
+   "output_tokens": 3089,
+   "served_by": "gpt-6.2-sol"
+  }
+ ],
+ "gpt_cost_usd_est": [
+  0.0657,
+  0.0677,
+  0.0633
+ ],
+ "claude_usage": [
+  {
+   "input_tokens": 23495,
+   "output_tokens": 10277,
+   "served_by": "claude-opus-5-5"
+  },
+  {
+   "input_tokens": 23495,
+   "output_tokens": 9901,
+   "served_by": "claude-opus-5-5"
+  },
+  {
+   "input_tokens": 23495,
+   "output_tokens": 10361,
+   "served_by": "claude-opus-5-5"
+  }
+ ],
+ "seconds": [
+  {
+   "claude": 92.4,
+   "gpt": 46.1
+  },
+  {
+   "claude": 84.7,
+   "gpt": 44.4
+  },
+  {
+   "claude": 89.3,
+   "gpt": 42.3
+  }
+ ]
+}
