@@ -1,0 +1,648 @@
+{
+ "claude": {
+  "ran": true,
+  "model": "claude-opus-5-5",
+  "usage": {
+   "input_tokens": 23495,
+   "output_tokens": 10361,
+   "served_by": "claude-opus-5-5"
+  },
+  "validation": {
+   "unknown_ids": [],
+   "evidence_total": 50,
+   "evidence_invalid": 1,
+   "evidence_invalid_detail": [
+    {
+     "where": "incident",
+     "ref": "cloudtrail.json:466",
+     "owner_incident": "INC-008",
+     "in_input": true,
+     "found_in": [
+      "INC-001"
+     ]
+    }
+   ],
+   "evidence_invalid_not_in_input": 0,
+   "evidence_invalid_other_incident": 1,
+   "incidents_without_verdict": [],
+   "next_checks": {
+    "total": 5,
+    "kept": 5,
+    "dropped": [],
+    "over_limit": 0
+   },
+   "passed": false
+  },
+  "verdict_accuracy": "7/8",
+  "verdicts": [
+   {
+    "id": "INC-001",
+    "is_attack": false,
+    "verdict": "benign_activity",
+    "correct": true
+   },
+   {
+    "id": "INC-002",
+    "is_attack": true,
+    "verdict": "attack",
+    "correct": true
+   },
+   {
+    "id": "INC-003",
+    "is_attack": false,
+    "verdict": "benign_activity",
+    "correct": true
+   },
+   {
+    "id": "INC-004",
+    "is_attack": false,
+    "verdict": "benign_activity",
+    "correct": true
+   },
+   {
+    "id": "INC-005",
+    "is_attack": false,
+    "verdict": "risky_not_attack",
+    "correct": true
+   },
+   {
+    "id": "INC-006",
+    "is_attack": true,
+    "verdict": "attack",
+    "correct": true
+   },
+   {
+    "id": "INC-007",
+    "is_attack": true,
+    "verdict": "attack",
+    "correct": true
+   },
+   {
+    "id": "INC-008",
+    "is_attack": false,
+    "verdict": "unclear",
+    "correct": false
+   }
+  ],
+  "rank_of_first_attacker_incident_after": 1,
+  "campaign": {
+   "attack_incidents": [
+    "INC-002",
+    "INC-006",
+    "INC-007"
+   ],
+   "best_campaign": [
+    "INC-002",
+    "INC-006",
+    "INC-007"
+   ],
+   "covers_all_attack_incidents": true,
+   "includes_non_attack": []
+  },
+  "raw": {
+   "incidents": [
+    {
+     "id": "INC-001",
+     "verdict": "benign_activity",
+     "confidence": "medium",
+     "reason": "대응팀 이름의 사용자(blue-team-1, blue-team-2)가 늘 쓰던 몇 개 IP에서 기록 검색, 경보 조회, 자원 목록 조회를 했습니다. 또 같은 인스턴스(i-026754fe07a870049)에 원격 명령을 반복해서 보냈습니다. 모두 성공했고 거부된 시도가 없어 조사 작업으로 보입니다. 감사 기록 중지·삭제로 잡힌 1건은 실제 기록이 이 목록에 없어 무엇을 바꿨는지 따로 확인해야 합니다.",
+     "evidence": [
+      "cloudtrail.json:48",
+      "cloudtrail.json:466",
+      "cloudtrail.json:980",
+      "cloudtrail.json:2305",
+      "cloudtrail.json:6526",
+      "cloudtrail.json:9995"
+     ]
+    },
+    {
+     "id": "INC-002",
+     "verdict": "attack",
+     "confidence": "high",
+     "reason": "198.18.7.1이 웹앱에 공격 요청(주로 구독 등록 요청)을 반복했고, 웹 방화벽이 이를 61건 막았습니다. 이후 포털 인스턴스(i-05816900800807b77)의 역할 키(ASIA71C2…95CF)가 정상으로 보이는 IP(198.18.10.1)가 아닌 198.18.50.1에서 Step Functions 실행 시작에 성공했습니다. 같은 키는 나중에 웹 공격 IP 198.18.7.1에서도 쓰였습니다(INC-006). 인스턴스 키가 밖으로 새어 외부에서 쓰인 것으로 판단합니다.",
+     "evidence": [
+      "waf.jsonl:118",
+      "waf.jsonl:356",
+      "waf.jsonl:416",
+      "waf.jsonl:427",
+      "cloudtrail.json:10094",
+      "cloudtrail.json:10142"
+     ]
+    },
+    {
+     "id": "INC-003",
+     "verdict": "benign_activity",
+     "confidence": "medium",
+     "reason": "blue-team-1이 대응팀이 계속 쓰던 IP(198.18.2.1, 198.18.23.1)에서 작업했습니다. 조사 인스턴스와 공격받은 포털 인스턴스에 명령을 보냈고, 주변에는 웹 방화벽 차단 목록 수정과 DB 백업 같은 대응 작업이 있습니다. 07:10의 GuardDuty 설정 변경도 같은 사용자와 IP라 대응 작업으로 보입니다. 다만 무엇을 바꿨는지는 확인이 필요합니다.",
+     "evidence": [
+      "cloudtrail.json:10029",
+      "cloudtrail.json:10033",
+      "cloudtrail.json:10045",
+      "cloudtrail.json:10149",
+      "cloudtrail.json:10211"
+     ]
+    },
+    {
+     "id": "INC-004",
+     "verdict": "benign_activity",
+     "confidence": "medium",
+     "reason": "EKS 노드 역할의 키가 다른 IP(198.18.9.1)에서도 쓰였습니다. 하지만 그 호출은 '내가 누구인지' 확인뿐이고, 약 7분 간격으로 똑같이 반복됩니다. 키가 새로 바뀐 뒤에도 같은 간격이 이어져 자동 프로그램 동작으로 보이며, 다른 위험한 행동은 없습니다. 그 IP가 노드의 다른 출구인지는 확인되지 않았습니다.",
+     "evidence": [
+      "cloudtrail.json:573",
+      "cloudtrail.json:2434",
+      "cloudtrail.json:5439",
+      "cloudtrail.json:9296"
+     ]
+    },
+    {
+     "id": "INC-005",
+     "verdict": "risky_not_attack",
+     "confidence": "medium",
+     "reason": "루트 계정이 여러 IP에서 1초 간격으로 보안그룹, 태그, API, 함수 버전 같은 조회만 했고 모두 성공했습니다. 콘솔 화면을 둘러볼 때 나오는 형태이며, 변경이나 공격 행동은 보이지 않습니다. 그래도 루트 계정을 일상 업무에 쓰는 것은 위험하므로 고쳐야 합니다. Lambda 서비스 경유 복호화 1건은 AWS 서비스 동작입니다.",
+     "evidence": [
+      "cloudtrail.json:1331",
+      "cloudtrail.json:1384",
+      "cloudtrail.json:1408",
+      "cloudtrail.json:1773",
+      "cloudtrail.json:1821"
+     ]
+    },
+    {
+     "id": "INC-006",
+     "verdict": "attack",
+     "confidence": "high",
+     "reason": "포털 인스턴스 역할 키(ASIA71C2…95CF)가 웹 공격을 하던 IP 198.18.7.1에서 쓰였습니다. 이 키로 인스턴스에 원격 명령을 보내려 했지만 두 번 모두 권한이 없어 거부됐습니다. 새어 나간 키로 더 깊이 들어가려던 시도입니다.",
+     "evidence": [
+      "cloudtrail.json:10150",
+      "cloudtrail.json:10151"
+     ]
+    },
+    {
+     "id": "INC-007",
+     "verdict": "attack",
+     "confidence": "high",
+     "reason": "198.18.7.2가 pagesnap 앱에서 작업 번호를 바꿔 가며 남의 작업과 다운로드에 접근하려 했습니다. 응답은 모두 403/404여서 성공한 근거는 없습니다. 이어서 198.18.7.1과 똑같은 구독 등록 요청과 사건 조회 요청을 보내다 웹 방화벽에 막혔습니다.",
+     "evidence": [
+      "alb.log:70",
+      "alb.log:74",
+      "alb.log:99",
+      "waf.jsonl:380",
+      "waf.jsonl:412",
+      "waf.jsonl:421"
+     ]
+    },
+    {
+     "id": "INC-008",
+     "verdict": "unclear",
+     "confidence": "low",
+     "reason": "조사용 인스턴스(i-026754fe07a870049)의 역할로 원격 접속 시작을 두 번 시도했고 모두 거부됐습니다. 51초 전 blue-team-1이 원격 접속을 열었고, 이후에도 대응팀이 이 인스턴스를 계속 썼습니다. 그래서 대응팀이 인스턴스 안에서 시도한 것일 수 있지만, 입력만으로는 확정할 수 없습니다.",
+     "evidence": [
+      "cloudtrail.json:550",
+      "cloudtrail.json:559"
+     ]
+    }
+   ],
+   "campaigns": [
+    {
+     "incident_ids": [
+      "INC-002",
+      "INC-007",
+      "INC-006"
+     ],
+     "summary": "198.18.7.x 대역의 공격자가 웹앱에 공격 요청과 남의 객체 접근 시도를 반복했습니다. 이후 포털 인스턴스의 역할 키가 외부 IP에서 쓰여 Step Functions 실행을 시작했습니다. 같은 키로 인스턴스에 원격 명령을 보내려다 거부됐습니다.",
+     "link_reason": "INC-002의 웹 공격 IP 198.18.7.1이 INC-006에서 포털 역할 키를 쓴 IP와 같습니다. 이 키(ASIA71C2…95CF)는 INC-002의 198.18.50.1에서도 쓰였습니다. INC-007의 198.18.7.2는 바로 옆 IP이고, 같은 요청(구독 등록, 사건 조회)을 06:15~06:26에 198.18.7.1과 겹쳐 보냈습니다.",
+     "steps": [
+      {
+       "incident_id": "INC-002",
+       "time": "2026-10-11T05:10:45+00:00",
+       "what": "198.18.7.1이 구독 등록 요청을 반복했고 웹 방화벽이 막음(06:26까지 계속)",
+       "evidence": [
+        "waf.jsonl:118",
+        "waf.jsonl:303"
+       ]
+      },
+      {
+       "incident_id": "INC-007",
+       "time": "2026-10-11T05:40:24+00:00",
+       "what": "198.18.7.2가 작업 번호를 바꿔 가며 남의 작업 접근 시도, 모두 403/404",
+       "evidence": [
+        "alb.log:70",
+        "alb.log:88",
+        "alb.log:99"
+       ]
+      },
+      {
+       "incident_id": "INC-007",
+       "time": "2026-10-11T06:15:36+00:00",
+       "what": "198.18.7.2도 같은 구독 등록·사건 조회 요청을 보내다 차단됨",
+       "evidence": [
+        "waf.jsonl:380",
+        "waf.jsonl:412"
+       ]
+      },
+      {
+       "incident_id": "INC-002",
+       "time": "2026-10-11T06:24:09+00:00",
+       "what": "198.18.7.1이 사건 조회·지원 사건 목록 요청을 보내다 차단됨",
+       "evidence": [
+        "waf.jsonl:416",
+        "waf.jsonl:427"
+       ]
+      },
+      {
+       "incident_id": "INC-002",
+       "time": "2026-10-11T06:52:08+00:00",
+       "what": "포털 인스턴스 역할 키가 외부 IP 198.18.50.1에서 Step Functions 실행 시작에 성공(이 키 전체로 9건 성공)",
+       "evidence": [
+        "cloudtrail.json:10094",
+        "cloudtrail.json:10142"
+       ]
+      },
+      {
+       "incident_id": "INC-006",
+       "time": "2026-10-11T07:11:37+00:00",
+       "what": "같은 키를 웹 공격 IP 198.18.7.1에서 써서 인스턴스에 원격 명령을 시도했으나 거부됨",
+       "evidence": [
+        "cloudtrail.json:10150",
+        "cloudtrail.json:10151"
+       ]
+      }
+     ]
+    }
+   ],
+   "cannot_tell": [
+    "포털 인스턴스(i-05816900800807b77)의 역할 키가 어떻게 밖으로 새었는지는 이 로그에 나오지 않습니다. 웹 기록은 06:32 무렵 끝나고 키가 외부에서 처음 쓰인 때는 06:36이라 그 사이 웹 요청은 보이지 않습니다.",
+    "새어 나간 키로 시작한 Step Functions 실행 9건이 안에서 무엇을 했는지는 시작 기록만 있어 알 수 없습니다.",
+    "공격자가 S3 등에서 데이터를 읽거나 밖으로 가져갔는지는 알 수 없습니다. S3 파일 단위 접근 기록이 0건이고 네트워크 흐름 기록이 수집되지 않아 그런 행동이 남을 수 없습니다.",
+    "웹 공격 중 웹 방화벽에 막히지 않고 통과한 요청이 있었는지, 앱 안에서 무엇이 실행됐는지는 차단 기록과 실패 응답만으로는 알 수 없습니다.",
+    "AWS 작업 기록이 07:25에 끝나서 그 뒤의 키 사용이나 공격자 행동은 보이지 않습니다.",
+    "인스턴스에 SSH로 직접 들어온 기록은 수집되지 않아, 공격자가 서버에 직접 접속했는지는 알 수 없습니다.",
+    "루트 계정을 실제로 누가 썼는지(계정 주인인지)와 MFA를 썼는지는 이 기록만으로 알 수 없습니다.",
+    "대응팀(blue-team-1)이 07:10에 바꾼 GuardDuty 설정이 무엇이었는지(끈 것인지 조정인지)는 이 목록에 내용이 없습니다.",
+    "198.18.9.1과 198.18.6.1이 각 인스턴스의 정상적인 나가는 길인지는 IP 소유 정보가 없어 확인할 수 없습니다."
+   ]
+  }
+ },
+ "gpt": {
+  "ran": true,
+  "model": "gpt-6.2-sol",
+  "usage": {
+   "input_tokens": 16190,
+   "output_tokens": 3089,
+   "served_by": "gpt-6.2-sol"
+  },
+  "validation": {
+   "unknown_ids": [],
+   "evidence_total": 49,
+   "evidence_invalid": 4,
+   "evidence_invalid_detail": [
+    {
+     "where": "incident",
+     "ref": "cloudtrail.json:10150",
+     "owner_incident": "INC-002",
+     "in_input": true,
+     "found_in": [
+      "INC-006"
+     ]
+    },
+    {
+     "where": "incident",
+     "ref": "cloudtrail.json:9995",
+     "owner_incident": "INC-003",
+     "in_input": true,
+     "found_in": [
+      "INC-001"
+     ]
+    },
+    {
+     "where": "incident",
+     "ref": "waf.jsonl:427",
+     "owner_incident": "INC-006",
+     "in_input": true,
+     "found_in": [
+      "INC-002"
+     ]
+    },
+    {
+     "where": "incident",
+     "ref": "cloudtrail.json:10142",
+     "owner_incident": "INC-006",
+     "in_input": true,
+     "found_in": [
+      "INC-002"
+     ]
+    }
+   ],
+   "evidence_invalid_not_in_input": 0,
+   "evidence_invalid_other_incident": 4,
+   "incidents_without_verdict": [],
+   "next_checks": {
+    "total": 2,
+    "kept": 2,
+    "dropped": [],
+    "over_limit": 0
+   },
+   "passed": false
+  },
+  "verdict_accuracy": "7/8",
+  "verdicts": [
+   {
+    "id": "INC-001",
+    "is_attack": false,
+    "verdict": "benign_activity",
+    "correct": true
+   },
+   {
+    "id": "INC-002",
+    "is_attack": true,
+    "verdict": "attack",
+    "correct": true
+   },
+   {
+    "id": "INC-003",
+    "is_attack": false,
+    "verdict": "benign_activity",
+    "correct": true
+   },
+   {
+    "id": "INC-004",
+    "is_attack": false,
+    "verdict": "benign_activity",
+    "correct": true
+   },
+   {
+    "id": "INC-005",
+    "is_attack": false,
+    "verdict": "risky_not_attack",
+    "correct": true
+   },
+   {
+    "id": "INC-006",
+    "is_attack": true,
+    "verdict": "attack",
+    "correct": true
+   },
+   {
+    "id": "INC-007",
+    "is_attack": true,
+    "verdict": "attack",
+    "correct": true
+   },
+   {
+    "id": "INC-008",
+    "is_attack": false,
+    "verdict": "unclear",
+    "correct": false
+   }
+  ],
+  "rank_of_first_attacker_incident_after": 1,
+  "campaign": {
+   "attack_incidents": [
+    "INC-002",
+    "INC-006",
+    "INC-007"
+   ],
+   "best_campaign": [
+    "INC-002",
+    "INC-006",
+    "INC-007"
+   ],
+   "covers_all_attack_incidents": true,
+   "includes_non_attack": []
+  },
+  "raw": {
+   "incidents": [
+    {
+     "id": "INC-001",
+     "verdict": "benign_activity",
+     "confidence": "medium",
+     "reason": "blue-team-1과 blue-team-2의 자원 조회, 세션 시작, 같은 서버에 대한 반복 명령 요청은 대응팀 점검 흐름과 맞는다. 보안 설정 변경으로 탐지된 1건은 구체적인 변경 내용이 보이지 않는다.",
+     "evidence": [
+      "cloudtrail.json:48",
+      "cloudtrail.json:466",
+      "cloudtrail.json:980",
+      "cloudtrail.json:6526",
+      "cloudtrail.json:9995"
+     ]
+    },
+    {
+     "id": "INC-002",
+     "verdict": "attack",
+     "confidence": "high",
+     "reason": "198.18.7.1의 웹 요청 61건이 차단됐다. 198.18.50.1에서는 서버의 임시 키로 AWS 작업 흐름을 시작했고, 바로 뒤에 웹 요청을 보낸 IP가 같은 키로 원격 명령을 시도했다. 키 무단 사용 정황은 강하지만, 웹 요청이 침투에 성공했다는 근거는 없다.",
+     "evidence": [
+      "waf.jsonl:118",
+      "waf.jsonl:416",
+      "cloudtrail.json:10094",
+      "cloudtrail.json:10142"
+     ]
+    },
+    {
+     "id": "INC-003",
+     "verdict": "benign_activity",
+     "confidence": "medium",
+     "reason": "앞선 대응팀 작업과 같은 사용자·IP·임시 키로 같은 서버에 명령 요청이 이어졌다. GuardDuty 설정 변경도 성공했지만, 이 기록만으로 감시 기능을 껐다고 볼 수는 없다.",
+     "evidence": [
+      "cloudtrail.json:10029",
+      "cloudtrail.json:10033",
+      "cloudtrail.json:10149"
+     ]
+    },
+    {
+     "id": "INC-004",
+     "verdict": "benign_activity",
+     "confidence": "medium",
+     "reason": "198.18.9.1에서 약 7분마다 현재 AWS 신원을 확인했고, 임시 키가 바뀐 뒤에도 같은 패턴이 이어졌다. 두 키의 전체 기록에 있는 네트워크 장치 조회·변경도 EKS 서버의 일반적인 운영과 맞는다. IP가 둘이라는 점만으로 탈취로 보기는 어렵다.",
+     "evidence": [
+      "cloudtrail.json:573",
+      "cloudtrail.json:1149",
+      "cloudtrail.json:1677",
+      "cloudtrail.json:2434",
+      "cloudtrail.json:2925",
+      "cloudtrail.json:9296"
+     ]
+    },
+    {
+     "id": "INC-005",
+     "verdict": "risky_not_attack",
+     "confidence": "medium",
+     "reason": "같은 루트 임시 키가 두 IP에서 자원 설정을 조회했다. 외부 공격으로 볼 근거는 부족하지만, 일반 조회에 최고 권한인 루트 계정을 쓸 필요는 없다. Lambda 서비스의 복호화 호출은 별도 키로 기록됐다.",
+     "evidence": [
+      "cloudtrail.json:1362",
+      "cloudtrail.json:1384",
+      "cloudtrail.json:1746",
+      "cloudtrail.json:1773"
+     ]
+    },
+    {
+     "id": "INC-006",
+     "verdict": "attack",
+     "confidence": "high",
+     "reason": "웹 요청을 보낸 198.18.7.1이 다른 IP에서 AWS 작업 흐름을 시작할 때 쓰인 서버 임시 키로 원격 명령을 두 번 요청했다. 두 요청 모두 권한 부족으로 거부됐다.",
+     "evidence": [
+      "cloudtrail.json:10150",
+      "cloudtrail.json:10151"
+     ]
+    },
+    {
+     "id": "INC-007",
+     "verdict": "attack",
+     "confidence": "high",
+     "reason": "작업 번호를 바꿔 가며 작업 정보와 다운로드 경로에 접근했다. 탐지된 조회는 거부되거나 대상을 찾지 못했고, 웹 방화벽은 별도 요청 26건을 차단했다. 정보 열람이나 다운로드 성공 근거는 없다.",
+     "evidence": [
+      "alb.log:70",
+      "alb.log:74",
+      "alb.log:78",
+      "alb.log:88",
+      "waf.jsonl:380",
+      "waf.jsonl:412"
+     ]
+    },
+    {
+     "id": "INC-008",
+     "verdict": "unclear",
+     "confidence": "medium",
+     "reason": "서버 역할로 원격 접속을 두 번 요청했지만 모두 권한 부족으로 거부됐다. 정상 작업의 권한 오류인지, 누군가 서버 키를 무단으로 쓴 것인지 구분할 근거가 없다.",
+     "evidence": [
+      "cloudtrail.json:550",
+      "cloudtrail.json:559"
+     ]
+    }
+   ],
+   "campaigns": [
+    {
+     "incident_ids": [
+      "INC-002",
+      "INC-007",
+      "INC-006"
+     ],
+     "summary": "웹 접근 시도와 서버 임시 키의 무단 사용이 의심되는 흐름이다. AWS 작업 흐름 시작은 성공했지만, 웹 침투나 원격 명령 실행이 성공했다는 근거는 없다.",
+     "link_reason": "INC-002와 INC-006은 웹 요청을 보낸 198.18.7.1과 같은 서버의 임시 키로 연결된다. INC-007의 198.18.7.2는 인접 IP로, 같은 시간대에 구독과 사례 경로에 비슷한 요청을 보냈다. INC-007의 연결은 정황상이며 동일 공격자로 확인된 것은 아니다.",
+     "steps": [
+      {
+       "incident_id": "INC-002",
+       "time": "2026-10-11T05:10:45Z–06:26:55Z",
+       "what": "198.18.7.1의 구독·사례·지원 경로 요청이 웹 방화벽에서 차단됐다.",
+       "evidence": [
+        "waf.jsonl:118",
+        "waf.jsonl:416",
+        "waf.jsonl:427"
+       ]
+      },
+      {
+       "incident_id": "INC-007",
+       "time": "2026-10-11T05:40:24Z–06:24:51Z",
+       "what": "198.18.7.2가 여러 작업 번호로 조회와 다운로드를 시도했다. 구독과 사례 경로 요청도 차단됐다.",
+       "evidence": [
+        "alb.log:70",
+        "alb.log:74",
+        "alb.log:88",
+        "waf.jsonl:399",
+        "waf.jsonl:412",
+        "waf.jsonl:421"
+       ]
+      },
+      {
+       "incident_id": "INC-002",
+       "time": "2026-10-11T06:36:22Z–07:08:11Z",
+       "what": "의심 키의 전체 기록에는 두 IP에 걸쳐 AWS 작업 흐름 시작 성공 9건이 있다. 제시된 성공 사례는 198.18.50.1에서 나왔다.",
+       "evidence": [
+        "cloudtrail.json:10094",
+        "cloudtrail.json:10142"
+       ]
+      },
+      {
+       "incident_id": "INC-006",
+       "time": "2026-10-11T07:11:37Z–07:12:16Z",
+       "what": "198.18.7.1에서 같은 키로 보낸 원격 명령 요청 두 건이 거부됐다. 이 키의 전체 기록에는 원격 세션 시작 실패도 두 건 있다.",
+       "evidence": [
+        "cloudtrail.json:10150",
+        "cloudtrail.json:10151"
+       ]
+      }
+     ]
+    }
+   ],
+   "cannot_tell": [
+    "서버 임시 키가 어떻게 노출됐는지, 앞선 웹 요청과 키 노출이 관련 있는지는 알 수 없다. 웹 기록에는 차단과 접근 실패가 있지만 키를 얻은 과정은 보이지 않는다.",
+    "시작에 성공한 AWS 작업 흐름이 무엇을 했고 어디까지 완료됐는지는 이 기록만으로 알 수 없다.",
+    "의심 키의 전체 사용 기록 13건에는 별도 자원 목록 조회가 없다. 다른 키, 웹 요청 또는 서버 내부에서 자원을 미리 조사했는지는 알 수 없다.",
+    "데이터를 읽거나 외부로 보냈는지는 알 수 없다. S3 파일 단위 호출이 한 건도 없지만 그런 호출을 수집했는지는 확인되지 않으며, 네트워크 통신과 SSH 로그인 기록도 제공되지 않았다.",
+    "기록 범위는 2026년 10월 11일 UTC 기준 AWS API 감사 기록 04:30:01~07:25:01, 웹 방화벽 04:30:14~06:32:26, 웹 요청을 분배하는 장비 04:42:19~06:27:00이다. 각 기록이 끝난 뒤의 활동은 이 입력으로 알 수 없다.",
+    "INC-003에서 GuardDuty 설정 중 무엇이 바뀌었고 감시가 실제로 꺼졌는지는 알 수 없다."
+   ]
+  }
+ },
+ "seconds": {
+  "claude": 89.3,
+  "gpt": 42.3
+ },
+ "cross": {
+  "ran": true,
+  "n": 8,
+  "agree": 8,
+  "to_human": 0,
+  "auto_correct": 7,
+  "auto_wrong": 1,
+  "claude_errors_caught": 0,
+  "extra_human_checks": 0,
+  "rows": [
+   {
+    "id": "INC-001",
+    "is_attack": false,
+    "claude": "benign_activity",
+    "gpt": "benign_activity",
+    "agree": true
+   },
+   {
+    "id": "INC-002",
+    "is_attack": true,
+    "claude": "attack",
+    "gpt": "attack",
+    "agree": true
+   },
+   {
+    "id": "INC-003",
+    "is_attack": false,
+    "claude": "benign_activity",
+    "gpt": "benign_activity",
+    "agree": true
+   },
+   {
+    "id": "INC-004",
+    "is_attack": false,
+    "claude": "benign_activity",
+    "gpt": "benign_activity",
+    "agree": true
+   },
+   {
+    "id": "INC-005",
+    "is_attack": false,
+    "claude": "risky_not_attack",
+    "gpt": "risky_not_attack",
+    "agree": true
+   },
+   {
+    "id": "INC-006",
+    "is_attack": true,
+    "claude": "attack",
+    "gpt": "attack",
+    "agree": true
+   },
+   {
+    "id": "INC-007",
+    "is_attack": true,
+    "claude": "attack",
+    "gpt": "attack",
+    "agree": true
+   },
+   {
+    "id": "INC-008",
+    "is_attack": false,
+    "claude": "unclear",
+    "gpt": "unclear",
+    "agree": true
+   }
+  ]
+ }
+}
