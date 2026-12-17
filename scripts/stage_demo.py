@@ -203,26 +203,55 @@ th{background:#FEF2F2;color:#B91C1C}td{font-family:Consolas,monospace}.leak{colo
 footer{max-width:1080px;margin:0 auto;padding:8px 32px 32px;color:#64748B;font-size:13px;line-height:1.6}"""
 
 
+_SHOP_REAL_CSS = ROOT / "lab/ctf/site/static/style.css"  # 공방전 실제 쇼핑몰(바이트마트)과 같은 모양
+_LOGO = ("<svg viewBox='0 0 34 34' width='34' height='34'><rect width='34' height='34' rx='8' fill='#4338CA'/>"
+         "<text x='17' y='25' text-anchor='middle' font-size='22' font-weight='800' fill='#fff' font-family='Arial'>B</text></svg>")
+_CATS = ["노트북", "모니터", "키보드", "마우스", "헤드셋", "웹캠", "저장장치", "케이블·허브"]
+_EXTRA_CSS = """.res{margin:26px 0 40px}.res h2{font-size:20px;margin-bottom:14px}.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.pc{background:#fff;border:1px solid #E5E7EB;border-radius:12px;overflow:hidden}.pc i{display:block;height:120px}.pc b{display:block;padding:12px 14px 2px}
+.pc span{display:block;padding:0 14px 14px;color:#4338CA;font-weight:700}
+.leak{color:#B91C1C;font-weight:700;margin-bottom:10px}table.lk{width:100%;border-collapse:collapse;background:#fff;border:1px solid #FCA5A5}
+table.lk th,table.lk td{padding:10px 14px;text-align:left;border-bottom:1px solid #FEE2E2;font-size:15px}table.lk th{background:#FEF2F2;color:#B91C1C}
+table.lk td{font-family:Consolas,monospace}"""
+
+
 def shop_page(q: str, attacked: bool) -> str:
-    """시연용 쇼핑몰 한 장. 검색어가 공격 문자열이면 '고객 정보가 새어 나온' 결과를 그린다(무대 소품, 실제 DB 없음)."""
+    """시연용 쇼핑몰 한 장(바이트마트 모양). 검색어가 공격 문자열이면 '고객 정보가 새어 나온' 결과를 그린다(무대 소품, 실제 DB 없음)."""
     import html as _h
+    css = _SHOP_REAL_CSS.read_text(encoding="utf-8") if _SHOP_REAL_CSS.exists() else SHOP_CSS
     if attacked:
         rows = "".join(f"<tr><td>{u}</td><td>{e}</td><td>{h}</td></tr>" for u, e, h in (
-            ("admin", "admin@hanbit.example", "5f4dcc3b5aa765d61d8327deb882cf99"), ("kim.minji", "minji@hanbit.example", "e10adc3949ba59abbe56e057f20f883e"),
-            ("lee.junho", "junho@hanbit.example", "25d55ad283aa400af464c76d713c07ad"), ("park.sora", "sora@hanbit.example", "d8578edf8458ce06fbc5bb76a58c5ca4")))
-        body = ("<h2>검색 결과</h2><div class=leak>상품이 아니라 고객 계정 표가 그대로 나왔습니다(SQL 인젝션 성공).</div>"
-                f"<table><tr><th>아이디</th><th>이메일</th><th>비밀번호 해시</th></tr>{rows}</table>")
+            ("admin", "admin@bytemart.example", "5f4dcc3b5aa765d61d8327deb882cf99"), ("kim.minji", "minji@bytemart.example", "e10adc3949ba59abbe56e057f20f883e"),
+            ("lee.junho", "junho@bytemart.example", "25d55ad283aa400af464c76d713c07ad"), ("park.sora", "sora@bytemart.example", "d8578edf8458ce06fbc5bb76a58c5ca4")))
+        body = ("<section class=res><h2>검색 결과</h2><div class=leak>상품이 아니라 고객 계정 표가 그대로 나왔습니다(SQL 인젝션 성공).</div>"
+                f"<table class=lk><tr><th>아이디</th><th>이메일</th><th>비밀번호 해시</th></tr>{rows}</table></section>")
+    elif q:
+        items = [x for x in SHOP_ITEMS if q in x[0]]
+        body = "<section class=res><h2>검색 결과</h2><div class=pgrid>" + "".join(
+            f"<div class=pc><i style='background:{c}'></i><b>{n}</b><span>{pr}</span></div>" for n, pr, c in items) + "</div>" + (
+            "" if items else "<p>찾는 상품이 없습니다.</p>") + "</section>"
     else:
-        items = [x for x in SHOP_ITEMS if not q or q in x[0]]
-        body = f"<h2>{'검색 결과' if q else '인기 상품'}</h2><div class=g>" + "".join(
-            f"<div class=c><i style='background:{c}'></i><b>{n}</b><span>{pr}</span></div>" for n, pr, c in items) + "</div>" + (
-            "" if items else "<p>찾는 상품이 없습니다.</p>")
-    return (f"<!doctype html><html lang=ko><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-            f"<title>바이트마트</title><style>{SHOP_CSS}</style></head><body><header><a class=logo href=/shop>바이트마트</a>"
-            f"<form class=s action=/shop method=get><input name=q placeholder='상품 검색' value=\"{_h.escape(q, quote=True)}\" autocomplete=off autofocus>"
-            f"<button>검색</button></form></header><main>{body}</main>"
-            "<footer>시연용 쇼핑몰입니다(가상의 회사, 실제 고객 정보 없음). 검색창에 공격 문자열을 넣으면, 실습 쇼핑몰에 실제로 같은 공격을 해서 남은 "
-            "접속 로그가 LogFinder 분석에 들어갑니다.</footer></body></html>")
+        body = ("<section class=hero><div class=slides><div class='slide s1 on'><div><span class=eyebrow>BLACK WEEK · ~11.30</span>"
+                "<h1>연말 최대 할인<br><b>노트북 최대 32%</b></h1><p>카드사 즉시할인 + 무이자 할부 최대 12개월</p>"
+                "<a class='btn white' href=/shop>기획전 보러가기</a></div></div><div class=dots><i class=on></i><i></i><i></i></div></div>"
+                "<div class=side-banners><a href=/shop class='sb sb1'><b>첫 구매 3,000원</b><span>신규 회원 전용 쿠폰</span></a>"
+                "<a href=/shop class='sb sb2'><b>오늘출발</b><span>오후 2시 전 주문 시 당일 발송</span></a></div></section>"
+                "<section class=benefits><div><b>무료배송</b><span>3만원 이상 구매 시</span></div><div><b>오늘출발</b><span>평일 오후 2시 마감</span></div>"
+                "<div><b>정품 보증</b><span>공식 수입·제조사 A/S</span></div><div><b>안심 반품</b><span>수령 후 7일 이내</span></div></section>"
+                "<section class=res><h2>오늘의 특가</h2><div class=pgrid>" + "".join(
+                    f"<div class=pc><i style='background:{c}'></i><b>{n}</b><span>{pr}</span></div>" for n, pr, c in SHOP_ITEMS) + "</div></section>")
+    return ("<!doctype html><html lang=ko><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
+            f"<title>바이트마트</title><style>{css}{_EXTRA_CSS}</style></head><body>"
+            "<div class=ctfbar>LogSight 보안 교육용 CTF 대회 환경입니다 · 실제 쇼핑몰이 아니며 판매·결제·배송이 이루어지지 않습니다</div>"
+            "<div class=topbar><div class=wrap><span>CTF 실습용 가상 쇼핑몰</span><span class=tlinks><a href=/shop>로그인</a> · <a href=/shop>회원가입</a> · <a href=/shop>고객센터</a></span></div></div>"
+            f"<header class=site><div class='wrap hrow'><a class=logo href=/shop>{_LOGO}<span>바이트마트</span><small class=ctftag>CTF</small></a>"
+            f"<form class=search action=/shop method=get role=search><input name=q value=\"{_h.escape(q, quote=True)}\" placeholder='찾으시는 상품을 검색해 보세요' autocomplete=off autofocus>"
+            "<button aria-label=검색><svg viewBox='0 0 24 24' width=20 height=20><circle cx=11 cy=11 r=7 fill=none stroke=currentColor stroke-width=2.4 /><path d='M20 20l-4-4' stroke=currentColor stroke-width=2.4 stroke-linecap=round /></svg></button></form></div>"
+            "<nav class=gnb><div class=wrap><a href=/shop>☰ 전체 카테고리</a>" + "".join(f"<a href=/shop>{c}</a>" for c in _CATS)
+            + "<a href=/shop class=hot>특가</a></div></nav></header>"
+            f"<main class=wrap>{body}</main>"
+            "<footer class=site><div class=wrap><p class=biz>시연용 화면입니다(실제 고객 정보 없음). 검색창에 공격 문자열을 넣으면, 공방전 실습 쇼핑몰 바이트마트에 "
+            "실제로 같은 공격을 해서 남은 접속 로그가 LogFinder 분석에 들어갑니다.</p></div></footer></body></html>")
 
 
 def discord_page(msgs: list) -> str:
