@@ -4,7 +4,7 @@
     DEMO_DISCORD_WEBHOOK=https://discord.com/api/webhooks/... python scripts/stage_demo.py   # 휴대폰 디스코드로 실제 알림
 
 하는 일
-1. 새 폴더(stage_demo/)에 조직 '한빛쇼핑몰' 하나, 계정 3개(censerd001 관리자·censerd002 보기 전용·censerd003 처리 가능, 비밀번호는 실행 때
+1. 새 폴더(stage_demo/)에 조직 '바이트마트' 하나, 계정 3개(censerd001 관리자·censerd002 보기 전용·censerd003 처리 가능, 비밀번호는 실행 때
    무작위로 화면에만), 어제 끝낸 경보 2개를 만든다. 그래서 현황판은 '정상'에서 시작한다.
 2. 웹서비스를 띄운다(LOGSIGHT_BOARD_POLL_S=3: 현황판·관제 화면이 3초마다 새 경보를 확인).
 3. 가짜 AWS(moto) 안에 대기열과 로그 보관 버킷을 만들고, 공격 앞 단계(정찰·키 만들기) CloudTrail 로그를 12분 전 것으로 미리 넣는다.
@@ -112,7 +112,7 @@ def prepare(out: Path, port: int, webhook: str | None, hook_port: int, empty: bo
     os.environ["STAGE_DISCORD"] = webhook or f"http://127.0.0.1:{hook_port}/discord"
     notify.write_text(json.dumps({"dashboard_url": f"http://127.0.0.1:{port}",
                                   "channels": [{"type": "discord", "url_env": "STAGE_DISCORD"}]}), encoding="utf-8")
-    orgs.write_text(json.dumps({"orgs": [{"id": "hanbit-shop", "name": "한빛쇼핑몰", "aws_accounts": [ACCT],
+    orgs.write_text(json.dumps({"orgs": [{"id": "hanbit-shop", "name": "바이트마트", "aws_accounts": [ACCT],
                                           "notify": str(notify)}], "members": []}, ensure_ascii=False), encoding="utf-8")
     # 어제 받아 끝낸 경보 2개(현황판 달력·추세가 비어 보이지 않게, 위험도는 '정상')
     gd = json.loads((ROOT / "samples/alerts/guardduty_event.json").read_text(encoding="utf-8"))
@@ -218,7 +218,7 @@ def shop_page(q: str, attacked: bool) -> str:
             f"<div class=c><i style='background:{c}'></i><b>{n}</b><span>{pr}</span></div>" for n, pr, c in items) + "</div>" + (
             "" if items else "<p>찾는 상품이 없습니다.</p>")
     return (f"<!doctype html><html lang=ko><head><meta charset=utf-8><meta name=viewport content='width=device-width,initial-scale=1'>"
-            f"<title>한빛쇼핑몰</title><style>{SHOP_CSS}</style></head><body><header><a class=logo href=/shop>한빛쇼핑몰</a>"
+            f"<title>바이트마트</title><style>{SHOP_CSS}</style></head><body><header><a class=logo href=/shop>바이트마트</a>"
             f"<form class=s action=/shop method=get><input name=q placeholder='상품 검색' value=\"{_h.escape(q, quote=True)}\" autocomplete=off autofocus>"
             f"<button>검색</button></form></header><main>{body}</main>"
             "<footer>시연용 쇼핑몰입니다(가상의 회사, 실제 고객 정보 없음). 검색창에 공격 문자열을 넣으면, 실습 쇼핑몰에 실제로 같은 공격을 해서 남은 "
