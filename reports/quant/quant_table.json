@@ -1,15 +1,16 @@
 {
  "rules": {
-  "total": 62,
+  "total": 83,
   "status": {
-   "stable": 57,
-   "experimental": 5
+   "stable": 77,
+   "experimental": 6
   },
   "experimental_ids": [
    "CT_DATA_EXPORT",
    "CT_DEFENSE_IMPAIR",
    "CT_KEY_EXPOSED",
    "CT_RESOURCE_PUBLIC",
+   "K8S_SA_TOKEN_OUTSIDE",
    "WEBLOG_ROBOTS_HIDDEN"
   ],
   "by_log": [
@@ -21,7 +22,17 @@
    {
     "prefix": "CT",
     "log": "CloudTrail",
-    "n": 24
+    "n": 25
+   },
+   {
+    "prefix": "K8S",
+    "log": "쿠버네티스 감사 로그(EKS kube-apiserver-audit)",
+    "n": 13
+   },
+   {
+    "prefix": "RT",
+    "log": "컨테이너 런타임 경보(Falco)",
+    "n": 7
    },
    {
     "prefix": "HOST",
@@ -55,28 +66,28 @@
    }
   ],
   "by_severity": {
-   "high": 37,
-   "medium": 20,
-   "low": 5
+   "high": 46,
+   "medium": 29,
+   "low": 8
   },
-  "attack_techniques": 34,
+  "attack_techniques": 47,
   "by_tactic": {
-   "initial-access": 20,
-   "persistence": 8,
-   "credential-access": 8,
-   "discovery": 8,
-   "defense-evasion": 4,
+   "initial-access": 22,
+   "persistence": 12,
+   "credential-access": 12,
+   "discovery": 9,
+   "defense-evasion": 5,
+   "execution": 5,
+   "privilege-escalation": 5,
    "exfiltration": 4,
    "collection": 4,
-   "impact": 2,
-   "privilege-escalation": 2,
-   "execution": 1,
-   "other": 1
+   "impact": 3,
+   "other": 2
   },
   "validation_cases": {
-   "rules": 62,
-   "positive": 62,
-   "negative": 62
+   "rules": 83,
+   "positive": 83,
+   "negative": 83
   },
   "sources": [
    "logsight/detect.py (RULES)",
@@ -86,17 +97,17 @@
  },
  "tests": {
   "spec_checklist": {
-   "total": 189,
+   "total": 206,
    "by_method": {
-    "자동": 163,
-    "수동": 15,
+    "자동": 179,
+    "수동": 16,
     "스크립트": 10,
     "수동(사용자": 1
    },
-   "auto_linked_to_pytest": 163
+   "auto_linked_to_pytest": 179
   },
-  "total": 671,
-  "files": 66,
+  "total": 692,
+  "files": 67,
   "top_files": [
    {
     "file": "tests/test_web.py",
@@ -300,7 +311,7 @@
  ],
  "inputs_sha256_12": {
   "docs/기록/데이터_전수_라벨검증_2026-11-26.md": "bfd5f0993eaa",
-  "docs/테스트_체크리스트.md": "37b994dc291a",
+  "docs/테스트_체크리스트.md": "29d759a59e69",
   "reports/public/camlds_s1.json": "0176ac0678d1",
   "reports/public/camlds_s3_inetfw.json": "e9cb082089aa",
   "reports/public/camlds_s3_linuxshare.json": "e1b2d8af40e2",

@@ -25,7 +25,7 @@ from .netaddr import is_internal
 @dataclass(slots=True)
 class Event:
     ts: datetime                 # 발생 시각(UTC)
-    source: str                  # cloudtrail | vpcflow | waf | alb | sshauth | hostfw | weblog | guardduty
+    source: str                  # cloudtrail | vpcflow | waf | alb | sshauth | hostfw | weblog | guardduty | k8saudit | falco
     src_ip: str | None = None    # 출발지 IP
     dst_ip: str | None = None    # 대상 IP
     dst_port: int | None = None  # 대상 포트
@@ -865,6 +865,8 @@ def _iter_gd(text: str):
             it = it["detail"]  # EventBridge 형식
             if "type" in it and "Type" not in it:
                 it = _pascal(it)  # EventBridge는 키가 camelCase(type, service, resource)
+        elif isinstance(it, dict) and "Type" not in it and "type" in it and "severity" in it and "resource" in it:
+            it = _pascal(it)  # S3로 내보낸 결과 파일도 camelCase
         if isinstance(it, dict) and it.get("Type"):
             yield it
 
@@ -1039,6 +1041,30 @@ def ct_flags(action: str, params, record: dict) -> list[str]:
     # CloudTrail 이벤트 선택기: 관리 이벤트를 빼거나 읽기·쓰기 한쪽만 남기거나 제외 조건을 넣으면 기록이 줄어든다
     if action == "cloudtrail:PutEventSelectors" and _selectors_reduce(params):
         flags.append("selectors_reduce")
+    # --- 컨테이너·서버리스(ECS·EKS·ECR·Lambda)
+    if action == "ecs:RegisterTaskDefinition":
+        if re.search(r'"privileged"\s*:\s*true', txt, re.I):
+            flags.append("task_privileged")
+        if re.search(r'"(?:pidMode|ipcMode)"\s*:\s*"host"', txt) or "docker.sock" in txt:
+            flags.append("task_host")
+    if action in ("eks:UpdateClusterConfig", "eks:CreateCluster"):
+        if re.search(r'"endpointPublicAccess"\s*:\s*true', txt) and not re.search(
+                r'"publicAccessCidrs"\s*:\s*\[\s*"(?!0\.0\.0\.0/0)', txt) and action == "eks:UpdateClusterConfig":
+            flags.append("eks_public")
+        if '"0.0.0.0/0"' in txt and "publicAccessCidrs" in txt and "eks_public" not in flags:
+            flags.append("eks_public")
+        if action == "eks:UpdateClusterConfig" and re.search(r'"enabled"\s*:\s*false', txt) and '"logging"' in txt \
+                and '"audit"' in txt:
+            flags.append("logging_off")  # 감사 로그 끄기: 클러스터 안에서 한 일이 남지 않는다
+    if action == "eks:AssociateAccessPolicy" and re.search(r"AmazonEKS(?:Cluster)?AdminPolicy", txt):
+        flags.append("eks_admin")
+    if action in ("lambda:CreateFunctionUrlConfig", "lambda:UpdateFunctionUrlConfig") \
+            and re.search(r'"authType"\s*:\s*"NONE"', txt, re.I):
+        flags.append("resource_public")  # 인증 없는 함수 URL: 인터넷 누구나 함수를 부른다
+    if action in ("ecr:SetRepositoryPolicy", "ecr-public:SetRepositoryPolicy"):
+        pol = txt.replace('\\"', '"')
+        if _S3_STAR.search(pol) or (own and _accounts(pol) - {own}):
+            flags.append("resource_public")
     if action in ("s3:PutBucketPolicy", "lambda:AddPermission", "lambda:AddLayerVersionPermission", "kms:PutKeyPolicy",
                   "rds:ModifyDBSnapshotAttribute", "rds:ModifyDBClusterSnapshotAttribute",
                   "ec2:ModifySnapshotAttribute", "ec2:ModifyImageAttribute"):
@@ -1196,7 +1222,19 @@ def parse_cloudtrail_csv(text: str, name: str = "cloudtrail.csv") -> list[Event]
     return out
 
 
+def parse_k8saudit(text: str, name: str = "k8saudit") -> list[Event]:
+    from .container import parse_k8saudit as _p  # container가 이 모듈을 가져다 쓰므로 여기서 부른다
+    return _p(text, name)
+
+
+def parse_falco(text: str, name: str = "falco") -> list[Event]:
+    from .container import parse_falco as _p
+    return _p(text, name)
+
+
 PARSERS = {
+    "k8saudit": parse_k8saudit,
+    "falco": parse_falco,
     "cloudtrail": parse_cloudtrail,
     "cloudtrail_csv": parse_cloudtrail_csv,
     "vpcflow": parse_vpcflow,
@@ -1223,6 +1261,17 @@ def detect_kind(name: str, text: str) -> str | None:
     n = name.lower()
     if is_cloudtrail_csv(text[:2000]):
         return "cloudtrail_csv"
+    # 쿠버네티스 감사 로그·Falco 경보는 내용으로 먼저 가린다(파일 이름의 audit·access에 끌려가지 않게)
+    from .container import is_falco, is_k8saudit
+    head4 = text.lstrip()[:4000]
+    if is_k8saudit(head4):
+        return "k8saudit"
+    if is_falco(head4):
+        return "falco"
+    if any(k in n for k in ("k8saudit", "kube-audit", "kube-apiserver-audit", "k8s_audit", "k8s-audit")):
+        return "k8saudit"
+    if "falco" in n:
+        return "falco"
     for kind, keys in (("guardduty", ("guardduty",)), ("cloudtrail", ("cloudtrail",)), ("vpcflow", ("vpcflow", "flow")),
                        ("waf", ("waf",)), ("alb", ("alb", "elb")),
                        ("hostfw", ("hostfw", "iptables", "nftables", "ufw", "kern", "firewall")),

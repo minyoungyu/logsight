@@ -1,0 +1,135 @@
+{
+ "Records": [
+  {
+   "eventVersion": "1.09",
+   "eventTime": "2026-12-20T03:01:00Z",
+   "eventSource": "eks.amazonaws.com",
+   "eventName": "ListClusters",
+   "awsRegion": "ap-northeast-2",
+   "sourceIPAddress": "203.0.113.50",
+   "userAgent": "aws-cli/2.17.0 Python/3.12 Linux/6.8",
+   "userIdentity": {
+    "type": "IAMUser",
+    "principalId": "AIDAEXAMPLEINTERN0001",
+    "arn": "arn:aws:iam::111122223333:user/dev-intern",
+    "accountId": "111122223333",
+    "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "userName": "dev-intern"
+   },
+   "requestParameters": {},
+   "responseElements": null,
+   "readOnly": true,
+   "eventType": "AwsApiCall",
+   "recipientAccountId": "111122223333",
+   "eventID": "e0000000-0000-4000-8000-000000000060"
+  },
+  {
+   "eventVersion": "1.09",
+   "eventTime": "2026-12-20T03:01:15Z",
+   "eventSource": "eks.amazonaws.com",
+   "eventName": "DescribeCluster",
+   "awsRegion": "ap-northeast-2",
+   "sourceIPAddress": "203.0.113.50",
+   "userAgent": "aws-cli/2.17.0 Python/3.12 Linux/6.8",
+   "userIdentity": {
+    "type": "IAMUser",
+    "principalId": "AIDAEXAMPLEINTERN0001",
+    "arn": "arn:aws:iam::111122223333:user/dev-intern",
+    "accountId": "111122223333",
+    "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "userName": "dev-intern"
+   },
+   "requestParameters": {
+    "name": "bytemart-prod"
+   },
+   "responseElements": null,
+   "readOnly": true,
+   "eventType": "AwsApiCall",
+   "recipientAccountId": "111122223333",
+   "eventID": "e0000000-0000-4000-8000-000000000075"
+  },
+  {
+   "eventVersion": "1.09",
+   "eventTime": "2026-12-20T03:08:00Z",
+   "eventSource": "eks.amazonaws.com",
+   "eventName": "CreateAccessEntry",
+   "awsRegion": "ap-northeast-2",
+   "sourceIPAddress": "203.0.113.50",
+   "userAgent": "aws-cli/2.17.0 Python/3.12 Linux/6.8",
+   "userIdentity": {
+    "type": "IAMUser",
+    "principalId": "AIDAEXAMPLEINTERN0001",
+    "arn": "arn:aws:iam::111122223333:user/dev-intern",
+    "accountId": "111122223333",
+    "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "userName": "dev-intern"
+   },
+   "requestParameters": {
+    "name": "bytemart-prod",
+    "principalArn": "arn:aws:iam::444455556666:role/ops-support",
+    "type": "STANDARD"
+   },
+   "responseElements": null,
+   "readOnly": false,
+   "eventType": "AwsApiCall",
+   "recipientAccountId": "111122223333",
+   "eventID": "e0000000-0000-4000-8000-000000000480"
+  },
+  {
+   "eventVersion": "1.09",
+   "eventTime": "2026-12-20T03:08:15Z",
+   "eventSource": "eks.amazonaws.com",
+   "eventName": "AssociateAccessPolicy",
+   "awsRegion": "ap-northeast-2",
+   "sourceIPAddress": "203.0.113.50",
+   "userAgent": "aws-cli/2.17.0 Python/3.12 Linux/6.8",
+   "userIdentity": {
+    "type": "IAMUser",
+    "principalId": "AIDAEXAMPLEINTERN0001",
+    "arn": "arn:aws:iam::111122223333:user/dev-intern",
+    "accountId": "111122223333",
+    "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "userName": "dev-intern"
+   },
+   "requestParameters": {
+    "name": "bytemart-prod",
+    "principalArn": "arn:aws:iam::444455556666:role/ops-support",
+    "policyArn": "arn:aws:eks::aws:cluster-access-policy/AmazonEKSClusterAdminPolicy",
+    "accessScope": {
+     "type": "cluster"
+    }
+   },
+   "responseElements": null,
+   "readOnly": false,
+   "eventType": "AwsApiCall",
+   "recipientAccountId": "111122223333",
+   "eventID": "e0000000-0000-4000-8000-000000000495"
+  },
+  {
+   "eventVersion": "1.09",
+   "eventTime": "2026-12-20T03:09:00Z",
+   "eventSource": "lambda.amazonaws.com",
+   "eventName": "UpdateFunctionCode20150331v2",
+   "awsRegion": "ap-northeast-2",
+   "sourceIPAddress": "203.0.113.50",
+   "userAgent": "aws-cli/2.17.0 Python/3.12 Linux/6.8",
+   "userIdentity": {
+    "type": "IAMUser",
+    "principalId": "AIDAEXAMPLEINTERN0001",
+    "arn": "arn:aws:iam::111122223333:user/dev-intern",
+    "accountId": "111122223333",
+    "accessKeyId": "AKIAIOSFODNN7EXAMPLE",
+    "userName": "dev-intern"
+   },
+   "requestParameters": {
+    "functionName": "arn:aws:lambda:ap-northeast-2:111122223333:function:order-notify",
+    "publish": true
+   },
+   "responseElements": null,
+   "readOnly": false,
+   "eventType": "AwsApiCall",
+   "recipientAccountId": "111122223333",
+   "eventID": "e0000000-0000-4000-8000-000000000540"
+  }
+ ]
+}

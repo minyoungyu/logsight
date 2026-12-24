@@ -37,6 +37,8 @@ PREFIX_NAME = {
     "HOST": "서버 인증 로그(auth.log·secure)",
     "FILE": "웹 루트 파일 검사",
     "GD": "GuardDuty 결과",
+    "K8S": "쿠버네티스 감사 로그(EKS kube-apiserver-audit)",
+    "RT": "컨테이너 런타임 경보(Falco)",
 }
 
 AIT_TESTBEDS = ["russellmitchell", "fox", "santos", "wheeler", "harrison", "shaw", "wardbeck", "wilson"]

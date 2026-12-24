@@ -1,0 +1,1268 @@
+{
+ "note": "개발용(규칙을 만들 때 본 데이터)",
+ "logsight_commit": "319d52ec03dbb23b55d3112d570a5fbf929625fa",
+ "sources": {
+  "panther-analysis": "18dd7fcd821a5f3547f4ac9358e29e9142437f11",
+  "splunk attack_data": "master"
+ },
+ "summary": {
+  "panther_A": {
+   "tests": 90,
+   "positive": 40,
+   "caught": 30,
+   "recall": 0.75,
+   "recall_ci95": [
+    0.5981,
+    0.8581
+   ],
+   "positive_single_event": 35,
+   "caught_single_event": 30,
+   "negative": 50,
+   "flagged_negative": 2,
+   "fp_rate": 0.04,
+   "fp_ci95": [
+    0.011,
+    0.1346
+   ],
+   "flagged_negative_same_behavior": 2,
+   "flagged_negative_policy_difference": 0,
+   "flagged_negative_unexplained": 0,
+   "unparsed": 0,
+   "rules_hit": {
+    "K8S_PRIV_WORKLOAD": 8,
+    "K8S_CRED_ISSUE": 7,
+    "K8S_ANON_ACCESS": 4,
+    "K8S_POD_EXEC": 4,
+    "K8S_SECRET_ACCESS": 3,
+    "K8S_RBAC_ESCALATION": 3,
+    "K8S_DAEMONSET_CREATE": 2,
+    "K8S_NODEPORT_SERVICE": 2,
+    "K8S_SYSTEM_NS_WORKLOAD": 1
+   }
+  },
+  "splunk": {
+   "tests": 11,
+   "positive": 11,
+   "caught": 6,
+   "recall": 0.5455,
+   "recall_ci95": [
+    0.2801,
+    0.7873
+   ],
+   "positive_single_event": 11,
+   "caught_single_event": 6,
+   "negative": 0,
+   "flagged_negative": 0,
+   "fp_rate": null,
+   "fp_ci95": null,
+   "flagged_negative_same_behavior": 0,
+   "flagged_negative_policy_difference": 0,
+   "flagged_negative_unexplained": 0,
+   "unparsed": 1,
+   "rules_hit": {
+    "K8S_PRIV_WORKLOAD": 2,
+    "K8S_ANON_ACCESS": 1,
+    "K8S_CRONJOB_CREATE": 1,
+    "CT_SERVERLESS_CHANGE": 1,
+    "K8S_DAEMONSET_CREATE": 1,
+    "K8S_SYSTEM_NS_WORKLOAD": 1,
+    "RT_CONTAINER_SHELL": 1
+   }
+  }
+ },
+ "items": [
+  {
+   "set": "panther_A",
+   "group": "anonymous_api_access",
+   "severity": "Low",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Anonymous API Access",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_ANON_ACCESS"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "anonymous_api_access",
+   "severity": "Low",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Non-Anonymous API Access",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "anonymous_api_access",
+   "severity": "Low",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Anonymous API Access Web Scanner Allowed",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_ANON_ACCESS"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "anonymous_api_access",
+   "severity": "Low",
+   "threshold": 1,
+   "format": "eks",
+   "name": "ELB Health Check from 10.0.0.0/8",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "anonymous_api_access",
+   "severity": "Low",
+   "threshold": 1,
+   "format": "eks",
+   "name": "ELB Health Check from 172.16.0.0/12",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "anonymous_api_access",
+   "severity": "Low",
+   "threshold": 1,
+   "format": "eks",
+   "name": "ELB Health Check from 192.168.0.0/16",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "anonymous_api_access",
+   "severity": "Low",
+   "threshold": 1,
+   "format": "eks",
+   "name": "ELB Health Check from Public IP",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_ANON_ACCESS"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "anonymous_api_access",
+   "severity": "Low",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Anonymous API Access Web Scanner Denied",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_ANON_ACCESS"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "source_ip_multiple_403",
+   "severity": "Info",
+   "threshold": 10,
+   "format": "eks",
+   "name": "Not 403",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "source_ip_multiple_403",
+   "severity": "Info",
+   "threshold": 10,
+   "format": "eks",
+   "name": "403 and Private IP",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "source_ip_multiple_403",
+   "severity": "Info",
+   "threshold": 10,
+   "format": "eks",
+   "name": "403 and Public IP",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_daemonset_created",
+   "severity": "Info",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS DaemonSet Created",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_DAEMONSET_CREATE",
+    "K8S_PRIV_WORKLOAD",
+    "K8S_SYSTEM_NS_WORKLOAD"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_daemonset_created",
+   "severity": "Info",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS DaemonSet Created",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_DAEMONSET_CREATE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_daemonset_created",
+   "severity": "Info",
+   "threshold": 1,
+   "format": "eks",
+   "name": "DaemonSet Creation Failed",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_daemonset_created",
+   "severity": "Info",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Deployment Creation (Not DaemonSet)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_daemonset_created",
+   "severity": "Info",
+   "threshold": 1,
+   "format": "eks",
+   "name": "DaemonSet Update (Not Create)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_daemonset_created",
+   "severity": "Info",
+   "threshold": 1,
+   "format": "eks",
+   "name": "System controller creating DaemonSet in kube-system (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_ingress_without_tls",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS Ingress without TLS",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_ingress_without_tls",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS Ingress without TLS",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_ingress_without_tls",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS Ingress with TLS configured",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_ingress_without_tls",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "System namespace (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_ingress_without_tls",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Failed request (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_ingress_without_tls",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Updating existing ingress (not creating)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_kubectl_cp_operation",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS kubectl cp from pod (requestURI format)",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_POD_EXEC"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_kubectl_cp_operation",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS kubectl cp from pod with SSH keys",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_POD_EXEC"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_kubectl_cp_operation",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS kubectl cp TO pod (not exfiltration)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_kubectl_cp_operation",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS regular tar archive creation",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_kubectl_cp_operation",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS regular exec without tar",
+   "expected": false,
+   "events": 1,
+   "rules": [
+    "K8S_POD_EXEC"
+   ],
+   "judgement": "같은 공개 규칙 묶음의 다른 규칙이 양성으로 보는 행동(파드 안 명령 실행, k8s_exec_into_pod)"
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_kubectl_cp_operation",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS system namespace (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_kubectl_cp_operation",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS failed request (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_dangerous_capabilities",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS Pod with SYS_ADMIN Capability",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_PRIV_WORKLOAD"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_dangerous_capabilities",
+   "severity": "High",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS Pod with NET_ADMIN Capability",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_PRIV_WORKLOAD"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_dangerous_capabilities",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Pod with Safe Capabilities Only",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_dangerous_capabilities",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Pod without Capabilities",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_dangerous_capabilities",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Pod Creation Failed",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_host_pid",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS Pod With Host PID",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_PRIV_WORKLOAD"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_host_pid",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS Pod With Host PID",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_PRIV_WORKLOAD"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_host_pid",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Pod Without Host PID",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_host_pid",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Pod Creation Failed",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_hostpath_volume",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS Pod With Suspicious HostPath",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_PRIV_WORKLOAD"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_hostpath_volume",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS Pod With HostPath",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_hostpath_volume",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Pod Without HostPath",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_hostpath_volume",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Pod Creation Failed",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_pod_hostpath_volume",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "eks",
+   "name": "System Namespace Pod (Excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_privileged_pod_created",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS Privileged Pod Created",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_PRIV_WORKLOAD"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_privileged_pod_created",
+   "severity": "High",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS Privileged Pod Created",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_PRIV_WORKLOAD"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_privileged_pod_created",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Run-As-Root Pod Created",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_privileged_pod_created",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Pod with runAsUser=0 (root)",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_privileged_pod_created",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Non-Privileged Pod Created",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_privileged_pod_created",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Error Creating Pod",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_privileged_pod_created",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Privileged Pod in System Namespace (Excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secret_access_denied",
+   "severity": "Medium",
+   "threshold": 20,
+   "format": "eks",
+   "name": "EKS failed secret get (403 Forbidden)",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secret_access_denied",
+   "severity": "Medium",
+   "threshold": 20,
+   "format": "eks",
+   "name": "EKS failed secret get (404 Not Found)",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secret_access_denied",
+   "severity": "Medium",
+   "threshold": 20,
+   "format": "aks",
+   "name": "AKS failed secret get (401 Unauthorized)",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secret_access_denied",
+   "severity": "Medium",
+   "threshold": 20,
+   "format": "eks",
+   "name": "Service account failed to get secret",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secret_access_denied",
+   "severity": "Medium",
+   "threshold": 20,
+   "format": "eks",
+   "name": "Successful secret get",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secret_access_denied",
+   "severity": "Medium",
+   "threshold": 20,
+   "format": "eks",
+   "name": "System service account failed get (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secret_access_denied",
+   "severity": "Medium",
+   "threshold": 20,
+   "format": "eks",
+   "name": "Failed get on non-secret resource",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secret_access_denied",
+   "severity": "Medium",
+   "threshold": 20,
+   "format": "eks",
+   "name": "List secrets operation (not get)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secrets_dump_all_namespaces",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS cluster-wide secret list",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_SECRET_ACCESS"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secrets_dump_all_namespaces",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS cluster-wide secret list",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_SECRET_ACCESS"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secrets_dump_all_namespaces",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS cluster-wide secret list with watch parameter",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_SECRET_ACCESS"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secrets_dump_all_namespaces",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Namespaced secret list (not cluster-wide)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secrets_dump_all_namespaces",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Get single secret (not list)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secrets_dump_all_namespaces",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "System component listing secrets (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secrets_dump_all_namespaces",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Kube-state-metrics listing secrets (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_secrets_dump_all_namespaces",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Failed cluster-wide list (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_service_nodeport",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS NodePort Service Created",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_NODEPORT_SERVICE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_service_nodeport",
+   "severity": "High",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS NodePort Service Created",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_NODEPORT_SERVICE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_service_nodeport",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "ClusterIP Service Created",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_service_nodeport",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Service Creation Failed",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_service_nodeport",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Not a Service Creation",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS cat service account token",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_CRED_ISSUE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS read serviceaccount directory",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_CRED_ISSUE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS copy entire serviceaccount directory",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_CRED_ISSUE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Regular exec without token access",
+   "expected": false,
+   "events": 1,
+   "rules": [
+    "K8S_POD_EXEC"
+   ],
+   "judgement": "같은 공개 규칙 묶음의 다른 규칙이 양성으로 보는 행동(파드 안 명령 실행, k8s_exec_into_pod)"
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Regular user in system namespace (alert)",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_CRED_ISSUE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "System principal in regular namespace (alert)",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_CRED_ISSUE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "System principal in system namespace (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Failed exec (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS IRSA token theft",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_CRED_ISSUE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_steal_serviceaccount_token",
+   "severity": "High",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS workload identity token theft",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_CRED_ISSUE"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_system_role_modified",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS system ClusterRole modified",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_RBAC_ESCALATION"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_system_role_modified",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "aks",
+   "name": "AKS system ClusterRole deleted",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_RBAC_ESCALATION"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_system_role_modified",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "EKS system:admin ClusterRole modified",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_RBAC_ESCALATION"
+   ]
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_system_role_modified",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "System:coredns modified (excluded - expected)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_system_role_modified",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Non-system role modified",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_system_role_modified",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "System principal modifying system role (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_system_role_modified",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Failed modification (excluded)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "panther_A",
+   "group": "k8s_system_role_modified",
+   "severity": "Critical",
+   "threshold": 1,
+   "format": "eks",
+   "name": "Reading system role (not modifying)",
+   "expected": false,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "splunk",
+   "group": "T1046",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "k8saudit",
+   "name": "T1046_kubernetes_scanning_kubernetes_scanning.json",
+   "expected": true,
+   "events": 7,
+   "rules": [
+    "K8S_ANON_ACCESS"
+   ]
+  },
+  {
+   "set": "splunk",
+   "group": "T1053.007",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "k8saudit",
+   "name": "T1053.007_kubernetes_audit_cron_job_creation_kubernetes_audit_cron_job_creation.json",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_CRONJOB_CREATE"
+   ]
+  },
+  {
+   "set": "splunk",
+   "group": "T1204.003",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "cloudtrail",
+   "name": "T1204.003_aws_ecr_container_upload_aws_ecr_container_upload.json",
+   "expected": true,
+   "events": 2,
+   "rules": []
+  },
+  {
+   "set": "splunk",
+   "group": "T1204.003",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "cloudtrail",
+   "name": "T1204.003_aws_ecr_image_scanning_aws_ecr_scanning_findings_events.json",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "splunk",
+   "group": "T1204",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "cloudtrail",
+   "name": "T1204_aws_updatelambdafunctioncode_aws_cloudtrail_events.json",
+   "expected": true,
+   "events": 2,
+   "rules": [
+    "CT_SERVERLESS_CHANGE"
+   ]
+  },
+  {
+   "set": "splunk",
+   "group": "T1204",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "k8saudit",
+   "name": "T1204_kubernetes_audit_daemonset_created_kubernetes_audit_daemonset_created.json",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_DAEMONSET_CREATE",
+    "K8S_PRIV_WORKLOAD",
+    "K8S_SYSTEM_NS_WORKLOAD"
+   ]
+  },
+  {
+   "set": "splunk",
+   "group": "T1204",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "falco",
+   "name": "T1204_kubernetes_falco_shell_spawned_kubernetes_falco_shell_spawned.log",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "RT_CONTAINER_SHELL"
+   ]
+  },
+  {
+   "set": "splunk",
+   "group": "T1204",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "k8saudit",
+   "name": "T1204_kubernetes_privileged_pod_kubernetes_privileged_pod.json",
+   "expected": true,
+   "events": 1,
+   "rules": [
+    "K8S_PRIV_WORKLOAD"
+   ]
+  },
+  {
+   "set": "splunk",
+   "group": "T1204",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "k8saudit",
+   "name": "T1204_kubernetes_unauthorized_access_kubernetes_unauthorized_access.json",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "splunk",
+   "group": "T1526",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "k8saudit",
+   "name": "T1526_kubernetes_audit_pull_image_kubernetes_audit_pull_image.json",
+   "expected": true,
+   "events": 1,
+   "rules": []
+  },
+  {
+   "set": "splunk",
+   "group": "T1526",
+   "severity": "Medium",
+   "threshold": 1,
+   "format": "cloudtrail",
+   "name": "T1526_kubernetes_kube_hunter_kubernetes_kube_hunter.json",
+   "expected": true,
+   "events": 0,
+   "rules": []
+  }
+ ]
+}

@@ -47,6 +47,38 @@ def role(inst="i-0abc"):
             "accessKeyId": "ASIAEXAMPLEKEY01"}
 
 
+def k8s(i, verb, res, user="dev@example.com", ns="default", name="x", sub=None, code=200, ip=ATK, obj=None,
+        uri=None, ua="kubectl/v1.30.0", groups=None):
+    ref = {"resource": res, "namespace": ns, "name": name}
+    if sub:
+        ref["subresource"] = sub
+    return {"kind": "Event", "apiVersion": "audit.k8s.io/v1", "auditID": f"a-{i}", "stage": "ResponseComplete",
+            "verb": verb, "user": {"username": user, "groups": groups or []}, "sourceIPs": [ip], "userAgent": ua,
+            "objectRef": {k: v for k, v in ref.items() if v}, "responseStatus": {"code": code},
+            "requestURI": uri or f"/api/v1/namespaces/{ns}/{res}/{name}", "requestObject": obj or {},
+            "requestReceivedTimestamp": (T0 + timedelta(seconds=i * 30)).strftime("%Y-%m-%dT%H:%M:%S.000000Z")}
+
+
+def k8s_rules(recs):
+    from logsight.container import parse_k8saudit
+    evs = parse_k8saudit("\n".join(json.dumps(r) for r in recs), "audit.log")
+    return {f.rule for f in run_detections(evs, {})}
+
+
+def pod(**spec):
+    return {"kind": "Pod", "spec": {"containers": [{"name": "c", "image": "nginx"}], **spec}}
+
+
+def falco_rules(rule, prio="Warning", **fields):
+    from logsight.container import parse_falco
+    rec = {"time": T0.strftime("%Y-%m-%dT%H:%M:%S.000000000Z"), "rule": rule, "priority": prio, "output": rule,
+           "tags": ["container"], "output_fields": {"k8s.ns.name": "shop", "k8s.pod.name": "web-1", **fields}}
+    return {f.rule for f in run_detections(parse_falco(json.dumps(rec), "falco.log"), {})}
+
+
+KSYS = "system:serviceaccount:kube-system:daemon-set-controller"
+PRIV = {"containers": [{"name": "c", "image": "x", "securityContext": {"privileged": True}}]}
+
 ROOT_ID = {"type": "Root", "accountId": ACCT, "arn": f"arn:aws:iam::{ACCT}:root"}
 
 
@@ -311,6 +343,56 @@ CASES = {
                            lambda: web_rules([acc(0, "/v.php?f=report.pdf", st=500)])),
     "WEBLOG_LARGE_EXFIL": (lambda: web_rules([acc(0, "/v.php?f=../../etc/passwd", by=60000)]),
                            lambda: web_rules([acc(0, "/v.php?f=../../etc/passwd", by=40000)])),
+    # --- 컨테이너·쿠버네티스
+    "CT_CONTAINER_CHANGE": (lambda: aws_rules([ct(0, "ExecuteCommand", "ecs", params={"cluster": "c", "task": "t"})]),
+                            lambda: aws_rules([ct(0, "DescribeTasks", "ecs", params={"cluster": "c"})])),
+    "K8S_ANON_ACCESS": (lambda: k8s_rules([k8s(0, "get", "pods", user="system:anonymous")]),
+                        lambda: k8s_rules([k8s(0, "get", "", user="system:anonymous", ip="10.0.1.5", uri="/healthz",
+                                               ns=None, name=None)])),
+    "K8S_POD_EXEC": (lambda: k8s_rules([k8s(0, "create", "pods", sub="exec", code=101)]),
+                     lambda: k8s_rules([k8s(0, "create", "pods", sub="exec", code=403)])),
+    "K8S_PRIV_WORKLOAD": (lambda: k8s_rules([k8s(0, "create", "pods", code=201, obj={"spec": PRIV})]),
+                          lambda: k8s_rules([k8s(0, "create", "pods", code=201, obj=pod())])),
+    "K8S_DAEMONSET_CREATE": (lambda: k8s_rules([k8s(0, "create", "daemonsets", code=201)]),
+                             lambda: k8s_rules([k8s(0, "create", "daemonsets", code=201, user=KSYS, ns="kube-system")])),
+    "K8S_CRONJOB_CREATE": (lambda: k8s_rules([k8s(0, "create", "cronjobs", code=201)]),
+                           lambda: k8s_rules([k8s(0, "update", "cronjobs")])),
+    "K8S_SYSTEM_NS_WORKLOAD": (lambda: k8s_rules([k8s(0, "create", "pods", code=201, ns="kube-system", obj=pod())]),
+                               lambda: k8s_rules([k8s(0, "create", "pods", code=201, ns="kube-system", obj=pod(),
+                                                      user="system:serviceaccount:kube-system:replicaset-controller")])),
+    "K8S_RBAC_ESCALATION": (lambda: k8s_rules([k8s(0, "create", "clusterrolebindings", ns=None, code=201, obj={
+        "roleRef": {"kind": "ClusterRole", "name": "cluster-admin"}, "subjects": [{"kind": "User", "name": "eve"}]})]),
+                            lambda: k8s_rules([k8s(0, "create", "clusterrolebindings", ns=None, code=201, obj={
+                                "roleRef": {"kind": "ClusterRole", "name": "view"},
+                                "subjects": [{"kind": "User", "name": "eve"}]})])),
+    "K8S_SECRET_ACCESS": (lambda: k8s_rules([k8s(0, "list", "secrets", ns=None, name=None, uri="/api/v1/secrets")]),
+                          lambda: k8s_rules([k8s(i, "get", "secrets", name=f"s{i}") for i in range(4)])),
+    "K8S_CRED_ISSUE": (lambda: k8s_rules([k8s(0, "create", "serviceaccounts", sub="token", code=201)]),
+                       lambda: k8s_rules([k8s(0, "create", "serviceaccounts", sub="token", code=201,
+                                              user="system:node:ip-10-0-1-5.ec2.internal")])),
+    "K8S_SA_TOKEN_OUTSIDE": (lambda: k8s_rules([k8s(0, "list", "pods", user="system:serviceaccount:shop:web")]),
+                             lambda: k8s_rules([k8s(0, "list", "pods", user="system:serviceaccount:shop:web",
+                                                    ip="10.0.1.5")])),
+    "K8S_ADMISSION_WEBHOOK": (lambda: k8s_rules([k8s(0, "create", "mutatingwebhookconfigurations", ns=None, code=201)]),
+                              lambda: k8s_rules([k8s(0, "get", "mutatingwebhookconfigurations", ns=None)])),
+    "K8S_NODEPORT_SERVICE": (lambda: k8s_rules([k8s(0, "create", "services", code=201, obj={"spec": {"type": "NodePort"}})]),
+                             lambda: k8s_rules([k8s(0, "create", "services", code=201, obj={"spec": {"type": "ClusterIP"}})])),
+    "K8S_FORBIDDEN_BURST": (lambda: k8s_rules([k8s(i, "get", "configmaps", name=f"c{i}", code=403) for i in range(10)]),
+                            lambda: k8s_rules([k8s(i, "get", "configmaps", name=f"c{i}", code=403) for i in range(9)])),
+    "RT_CONTAINER_SHELL": (lambda: falco_rules("Terminal shell in container", "Notice"),
+                           lambda: falco_rules("Terminal shell in container", "Informational")),
+    "RT_CRED_FILE_READ": (lambda: falco_rules("Read sensitive file untrusted", **{"fd.name": "/etc/shadow"}),
+                          lambda: falco_rules("Read sensitive file untrusted", "Debug")),
+    "RT_CONTAINER_ESCAPE": (lambda: falco_rules("Launch Privileged Container"),
+                            lambda: falco_rules("Launch Privileged Container", "Informational")),
+    "RT_DROP_EXECUTE": (lambda: falco_rules("Drop and execute new binary in container", "Critical"),
+                        lambda: falco_rules("Drop and execute new binary in container", "Debug")),
+    "RT_CRYPTO_MINER": (lambda: falco_rules("Detect crypto miners using the Stratum protocol", "Critical"),
+                        lambda: falco_rules("Packet socket created in container", "Notice")),
+    "RT_METADATA_ACCESS": (lambda: falco_rules("Contact EC2 Instance Metadata Service From Container", "Notice"),
+                           lambda: falco_rules("Contact K8S API Server From Container", "Notice")),
+    "RT_FALCO_ALERT": (lambda: falco_rules("Clear Log Activities", "Warning"),
+                       lambda: falco_rules("Clear Log Activities", "Notice")),
     # --- 파일 검사
     "FILE_WEBSHELL": (lambda: file_rules("<?php eval(base64_decode($_POST['x'])); system($_GET['c']); ?>"),
                       lambda: file_rules("<?php echo 'hello'; ?>")),

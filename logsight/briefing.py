@@ -164,6 +164,12 @@ def impact(inc: dict, sensitive: tuple | list = ()) -> dict:
             else:
                 what = "요청 성공"
             tgt = path or act
+        elif src == "k8saudit":
+            where = f"{e.get('k8s_ns') or '클러스터 전체'}/{e.get('k8s_name') or e.get('k8s_resource') or ''}".rstrip("/")
+            what, tgt = act, where + (f" · 명령 {e['command'][:60]}" if e.get("command") else "")
+        elif src == "falco":
+            what = f"컨테이너 안 동작: {act}"
+            tgt = " · ".join(str(x) for x in (e.get("workload"), e.get("file") or e.get("command")) if x)
         else:
             what, tgt = act or src, e.get("actor")
         d = done.setdefault(f"{what}\0{tgt}", {"what": what, "target": tgt or "로그에 이름 없음", "n": 0, "refs": []})

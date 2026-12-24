@@ -150,5 +150,60 @@
     "severity": "high"
    }
   ]
+ },
+ "container": {
+  "n_events": 42,
+  "rules": {
+   "CT_CONTAINER_CHANGE": 1,
+   "CT_SERVERLESS_CHANGE": 1,
+   "K8S_ANON_ACCESS": 1,
+   "K8S_CRED_ISSUE": 1,
+   "K8S_CRONJOB_CREATE": 1,
+   "K8S_DAEMONSET_CREATE": 1,
+   "K8S_POD_EXEC": 1,
+   "K8S_PRIV_WORKLOAD": 1,
+   "K8S_RBAC_ESCALATION": 1,
+   "K8S_SECRET_ACCESS": 1,
+   "K8S_SYSTEM_NS_WORKLOAD": 1,
+   "RT_CONTAINER_ESCAPE": 1,
+   "RT_CONTAINER_SHELL": 1,
+   "RT_CRED_FILE_READ": 1,
+   "RT_CRYPTO_MINER": 1,
+   "RT_METADATA_ACCESS": 1
+  },
+  "incidents": [
+   {
+    "id": "INC-001",
+    "verdict": "attack",
+    "rules": [
+     "CT_CONTAINER_CHANGE",
+     "CT_SERVERLESS_CHANGE",
+     "K8S_ANON_ACCESS",
+     "K8S_CRED_ISSUE",
+     "K8S_CRONJOB_CREATE",
+     "K8S_DAEMONSET_CREATE",
+     "K8S_POD_EXEC",
+     "K8S_PRIV_WORKLOAD",
+     "K8S_RBAC_ESCALATION",
+     "K8S_SECRET_ACCESS",
+     "K8S_SYSTEM_NS_WORKLOAD",
+     "RT_CONTAINER_ESCAPE",
+     "RT_CONTAINER_SHELL",
+     "RT_CRED_FILE_READ",
+     "RT_CRYPTO_MINER",
+     "RT_METADATA_ACCESS"
+    ],
+    "stages": [
+     "initial-access",
+     "execution",
+     "credential-access",
+     "persistence",
+     "privilege-escalation",
+     "defense-evasion",
+     "impact"
+    ],
+    "severity": "high"
+   }
+  ]
  }
 }

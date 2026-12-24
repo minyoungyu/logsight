@@ -64,6 +64,16 @@ def _other_keys(e: Event):
         yield ("key", e.access_key)
     if e.actor and e.source == "cloudtrail" and e.actor.startswith("arn:"):
         yield ("actor", e.actor)
+    # 쿠버네티스: 같은 사용자(시스템 부품 계정은 빼고)와 같은 파드·워크로드로 감사 로그와 런타임 경보를 잇는다
+    if e.source == "k8saudit" and e.actor and not e.actor.startswith(("system:node:", "system:kube-",
+                                                                     "system:serviceaccount:kube-system:")) \
+            and e.actor != "system:anonymous":
+        yield ("k8suser", e.actor)
+    if e.extra.get("workload"):
+        from .container import workload_keys
+        for w in (workload_keys(e.extra["workload"]) if e.extra.get("k8s_resource", "pods") == "pods"
+                  else [e.extra["workload"]]):
+            yield ("workload", w)
 
 
 PIVOT_LOOKBACK = timedelta(hours=6)
@@ -279,7 +289,9 @@ def _compact(e: Event) -> dict:
     for k in ("errorCode", "params", "counted_rules", "labels", "ua", "userAgent", "awsRegion",
               "http_status", "http_host", "host", "proxy_ip", "target_instance",
               "src_instance", "target_ambiguous", "target_inferred", "interface",
-              "gd_type", "gd_title", "gd_severity", "gd_alias", "gd_target", "gd_count", "gd_last_seen", "known"):
+              "gd_type", "gd_title", "gd_severity", "gd_alias", "gd_target", "gd_count", "gd_last_seen", "known",
+              "k8s_ns", "k8s_resource", "k8s_name", "k8s_sub", "code", "k8s_flags", "command", "workload", "images",
+              "falco_rule", "priority", "container", "image", "file", "node", "impersonated"):
         v = e.extra.get(k)
         if v:
             d[k] = v

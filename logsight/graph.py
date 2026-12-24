@@ -23,7 +23,7 @@ from .outcome import kind as kind_of
 
 KST = timezone(timedelta(hours=9))
 COLS = ["src", "entry", "cred", "svc"]
-COL_KO = {"src": "출발지", "entry": "들어온 곳", "cred": "쓴 권한", "svc": "건드린 AWS 서비스"}
+COL_KO = {"src": "출발지", "entry": "들어온 곳", "cred": "쓴 권한", "svc": "건드린 AWS 서비스·클러스터"}
 SVC_KO = {"s3": "S3(저장소)", "iam": "IAM(계정·권한)", "sts": "STS(신원 확인)", "ec2": "EC2(서버)",
           "ssm": "SSM(원격 명령)", "states": "Step Functions", "lambda": "Lambda", "kms": "KMS(암호 키)",
           "cloudtrail": "CloudTrail(감사 로그)", "guardduty": "GuardDuty", "logs": "CloudWatch Logs",
@@ -114,6 +114,16 @@ def build(incidents: list[dict]) -> dict:
                 marks[tid].append({"text": f"GuardDuty: {name}", "ref": e["ref"]})
                 used[e["ref"]] = "mark"
             continue
+        if src == "falco":
+            # 런타임 경보: 일이 일어난 네임스페이스(없으면 컨테이너) 칸에 표시로 붙인다
+            ns = e.get("k8s_ns")
+            vid = f"k8s:{ns}" if ns else f"k8s:container:{e.get('container') or '?'}"
+            node(vid, "svc", "쿠버네티스" if ns else "컨테이너", f"네임스페이스 {ns}" if ns else str(e.get("container") or ""))
+            pod = str(e.get("workload") or "").split("/", 1)[-1]
+            marks[vid].append({"text": f"Falco: {e.get('falco_rule') or e.get('action')}" + (f" · {pod}" if pod else ""),
+                               "ref": e["ref"]})
+            used[e["ref"]] = "mark"
+            continue
         sid, slabel = _src(e)
         node(sid, "src", slabel, "외부 IP" if sid.startswith("ip:") and _public(e.get("src_ip")) else "")
         if src == "cloudtrail":
@@ -134,6 +144,17 @@ def build(incidents: list[dict]) -> dict:
             node(vid, "svc", SVC_KO.get(svc, svc.upper()))
             edge(sid, cid, "use", "키 사용", dict(e, ref=e["ref"] + "#use"))  # 같은 이벤트를 두 선이 나눠 그린다
             edge(cid, vid, "call", "API 호출", e)
+        elif src == "k8saudit":
+            who = str(e.get("actor") or "알 수 없는 사용자")
+            short = who.rsplit(":", 1)[-1] if who.startswith("system:serviceaccount:") else who
+            cid = f"k8suser:{who}"
+            node(cid, "cred", "서비스 계정" if who.startswith("system:serviceaccount:") else
+                 "인증 없음" if who == "system:anonymous" else "클러스터 사용자", short)
+            ns = e.get("k8s_ns")
+            vid = f"k8s:{ns or '*'}"
+            node(vid, "svc", "쿠버네티스", f"네임스페이스 {ns}" if ns else "클러스터 전체")
+            edge(sid, cid, "k8suse", "클러스터 API 요청", dict(e, ref=e["ref"] + "#use"))
+            edge(cid, vid, "k8scall", "자원 조작", e)
         elif src in NET or src == "sshauth":
             t = e.get("target_instance") or e.get("instance_id") or e.get("dst_ip") or "서버"
             tid = f"inst:{t}"
@@ -231,7 +252,9 @@ def _result(ed: dict) -> tuple[str, str]:
 
 
 def _edge_title(ed: dict) -> str:
-    if ed["kind"] == "call":
+    if ed["kind"] == "k8suse":
+        return f"클러스터 API 요청 {ed['n']}번"
+    if ed["kind"] in ("call", "k8scall"):
         acts = sorted(ed["acts"].items(), key=lambda kv: -kv[1])
         return ", ".join(f"{a.split(':', 1)[-1]}" + (f" {n}" if n > 1 else "") for a, n in acts[:2]) + \
             (f" 외 {len(acts) - 2}" if len(acts) > 2 else "")
