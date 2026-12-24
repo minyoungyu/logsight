@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from logsight.pipeline import run_paths  # noqa: E402
 
 FIXED = ROOT / "tests" / "regression" / "samples.json"
-SETS = ["demo", "free", "combined", "guardduty"]
+SETS = ["demo", "free", "combined", "guardduty", "container"]
 
 
 def snapshot() -> dict:

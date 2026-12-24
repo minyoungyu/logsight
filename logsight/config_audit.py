@@ -198,7 +198,9 @@ def _web_server_name(incident: dict) -> str:
 
 def audit(incident: dict, env: dict) -> list[dict]:
     """사건 + 환경 설정 → 원인 설정과 수정안 목록."""
-    web_fixes = web_app_fixes(incident)
+    from .container_respond import container_fixes
+    # 컨테이너·쿠버네티스·서버리스 초동대응(파드 격리, 워크로드 멈춤, 권한 회수). 환경 설정이 없어도 낸다
+    web_fixes = container_fixes(incident) + web_app_fixes(incident)
     if not env or env.get("_error"):
         return web_fixes
     out: list[dict] = []
@@ -527,7 +529,7 @@ def audit(incident: dict, env: dict) -> list[dict]:
     out += web_fixes
     from .impact_preview import preview
     for c in out:
-        c["rollback"] = rollback(c["cli"])
+        c["rollback"] = c.get("rollback") or rollback(c["cli"])  # 수정안이 직접 적은 되돌리기가 있으면 그것을 쓴다
         c["impact"] = preview(c, incident, env)  # 적용하면 함께 바뀌는 것(FR-35). 셀 수 없으면 []
     sev = {"high": 0, "medium": 1, "low": 2}
     out.sort(key=lambda c: sev.get(c["severity"], 3))

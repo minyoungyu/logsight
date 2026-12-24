@@ -5,6 +5,21 @@
 
 ## [Unreleased]
 
+### Added (컨테이너·쿠버네티스 초동대응, 12/24)
+- **클러스터 안을 읽는다.** 쿠버네티스 감사 로그(EKS kube-apiserver-audit, CloudWatch·Fluent Bit·AKS로 감싼 형식 포함)와 Falco 경보(JSON·글자 출력) 파서(`logsight/container.py`). 내용으로 자동 판별.
+- 탐지 규칙 21개(62 → 83개, 시험 중 5 → 6개): 감사 로그 `K8S_*` 13개, Falco `RT_*` 7개, CloudTrail `CT_CONTAINER_CHANGE`(ECS 명령 실행·특권 작업 정의·EKS 공개·관리자 부여). EKS 감사 로그 끄기는 `CT_LOGGING_TAMPER`, 함수 URL·ECR 공개는 기존 공개 규칙으로.
+- 감사 기록의 DaemonSet·배포와 그 파드의 Falco 경보를 한 사건으로 엮기(`correlate.py`, 파드 이름에서 워크로드 이름 추정). 공격 흐름 그림에 클러스터 사용자·네임스페이스·런타임 경보 표시.
+- 수정안 12종(`logsight/container_respond.py`): 파드 격리(NetworkPolicy + 라벨, 파드는 지우지 않음), 노드 cordon, IMDS 홉 제한, 워크로드 중지(정의를 먼저 떠 둠), 권한 회수, 엔드포인트 제한, 비밀값 교체, ECS 작업 중지, Lambda 동결 등. LogFinder는 실행하지 않고 명령과 되돌리기만 준다.
+- S3로 내보낸 GuardDuty 결과(camelCase) 읽기.
+- 합성 시나리오 `samples/container/`(로그 3종 42줄 → 사건 1건), 회귀 고정 파일에 추가. 시험 `tests/test_container.py` 21개, 규칙 검증 예 21쌍.
+- 공개 시험 데이터 측정 `scripts/public/eval_container.py`, 결과 `reports/public/s10/`, 문서 `docs/컨테이너_초동대응.md`. 301건(Panther EKS·K8s, Falco 0.32.2, Splunk attack_data, Elastic integrations). 처음 본 Panther B: 공격 27/44, 정상 기대값에서 걸림 8/78. 보고 고친 뒤 31/44·7/78(개발용 숫자).
+- 사양서 v2.11: FR-45~47, TC-K8S-01~17(17은 실제 EKS, 미실시).
+
+### Fixed (처음 본 컨테이너 데이터가 알려 준 것, 12/24)
+- exec 감사 기록이 `ResponseStarted` 단계만 남을 때 0건으로 읽던 것, AKS `properties.log`가 객체일 때, 동작 없는 기록.
+- 서버 인증서·노드 부트스트랩 인증서 요청을 접속 수단 발급으로 보던 오탐, Falco 정보 등급 경보가 걸리던 것, 상태 확인 경로 판별이 넓어 익명 접근을 놓치던 것.
+- IMDS 홉 제한 수정안의 되돌리기가 IMDSv1 허용을 적던 것. 이제 바꾸기 전 값을 떠 두고 그 값으로만 되돌린다.
+
 ### Fixed (큰 로그 AI 재검토, 12/10)
 - 사건이 20개를 넘으면 AI 재검토 답이 출력 상한에 걸려 잘리던 것. 이제 15개씩 나눠 보내고 합친다(`LOGSIGHT_TRIAGE_BATCH`, 기본 15). 한 묶음이 실패하면 그 사건만 규칙 판정으로 남는다(`logsight/triage.py`, `tests/test_triage_batch.py` 4개). 20개 이하는 전과 같은 한 번 호출.
 

@@ -54,6 +54,28 @@ RULES: dict[str, tuple[str, str, str, str]] = {
     "HOST_ACCOUNT_CREATED": ("T1136.001", "persistence", "서버에 새 계정 생성·관리자 그룹 추가", "medium"),
     "CT_CONSOLE_BRUTE":   ("T1110", "credential-access", "AWS 콘솔 로그인 연속 실패(무차별 대입)", "medium"),
     "GD_FINDING":         ("GuardDuty", "other", "GuardDuty 탐지 결과", "medium"),
+    # --- 컨테이너·쿠버네티스(logsight.container): EKS 감사 로그, 노드의 런타임 감시기(Falco), ECS·EKS·ECR API
+    "CT_CONTAINER_CHANGE": ("T1610", "execution", "ECS·EKS 컨테이너 실행·접근 권한 변경(작업 안 명령 실행, 특권 작업 정의, 클러스터 관리자 부여·공개)", "medium"),
+    "K8S_ANON_ACCESS":    ("T1190", "initial-access", "인증 없는 사용자(system:anonymous)의 클러스터 API 요청", "medium"),
+    "K8S_POD_EXEC":       ("T1609", "execution", "파드 안에서 명령 실행·접속(exec·attach·포트 전달·디버그 컨테이너)", "medium"),
+    "K8S_PRIV_WORKLOAD":  ("T1611", "privilege-escalation", "호스트로 나갈 수 있는 파드·워크로드 배포(특권·호스트 공유·호스트 경로)", "high"),
+    "K8S_DAEMONSET_CREATE": ("T1543.005", "persistence", "모든 노드에서 도는 DaemonSet 생성", "medium"),
+    "K8S_CRONJOB_CREATE": ("T1053.007", "persistence", "주기적으로 도는 CronJob 생성", "low"),
+    "K8S_SYSTEM_NS_WORKLOAD": ("T1036.005", "defense-evasion", "시스템 네임스페이스에 사람이 파드·서비스 계정 생성", "medium"),
+    "K8S_RBAC_ESCALATION": ("T1098.006", "privilege-escalation", "클러스터 관리자 권한 부여·권한 넓은 역할 생성·시스템 역할 변경", "high"),
+    "K8S_SECRET_ACCESS":  ("T1552.007", "credential-access", "클러스터 전체 비밀값(Secret) 조회", "high"),
+    "K8S_CRED_ISSUE":     ("T1528", "credential-access", "새 접속 수단 발급(서비스 계정 토큰·클라이언트 인증서)", "low"),
+    "K8S_SA_TOKEN_OUTSIDE": ("T1078.004", "initial-access", "서비스 계정 토큰이 클러스터 밖에서 사람용 도구로 사용", "high"),
+    "K8S_ADMISSION_WEBHOOK": ("T1546", "persistence", "배포 요청을 가로채는 승인 웹훅 생성·변경", "medium"),
+    "K8S_NODEPORT_SERVICE": ("T1133", "persistence", "노드 포트로 서비스를 외부에 노출(NodePort)", "low"),
+    "K8S_FORBIDDEN_BURST": ("T1613", "discovery", "클러스터 API 거부(401·403) 연속 발생(권한 탐색)", "medium"),
+    "RT_CONTAINER_SHELL": ("T1059.004", "execution", "컨테이너 안에서 셸 실행", "medium"),
+    "RT_CRED_FILE_READ":  ("T1552.001", "credential-access", "컨테이너·노드에서 비밀번호·키 파일 읽기", "high"),
+    "RT_CONTAINER_ESCAPE": ("T1611", "privilege-escalation", "컨테이너에서 호스트로 나가려는 동작(특권 컨테이너·호스트 마운트·탈출 수법)", "high"),
+    "RT_DROP_EXECUTE":    ("T1105", "execution", "컨테이너에 없던 프로그램을 받아 실행·시스템 폴더 변경", "high"),
+    "RT_CRYPTO_MINER":    ("T1496", "impact", "컨테이너에서 가상화폐 채굴", "high"),
+    "RT_METADATA_ACCESS": ("T1552.005", "credential-access", "컨테이너에서 인스턴스 메타데이터(IMDS) 요청 — 노드 역할 키 탈취 시도", "high"),
+    "RT_FALCO_ALERT":     ("Falco", "other", "런타임 감시기(Falco) 경보", "medium"),
     # --- 웹서버 로그·파일 기반 규칙(logsight.web) ---
     "WEBLOG_SQLI":        ("T1190", "initial-access", "웹 요청에 SQL 인젝션 패턴", "high"),
     "WEBLOG_TRAVERSAL":   ("T1190", "initial-access", "경로 조작·파일 열람(../, 민감 파일) 시도", "high"),
@@ -133,6 +155,9 @@ INSTANCE_EXEC = {"ssm:SendCommand", "ssm:StartSession", "ec2-instance-connect:Se
 SERVERLESS = {"lambda:UpdateFunctionCode", "lambda:CreateFunction",
               "sagemaker:CreateNotebookInstanceLifecycleConfig",
               "sagemaker:UpdateNotebookInstanceLifecycleConfig"}
+# 도는 컨테이너 안에서 명령 실행, 클러스터 접근 권한 부여(EKS 접근 항목·OIDC 신원 공급자 연결)
+CONTAINER_EXEC = {"ecs:ExecuteCommand", "eks:CreateAccessEntry", "eks:AssociateAccessPolicy",
+                  "eks:AssociateIdentityProviderConfig"}
 ACCOUNT_SECURITY = {"iam:DeactivateMFADevice", "iam:DeleteVirtualMFADevice",
                     "iam:UpdateAccountPasswordPolicy", "iam:DeleteAccountPasswordPolicy",
                     "iam:DeleteSAMLProvider"}
@@ -564,6 +589,7 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
     trail_buckets = {fl.split(":", 1)[1] for e in ct for fl in (e.extra.get("flags") or ())
                      if fl.startswith("trail_bucket:")}
     singles: dict[tuple[str, str], list[Event]] = defaultdict(list)
+    ct_over: dict[tuple[str, str], dict] = {}
     for e in ct:
         a = e.action or ""
         params = e.extra.get("params") or {}
@@ -576,6 +602,11 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
             singles[("CT_ACCOUNT_SECURITY", e.actor or "")].append(e)
         if a in INSTANCE_EXEC or "userdata" in flags:
             singles[("CT_INSTANCE_EXEC", e.actor or "")].append(e)
+        if a in CONTAINER_EXEC or {"task_privileged", "task_host", "eks_public", "eks_admin"} & set(flags):
+            hi = {"task_privileged", "eks_public", "eks_admin"} & set(flags)
+            singles[("CT_CONTAINER_CHANGE", e.actor or "")].append(e)
+            if hi:
+                ct_over[("CT_CONTAINER_CHANGE", e.actor or "")] = {"severity": "high"}
         if a in SERVERLESS or "schedule" in flags or (a in ("lambda:AddPermission", "lambda:AddLayerVersionPermission")
                                and "external" in flags) or (
                 a == "lambda:UpdateFunctionConfiguration" and "layers" in str(params).lower()):
@@ -621,7 +652,7 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
                 and e.src_ip not in inst_ips[e.instance_id]:
             singles[("CT_INSTANCE_CRED_OUTSIDE", e.instance_id)].append(e)
     for (rule, key), evs in singles.items():
-        findings.append(Finding(rule, evs, _ok_fail(evs), key))
+        findings.append(Finding(rule, evs, _ok_fail(evs), key, override=ct_over.get((rule, key))))
 
     # --- CloudTrail: 콘솔 로그인 연속 실패(같은 IP 또는 같은 사용자). 실패 뒤 성공하면 높음으로 올린다
     logins = sorted((e for e in ct if e.action == "signin:ConsoleLogin"), key=lambda e: e.ts)
@@ -797,6 +828,11 @@ def run_detections(events: list[Event], env: dict | None = None) -> list[Finding
             if span and span[0] - ANCHOR_SPAN <= e.ts <= span[1] + ANCHOR_SPAN:
                 by_psrc[e.src_ip].append(e)
         findings += _net_rules(by_psrc, trusted)
+
+    # --- 컨테이너·쿠버네티스: EKS 감사 로그와 노드 런타임 감시기(Falco) 경보
+    if any(e.source in ("k8saudit", "falco") for e in events):
+        from .container import container_findings  # container가 normalize를 쓰고, 여기서만 필요해 늦게 부른다
+        findings += container_findings(events, _bursts, Finding)
 
     # --- GuardDuty 탐지 결과: 결과 하나가 탐지 하나. 같은 IP·인스턴스·키로 다른 로그와 엮인다
     for e in events:

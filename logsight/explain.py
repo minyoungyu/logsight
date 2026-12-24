@@ -52,7 +52,7 @@ SOURCE_SEES = {
 # 뒤에 항상 " 로그"를 붙여 쓴다(조사는 '로그'에 맞춘다)
 SOURCE_KO = {"cloudtrail": "CloudTrail", "vpcflow": "VPC Flow", "waf": "WAF", "alb": "ALB",
              "sshauth": "SSH 인증", "hostfw": "서버 방화벽", "weblog": "웹서버",
-             "guardduty": "GuardDuty"}
+             "guardduty": "GuardDuty", "k8saudit": "쿠버네티스 감사", "falco": "컨테이너 런타임(Falco)"}
 # 없어도 다른 로그가 일부 대신하는 경우
 SUBSTITUTE = {"vpcflow": "hostfw", "waf": "weblog", "alb": "weblog"}
 
@@ -372,6 +372,10 @@ def _who(inc: dict, evs: list[dict]) -> str:
     if ips:
         return ", ".join(ips[:2]) + (f" 외 {len(ips) - 2}곳" if len(ips) > 2 else "")
     actors = sorted({e["actor"].rsplit("/", 1)[-1] for e in evs if e.get("actor")})
+    if not actors:  # 런타임 경보만 있는 사건: 출발지 대신 일이 일어난 파드·컨테이너
+        pods = sorted({str(e["workload"]) for e in evs if e.get("workload")})
+        if pods:
+            return "파드 " + ", ".join(pods[:2])
     return ", ".join(actors[:2]) or "알 수 없는 주체"
 
 

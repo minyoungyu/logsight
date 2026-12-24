@@ -966,7 +966,8 @@ def detail_data(d: dict) -> dict:
 
 
 PLACE_OF_SRC = {"weblog": "웹사이트", "alb": "웹사이트", "waf": "웹사이트", "sshauth": "서버", "hostfw": "서버",
-                "cloudtrail": "AWS 계정", "guardduty": "AWS 계정", "vpcflow": "네트워크"}
+                "cloudtrail": "AWS 계정", "guardduty": "AWS 계정", "vpcflow": "네트워크",
+                "k8saudit": "쿠버네티스 클러스터", "falco": "컨테이너"}
 
 
 def combined_line(a: dict, x: dict, simple: bool) -> str:

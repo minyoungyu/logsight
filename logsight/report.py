@@ -15,7 +15,8 @@ from .outcome import kind as kind_of
 SEV_KO = {"high": "높음", "medium": "중간", "low": "낮음"}
 PRI_KO = {"now": "즉시", "soon": "이번 주", "later": "여유 있을 때"}
 SRC_KO = {"cloudtrail": "CloudTrail", "vpcflow": "VPC Flow", "waf": "WAF", "alb": "ALB",
-          "sshauth": "SSH 로그", "hostfw": "서버 방화벽", "weblog": "웹서버 로그", "guardduty": "GuardDuty"}
+          "sshauth": "SSH 로그", "hostfw": "서버 방화벽", "weblog": "웹서버 로그", "guardduty": "GuardDuty",
+          "k8saudit": "쿠버네티스 감사 로그", "falco": "컨테이너 런타임(Falco)"}
 
 CSS = """:root{--paper:#fbfaf7;--desk:#e8e6e1;--card:#fbfaf7;--fg:#1a1a1a;--muted:#5a5852;--faint:#737067;
 --line:#d4d1c9;--rule:#1a1a1a;--soft:#f1efe9;--accent:#1f3a5f;--accent-soft:#e6ebf1;
